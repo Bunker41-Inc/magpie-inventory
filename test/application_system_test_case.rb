@@ -19,6 +19,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ] do |options|
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--use-fake-ui-for-media-stream") # camera permission prompts auto-answered
+    # Light, whatever the computer's appearance: on a Mac that turns dark in the evening, headless Chrome follows it.
+    # Tests that want dark mode emulate it (Emulation.setEmulatedMedia) or set the user's theme.
+    options.add_argument("--blink-settings=preferredColorScheme=1")
   end
 
   # One browser at a time. test_helper parallelizes past 50 tests, and the
