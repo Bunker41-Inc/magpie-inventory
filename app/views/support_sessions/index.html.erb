@@ -1,0 +1,42 @@
+<% content_for :title, "Support" %>
+<div class="w-full max-w-3xl mx-auto px-4 py-6">
+  <h1 class="text-[26px] font-bold tracking-tight">Support access</h1>
+  <p class="text-[14px] text-muted mt-1 mb-5">Organizations whose owners have let <%= Brand.name %> support in. Opening one emails its owners with your reason, and everything you do is recorded under your name.</p>
+  <% if @eligible %><p class="text-[14px] mb-5"><%= link_to "Error reports", "/support/errors", class: "link" %></p><% end %>
+
+  <% unless @eligible %>
+    <div class="mb-5 rounded-xl bg-warning-soft text-warning px-4 py-3 text-sm" role="alert">
+      Turn on two-factor sign-in before opening a customer's organization. <%= link_to "Set it up", new_two_factor_settings_path(script_name: ""), class: "underline font-medium" %>
+    </div>
+  <% end %>
+
+  <% if @grants.empty? %>
+    <%= empty_state(title: "No organization has granted access", body: "An owner can allow it in Settings › Support access.", icon: "shield") %>
+  <% else %>
+    <ul class="space-y-3">
+      <% @grants.each do |grant| %>
+        <% org = grant.organization %>
+        <li class="card card-pad">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="font-semibold"><%= org.name %></h2>
+            <span class="text-[13px] text-muted"><%= grant.access_label %> · until <%= l(grant.expires_at.in_time_zone(org.zone), format: :long) %> (<%= org.zone.name %>)</span>
+          </div>
+          <p class="text-[13px] text-muted">Granted by <%= grant.granted_by.name %><%= " · “#{grant.note}”" if grant.note.present? %></p>
+          <% if (open = @open[org.id]) %>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <%= link_to "Go to #{org.name}", organization_root_path(org), class: "btn-primary btn-sm" %>
+              <%= button_to "Leave", end_support_session_path(open, script_name: ""), method: :delete, class: "btn-outline btn-sm" %>
+            </div>
+          <% elsif @eligible %>
+            <%= form_with url: start_support_session_path(script_name: ""), class: "mt-3 flex flex-wrap gap-2" do %>
+              <%= hidden_field_tag :organization_id, org.id, id: "organization_id_#{org.id}" %>
+              <%= label_tag "reason_#{org.id}", "Why you're opening it", class: "sr-only" %>
+              <%= text_field_tag :reason, nil, id: "reason_#{org.id}", required: true, maxlength: 500, class: "input h-9 flex-1 min-w-56", placeholder: "Why you're opening it (the owners see this)" %>
+              <%= submit_tag "Open", class: "btn-primary btn-sm" %>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

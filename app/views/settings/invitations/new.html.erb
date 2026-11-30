@@ -1,0 +1,36 @@
+<% content_for :title, "Invite people" %>
+<%= link_to settings_members_path, class: "inline-flex items-center gap-1 text-[14px] text-accent-ink mb-3" do %><%= icon("chevron-left", class: "size-4") %>People<% end %>
+<%= settings_title("Invite people", css: "mb-4") %>
+<%= form_with model: @invitation, url: settings_invitations_path, class: "card card-pad space-y-5" do |f| %>
+  <% if @invitation.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @invitation.errors.full_messages.to_sentence %></div><% end %>
+  <div class="field"><%= f.label :email, class: "label" %><%= f.email_field :email, required: true, autofocus: true, class: "input" %></div>
+  <fieldset><legend class="label mb-2">Role</legend>
+    <div class="space-y-2">
+      <% @roles.each do |role| %>
+        <label class="flex items-start gap-3 rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
+          <%= f.radio_button :role_id, role.id, checked: @invitation.role_id == role.id, class: "size-5 shrink-0 mt-0.5" %>
+          <span>
+            <span class="block font-medium text-[14px]"><%= role.name %></span>
+            <span class="block text-[13px] text-muted"><%= role.description %></span>
+            <%# What people ask before inviting someone: will they see prices, can they change things. %>
+            <span class="mt-1 block text-[13px]"><%= role_summary(role) %></span>
+          </span>
+        </label>
+      <% end %>
+    </div>
+    <p class="hint mt-2">Every permission, role by role, is in <%= link_to "Roles", settings_roles_path, class: "link", target: "_blank" %>. Need something in between? Copy a role there and change what it allows.</p>
+  </fieldset>
+  <details class="group rounded-xl border border-line">
+    <summary class="list-none flex items-center justify-between gap-2 px-3 min-h-11 cursor-pointer text-[14px] font-medium">
+      <span>Limit to certain locations <span class="font-normal text-muted">(optional)</span></span>
+      <%= icon("chevron-down", class: "size-4 text-muted transition-transform group-open:rotate-180") %>
+    </summary>
+    <div class="px-3 pb-3 grid sm:grid-cols-2 gap-x-3 max-h-60 overflow-y-auto">
+      <% current_organization.locations.active.ordered.sort_by(&:path_name).each do |loc| %>
+        <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "invitation[location_ids][]", loc.id, @invitation.location_ids.include?(loc.id), class: "checkbox", id: "inv_loc_#{loc.id}" %><%= loc.path_name %></label>
+      <% end %>
+    </div>
+  </details>
+  <div class="field"><%= f.label :message, "Personal note (optional)", class: "label" %><%= f.text_area :message, rows: 2, maxlength: 500, class: "input" %></div>
+  <div class="flex justify-end"><%= f.submit "Send invitation", class: "btn-primary" %></div>
+<% end %>

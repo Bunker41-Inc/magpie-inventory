@@ -1,0 +1,4 @@
+<h1 style="font-size:20px;margin:0 0 8px"><%= @organization.name %> is scheduled for deletion</h1>
+<p>All of its inventory, history and files will be permanently deleted on <strong><%= @organization.deletion_scheduled_at.to_date.to_fs(:long) %></strong>.</p>
+<p>Export everything first, or cancel the deletion from Settings before then.</p>
+<p style="margin:20px 0"><a href="<%= @url %>" style="background:<%= Brand.theme_color %>;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Export your data</a></p>

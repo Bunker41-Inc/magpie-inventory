@@ -1,0 +1,62 @@
+<% content_for :title, "Set up your organization" %>
+<%# Someone who already belongs somewhere is adding another organization, not starting out. %>
+<% first_run = current_user.memberships.none? %>
+<div class="w-full max-w-xl">
+  <%# Step 2 is the first-run card on Home ("Step 2 of 2: Get your stock in"). %>
+  <% if first_run %><p class="text-center text-[13px] font-medium text-accent-ink">Step 1 of 2</p><% end %>
+  <h1 class="mt-1 text-[28px] font-bold tracking-tight text-center native-sr-only">Set up your organization</h1>
+  <p class="mt-2 text-center text-muted">You can change any of this later.</p>
+
+  <%= form_with model: @organization, url: organizations_path, class: "card card-pad sm:p-6 mt-6 space-y-6", data: { controller: "timezone" } do |f| %>
+    <%= hidden_field_tag :time_zone, params[:time_zone], id: nil, data: { timezone_target: "field" } %>
+    <% if @organization.errors.any? %>
+      <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @organization.errors.full_messages.to_sentence %></div>
+    <% end %>
+
+    <div class="field">
+      <%= f.label :name, "Organization name", class: "label" %>
+      <%= f.text_field :name, required: true, autofocus: true, maxlength: 100, placeholder: "e.g. Rivera Plumbing", class: input_class(@organization, :name) %>
+    </div>
+
+    <fieldset>
+      <legend class="label mb-2">What will you track?</legend>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <% Organizations::Presets::ALL.each do |key, preset| %>
+          <label class="relative flex flex-col items-start gap-2 rounded-xl border border-line p-3 cursor-pointer hover:bg-fill has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+            <%= f.radio_button :use_case, key, class: "sr-only" %>
+            <span class="text-accent-ink"><%= icon(preset.icon) %></span>
+            <span class="text-[14px] font-medium leading-tight"><%= Organization::USE_CASES[key] %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="field">
+        <%= f.label :currency, class: "label" %>
+        <%= f.select :currency, Money.currency_codes, {}, class: "input" %>
+      </div>
+      <label class="flex items-start gap-3 rounded-xl bg-fill p-3 cursor-pointer">
+        <%# Off unless asked for: most people have their own places in mind, and leftovers like
+            "Main location" ended up in every location list. %>
+        <%= f.check_box :starter, { checked: params.dig(:organization, :starter) == "1", class: "checkbox mt-0.5" }, "1", "0" %>
+        <span><span class="block text-[14px] font-medium">Add example places to rename</span><span class="block text-[13px] text-muted">Like Warehouse › Aisle 1 › Shelf A, with folders to match. Leave it off to add your own.</span></span>
+      </label>
+    </div>
+
+    <%= f.submit "Create organization", class: "btn-primary w-full h-11" %>
+  <% end %>
+
+  <% if first_run %>
+    <div class="mt-6 text-center">
+      <p class="text-[14px] text-muted">Just looking around?</p>
+      <%= form_with url: organizations_path, data: { controller: "timezone" } do %>
+        <%= hidden_field_tag :sample, "1", id: nil %>
+        <%= hidden_field_tag :time_zone, nil, id: nil, data: { timezone_target: "field" } %>
+        <button type="submit" class="btn-ghost mt-1 text-accent-ink" data-turbo-submits-with="Creating sample…">Explore a sample workspace</button>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="mt-4 text-center"><%= cancel_link_to "Cancel", organizations_path, class: "link text-[14px]" %></p>
+  <% end %>
+</div>

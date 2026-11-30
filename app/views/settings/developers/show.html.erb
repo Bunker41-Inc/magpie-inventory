@@ -1,0 +1,67 @@
+<% content_for :title, "API & webhooks" %>
+<%= settings_title("API & webhooks", css: "mb-1") %>
+<p class="text-[14px] text-muted mb-5">Connect other systems. <%= link_to "API documentation", "/docs/api", class: "link" %></p>
+
+<% if @new_token %>
+  <div class="mb-5 rounded-xl bg-success-soft p-4" role="status">
+    <p class="font-medium text-success">Copy your token now — it won't be shown again.</p>
+    <p class="mt-2 font-mono text-[13px] break-all select-all bg-surface rounded-lg p-2"><%= @new_token %></p>
+  </div>
+<% end %>
+
+<%= settings_section "API tokens", "Organization-scoped and revocable. Give each integration its own token with only the scopes it needs." do %>
+  <% if @tokens.any? %>
+    <div class="divide-line mb-4 -mx-4 sm:-mx-5 border-y border-line">
+      <% @tokens.each do |t| %>
+        <div class="row text-[14px]">
+          <%= icon("key", class: "size-5 text-muted") %>
+          <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= t.name %> <span class="font-mono text-faint text-[12px]"><%= t.token_prefix %>…</span></span>
+            <span class="block text-[13px] text-muted"><%= t.scopes.join(", ") %> · by <%= t.user.name %> · <%= t.last_used_at ? "used #{time_ago_in_words(t.last_used_at)} ago" : "never used" %><%= " · expires #{l(t.expires_at.to_date, format: :short)}" if t.expires_at %></span></span>
+          <% if t.active? %><%= button_to "Revoke", settings_developer_token_path(t), method: :delete, class: "btn-ghost btn-sm text-danger", form: { data: { turbo_confirm: "Revoke #{t.name}?" } } %><% else %><span class="badge-neutral">Revoked</span><% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form_with url: settings_developer_tokens_path, class: "space-y-3" do %>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div class="field"><%= label_tag :name, "Name", class: "label" %><%= text_field_tag :name, nil, required: true, placeholder: "e.g. Shopify sync", class: "input" %></div>
+      <div class="field"><%= label_tag :expires_in, "Expires", class: "label" %><%= select_tag :expires_in, options_for_select([["In 90 days", "90"], ["In 30 days", "30"], ["In a year", "365"], ["Never", ""]]), class: "input" %></div>
+    </div>
+    <fieldset><legend class="label mb-1">Scopes</legend><div class="grid sm:grid-cols-2 gap-1.5">
+      <% ApiToken::SCOPES.each do |key, label| %><label class="flex items-start gap-2 text-[14px]"><%= check_box_tag "scopes[]", key, key == "read", class: "checkbox mt-0.5", id: "scope_#{key}" %><span><span class="font-mono text-[13px]"><%= key %></span> — <%= label %></span></label><% end %>
+    </div></fieldset>
+    <%= submit_tag "Create token", class: "btn-primary btn-sm" %>
+  <% end %>
+<% end %>
+
+<%= settings_section "Webhooks", "We POST signed JSON to your URL when things happen. Verify the X-Webhook-Signature header (HMAC-SHA256 of \"timestamp.body\") and reject timestamps older than 5 minutes." do %>
+  <% if @endpoints.any? %>
+    <div class="divide-line mb-4 -mx-4 sm:-mx-5 border-y border-line">
+      <% @endpoints.each do |e| %>
+        <div class="row text-[14px]">
+          <span class="flex-1 min-w-0"><span class="block font-mono text-[13px] truncate"><%= e.url %></span><span class="block text-[13px] text-muted"><%= e.events.join(", ") %><%= " · disabled after repeated failures" unless e.active? %></span></span>
+          <%= button_to "Remove", settings_developer_webhook_path(e), method: :delete, class: "btn-ghost btn-sm text-danger", form: { data: { turbo_confirm: "Remove this webhook?" } } %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <%= form_with url: settings_developer_webhooks_path, class: "space-y-3" do %>
+    <div class="field"><%= label_tag :url, "Endpoint URL", class: "label" %><%= url_field_tag :url, nil, required: true, placeholder: "https://example.com/hooks/inventory", class: "input" %></div>
+    <fieldset><legend class="label mb-1">Events</legend><div class="space-y-1.5">
+      <% WebhookEndpoint::EVENTS.each do |key, label| %><label class="flex items-start gap-2 text-[14px]"><%= check_box_tag "events[]", key, false, class: "checkbox mt-0.5", id: "event_#{key.tr('.', '_')}" %><span><span class="font-mono text-[13px]"><%= key %></span> — <%= label %></span></label><% end %>
+    </div></fieldset>
+    <%= submit_tag "Add webhook", class: "btn-primary btn-sm" %>
+  <% end %>
+  <% if @deliveries.any? %>
+    <h3 class="font-medium mt-5 mb-2 text-[14px]">Recent deliveries</h3>
+    <ul class="text-[13px] space-y-1">
+      <% @deliveries.each do |d| %><li class="flex gap-2"><span class="<%= d.status == 'delivered' ? 'text-success' : d.status == 'failed' ? 'text-danger' : 'text-muted' %>"><%= d.status %></span><span class="font-mono"><%= d.event %></span><span class="text-muted"><%= relative_time(d.created_at) %> · <%= d.attempts %> attempt(s)<%= " · HTTP #{d.response_code}" if d.response_code %></span></li><% end %>
+    </ul>
+  <% end %>
+<% end %>
+
+<% if @devices.any? %>
+  <%= settings_section "Mobile devices", "Devices signed in to the mobile apps for offline sync." do %>
+    <ul class="text-[14px] space-y-1.5"><% @devices.each do |d| %><li class="flex items-center gap-2"><span class="flex-1"><%= d.name %> · <%= d.user.name %></span><span class="text-muted text-[13px]"><%= d.last_used_at ? "active #{time_ago_in_words(d.last_used_at)} ago" : "" %></span><%= button_to "Sign out", settings_developer_token_path(d), method: :delete, class: "btn-ghost btn-sm text-danger" %></li><% end %></ul>
+  <% end %>
+<% end %>

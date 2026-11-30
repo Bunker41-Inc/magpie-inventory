@@ -1,0 +1,26 @@
+<%# Stock health (Items::Health): every item in one group; each opens the item list filtered to it. Locals: health %>
+<% counts, total = health.counts, health.total %>
+<% tones = { "healthy" => "bg-success", "low" => "bg-warning", "out" => "bg-danger", "no_min" => "bg-line-strong" } %>
+<section class="card card-pad" aria-labelledby="stock-health">
+  <div class="flex items-baseline justify-between gap-2">
+    <h2 id="stock-health" class="font-semibold">Stock health</h2>
+    <span class="text-[13px] text-muted"><%= health.at_risk_percent %>% at risk</span>
+  </div>
+  <div class="mt-3 flex h-2 rounded-full overflow-hidden bg-fill" aria-hidden="true">
+    <% Items::Health::GROUPS.each_key do |group| %>
+      <% next if counts[group].zero? %>
+      <span class="<%= tones[group] %>" style="width: <%= (counts[group] * 100.0 / total).round(2) %>%"></span>
+    <% end %>
+  </div>
+  <ul class="mt-3 space-y-0.5 text-[14px]">
+    <% Items::Health::GROUPS.each do |group, label| %>
+      <li>
+        <%= link_to items_path(stock: group), class: "flex items-center gap-2 rounded-lg -mx-2 px-2 py-1.5 hover:bg-fill" do %>
+          <span class="size-2.5 shrink-0 rounded-full <%= tones[group] %>" aria-hidden="true"></span>
+          <span class="flex-1"><%= label %></span>
+          <span class="tabular-nums font-medium"><%= number_with_delimiter(counts[group]) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

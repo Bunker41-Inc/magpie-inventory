@@ -1,0 +1,2 @@
+<% content_for :title, "Edit #{@location.name}" %>
+<div class="max-w-xl mx-auto"><%= page_header("Edit location", back: { path: location_path(@location), label: @location.name }) %><%= render "locations/form", location: @location %></div>

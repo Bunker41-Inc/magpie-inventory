@@ -1,0 +1,40 @@
+<%# How the item comes packed (ADR-026). Locals: item. %>
+<% packs = item.item_packs.to_a %>
+<% manage = item.active? && can?("items.manage") %>
+<section class="card card-pad" id="packs" aria-labelledby="packs-heading">
+  <h2 id="packs-heading" class="font-semibold">Packs</h2>
+  <p class="mt-0.5 text-[13px] text-muted">Count in packs, scan a pack's barcode, and order by the pack. Stock stays in <%= item.unit_label %>.</p>
+  <% if packs.any? %>
+    <ul class="mt-3 space-y-2 text-[14px]">
+      <% packs.each do |pack| %>
+        <li class="flex items-start gap-2">
+          <%= icon("package", class: "size-4 text-muted mt-0.5") %>
+          <div class="flex-1 min-w-0">
+            <p><span class="font-medium"><%= pack.name %></span> <span class="text-muted">· <%= qty(pack.quantity, item) %></span>
+              <% if pack.for_ordering? %><span class="badge-accent ml-1">For orders</span><% end %></p>
+            <% if manage %>
+              <%= button_to item_pack_path(item, pack), method: :patch, params: { for_ordering: pack.for_ordering? ? "0" : "1" }, class: "text-[13px] link",
+                            aria: { label: pack.for_ordering? ? "Order singly, not by the #{pack.name.downcase}" : "Use for orders: #{pack.label}" } do %><%= pack.for_ordering? ? "Order singly" : "Use for orders" %><% end %>
+            <% end %>
+          </div>
+          <% if manage %>
+            <%= button_to item_pack_path(item, pack), method: :delete, class: "btn-icon btn-ghost btn-sm text-faint", aria: { label: "Remove pack #{pack.name}" },
+                          form: { data: { turbo_confirm: "Remove the #{pack.name.downcase} pack? Its barcodes will count one at a time." } } do %><%= icon("x", class: "size-4") %><% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if manage %>
+    <%= form_with url: item_packs_path(item), class: "mt-3 space-y-2" do |f| %>
+      <div class="flex gap-2">
+        <div class="flex-1"><%= f.label :name, "Pack", for: "new_pack_name", class: "sr-only" %><%= f.text_field :name, id: "new_pack_name", placeholder: "Case, box…", maxlength: 40, required: true, class: "input h-10" %></div>
+        <div class="w-24"><%= f.label :quantity, "#{item.unit_label.capitalize} per pack", for: "new_pack_quantity", class: "sr-only" %><%= f.text_field :quantity, id: "new_pack_quantity", placeholder: "12", inputmode: "decimal", required: true, class: "input h-10 tabular-nums" %></div>
+        <%= f.submit "Add", class: "btn-secondary" %>
+      </div>
+      <label class="flex items-center gap-2 text-[13px] text-muted"><%= f.check_box :for_ordering, { class: "checkbox", id: "new_pack_for_ordering" }, "1", "0" %> Order in this pack</label>
+    <% end %>
+  <% elsif packs.empty? %>
+    <p class="mt-2 text-[14px] text-muted">No packs.</p>
+  <% end %>
+</section>

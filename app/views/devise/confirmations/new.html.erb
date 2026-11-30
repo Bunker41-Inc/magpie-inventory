@@ -1,0 +1,11 @@
+<% content_for :title, "Confirm email" %>
+<%= render layout: "devise/shared/card", locals: { title: "Resend confirmation", footer: link_to("Back to sign in", new_user_session_path, class: "link") } do %>
+  <%= form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post, class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="field">
+      <%= f.label :email, class: "label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, class: "input", value: (resource.pending_reconfirmation? ? resource.unconfirmed_email : resource.email) %>
+    </div>
+    <%= f.submit "Resend confirmation email", class: "btn-primary w-full h-11" %>
+  <% end %>
+<% end %>

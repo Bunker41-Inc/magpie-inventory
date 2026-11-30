@@ -1,0 +1,51 @@
+# PostgreSQL. Versions 15+ required (NULLS NOT DISTINCT unique indexes).
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  # Pool sized for Puma threads plus Solid Queue in-process workers.
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 }.to_i + 5 %>
+
+development:
+  primary:
+    <<: *default
+    database: magpie_inventory_development
+  queue:
+    <<: *default
+    database: magpie_inventory_development_queue
+    migrations_paths: db/queue_migrate
+    schema_format: ruby
+
+test:
+  <<: *default
+  database: magpie_inventory_test
+
+# Production uses one PostgreSQL server with separate logical databases for
+# Solid Cache / Queue / Cable so maintenance on one cannot block the others.
+# Credentials come from the environment (Kamal secrets), never from the repo.
+production:
+  primary: &primary_production
+    <<: *default
+    url: <%= ENV["DATABASE_URL"] %>
+    database: magpie_inventory_production
+    username: <%= ENV.fetch("DATABASE_USERNAME", "magpie_inventory") %>
+    # database.password in the credentials, or DATABASE_PASSWORD, which wins. Quoted, so any character works.
+    password: <%= (ENV["DATABASE_PASSWORD"].presence || Rails.application.credentials.dig(:database, :password)).to_json %>
+    host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
+  cache:
+    <<: *primary_production
+    url: <%= ENV["CACHE_DATABASE_URL"] %>
+    database: magpie_inventory_production_cache
+    migrations_paths: db/cache_migrate
+    schema_format: ruby
+  queue:
+    <<: *primary_production
+    url: <%= ENV["QUEUE_DATABASE_URL"] %>
+    database: magpie_inventory_production_queue
+    migrations_paths: db/queue_migrate
+    schema_format: ruby
+  cable:
+    <<: *primary_production
+    url: <%= ENV["CABLE_DATABASE_URL"] %>
+    database: magpie_inventory_production_cable
+    migrations_paths: db/cable_migrate
+    schema_format: ruby

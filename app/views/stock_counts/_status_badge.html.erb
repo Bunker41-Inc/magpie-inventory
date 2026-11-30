@@ -1,0 +1,2 @@
+<% klass = { "draft" => "badge-neutral", "in_progress" => "badge-accent", "in_review" => "badge-warning", "completed" => "badge-success", "voided" => "badge-neutral" }[count.status] %>
+<span class="<%= klass %> shrink-0"><%= count.status_label %></span>

@@ -1,0 +1,79 @@
+<%# Crew screens' Home (ADR-033, Crew::Today): today's counts first, then the
+    everyday jobs as big buttons, stock to use up first and today's waste. No
+    costs, charts or reports. %>
+<% place = @today.place %>
+<%= page_header("Today", subtitle: [ place&.name, current_organization.zone.today.strftime("%A, %B %-d") ].compact.join(" · ")) %>
+
+<% if %w[counts.perform counts.manage counts.approve].any? { |p| can?(p) } %>
+  <section aria-labelledby="crew-counts" class="mb-6">
+    <h2 id="crew-counts" class="text-[17px] font-semibold mb-2">Counts to do</h2>
+    <% if @today.counts_to_do.any? %>
+      <div class="card overflow-hidden divide-line">
+        <% @today.counts_to_do.each do |count| %>
+          <%= link_to stock_count_path(count), class: "row-link min-h-16" do %>
+            <span class="size-11 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("clipboard-check") %></span>
+            <span class="flex-1 min-w-0">
+              <span class="block font-semibold line-clamp-2 break-words"><%= count.name %></span>
+              <% if count.lines_count.positive? %>
+                <span class="mt-1.5 flex items-center gap-2">
+                  <span class="flex-1 h-1.5 rounded-full bg-fill overflow-hidden" aria-hidden="true"><span class="block h-full bg-accent rounded-full" style="width: <%= count.progress_percent %>%"></span></span>
+                  <span class="text-[13px] text-muted tabular-nums"><%= count.counted_lines_count %> of <%= count.lines_count %> done</span>
+                </span>
+              <% end %>
+              <% if count.due_on %><span class="block text-[13px] <%= count.due_on < current_organization.zone.today ? 'text-danger' : 'text-muted' %>">Due <%= count.due_on == current_organization.zone.today ? "today" : count.due_on.strftime("%a %b %-d") %></span><% end %>
+            </span>
+            <span class="btn-primary btn-sm pointer-events-none"><%= count.counted_lines_count.zero? ? "Start" : "Continue" %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="card card-pad text-[15px] text-muted">Nothing to count right now. When a count starts, it shows up here.</p>
+    <% end %>
+    <% @today.counts_waiting.each do |count| %>
+      <p class="mt-2 flex items-center gap-2 text-[14px] text-muted"><%= icon("check-circle", class: "size-4 text-success shrink-0") %><span><strong class="font-medium text-ink"><%= count.name %></strong> is done, waiting for a manager to check it.</span></p>
+    <% end %>
+  </section>
+<% end %>
+
+<% if crew_jobs.any? %>
+  <%# The role's buttons (Settings › Roles), or the business type's (Organizations::Presets). %>
+  <nav aria-label="Everyday jobs" class="grid grid-cols-2 <%= crew_jobs.size == 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4' %> gap-3 mb-6">
+    <% crew_jobs.each do |job| %><%= crew_tile job %><% end %>
+  </nav>
+<% end %>
+
+<% if @today.use_first.any? %>
+  <section aria-labelledby="crew-use-first" class="mb-6">
+    <h2 id="crew-use-first" class="text-[17px] font-semibold">Use these first</h2>
+    <p class="text-[14px] text-muted mb-2">Expiring in the next <%= Crew::Today::USE_FIRST_DAYS %> days, soonest first.</p>
+    <div class="card overflow-hidden divide-line">
+      <% @today.use_first.each do |level| %>
+        <% done = expired_or_today?(level.lot.expires_on) %>
+        <div class="row min-h-16">
+          <span class="flex-1 min-w-0">
+            <span class="block font-medium line-clamp-2 break-words"><%= level.item.name %></span>
+            <span class="block text-[13px] <%= done ? 'text-danger' : 'text-muted' %>"><%= qty(level.quantity, level.item) %> · lot <%= level.lot.number %> <%= expiry_words(level.lot.expires_on) %><%= " · #{level.location.name}" unless place&.id == level.location_id %></span>
+          </span>
+          <% if done && crew_job?("waste") && can?("stock.adjust", location: level.location) %>
+            <%= link_to "Throw out", waste_path(item_id: level.item_id, location_id: level.location_id, lot_id: level.lot_id, reason: "expired"), class: "btn-outline btn-sm" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if crew_job?("waste") %>
+  <% write_off = current_organization.preset.write_off_profile %>
+  <section aria-labelledby="crew-waste">
+    <div class="flex items-center justify-between mb-2">
+      <h2 id="crew-waste" class="text-[17px] font-semibold"><%= write_off[:today] %></h2>
+      <%= link_to write_off[:label], waste_path, class: "link text-[14px]" %>
+    </div>
+    <% if @today.wasted_today.any? %>
+      <div class="card overflow-hidden divide-line"><%= render partial: "waste/movement", collection: @today.wasted_today, as: :movement %></div>
+    <% else %>
+      <p class="card card-pad text-[15px] text-muted">Nothing logged yet today.</p>
+    <% end %>
+  </section>
+<% end %>

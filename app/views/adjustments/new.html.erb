@@ -1,0 +1,118 @@
+<% delivery = params[:return_to] == "deliveries" %>
+<% content_for :title, delivery ? "Add what came in" : "Update stock" %>
+<% a = @adjustment %>
+<div class="max-w-xl mx-auto">
+  <%= page_header(delivery ? "Add what came in" : "Update stock", back: (delivery ? { path: deliveries_path, label: "Delivery arrived" } : { path: item_path(@item), label: @item.name })) %>
+
+  <div class="card p-4 mb-4 flex items-center gap-3">
+    <%= render "items/thumb", item: @item, size: "size-12" %>
+    <div class="flex-1 min-w-0"><p class="font-semibold truncate"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
+    <%= link_to "Change", new_adjustment_path(location_id: @location&.id, **(params[:return_to] == "deliveries" ? { change: "add", return_to: "deliveries" } : {})), class: "btn-ghost btn-sm" %>
+  </div>
+
+  <% if @locations.empty? %>
+    <%= empty_state(title: "No locations you can update", body: "Add a location first, or ask an admin for access.", icon: "map-pin") %>
+  <% else %>
+    <%= form_with model: a, scope: :adjustment, url: adjustments_path(item_id: @item.id), class: "card card-pad space-y-5", data: { controller: "stepper" } do |f| %>
+      <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
+      <%= f.hidden_field :expected_quantity %>
+      <%= hidden_field_tag :return_to, "deliveries" if params[:return_to] == "deliveries" %>
+      <% if @approval_notice %>
+        <p class="rounded-lg bg-warning-soft text-warning px-3.5 py-3 text-sm flex gap-2"><%= icon("shield", class: "size-5 shrink-0") %><span><%= @approval_notice %></span></p>
+      <% end %>
+      <% if a.errors.any? %>
+        <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><ul class="list-disc pl-5"><% a.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div>
+      <% end %>
+
+      <div class="field">
+        <%= label_tag :location_id, "Location", class: "label" %>
+        <%= select_tag :location_id, options_for_select(@locations.map { |l| [l.path_name, l.id] }, @location&.id), class: "input",
+              data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_adjustment_path(item_id: @item.id), navigate_param_value: "location_id", navigate_carry_value: "adjustment[change]:change" } %>
+        <% if @item.track_lots? && !@lot %>
+          <% lot_levels = @item.stock_levels.where(location: @location).where.not(lot_id: nil).where("quantity > 0").includes(:lot).sort_by { |s| [ s.lot.expires_on ? 0 : 1, s.lot.expires_on || Date.current, s.lot.number ] } %>
+          <p class="hint"><% if lot_levels.any? %>Here: <%= safe_join(lot_levels.map { |s| tag.span("lot #{s.lot.number}: #{qty(s.quantity, @item)}", class: "whitespace-nowrap") }, " · ") %><% else %>No stock here yet.<% end %></p>
+        <% else %>
+          <p class="hint">Currently <strong class="tabular-nums"><%= qty(a.current_quantity, @item) %></strong> here<%= " (lot #{@lot.number})" if @lot %>.</p>
+        <% end %>
+      </div>
+
+      <fieldset>
+        <legend class="label mb-2">What happened?</legend>
+        <div class="grid <%= @item.serialized? ? "grid-cols-2" : "grid-cols-3" %> gap-2" role="radiogroup">
+          <% [["add", "Added", "plus"], ["remove", "Removed", "minus"], ["set", "Set to", "pencil"]].each do |value, label, ico| %>
+            <% next if value == "set" && @item.serialized? %>
+            <label class="flex flex-col items-center gap-1 rounded-xl border border-line py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+              <%= f.radio_button :change, value, class: "sr-only", data: { action: "stepper#changeMode" } %>
+              <%= icon(ico) %><span class="text-[14px] font-medium"><%= label %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <% if @item.serialized? %>
+        <%# Both are rendered; "What happened?" shows one (stepper_controller, data-modes). %>
+        <% removing = a.change == "remove" %>
+        <fieldset class="field" data-modes="remove" <%= "hidden" unless removing %>>
+          <legend class="label">Serial numbers</legend>
+          <% units = @item.item_units.in_stock.where(location: @location).order(:serial_number) %>
+          <% if units.any? %>
+            <div class="divide-line"><% units.each do |u| %><label class="flex items-center gap-3 text-[14px] min-h-11"><%= check_box_tag "unit_ids[]", u.id, Array(params[:unit_ids]).include?(u.id.to_s), class: "checkbox", id: "unit_#{u.id}", disabled: !removing %><span class="font-mono"><%= u.serial_number %></span></label><% end %></div>
+          <% else %><p class="hint">No serial numbers are in stock here.</p><% end %>
+        </fieldset>
+        <div class="field" data-modes="add" <%= "hidden" if removing %>>
+          <%= f.label :serial_numbers, "Serial numbers", class: "label" %>
+          <%= f.text_area :serial_numbers, rows: 3, class: "input font-mono", placeholder: "One per line", disabled: removing %>
+          <p class="hint">Serial numbers that are new here are added to the item.</p>
+        </div>
+      <% else %>
+        <div class="field">
+          <%= f.label :quantity, a.change == "set" ? "New quantity" : "Quantity", class: "label", data: { stepper_target: "label" } %>
+          <div class="flex items-stretch gap-2">
+            <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
+            <%= f.text_field :quantity, value: a.quantity || (a.change == "set" ? qty(a.current_quantity, @item, unit: false).delete(",") : "1"), inputmode: "decimal", required: true, autocomplete: "off",
+                  class: input_class(a, :quantity, "h-12 text-center text-xl font-semibold tabular-nums"), data: { stepper_target: "input", step: @item.quantity_step } %>
+            <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
+          </div>
+          <%= field_error(a, :quantity) %>
+        </div>
+      <% end %>
+
+      <% if @item.track_lots? && !@lot %>
+        <%# Adding: a new or existing lot number, with its expiry. Removing or setting: one of the lots here. %>
+        <% adding = a.change == "add" %>
+        <div class="grid sm:grid-cols-2 gap-4" data-modes="add" <%= "hidden" unless adding %>>
+          <div class="field">
+            <%= f.label :lot_number, "Lot number", class: "label" %>
+            <%= f.text_field :lot_number, class: "input", list: "lots", autocomplete: "off", disabled: !adding %>
+            <datalist id="lots"><% @item.lots.ordered_fefo.each do |lot| %><option value="<%= lot.number %>"><% end %></datalist>
+          </div>
+          <div class="field"><%= f.label :lot_expires_on, "Expires", class: "label" %><%= f.date_field :lot_expires_on, class: "input", disabled: !adding %></div>
+        </div>
+        <div class="field" data-modes="remove set" <%= "hidden" if adding %>>
+          <%= label_tag "adjustment_lot_choice", "Lot", class: "label" %>
+          <%= select_tag "adjustment[lot_number]", options_for_select(lot_levels.map { |s| [ "#{s.lot.number}#{" · exp. #{s.lot.expires_on.strftime('%b %-d, %Y')}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot.number ] }, a.lot_number),
+                include_blank: lot_levels.any? ? "Choose a lot…" : "No lots here", id: "adjustment_lot_choice", class: "input", disabled: adding %>
+        </div>
+      <% elsif @lot %>
+        <%= hidden_field_tag :lot_id, @lot.id %>
+      <% end %>
+
+      <div class="field" data-stepper-target="reasonField" <%= "hidden" if a.change == "set" %>>
+        <%= f.label :reason, "Reason", class: "label" %>
+        <%= f.select :reason, Inventory::Adjustment.reasons_for(a.change == "set" ? "add" : a.change).map { |r| [StockMovement::REASON_LABELS[r], r] }, {}, class: input_class(a, :reason),
+              data: { stepper_target: "reason", add_reasons: StockMovement::ADD_REASONS.map { |r| [r, StockMovement::REASON_LABELS[r]] }.to_json, remove_reasons: StockMovement::REMOVE_REASONS.map { |r| [r, StockMovement::REASON_LABELS[r]] }.to_json } %>
+      </div>
+
+      <% if current_organization.feature?("jobs") && (jobs = current_organization.jobs.open.order(:name)).any? %>
+        <div class="field"><%= label_tag :job_id, "Job (optional)", class: "label" %><%= select_tag :job_id, options_for_select(jobs.map { |j| ["#{j.reference} · #{j.name}", j.id] }, @job&.id), include_blank: "No job", class: "input" %></div>
+      <% end %>
+      <div class="field">
+        <%= f.label :note, a.change == "set" ? "Why is it changing?" : "Note", class: "label", data: { stepper_target: "noteLabel" } %>
+        <%= f.text_field :note, maxlength: 500, placeholder: "Optional", class: input_class(a, :note), data: { stepper_target: "note" } %>
+        <%= field_error(a, :note) %>
+      </div>
+
+      <%= f.submit "Save", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
+    <% end %>
+  <% end %>
+</div>

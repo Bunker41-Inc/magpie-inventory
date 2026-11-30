@@ -1,0 +1,13 @@
+<h1 style="font-size:20px;margin:0 0 8px">Feedback from <%= @user.name %></h1>
+<div style="white-space:pre-wrap;border-left:3px solid #d6d3cd;padding:4px 0 4px 12px;margin:12px 0 20px"><%= @message %></div>
+<table cellpadding="0" cellspacing="0" style="font-size:14px;line-height:1.5">
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">From</td><td><%= @user.name %> &lt;<%= @user.email %>&gt;</td></tr>
+  <% if @organization %>
+    <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Organization</td><td><%= @organization.name %> (<%= @organization.slug %>)<%= " · #{Organization::USE_CASES[@organization.use_case]}" if @organization.use_case %><%= " · #{@role}" if @role %></td></tr>
+  <% end %>
+  <% if @page_url %><tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Page</td><td><a href="<%= @page_url %>"><%= @page_url %></a></td></tr><% end %>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Using</td><td><%= @app %></td></tr>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Device</td><td><%= @device.presence || "Not known" %></td></tr>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Sent</td><td><%= l(@sent_at, format: :long) %> (<%= @sent_at.zone %>)</td></tr>
+</table>
+<p style="color:#666;font-size:13px;margin-top:20px">Sent with “Send feedback” in <%= Brand.name %>. Reply to this email to answer <%= @user.name %> directly.</p>

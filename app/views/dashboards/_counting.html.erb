@@ -1,0 +1,106 @@
+<%# What's being counted, what's waiting for review, what's next, and how the
+    last count went (DashboardsController#counting_summary). Locals: counting %>
+<div class="card overflow-hidden">
+  <div class="flex items-center justify-between px-4 sm:px-5 pt-4 pb-2">
+    <h2 class="font-semibold">Counting</h2>
+    <%= link_to "All counts", stock_counts_path, class: "text-[14px] link" %>
+  </div>
+  <div class="divide-line">
+    <% counting[:active].each do |count| %>
+      <%= link_to (count.in_review? ? review_stock_count_path(count) : stock_count_path(count)), class: "row-link" do %>
+        <span class="size-10 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center"><%= icon("clipboard-check") %></span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-medium truncate"><%= count.name %></span>
+          <% if count.in_review? %>
+            <span class="block text-[13px] text-muted">Ready for review · <%= count.counted_lines_count %> of <%= count.lines_count %> counted</span>
+          <% elsif count.lines_count.zero? %>
+            <span class="block text-[13px] text-muted">Scanning · started <%= time_ago_in_words(count.started_at || count.created_at) %> ago</span>
+          <% else %>
+            <span class="mt-1.5 flex items-center gap-2">
+              <span class="flex-1 h-1.5 rounded-full bg-fill overflow-hidden" aria-hidden="true"><span class="block h-full bg-accent rounded-full" style="width: <%= count.progress_percent %>%"></span></span>
+              <span class="text-[13px] text-muted tabular-nums"><%= count.counted_lines_count %> of <%= count.lines_count %> counted</span>
+            </span>
+          <% end %>
+        </span>
+        <%= render "stock_counts/status_badge", count: %>
+      <% end %>
+    <% end %>
+
+    <% if (last = counting[:last_completed]) %>
+      <%= link_to review_stock_count_path(last), class: "row-link" do %>
+        <span class="size-10 shrink-0 rounded-xl bg-success-soft text-success flex items-center justify-center"><%= icon("check-circle") %></span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-medium truncate">Last count: <%= last.name %></span>
+          <span class="block text-[13px] text-muted">Completed <%= time_ago_in_words(last.completed_at) %> ago<%= " by #{last.completed_by.name}" if last.completed_by %><% if last.accuracy_percent %> · <%= number_to_percentage(last.accuracy_percent, precision: 1, strip_insignificant_zeros: true) %> accurate<% end %></span>
+        </span>
+        <%= icon("chevron-right", class: "size-4 text-faint") %>
+      <% end %>
+      <% if can?("reports.view") %>
+        <%= link_to report_path("accuracy_trend"), class: "row-link" do %>
+          <span class="size-10 shrink-0 rounded-xl bg-fill text-muted flex items-center justify-center"><%= icon("chart") %></span>
+          <span class="flex-1 min-w-0">
+            <span class="block font-medium">Accuracy trend</span>
+            <span class="block text-[13px] text-muted">How accurate each site has been, month by month</span>
+          </span>
+          <%= icon("chevron-right", class: "size-4 text-faint") %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if (freshness = counting[:freshness]) && freshness.total.positive? %>
+      <%# Count freshness (Counts::Freshness): each item as fresh as its least recently counted place. %>
+      <% counts, total = freshness.counts, freshness.total %>
+      <% tones = { "7" => "bg-success", "30" => "bg-accent", "90" => "bg-info", "stale" => "bg-warning", "never" => "bg-danger" } %>
+      <div class="px-4 sm:px-5 py-4" id="count-freshness">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 class="font-medium">Count freshness</h3>
+          <% if freshness.average_days %><span class="text-[13px] text-muted">On average <%= pluralize(freshness.average_days, "day") %> since counted</span><% end %>
+        </div>
+        <div class="mt-3 flex h-2 rounded-full overflow-hidden bg-fill" aria-hidden="true">
+          <% Counts::Freshness::BUCKETS.each_key do |key| %>
+            <% next if counts[key].zero? %>
+            <span class="<%= tones[key] %>" style="width: <%= (counts[key] * 100.0 / total).round(2) %>%"></span>
+          <% end %>
+        </div>
+        <ul class="mt-2 grid sm:grid-cols-2 gap-x-4 text-[14px]">
+          <% Counts::Freshness::BUCKETS.each do |key, label| %>
+            <li>
+              <%= link_to items_path(counted: key), class: "flex items-center gap-2 rounded-lg -mx-2 px-2 py-1.5 hover:bg-fill" do %>
+                <span class="size-2.5 shrink-0 rounded-full <%= tones[key] %>" aria-hidden="true"></span>
+                <span class="flex-1"><%= label %></span>
+                <span class="tabular-nums font-medium"><%= number_with_delimiter(counts[key]) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if freshness.not_counted_lately.positive? && can?("counts.manage") %>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[13px] text-muted"><%= pluralize(number_with_delimiter(freshness.not_counted_lately), "item") %> with stock somewhere that hasn't been counted in <%= counting[:stale_days] %> days, or ever.</p>
+            <%= button_to "Count these", stock_counts_path, params: { stock_count: { scope_kind: "not_counted", not_counted_days: counting[:stale_days], name: "Not counted in #{counting[:stale_days]} days", start_now: "1" } },
+                  class: "btn-secondary btn-sm", form: { data: { turbo_submits_with: "Starting…" } } %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if (template = counting[:next_scheduled]) %>
+      <%= link_to count_templates_path, class: "row-link" do %>
+        <span class="size-10 shrink-0 rounded-xl bg-fill text-muted flex items-center justify-center"><%= icon("calendar") %></span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-medium truncate">Next: <%= template.name %></span>
+          <span class="block text-[13px] text-muted"><%= l(template.next_run_on, format: :long) %> · <%= template.schedule_label.downcase %></span>
+        </span>
+        <%= icon("chevron-right", class: "size-4 text-faint") %>
+      <% end %>
+    <% elsif can?("counts.manage") && counting[:last_completed] %>
+      <%= link_to new_count_template_path, class: "row-link" do %>
+        <span class="size-10 shrink-0 rounded-xl bg-fill text-muted flex items-center justify-center"><%= icon("calendar") %></span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-medium">Count regularly</span>
+          <span class="block text-[13px] text-muted">Schedule a count and it starts itself, a section at a time if you like.</span>
+        </span>
+        <%= icon("chevron-right", class: "size-4 text-faint") %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,6 @@
+<%= @organization.name %>: <%= @heading %>
+<% @notifications.each do |n| %>
+- <%= n.title %><%= " — #{n.body}" if n.body.present? %>
+<% end %>
+
+<%= @url %>

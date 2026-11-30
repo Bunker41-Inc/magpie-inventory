@@ -1,0 +1,62 @@
+require "test_helper"
+
+# Chrome 158 rejects Storage.clearDataForOrigin with origin "*", which
+# Capybara 3.40 (the latest) sends when resetting between tests; every system
+# test then errors with "* is not a valid URL". Clear the test server's own
+# origin instead. Remove once Capybara stops sending "*".
+module ChromeStorageResetFix
+  def execute_cdp(cmd, **params)
+    if cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+      origin = Capybara.current_session.server&.base_url or return
+      return super(cmd, **params, origin:)
+    end
+    super
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageResetFix)
+
+class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1000 ] do |options|
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--use-fake-ui-for-media-stream") # camera permission prompts auto-answered
+  end
+
+  # One browser at a time. test_helper parallelizes past 50 tests, and the
+  # browser suite crossing 50 started ten Chromes and ten servers at once:
+  # submits timed out all over the suite. (CI runs it apart from `bin/rails test`.)
+  parallelize(workers: 1)
+
+  include Warden::Test::Helpers
+
+  # login_as signs in whichever request reaches Warden next. The browser's own
+  # requests (the service worker checking for an update, the manifest, the
+  # offline page) can get there before the page does and take the sign-in,
+  # leaving the test on the sign-in page. Warden skips "asset" paths.
+  [ %r{\A/service-worker\.js\z}, %r{(\A|/)manifest\.json\z}, %r{\A/offline\z} ].each do |path|
+    Warden.asset_paths << path unless Warden.asset_paths.include?(path)
+  end
+
+  # A test that fails before its first request would otherwise leave its
+  # queued sign-in for the next test.
+  teardown { Warden.test_reset! }
+
+  def sign_in_as(user)
+    login_as(user, scope: :user)
+  end
+
+  # Chooses from a dropdown by its label. Past 10 options it's a searchable
+  # list (searchable_select_controller) over a hidden select, which Capybara's
+  # select can't reach: search it and click the option, as a person would.
+  def pick(option, from:)
+    select = find_field(from, visible: :all)
+    return select.select(option) if select.all("option", visible: :all).size <= 10
+
+    select.find(:xpath, "following-sibling::button[contains(@class, 'select-trigger')][1]").click
+    within(".select-pop:popover-open") do
+      find("input[type=search]").send_keys(option)
+      find("[role=option]", text: option, match: :prefer_exact).click
+    end
+  end
+
+  def in_org(org, path = "/") = "/o/#{org.slug}#{path}"
+end

@@ -1,0 +1,41 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "17f7d8925765ac62305d2dbf9f971b22f20c072d208311eefd1c98132537b1d5",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/inventory/ledger.rb",
+      "line": 242,
+      "code": "StockLevel.where(:organization_id => organization.id).where(\"(item_id, location_id, COALESCE(lot_id, 0)) IN (#{([\"(?, ?, ?)\"] * lines.map(&:key).uniq.sort_by do\n [item_id, location_id, (lot_id or 0)]\n end.size).join(\", \")})\", *lines.map(&:key).uniq.sort_by do\n [item_id, location_id, (lot_id or 0)]\n end.flat_map do\n [i.to_i, l.to_i, lot.to_i]\n end)",
+      "confidence": "Medium",
+      "note": "Only literal \"(?, ?, ?)\" placeholder groups are interpolated; all values are bound parameters cast to integers."
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 2,
+      "fingerprint": "9b8a97c99dee6016e731994b400596b551329b0990b207c18d088eb3e983e0b3",
+      "check_name": "CrossSiteScripting",
+      "message": "Unescaped parameter value",
+      "file": "app/views/labels/new.html.erb",
+      "line": 53,
+      "code": "Barcodes::Qr.svg(\"#{request.base_url}/s/#{(current_organization.items.active.where(:id => Array(params[:item_ids])).ordered.limit(1500).first.code or (current_membership.visible_locations.active.where(:id => Array(params[:location_ids])).ordered.first.code or \"I0000EXAMPLE\".first(10)))}\", :size => 80)",
+      "confidence": "Weak",
+      "note": "SVG output contains only generated <rect>/<path> elements (barcode modules); encoded values are server-generated label codes, never echoed as text."
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
+      "warning_code": 2,
+      "fingerprint": "afdf6c884b14721a5983e6da900af0e3d882fd2e2fdf4e111c59746f2ca7debb",
+      "check_name": "CrossSiteScripting",
+      "message": "Unescaped parameter value",
+      "file": "app/views/labels/new.html.erb",
+      "line": 58,
+      "code": "Barcodes::Code128.svg((current_organization.items.active.where(:id => Array(params[:item_ids])).ordered.limit(1500).first.code or (current_membership.visible_locations.active.where(:id => Array(params[:location_ids])).ordered.first.code or \"I0000EXAMPLE\".first(10))), :height => 56)",
+      "confidence": "Weak",
+      "note": "SVG output contains only generated <rect>/<path> elements (barcode modules); encoded values are server-generated label codes, never echoed as text."
+    }
+  ],
+  "brakeman_version": "8.1.0"
+}

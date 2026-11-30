@@ -1,0 +1,15 @@
+<%# The closing call to action, on a dark band. Locals: use_case (sign up as), demo_key (Demo::BUSINESSES key) %>
+<% demo = marketing_demo_url(demo_key) %>
+<section aria-labelledby="closing-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <div class="band relative isolate overflow-hidden rounded-3xl px-6 py-14 sm:px-12 sm:py-20 text-center">
+    <div class="absolute left-1/2 -top-48 -translate-x-1/2 -z-10 size-[40rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--band-accent)_28%,transparent),transparent)]" aria-hidden="true"></div>
+    <%= image_tag "/icon.svg", alt: "", width: 56, height: 56, class: "mx-auto size-14 rounded-2xl ring-1 ring-line" %>
+    <h2 id="closing-heading" class="display-lg mt-6">Start with your first count</h2>
+    <p class="mt-4 lede max-w-xl mx-auto">Scan what's on the shelves today. New barcodes keep their counts until you name them, so the count builds your item list.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <%= link_to "Start free", marketing_signup_path(use_case), class: "btn-primary btn-lg" %>
+      <% if demo %><%= link_to "Try the demo", demo, class: "btn-outline btn-lg" %><% end %>
+    </div>
+    <p class="mt-5 text-[14px] text-muted"><%= Beta.enabled? ? "Free during the beta. No credit card." : "No credit card." %></p>
+  </div>
+</section>

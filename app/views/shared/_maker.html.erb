@@ -1,0 +1,2 @@
+<%# "A product of Bunker41 Inc.", linked, in the signed-out footers (config/brand.yml maker). %>
+<% if Brand.maker %> · A product of <%= Brand.maker_url ? link_to(Brand.maker, Brand.maker_url, class: "underline underline-offset-2", rel: "noopener", target: "_blank") : Brand.maker %><% end %>

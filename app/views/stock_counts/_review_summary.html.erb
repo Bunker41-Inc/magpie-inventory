@@ -1,0 +1,23 @@
+<%# Before completion: progress and decisions. After: the recorded results (Counts::Results). %>
+<% money_shown = approver || can?("stock.view_cost") %>
+<% currency = Money.symbol(count.organization.currency) %>
+<div id="review-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+  <div class="card p-4"><p class="text-[13px] text-muted">Counted</p><p class="text-[22px] font-semibold tabular-nums"><%= summary[:counted] %><span class="text-[15px] text-muted font-normal"> / <%= summary[:lines] %></span></p></div>
+  <% if count.completed? && count.accuracy_percent %>
+    <div class="card p-4">
+      <p class="text-[13px] text-muted">Accuracy</p>
+      <p class="text-[22px] font-semibold tabular-nums"><%= number_to_percentage(count.accuracy_percent, precision: 1, strip_insignificant_zeros: true) %></p>
+      <p class="text-[12px] text-muted"><%= count.matched_lines_count %> of <%= count.counted_lines_count %> matched what was expected</p>
+    </div>
+    <div class="card p-4"><p class="text-[13px] text-muted">Stock changed</p><p class="text-[22px] font-semibold tabular-nums"><%= count.adjusted_lines_count %></p><p class="text-[12px] text-muted">changed to match the count</p></div>
+    <div class="card p-4">
+      <p class="text-[13px] text-muted">Net change in value</p>
+      <p class="text-[22px] font-semibold tabular-nums <%= 'text-danger' if money_shown && count.net_adjustment_value.negative? %>"><%= money_shown ? number_to_currency(count.net_adjustment_value, unit: currency) : "—" %></p>
+      <% if money_shown && count.gross_adjustment_value.nonzero? %><p class="text-[12px] text-muted"><%= number_to_currency(count.gross_adjustment_value, unit: currency) %> moved in total</p><% end %>
+    </div>
+  <% else %>
+    <div class="card p-4"><p class="text-[13px] text-muted">Differences</p><p class="text-[22px] font-semibold tabular-nums <%= 'text-warning' if summary[:variances].positive? %>"><%= summary[:variances] %></p></div>
+    <div class="card p-4"><p class="text-[13px] text-muted">Need a decision</p><p class="text-[22px] font-semibold tabular-nums <%= 'text-danger' if summary[:unresolved].positive? %>"><%= summary[:unresolved] %></p></div>
+    <div class="card p-4"><p class="text-[13px] text-muted">Net difference value</p><p class="text-[22px] font-semibold tabular-nums"><%= money_shown ? number_to_currency(summary[:net_variance_value], unit: currency) : "—" %></p></div>
+  <% end %>
+</div>

@@ -1,0 +1,37 @@
+<%# One request in a list.
+    Locals: adjustment_request, show_requester (default true),
+            selectable (nil: no checkbox; true/false: checkbox enabled/disabled),
+            current_quantity (shows "now → after approval" when given) %>
+<% r = adjustment_request %>
+<% show_requester = local_assigns.fetch(:show_requester, true) %>
+<% selectable = local_assigns[:selectable] %>
+<% current = local_assigns[:current_quantity] %>
+<div class="flex items-stretch">
+  <% unless selectable.nil? %>
+    <label class="flex items-center pl-4 pr-1 <%= selectable ? 'cursor-pointer' : 'opacity-50' %>"
+           <% unless selectable %>title="Someone else needs to approve your own request"<% end %>>
+      <input type="checkbox" name="ids[]" value="<%= r.id %>" class="checkbox" <%= "disabled" unless selectable %>
+             data-bulk-select-target="checkbox" data-action="bulk-select#update"
+             aria-label="<%= selectable ? "Select #{r.reference}" : "#{r.reference} is your own request" %>">
+    </label>
+  <% end %>
+  <%= link_to adjustment_request_path(r), class: "row-link flex-1 min-w-0 #{'pl-2' unless selectable.nil?}" do %>
+    <span class="size-9 shrink-0 rounded-xl flex items-center justify-center <%= r.increase? ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger' %>"><%= icon(r.increase? ? "plus" : "minus", class: "size-5") %></span>
+    <span class="flex-1 min-w-0">
+      <span class="block font-medium line-clamp-2 break-words"><%= r.item.name %></span>
+      <%# The requested change leads the second line, so a phone never cuts it off. %>
+      <span class="block text-[13px] text-muted line-clamp-2 break-words"><span class="font-medium <%= r.increase? ? 'text-success' : 'text-danger' %>"><%= r.summary %></span> · <%= [ r.reference, location_label(r.location), r.reason_label, (r.requested_by.name if show_requester), time_ago_in_words(r.created_at) + " ago" ].compact.join(" · ") %></span>
+      <% if current && current != r.quantity_before %>
+        <span class="block text-[13px] text-info truncate">Stock changed since asked (was <%= qty(r.quantity_before, r.item) %>)</span>
+      <% end %>
+    </span>
+    <% if current %>
+      <span class="shrink-0 text-right text-[14px] tabular-nums whitespace-nowrap">
+        <span class="sr-only">Now</span><span class="text-muted"><%= qty(current, r.item, unit: false) %> →</span>
+        <span class="sr-only">after approval</span><span class="font-semibold"><%= qty(current + r.quantity_change, r.item) %></span>
+      </span>
+    <% else %>
+      <%= render "adjustment_requests/status_badge", adjustment_request: r %>
+    <% end %>
+  <% end %>
+</div>

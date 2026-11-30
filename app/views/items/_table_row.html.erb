@@ -1,0 +1,14 @@
+<tr>
+  <% if can?("items.manage") %><td class="pinned-lead"><input type="checkbox" name="item_ids[]" value="<%= item.id %>" class="checkbox" data-bulk-select-target="checkbox" data-action="bulk-select#update" aria-label="Select <%= item.name %>"></td><% end %>
+  <td class="pinned">
+    <%= link_to item_path(item), class: "flex items-center gap-3 font-medium hover:underline" do %>
+      <%= render "items/thumb", item: item, size: "size-9" %><span class="truncate max-w-xs"><%= item.name %></span>
+    <% end %>
+  </td>
+  <td class="text-muted font-mono text-[13px]"><%= item.sku %></td>
+  <td class="text-muted"><%= item.folder&.name %></td>
+  <td class="num font-semibold whitespace-nowrap"><%= stock_badge(item) %> <%= table_qty(item.quantity_on_hand, item) %></td>
+  <td class="num text-muted"><%= item.min_quantity ? qty(item.min_quantity, item, unit: false) : "—" %></td>
+  <% if can?("stock.view_cost") %><td class="num text-muted"><%= money(item.value) %></td><% end %>
+  <td class="text-muted text-[13px] whitespace-nowrap"><%= relative_time(item.updated_at) %></td>
+</tr>

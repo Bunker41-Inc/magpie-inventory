@@ -1,0 +1,12 @@
+Feedback from <%= @user.name %>
+
+<%= @message %>
+
+From: <%= @user.name %> <<%= @user.email %>>
+<% if @organization %>Organization: <%= @organization.name %> (<%= @organization.slug %>)<%= " · #{Organization::USE_CASES[@organization.use_case]}" if @organization.use_case %><%= " · #{@role}" if @role %>
+<% end %><% if @page_url %>Page: <%= @page_url %>
+<% end %>Using: <%= @app %>
+Device: <%= @device.presence || "Not known" %>
+Sent: <%= l(@sent_at, format: :long) %> (<%= @sent_at.zone %>)
+
+Sent with "Send feedback" in <%= Brand.name %>. Reply to this email to answer <%= @user.name %> directly.

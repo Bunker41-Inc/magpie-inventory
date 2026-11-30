@@ -1,0 +1,10 @@
+<% content_for :title, "Edit #{@item.name}" %>
+<div class="max-w-2xl mx-auto">
+  <%= page_header("Edit item", back: { path: item_path(@item), label: @item.name }) %>
+  <%= render "items/form", item: @item %>
+  <% if can?("items.manage") && !@item.has_movements? %>
+    <div class="mt-8 text-center">
+      <%= button_to "Delete this item", item_path(@item), method: :delete, class: "btn-danger-ghost", form: { data: { turbo_confirm: "Delete #{@item.name} permanently? This can't be undone." } } %>
+    </div>
+  <% end %>
+</div>

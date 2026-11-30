@@ -1,0 +1,41 @@
+<aside class="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-line bg-surface/60 backdrop-blur-xl sticky top-0 h-screen no-print" aria-label="Main">
+  <div class="px-5 pt-5 pb-3 flex items-center gap-2">
+    <%= link_to dashboard_path, class: "inline-flex rounded-lg" do %><%= render "shared/brand_lockup" %><% end %>
+    <%= render "shared/beta_badge" %>
+  </div>
+  <div class="px-3 pb-2">
+    <%= render "shared/org_switcher" %>
+  </div>
+
+  <div class="px-3 pb-3">
+    <%= link_to search_path, class: "flex items-center gap-2 h-9 px-2.5 rounded-lg bg-fill text-muted text-[14px] hover:text-ink", data: { action: "keydown@window->app#focusSearch" } do %>
+      <%= icon("search", class: "size-4") %><span class="flex-1">Search</span><span class="kbd">/</span>
+    <% end %>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto px-3 space-y-0.5" aria-label="Primary">
+    <% primary_navigation.each do |entry| %>
+      <% if entry[:section] %>
+        <p class="px-2.5 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-faint"><%= entry[:section] %></p>
+      <% else %>
+        <%= nav_link_to entry[:label], entry[:path], icon: entry[:icon], match: entry[:match], badge: entry[:badge] %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <div class="px-3 py-3 border-t border-line space-y-0.5">
+    <%= nav_link_to "Notifications", notifications_path, icon: "bell", match: %r{/notifications}, badge: unread_notifications_count %>
+    <% if (settings_path = settings_entry_path) %>
+      <%= nav_link_to "Settings", settings_path, icon: "settings", match: %r{/settings|/imports|/sales_imports} %>
+    <% end %>
+    <%= nav_link_to "Help", help_path, icon: "help", match: %r{/help(/|\z)} %>
+    <%= nav_link_to "Send feedback", new_feedback_path(from: request.fullpath), icon: "message", match: %r{/feedback} unless Demo.enabled? %>
+    <%= link_to account_path, class: "flex items-center gap-3 rounded-lg px-2 h-11 hover:bg-fill" do %>
+      <%= user_avatar(current_user, class: "size-7 text-xs", tone: "bg-accent text-on-accent") %>
+      <span class="flex-1 min-w-0">
+        <span class="block text-[13px] font-medium truncate"><%= current_user.name %></span>
+        <span class="block text-[12px] text-muted truncate"><%= current_membership.role.name %></span>
+      </span>
+    <% end %>
+  </div>
+</aside>

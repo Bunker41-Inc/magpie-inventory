@@ -1,0 +1,5 @@
+<% content_for :title, "New kit" %>
+<div class="max-w-3xl mx-auto">
+  <%= page_header("New kit", back: { path: kits_path, label: "Kits" }) %>
+  <%= render "kits/form", kit: @kit %>
+</div>

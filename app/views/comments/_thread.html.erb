@@ -1,0 +1,8 @@
+<% key = "#{commentable.class.name.underscore}_#{commentable.id}" %>
+<section id="comments" class="card overflow-hidden" aria-labelledby="comments-heading-<%= key %>">
+  <h2 id="comments-heading-<%= key %>" class="font-semibold px-4 sm:px-5 pt-4 pb-2">Comments</h2>
+  <div id="comments_<%= key %>" class="divide-line">
+    <%= render partial: "comments/comment", collection: current_organization.comments.visible.where(commentable:).includes(user: { avatar_attachment: :blob }).chronological, as: :comment %>
+  </div>
+  <%= render "comments/form", commentable: commentable %>
+</section>

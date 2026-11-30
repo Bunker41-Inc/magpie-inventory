@@ -1,0 +1,42 @@
+<% content_for :title, @reviewer ? "Approvals" : "Your stock requests" %>
+<%= page_header(@reviewer ? "Approvals" : "Your stock requests",
+      subtitle: @reviewer ? "Stock changes that wait for someone with approval permission before they apply." : "Stock changes you asked for. Stock changes once someone approves them.") %>
+
+<% if @reviewer %>
+  <div class="segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label="Show">
+    <%= link_to adjustment_requests_path(tab: "pending"), data: in_place_visit, aria: { current: @tab == "pending" } do %>Waiting<% if @pending_count.to_i.positive? %><span class="tabular-nums ml-1">(<%= number_with_delimiter(@pending_count) %>)</span><% end %><% end %>
+    <%= link_to "Decided", adjustment_requests_path(tab: "decided"), data: in_place_visit, aria: { current: @tab == "decided" } %>
+    <%= link_to "Mine", adjustment_requests_path(tab: "mine"), data: in_place_visit, aria: { current: @tab == "mine" } %>
+  </div>
+<% end %>
+
+<% if !current_organization.require_adjustment_approval && @tab == "pending" && @page.empty? %>
+  <%= empty_state(title: "Approvals are off", body: "Stock changes apply immediately. An admin can require approval in Settings › General › Approvals.", icon: "check-circle") do %>
+    <% if can?("settings.manage") %><%= link_to "Open settings", settings_organization_path, class: "btn-secondary" %><% end %>
+  <% end %>
+<% elsif @page.empty? %>
+  <%= empty_state(title: @tab == "pending" ? "Nothing waiting" : "No requests here",
+        body: { "pending" => "You're all caught up.", "mine" => "Stock changes you ask for appear here, with what was decided." }.fetch(@tab, "Requests appear here when stock changes need approval."), icon: "check-circle") %>
+<% elsif @tab == "pending" && @selectable_ids.any? %>
+  <%# Approvers tick requests and approve them together. %>
+  <%= form_with url: approve_selected_adjustment_requests_path, id: "approve-selected", data: { controller: "bulk-select" } do %>
+    <div class="card overflow-hidden divide-line">
+      <label class="flex items-center gap-3 px-4 py-2.5 text-[14px] text-muted cursor-pointer">
+        <input type="checkbox" class="checkbox" data-bulk-select-target="all" data-action="bulk-select#toggleAll">
+        <%= @page.next? || @page.prev? ? "Select all on this page" : "Select all" %>
+      </label>
+      <% @page.records.each do |r| %>
+        <%= render "adjustment_requests/row", adjustment_request: r, selectable: @selectable_ids.include?(r.id), current_quantity: @current_quantities[r.id] %>
+      <% end %>
+    </div>
+    <%= render "adjustment_requests/bulk_bar" %>
+  <% end %>
+  <%= render "shared/pagination", page: @page %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @page.records.each do |r| %>
+      <%= render "adjustment_requests/row", adjustment_request: r, show_requester: @tab != "mine", current_quantity: @current_quantities&.dig(r.id) %>
+    <% end %>
+  </div>
+  <%= render "shared/pagination", page: @page %>
+<% end %>

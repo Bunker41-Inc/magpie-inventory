@@ -1,0 +1,2 @@
+<% content_for :title, "Edit pick list" %>
+<div class="max-w-4xl mx-auto"><%= page_header("Edit #{@list.reference}", back: { path: pick_list_path(@list), label: @list.reference }) %><%= render "pick_lists/form", list: @list %></div>

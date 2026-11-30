@@ -1,0 +1,54 @@
+<% content_for :title, "#{@list.reference} · #{@list.name}" %>
+<% picking = (@list.ready? || @list.picking?) && can?("picking.perform") %>
+<div data-controller="pick-session" <%= 'data-scan-mode="pick"'.html_safe if picking %> data-pick-session-url-value="<%= pick_list_picks_path(@list, format: :json) %>"
+     data-action="scanner:scanned@window->pick-session#scanned">
+  <%= page_header(@list.name, subtitle: [@list.reference, @list.job && "Job: #{@list.job.name}", @list.destination.presence, @list.assigned_to && "Picker: #{@list.assigned_to.name}"].compact.join(" · "), back: { path: pick_lists_path, label: "Pick lists" }) do %>
+    <span class="<%= @list.completed? ? 'badge-success' : @list.picking? ? 'badge-accent' : @list.ready? ? 'badge-info' : 'badge-neutral' %>"><%= @list.status_label %></span>
+    <%= link_to sheet_pick_list_path(@list), class: "btn-outline", target: "_blank" do %><%= icon("printer", class: "size-4") %><span class="sr-only sm:not-sr-only">Print</span><% end %>
+    <% if @list.draft? && can?("picking.manage") %>
+      <%= link_to "Edit", edit_pick_list_path(@list), class: "btn-outline" %>
+      <%= button_to "Ready to pick", ready_pick_list_path(@list), class: "btn-primary" %>
+    <% end %>
+  <% end %>
+
+  <% if @list.notes.present? %><div class="mb-4 rounded-xl bg-info-soft text-info px-4 py-3 text-sm"><%= @list.notes %></div><% end %>
+  <% if @list.draft? %>
+    <div class="mb-4 rounded-xl bg-fill px-4 py-3 text-sm text-muted flex flex-wrap items-center justify-between gap-2">
+      <span>Draft — no stock is reserved yet. “Ready to pick” sets the stock aside.</span>
+      <%# Nothing is reserved yet, so a draft that isn't going ahead is simply deleted. %>
+      <% if can?("picking.manage") %><%= button_to "Delete draft", pick_list_path(@list), method: :delete, class: "btn-danger-ghost btn-sm", form: { data: { turbo_confirm: "Delete #{@list.reference}? Nothing was reserved, so stock doesn't change." } } %><% end %>
+    </div>
+  <% end %>
+
+  <% if picking %>
+    <section class="card p-4 mb-4 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="flex-1">
+        <p class="font-semibold"><span data-pick-session-target="progress"><%= @list.progress_percent %></span>% picked</p>
+        <p class="text-[13px] text-muted" data-pick-session-target="message" aria-live="polite">Scan items as you pick them, or type quantities.</p>
+      </div>
+      <button type="button" class="btn-primary btn-lg" data-action="scanner#open" data-scanner-mode-param="pick"><%= icon("scan") %> Scan to pick</button>
+    </section>
+  <% end %>
+
+  <div class="card overflow-hidden divide-line mb-6">
+    <% @lines.sort_by { |l| [ l.location.path_name, l.item.name, l.position, l.id ] }.each do |line| %>
+      <%= render "line", line:, list: @list, picking:, available: line.lot_id ? @lot_available.fetch([ line.item_id, line.location_id, line.lot_id ], 0) : @available.fetch([ line.item_id, line.location_id ], 0) %>
+    <% end %>
+  </div>
+
+  <% if picking %>
+    <%= form_with url: complete_pick_list_path(@list), class: "card card-pad space-y-3" do %>
+      <h2 class="font-semibold">Finish picking</h2>
+      <p class="text-[14px] text-muted"><%= @list.outcome == "move" ? "Picked items move to #{@list.destination_location&.name}." : "Picked items are removed from stock." %> Anything not picked is recorded as short.</p>
+      <%= text_field_tag :shortage_reason, nil, placeholder: "Reason for anything short (optional)", class: "input", aria: { label: "Shortage reason" } %>
+      <div class="flex flex-wrap gap-2 justify-between">
+        <% if can?("picking.manage") %><%= link_to "Cancel list", cancel_pick_list_path(@list), class: "btn-danger-ghost", data: { turbo_method: :post, turbo_confirm: "Cancel this pick list? Reserved stock is released." } %><% end %>
+        <%= submit_tag "Complete pick list", class: "btn-primary", data: { turbo_confirm: "Complete and update stock?" } %>
+      </div>
+    <% end %>
+  <% end %>
+  <div class="mt-6"><%= render "comments/thread", commentable: @list %></div>
+  <% if @list.completed? && @list.completion_transaction %>
+    <p class="text-[14px] text-muted">Completed <%= l(@list.completed_at, format: :long) %>. <%= link_to "See the stock changes", stock_transaction_path(@list.completion_transaction), class: "link" %>.</p>
+  <% end %>
+</div>

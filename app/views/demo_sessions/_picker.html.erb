@@ -1,0 +1,21 @@
+<%# The demo site's sign-in (ADR-035): every example business, each login one tap. %>
+<section aria-labelledby="demo-heading" class="w-full max-w-3xl mx-auto mb-8">
+  <h1 id="demo-heading" class="text-[28px] font-bold tracking-tight text-center">Try <%= Brand.name %> as your kind of business</h1>
+  <p class="mt-2 text-center text-muted">Pick a business and who you are. Owners see everything; staff see the simple screens their crew would use. Everyone trying the demo shares these logins, and it's all reset every night.</p>
+  <div class="mt-6 grid sm:grid-cols-2 gap-3">
+    <% Demo::BUSINESSES.each do |business| %>
+      <div id="demo-<%= business.key %>" class="card card-pad flex flex-col gap-3 scroll-mt-6 target:ring-2 target:ring-accent">
+        <div class="flex items-start gap-3">
+          <span class="size-11 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(business.icon) %></span>
+          <span class="min-w-0"><span class="block font-semibold"><%= business.name %></span><span class="block text-[13px] text-muted"><%= business.description %></span></span>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-auto">
+          <% business.logins.each do |login| %>
+            <%= button_to "As #{login.label.downcase}", demo_sign_in_path(business: business.key, login: login.key), class: login.key == "owner" ? "btn-primary btn-sm" : "btn-secondary btn-sm",
+                          form: { data: { turbo_submits_with: "Opening…" } }, aria: { label: "#{business.name}, as #{login.label.downcase}" } %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

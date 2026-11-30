@@ -1,0 +1,15 @@
+<%# Not set up yet (docs/DEPLOYMENT.md §3c). A destination is merged over deploy.yml, whose service name, network,
+    volume paths and accessories are production's: on a server that also runs production, -d staging would use its
+    magpie-db and magpie-backup containers (accessory names follow the service name) and its data folder. Before
+    removing this, give staging its own service name, hosts, accessories, volume paths and network here, and
+    .kamal/secrets.staging. %>
+<% raise "Staging isn't set up yet: see config/deploy.staging.yml and docs/DEPLOYMENT.md §3c." %>
+# Staging: `bin/kamal deploy -d staging`, merged over deploy.yml. Labels printed on staging point at staging, so they
+# never resolve to production records.
+proxy:
+  host: staging.magpieinventory.com
+
+env:
+  clear:
+    APP_HOST: staging.magpieinventory.com
+    LABEL_BASE_URL: https://staging.magpieinventory.com

@@ -1,0 +1,22 @@
+<% content_for :title, "Custom fields" %>
+<div class="flex items-center justify-between mb-4">
+  <div><%= settings_title("Custom fields") %><p class="text-[14px] text-muted">Extra details you want to record on every item.</p></div>
+  <%= link_to new_settings_custom_field_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add field<% end %>
+</div>
+<% if @fields.empty? %>
+  <%= empty_state(title: "No custom fields", body: "Add fields like “Warranty date”, “Color” or “Supplier part URL”.", icon: "list") %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @fields.each do |field| %>
+      <div class="row <%= 'bg-fill/50' if field.archived? %>">
+        <span class="flex-1"><span class="block font-medium"><%= field.name %><%= " *" if field.required? %></span><span class="block text-[13px] text-muted"><%= field.type_label %><%= " · #{field.options.join(', ')}" if field.options.any? %><%= " · Hidden" if field.archived? %></span></span>
+        <% if field.active? %>
+          <%= link_to "Edit", edit_settings_custom_field_path(field), class: "btn-ghost btn-sm" %>
+          <%= button_to "Hide", settings_custom_field_path(field), method: :delete, class: "btn-ghost btn-sm", form: { data: { turbo_confirm: "Hide #{field.name}? Existing values are kept, and you can show it again." } } %>
+        <% else %>
+          <%= button_to "Show again", restore_settings_custom_field_path(field), method: :patch, class: "btn-ghost btn-sm" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

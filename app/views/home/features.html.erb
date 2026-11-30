@@ -1,0 +1,52 @@
+<% content_for :title, "Every feature" %>
+<% content_for :description, "Everything #{Brand.name} does: counting, items, places and sites, stock changes, ordering and receiving, lots and serials, check-outs and jobs, frontline staff screens, scanning, reports, imports and security." %>
+<% content_for :og_image, "count-phone" %>
+<% total = Marketing::FEATURE_GROUPS.sum { |_, _, items| items.size } %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16">
+    <p class="eyebrow">Every feature</p>
+    <h1 class="display-xl mt-3 max-w-4xl">Everything <%= Brand.name %> does today</h1>
+    <p class="lede mt-5 max-w-2xl"><%= total %> features in <%= Marketing::FEATURE_GROUPS.size %> areas, in the browser on any phone, tablet or computer. Only what's shipped: nothing planned or half-built is listed.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-lg" %>
+      <%= link_to "Compare with Sortly and Trakr", compare_path, class: "btn-outline btn-lg" %>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12">
+  <nav aria-label="Feature areas" class="lg:sticky lg:top-24 lg:self-start">
+    <ul class="flex flex-wrap gap-2 lg:flex-col lg:gap-0.5">
+      <% Marketing::FEATURE_GROUPS.each do |name, ico, _| %>
+        <li>
+          <%= link_to "##{name.parameterize}", class: "inline-flex lg:flex items-center gap-2 rounded-full lg:rounded-lg bg-fill lg:bg-transparent px-3.5 lg:px-2.5 min-h-10 lg:min-h-9 text-[14px] text-ink lg:text-muted hover:bg-fill-strong lg:hover:bg-fill lg:hover:text-ink" do %>
+            <span class="hidden lg:inline text-accent-ink" aria-hidden="true"><%= icon(ico, class: "size-4") %></span><%= name %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </nav>
+
+  <div class="mt-10 lg:mt-0 space-y-6">
+    <% Marketing::FEATURE_GROUPS.each do |name, ico, items| %>
+      <section id="<%= name.parameterize %>" aria-labelledby="<%= name.parameterize %>-heading" class="card p-6 sm:p-8 scroll-mt-24">
+        <h2 id="<%= name.parameterize %>-heading" class="flex items-center gap-3 text-2xl font-bold tracking-tight">
+          <span class="size-11 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico) %></span><%= name %>
+        </h2>
+        <dl class="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-5">
+          <% items.each do |title, body| %>
+            <div>
+              <dt class="flex items-start gap-2.5 font-semibold"><%= icon("check", class: "size-5 text-accent-ink shrink-0 mt-0.5") %><%= title %></dt>
+              <dd class="mt-0.5 pl-[1.875rem] text-[15px] text-muted leading-relaxed"><%= body %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </section>
+    <% end %>
+    <p class="pt-4 text-[15px]">Comparing? See <%= link_to "#{Brand.name} next to Sortly and Trakr", compare_path, class: "link" %>, or a page for <%= link_to "your kind of business", root_path(anchor: "industries-heading"), class: "link" %>.</p>
+  </div>
+</div>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>

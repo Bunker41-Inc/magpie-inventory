@@ -1,0 +1,127 @@
+<% w = current_organization.preset.write_off_profile %>
+<% content_for :title, w[:label] %>
+<div class="max-w-xl mx-auto">
+  <%= page_header(w[:label], back: { path: dashboard_path, label: "Home" }) %>
+
+  <% if @item.nil? %>
+    <%# Step 1: which item. A scan or a search comes back to this page with it chosen. %>
+    <%# data-scan-mode: a hand scanner and the tab bar's Scan button choose the item too (keyboard_scanner_controller). %>
+    <div class="card card-pad space-y-4" data-scan-mode="waste">
+      <h2 class="text-[17px] font-semibold"><%= w[:what] %></h2>
+      <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="waste"><%= icon("scan") %> Scan it</button>
+      <div class="flex items-center gap-3 text-[13px] text-faint"><span class="flex-1 border-t border-line"></span>or search<span class="flex-1 border-t border-line"></span></div>
+      <%= form_with url: waste_path, method: :get, data: { controller: "autosubmit", turbo_action: "replace" } do %>
+        <%= search_field_tag :q, params[:q], placeholder: "Item name, SKU or barcode", class: "input h-12 text-[16px]", autocomplete: "off",
+                             data: { action: "input->autosubmit#debounced" }, aria: { label: "Search items" } %>
+      <% end %>
+      <% if @query_results %>
+        <% if @query_results.any? %>
+          <div class="-mx-4 sm:-mx-5 divide-line border-t border-line">
+            <% @query_results.each do |item| %>
+              <%= link_to waste_path(item_id: item.id), class: "row-link min-h-14", data: in_place_visit do %>
+                <%= render "items/thumb", item: item %>
+                <span class="flex-1 min-w-0 line-clamp-2 break-words font-medium"><%= item.name %></span>
+                <span class="tabular-nums text-muted"><%= qty(item.quantity_on_hand, item) %></span>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-[14px] text-muted">No items match "<%= params[:q] %>".</p>
+        <% end %>
+      <% elsif @usual.any? %>
+        <div>
+          <h3 class="text-[14px] font-medium text-muted mb-2">Thrown out often</h3>
+          <div class="flex flex-wrap gap-2">
+            <% @usual.each do |item| %>
+              <%= link_to item.name, waste_path(item_id: item.id), class: "btn-secondary min-h-11 max-w-full truncate", data: in_place_visit %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% elsif @item.serialized? %>
+    <%= empty_state(title: @item.name, body: "This item has serial numbers, so choose which ones on Update stock.", icon: "trash") do %>
+      <%= link_to "Update stock", new_adjustment_path(item_id: @item.id, change: "remove"), class: "btn-primary" %>
+      <%= link_to "Something else", waste_path, class: "btn-secondary", data: in_place_visit %>
+    <% end %>
+  <% elsif @locations.empty? %>
+    <%= empty_state(title: "No places you can update", body: "Ask a manager to give you access to your store.", icon: "map-pin") %>
+  <% else %>
+    <%# Step 2: why, how many, where. Saving comes back to step 1 for the next one. %>
+    <% a = @adjustment %>
+    <%= form_with url: waste_path, method: :post, class: "card card-pad space-y-5", data: { controller: "stepper", turbo_action: "replace" } do %>
+      <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
+      <%= hidden_field_tag :item_id, @item.id %>
+      <% if a&.errors&.any? %>
+        <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><ul class="list-disc pl-5"><% a.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div>
+      <% end %>
+
+      <div class="flex items-center gap-3">
+        <%= render "items/thumb", item: @item, size: "size-12" %>
+        <div class="flex-1 min-w-0"><p class="font-semibold line-clamp-2 break-words"><%= @item.name %></p></div>
+        <%= link_to "Change", waste_path, class: "btn-ghost btn-sm", data: in_place_visit %>
+      </div>
+
+      <fieldset>
+        <legend class="label mb-2"><%= w[:question] %></legend>
+        <div class="grid grid-cols-2 gap-2">
+          <% current_organization.write_off_reasons.each do |reason| %>
+            <label class="flex items-center gap-2 rounded-xl border border-line px-3 min-h-14 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+              <%= radio_button_tag :reason, reason, @reason == reason, class: "sr-only", required: true %>
+              <%= icon(CrewHelper::WASTE_ICONS.fetch(reason, "trash"), class: "size-5 shrink-0") %><span class="text-[15px] font-medium leading-tight"><%= StockMovement::REASON_LABELS[reason] %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <%= label_tag :quantity, "How many? (#{@item.unit_label})", class: "label" %>
+        <div class="flex items-stretch gap-2">
+          <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
+          <%= text_field_tag :quantity, params[:quantity].presence || "1", inputmode: "decimal", required: true, autocomplete: "off",
+                             class: "input h-12 text-center text-xl font-semibold tabular-nums", data: { stepper_target: "input", step: @item.quantity_step } %>
+          <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
+        </div>
+      </div>
+
+      <% if @locations.size > 1 %>
+        <div class="field">
+          <%= label_tag :location_id, "Where?", class: "label" %>
+          <%= select_tag :location_id, options_for_select(@locations.map { |l| [ l.path_name, l.id ] }, @location&.id), class: "input",
+                data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: waste_path(item_id: @item.id), navigate_param_value: "location_id", navigate_carry_value: "reason:reason" } %>
+        </div>
+      <% else %>
+        <%= hidden_field_tag :location_id, @location&.id %>
+      <% end %>
+
+      <% if @item.track_lots? %>
+        <div class="field">
+          <% if @lot_levels.present? %>
+            <%= label_tag :lot_id, "Which lot?", class: "label" %>
+            <%= select_tag :lot_id, options_for_select(@lot_levels.map { |s| [ "#{s.lot.number}#{" · #{expiry_words(s.lot.expires_on)}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot_id ] }, @lot&.id), class: "input" %>
+            <p class="hint">First to expire is first in the list.</p>
+          <% else %>
+            <p class="rounded-lg bg-warning-soft text-warning px-3.5 py-3 text-sm">There's none of this at <%= @location&.name %> to throw out.</p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="field">
+        <%= label_tag :note, "Anything to add?", class: "label" %>
+        <%= text_field_tag :note, params[:note], maxlength: 500, placeholder: "Optional", class: "input" %>
+      </div>
+
+      <%= submit_tag w[:label] == "Log waste" ? "Log waste" : "Save", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
+    <% end %>
+  <% end %>
+
+  <section aria-labelledby="waste-today" class="mt-6">
+    <h2 id="waste-today" class="text-[17px] font-semibold mb-2"><%= w[:today] %></h2>
+    <% if @wasted_today.any? %>
+      <div class="card overflow-hidden divide-line"><%= render partial: "waste/movement", collection: @wasted_today, as: :movement %></div>
+      <p class="hint mt-2">Logged something by mistake? Ask a manager to undo it.</p>
+    <% else %>
+      <p class="card card-pad text-[15px] text-muted">Nothing logged yet today.</p>
+    <% end %>
+  </section>
+</div>

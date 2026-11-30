@@ -1,0 +1,14 @@
+<% content_for :title, "Edit count" %>
+<div class="max-w-xl mx-auto">
+  <%= page_header("Edit count", back: { path: stock_count_path(@count), label: @count.name }) %>
+  <%= form_with model: @count, url: stock_count_path(@count), class: "card card-pad space-y-4" do |f| %>
+    <% if @count.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @count.errors.full_messages.to_sentence %></div><% end %>
+    <div class="field"><%= f.label :name, class: "label" %><%= f.text_field :name, required: true, class: "input" %></div>
+    <div class="field"><%= f.label :due_on, "Due date", class: "label" %><%= f.date_field :due_on, class: "input" %></div>
+    <div class="field"><%= f.label :notes, "Instructions", class: "label" %><%= f.text_area :notes, rows: 3, class: "input" %></div>
+    <div class="flex justify-between">
+      <% if @count.draft? %><%= link_to "Delete draft", stock_count_path(@count), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Delete this draft?" } %><% else %><span></span><% end %>
+      <%= f.submit "Save", class: "btn-primary" %>
+    </div>
+  <% end %>
+</div>

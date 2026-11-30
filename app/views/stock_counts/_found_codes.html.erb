@@ -1,0 +1,60 @@
+<%# Codes scanned during the count that didn't match an item (Counts::FoundCodes).
+    Reloaded by count_session_controller.js after an unknown scan. Locals: count %>
+<% groups = Counts::FoundCodes.groups(count) %>
+<% manage = can?("items.manage") && (count.in_progress? || count.in_review?) %>
+<%= turbo_frame_tag "found-codes", data: { url: stock_count_found_codes_path(count) } do %>
+  <% if groups.any? %>
+    <% locations = count.countable_locations(current_membership) if groups.any?(&:needs_location?) %>
+    <section class="card card-pad mb-4" aria-labelledby="found-codes-heading">
+      <h2 id="found-codes-heading" class="font-semibold flex items-center gap-2">
+        <%= icon("sparkles", class: "size-4 text-accent-ink") %> New codes found <span class="badge-neutral"><%= groups.size %></span>
+      </h2>
+      <p class="text-[13px] text-muted mt-0.5">
+        <% if manage %>
+          Each was saved with what was counted. Name it to add it to your items, or link it to one you already have. Its count is kept, so nobody scans it again.
+        <% else %>
+          Each was saved with what was counted. Someone who can add items will name them; the counts are kept.
+        <% end %>
+        <% if count.in_review? %><strong class="text-ink font-medium">Codes that aren't named before completing aren't counted.</strong><% end %>
+      </p>
+
+      <div class="mt-2 divide-line">
+        <% groups.each_with_index do |group, i| %>
+          <div class="py-3 space-y-2">
+            <p class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <span class="font-mono font-medium break-all"><%= group.value %></span>
+              <span class="text-[13px] text-muted">
+                <%= Quantity.format(group.quantity, nil) %> counted
+                · <%= group.locations.map(&:name).presence&.to_sentence || "place not chosen" %>
+                · <%= group.counters.map(&:first_name).to_sentence %> · <%= time_ago_in_words(group.last_seen) %> ago
+              </span>
+            </p>
+            <% if manage %>
+              <%= form_with url: create_item_stock_count_found_codes_path(count), class: "flex flex-wrap gap-2", data: { turbo_frame: "_top" } do %>
+                <%= hidden_field_tag :code, group.value, id: nil %>
+                <%= text_field_tag :name, nil, required: true, maxlength: 190, autocomplete: "off", placeholder: "What is it?",
+                      class: "input h-9 flex-1 min-w-40", id: "found-code-name-#{i}", aria: { label: "Name for #{group.value}" } %>
+                <%= found_code_location_select(group, locations, "found-code-create-location-#{i}") %>
+                <%= submit_tag "Add item", class: "btn-primary btn-sm", data: { turbo_submits_with: "Adding…" } %>
+              <% end %>
+              <details class="text-[14px]">
+                <summary class="cursor-pointer text-muted w-fit">Link to an existing item, or ignore</summary>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <%= form_with url: link_stock_count_found_codes_path(count), class: "flex flex-wrap gap-2 flex-1", data: { turbo_frame: "_top" } do %>
+                    <%= hidden_field_tag :code, group.value, id: nil %>
+                    <%= render "shared/item_picker", name: "item_id", untracked: true, required: true, id: "found-code-item-#{i}", label: "Item for #{group.value}",
+                                                     wrapper_class: "flex-1 min-w-48" %>
+                    <%= found_code_location_select(group, locations, "found-code-link-location-#{i}") %>
+                    <%= submit_tag "Link", class: "btn-secondary btn-sm" %>
+                  <% end %>
+                  <%= button_to "Ignore", dismiss_stock_count_found_codes_path(count), params: { code: group.value }, class: "btn-ghost btn-sm text-muted",
+                        form: { data: { turbo_frame: "_top", turbo_confirm: "Ignore #{group.value}? Nothing will be counted for it." } } %>
+                </div>
+              </details>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+<% end %>

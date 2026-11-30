@@ -1,0 +1,6 @@
+<%# The app icon and the "Magpie" wordmark, for headers. Locals: decorative
+    (a repeat of the header's, as in the public site's footer: not named again) %>
+<span class="inline-flex items-center gap-2">
+  <%= image_tag "/icon.svg", alt: "", width: 28, height: 28, class: "size-7 rounded-lg ring-1 ring-line" %>
+  <%= brand_svg(:wordmark, class: "h-[19px] w-auto text-ink", decorative: local_assigns[:decorative] || false) %>
+</span>

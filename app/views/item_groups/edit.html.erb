@@ -1,0 +1,8 @@
+<% content_for :title, "Rename #{@group.name}" %>
+<div class="max-w-xl mx-auto">
+  <%= page_header("Rename", back: { path: item_group_path(@group), label: @group.name }) %>
+  <%= form_with model: @group, url: item_group_path(@group), class: "card card-pad space-y-4" do |f| %>
+    <div class="field"><%= f.label :name, class: "label" %><%= f.text_field :name, required: true, maxlength: 150, class: "input" %><p class="hint">Each size and colour is renamed to match.</p></div>
+    <div class="flex justify-end gap-2"><%= cancel_link_to "Cancel", item_group_path(@group), class: "btn-secondary" %><%= f.submit "Save", class: "btn-primary" %></div>
+  <% end %>
+</div>

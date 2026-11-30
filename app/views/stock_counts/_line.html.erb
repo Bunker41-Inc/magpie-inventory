@@ -1,0 +1,60 @@
+<%# Rendered in requests AND in Turbo broadcasts: locals only, no current_* helpers.
+    Blind counts never include the expected quantity in counter-facing markup. %>
+<% item = line.item %>
+<div id="<%= dom_id(line) %>" class="row flex-wrap sm:flex-nowrap"
+     data-count-session-target="row" data-line-id="<%= line.id %>" data-item-id="<%= item.id %>" data-location-id="<%= line.location_id %>" data-status="<%= line.status %>">
+  <%= render "items/thumb", item: item, size: "size-11" %>
+  <div class="flex-1 min-w-0 basis-40">
+    <p class="font-medium line-clamp-2 break-words"><%= item.name %></p>
+    <p class="text-[13px] text-muted break-words">
+      <%# The path, not just "Shelf C": shelf names repeat across aisles. paths: from the page, or one lookup in a broadcast. %>
+      <%= local_assigns[:paths]&.dig(line.location_id) || line.location.path_name %><%= " · lot #{line.lot.number}" if line.lot %><%= " · found during count" if line.added_during_count? %>
+      <%# The snapshot from when counting began; moves since then are sorted out at review. %>
+      <% unless count.blind? %> · expected <span class="tabular-nums"><%= qty(line.expected_quantity, item) %></span> at start<% end %>
+      <% if line.recount? %> · <span class="text-warning font-medium">recount</span><% end %>
+    </p>
+    <% if local_assigns[:live] && count.in_progress? && item.track_lots? %>
+      <%# A lot that isn't on the list here: count-session#anotherLot asks for its number. %>
+      <button type="button" class="text-[13px] link mt-0.5" data-action="count-session#anotherLot"
+              data-item-id="<%= item.id %>" data-item-name="<%= item.name %>" data-location-id="<%= line.location_id %>"
+              data-location-name="<%= local_assigns[:paths]&.dig(line.location_id) || line.location.path_name %>">Another lot here</button>
+    <% end %>
+    <% packs = item.item_packs.to_a %>
+    <% if local_assigns[:live] && count.in_progress? && packs.any? && !item.serialized? %>
+      <%# Count in packs (ADR-026): the server works out the total from the breakdown. %>
+      <details class="mt-1">
+        <summary class="text-[13px] link cursor-pointer w-fit">Count in packs</summary>
+        <div class="mt-2 flex flex-wrap items-end gap-2" data-role="packs" data-unit="<%= item.unit_label %>">
+          <% packs.each do |pack| %>
+            <label class="block">
+              <span class="block text-[13px] text-muted"><%= pack.name %> (<%= qty(pack.quantity, item) %>)</span>
+              <input type="text" inputmode="decimal" autocomplete="off" class="input h-10 w-20 tabular-nums" data-pack-id="<%= pack.id %>" data-pack-quantity="<%= Quantity.to_api(pack.quantity) %>"
+                     data-action="input->count-session#packTotal keydown.enter->count-session#commitPacks" aria-label="<%= pack.name %> (<%= qty(pack.quantity, item) %>), <%= item.name %> at <%= line.location.name %>">
+            </label>
+          <% end %>
+          <label class="block">
+            <span class="block text-[13px] text-muted">Loose (<%= item.unit_label %>)</span>
+            <input type="text" inputmode="decimal" autocomplete="off" class="input h-10 w-20 tabular-nums" data-pack-id="each" data-pack-quantity="1"
+                   data-action="input->count-session#packTotal keydown.enter->count-session#commitPacks" aria-label="Loose (<%= item.unit_label %>), <%= item.name %> at <%= line.location.name %>">
+          </label>
+          <button type="button" class="btn-secondary h-10" data-action="count-session#commitPacks">Set count</button>
+          <span class="text-[13px] text-muted tabular-nums" data-role="pack-total" aria-live="polite"></span>
+        </div>
+      </details>
+    <% end %>
+  </div>
+  <% if local_assigns[:live] && count.in_progress? %>
+    <div class="flex items-center gap-1.5 ml-auto">
+      <button type="button" class="btn-secondary w-11 h-11 px-0 shrink-0" data-action="count-session#decrement" aria-label="One less <%= item.name %>"><%= icon("minus", class: "size-5") %></button>
+      <input type="text" inputmode="decimal" autocomplete="off" value="<%= line.counted_quantity ? qty(line.counted_quantity, item, unit: false).delete(',') : '' %>" placeholder="–"
+             class="input h-11 w-20 text-center text-lg font-semibold tabular-nums" aria-label="Counted quantity of <%= item.name %> at <%= line.location.name %>"
+             data-count-session-target="input" data-action="keydown.enter->count-session#commitAndNext input->count-session#commitSoon change->count-session#commit focus->count-session#select">
+      <button type="button" class="btn-secondary w-11 h-11 px-0 shrink-0" data-action="count-session#increment" aria-label="One more <%= item.name %>"><%= icon("plus", class: "size-5") %></button>
+      <span class="w-6 flex justify-center" data-role="state">
+        <% if line.counted? %><span class="text-success" title="Counted"><%= icon("check-circle", class: "size-5", label: "Counted") %></span><% end %>
+      </span>
+    </div>
+  <% else %>
+    <span class="ml-auto font-semibold tabular-nums"><%= line.counted_quantity ? qty(line.counted_quantity, item) : "—" %></span>
+  <% end %>
+</div>

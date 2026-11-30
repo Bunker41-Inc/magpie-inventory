@@ -1,0 +1,132 @@
+<% content_for :title, @count.name %>
+<%= turbo_stream_from @count, :counting, channel: TenantStreamsChannel %>
+<%# The page's scan mode: scans from the tab bar or a keyboard scanner count, while counting is open. %>
+<div data-controller="count-session" <%= 'data-scan-mode="count"'.html_safe if @count.in_progress? && @counter %>
+     data-count-session-entries-url-value="<%= stock_count_entries_path(@count, format: :json) %>"
+     data-count-session-snapshot-url-value="<%= snapshot_stock_count_path(@count, format: :json) %>"
+     data-count-session-count-id-value="<%= @count.id %>"
+     data-count-session-count-name-value="<%= @count.name %>"
+     data-count-session-location-id-value="<%= @location&.id %>"
+     data-count-session-org-value="<%= current_organization.slug %>"
+     data-count-session-user-value="<%= current_user.id %>"
+     data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#flush">
+
+  <%= page_header(@count.name, subtitle: "#{@count.reference} · #{@count.scope_description}", back: { path: stock_counts_path, label: "Counts" }) do %>
+    <%= render "stock_counts/status_badge", count: @count %>
+    <% if @count.in_progress? && @counter %>
+      <%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver %>
+    <% end %>
+    <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
+      <summary class="list-none btn-icon btn-outline cursor-pointer" aria-label="More actions"><%= icon("more") %></summary>
+      <div class="absolute right-0 mt-1 z-30 w-60 rounded-xl bg-raised shadow-pop p-1.5 text-[14px]">
+        <%= link_to report_stock_count_path(@count, format: :csv), class: "flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill" do %><%= icon("download", class: "size-4") %> Download CSV<% end %>
+        <%= link_to report_stock_count_path(@count, format: :pdf), class: "flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill", target: "_blank" do %><%= icon("printer", class: "size-4") %> Printable count sheet<% end %>
+        <% if can?("counts.manage") %>
+          <%= link_to edit_stock_count_path(@count), class: "flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill" do %><%= icon("pencil", class: "size-4") %> Rename or set due date<% end %>
+          <%# Folded one level further, apart from the everyday options: it ends the count for everyone. %>
+          <details class="border-t border-line mt-1 pt-1">
+            <summary class="list-none flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill cursor-pointer text-muted"><%= icon("x", class: "size-4") %> Cancel this count…</summary>
+            <%= form_with url: void_stock_count_path(@count), class: "p-2 space-y-2" do %>
+              <p class="text-[13px] text-muted">Stops the count for everyone. Nothing counted will change stock.</p>
+              <%= text_field_tag :reason, nil, placeholder: "Reason for cancelling", required: true, class: "input h-9", aria: { label: "Reason" } %>
+              <%= submit_tag "Cancel this count", class: "btn-danger-ghost btn-sm w-full", data: { turbo_confirm: "Cancel this count? Nothing counted will change stock." } %>
+            <% end %>
+          </details>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+
+  <% if @count.draft? %>
+    <div class="card card-pad text-center py-10">
+      <p class="font-semibold">This count is a draft.</p>
+      <p class="mt-1 text-muted text-[14px]">Starting takes a snapshot of the expected quantities.</p>
+      <% if can?("counts.manage") %><%= button_to "Start counting", start_stock_count_path(@count), class: "btn-primary mt-4" %><% end %>
+    </div>
+  <% else %>
+    <%= render "stock_counts/progress", count: @count %>
+
+    <% if @count.notes.present? %><div class="mb-4 rounded-xl bg-info-soft text-info px-4 py-3 text-sm"><%= @count.notes %></div><% end %>
+
+    <% if @counter %>
+      <%# Scanning toolbar: where am I counting, how much does each scan add %>
+      <%# Pinned on larger screens; on a phone it would cover a third of the list, and the tab bar's Scan button counts. %>
+      <section class="card p-3 sm:p-4 mb-4 sm:sticky sm:top-2 z-20" aria-label="How to count">
+        <%# Typing comes first: plenty of what gets counted has no barcode. Scanning is there for what does. %>
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p class="text-[15px] font-medium min-w-0" data-count-session-target="last" aria-live="polite">Type how many you see on each line below, or use − and +. Everything saves as you go.</p>
+          <p class="flex items-center gap-1.5 min-w-0 text-[13px]" data-count-session-target="sync" aria-live="polite"><span class="size-2 rounded-full bg-success shrink-0"></span><span>Saved</span></p>
+        </div>
+        <%# Entries Magpie refused, listed by count-session#renderRefused until they're cleared. %>
+        <div id="count-refused" class="mt-3 rounded-xl bg-danger-soft px-4 py-3 text-[14px] space-y-2" data-count-session-target="refused" hidden></div>
+        <div class="mt-3 flex flex-col sm:flex-row gap-3 sm:items-end">
+          <% if @locations.size > 1 %>
+            <div class="field flex-1">
+              <label for="count-location" class="label">Counting at</label>
+              <select id="count-location" class="input" data-count-session-target="location" data-action="count-session#changeLocation">
+                <option value="">All locations in this count</option>
+                <% @locations.each do |loc| %><option value="<%= loc.id %>" <%= "selected" if loc == @location %>><%= loc.path_name %></option><% end %>
+              </select>
+            </div>
+          <% else %>
+            <%# One place: nothing to choose, but scans still need to know where they are. %>
+            <input type="hidden" id="count-location" value="<%= @location&.id %>" data-count-session-target="location">
+          <% end %>
+          <details class="sm:ml-auto group" <%= "open" if @count.lines_count.zero? %>>
+            <summary class="list-none btn-outline cursor-pointer w-full sm:w-auto"><%= icon("scan", class: "size-4") %> Have barcodes? Scan them</summary>
+            <div class="mt-3 flex gap-3 items-end">
+              <div class="field w-32 shrink-0">
+                <label for="scan-quantity" class="label">Each scan counts</label>
+                <input id="scan-quantity" type="number" min="1" step="any" value="1" inputmode="decimal" class="input tabular-nums" data-count-session-target="scanQuantity">
+              </div>
+              <button type="button" class="btn-primary flex-1 sm:flex-none" data-action="scanner#open" data-scanner-mode-param="count"><%= icon("scan") %> Scan to count</button>
+            </div>
+          </details>
+        </div>
+      </section>
+      <% if @count.in_progress? %><%= render "stock_counts/lot_dialog" %><% end %>
+    <% else %>
+      <div class="mb-4 rounded-xl bg-fill px-4 py-3 text-sm text-muted">You're not assigned to this count. You can watch progress here.</div>
+    <% end %>
+
+    <%= render "stock_counts/found_codes", count: @count %>
+
+    <%= form_with url: stock_count_path(@count), method: :get, class: "flex flex-wrap gap-2 mb-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+      <%= hidden_field_tag :location_id, @location&.id %>
+      <label class="relative flex-1 min-w-48"><span class="sr-only">Find an item in this count</span>
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-4") %></span>
+        <%= search_field_tag :q, params[:q], placeholder: "Find an item", class: "input pl-9", data: { action: "input->autosubmit#debounced" } %>
+      </label>
+      <div class="segmented" role="group" aria-label="Show">
+        <%# The numbers follow the progress card as lines are counted (count-session#syncCounts). %>
+        <% { "" => "All", "todo" => "To count (#{number_with_delimiter(@remaining)})", "counted" => "Counted (#{number_with_delimiter(@count.counted_lines_count)})" }.each do |value, label| %>
+          <%= link_to label, stock_count_path(@count, request.query_parameters.merge(filter: value.presence, page: nil)), data: in_place_visit.merge(count_tab: value.presence), aria: { current: params[:filter].to_s == value } %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @page.empty? %>
+      <% if params[:filter] == "todo" && params[:q].blank? %>
+        <%= empty_state(title: "Everything here is counted", body: "Check the list, then press Done counting.", icon: "check") do %>
+          <% if @count.in_progress? && @counter %><%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver %><% end %>
+        <% end %>
+      <% elsif params[:q].present? || params[:filter].present? %>
+        <%= empty_state(title: "Nothing matches", body: "Try a different search or filter.", icon: "clipboard-check") %>
+      <% elsif @count.lines_count.zero? %>
+        <%# A count started before the catalog exists (Counts::FoundCodes). %>
+        <%= empty_state(title: "Start scanning", body: "Nothing is on the list yet, and that's fine. Scan each item where it sits: new codes are saved with what you count, and naming them adds them to your items.", icon: "scan") %>
+      <% else %>
+        <%= empty_state(title: "Nothing to count here", body: "Items you scan that belong in this count will appear here.", icon: "clipboard-check") %>
+      <% end %>
+    <% else %>
+      <div class="card overflow-hidden divide-line" data-count-session-target="list">
+        <%= render partial: "stock_counts/line", collection: @page.records, as: :line, locals: { count: @count, live: @counter, paths: @paths } %>
+      </div>
+      <%= render "shared/pagination", page: @page %>
+      <%# The way out at the end of a long list, so nobody scrolls back up to finish. %>
+      <% if @count.in_progress? && @counter && !@page.next? && @page.records.size > 10 %>
+        <div class="mt-4 flex justify-end"><%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver, secondary: true %></div>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

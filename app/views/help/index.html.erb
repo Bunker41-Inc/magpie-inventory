@@ -1,0 +1,90 @@
+<% content_for :title, @query.present? ? "Search the guides" : "Help and guides" %>
+<% content_for :description, "Step-by-step guides to every part of #{Brand.name}: counting, items and places, stock changes, ordering and receiving, check-outs and jobs, frontline staff, scanning and labels, reports, team and security." %>
+<% content_for :og_image, "count-phone" %>
+<% chapters = HelpArticle.by_chapter %>
+<% total = chapters.sum { |_, guides| guides.size } %>
+<% start = chapters.first&.last.to_a.first(3) %>
+
+<div class="w-full">
+  <section class="relative isolate overflow-hidden <%= 'rounded-3xl' if help_in_app? %>">
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-10 sm:pb-14 text-center">
+      <p class="eyebrow">Help and guides</p>
+      <h1 class="display-xl mt-3 max-w-4xl mx-auto">Everything <%= Brand.name %> does, step by step</h1>
+      <p class="lede mt-5 max-w-2xl mx-auto"><%= total %> guides in <%= chapters.size %> chapters, from your first count to roles, reports and the API, with screenshots of the real app.</p>
+      <%= render "help/search", query: @query, size: :lg %>
+    </div>
+  </section>
+
+  <% if @results %>
+    <section aria-labelledby="results-heading" class="max-w-3xl mx-auto px-4 sm:px-6">
+      <% terms = HelpArticle.terms(@query) %>
+      <h2 id="results-heading" class="text-xl font-semibold" aria-live="polite"><%= @results.any? ? pluralize(@results.size, "guide") : "No guides" %> for “<%= @query %>”</h2>
+      <% if @results.any? %>
+        <ol class="mt-5 space-y-3">
+          <% @results.each do |guide| %>
+            <li>
+              <%= link_to help_article_path(guide.slug), class: "card p-5 block lift group" do %>
+                <span class="flex items-center gap-1.5 text-[13px] text-muted"><%= icon(guide.chapter.icon, class: "size-4 text-accent-ink") %><%= guide.chapter.title %></span>
+                <span class="mt-1 block text-[17px] font-semibold group-hover:text-accent-ink"><%= highlight(guide.title, terms) %></span>
+                <span class="mt-1 block text-[15px] text-muted leading-relaxed"><%= highlight(excerpt(guide.text, terms.find { |t| guide.text.downcase.include?(t) }.to_s, radius: 100) || guide.summary, terms) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="mt-3 text-muted">Try fewer or different words, <%= link_to "browse every guide", help_path, class: "link" %>, or <%= mail_to Brand.support_email, "email support", class: "link", subject: "Help with #{Brand.name}" %>.</p>
+      <% end %>
+    </section>
+  <% else %>
+    <% if start.any? %>
+      <section aria-labelledby="start-heading" class="max-w-6xl mx-auto px-4 sm:px-6">
+        <h2 id="start-heading" class="eyebrow">New here? Start with these</h2>
+        <ol class="mt-4 grid gap-4 md:grid-cols-3">
+          <% start.each_with_index do |guide, n| %>
+            <li>
+              <%= link_to help_article_path(guide.slug), class: "card p-6 h-full flex flex-col lift group" do %>
+                <span class="size-9 rounded-full bg-accent text-on-accent flex items-center justify-center font-bold tabular-nums" aria-hidden="true"><%= n + 1 %></span>
+                <span class="mt-4 block text-lg font-semibold group-hover:text-accent-ink"><%= guide.title %></span>
+                <span class="mt-1.5 block text-[15px] text-muted leading-relaxed"><%= guide.summary %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+
+    <section aria-labelledby="chapters-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-16 sm:mt-20">
+      <h2 id="chapters-heading" class="display-lg">Every guide</h2>
+      <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3 items-start">
+        <% chapters.each do |chapter, guides| %>
+          <section id="chapter-<%= chapter.key %>" aria-labelledby="chapter-<%= chapter.key %>-heading" class="card p-6 scroll-mt-24">
+            <h3 id="chapter-<%= chapter.key %>-heading" class="flex items-center gap-3 text-lg font-semibold">
+              <span class="size-10 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(chapter.icon) %></span><%= chapter.title %>
+            </h3>
+            <p class="mt-3 text-[14px] text-muted leading-relaxed"><%= chapter.blurb %></p>
+            <ul class="mt-4 border-t border-line pt-3 space-y-0.5">
+              <% guides.each do |guide| %>
+                <li><%= link_to help_article_path(guide.slug), class: "group flex items-center justify-between gap-3 rounded-lg -mx-2 px-2 py-1.5 text-[15px] hover:bg-fill" do %><span class="group-hover:text-accent-ink"><%= guide.title %></span><%= icon("chevron-right", class: "size-4 shrink-0 text-faint") %><% end %></li>
+              <% end %>
+            </ul>
+          </section>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section aria-labelledby="support-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-16 sm:mt-24">
+    <div class="band relative isolate overflow-hidden rounded-3xl px-6 py-10 sm:px-12 sm:py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="absolute -right-24 -top-32 -z-10 size-[28rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--band-accent)_24%,transparent),transparent)]" aria-hidden="true"></div>
+      <div>
+        <h2 id="support-heading" class="text-2xl sm:text-3xl font-bold tracking-tight">Still stuck?</h2>
+        <p class="mt-2 text-muted max-w-xl">Email support with what you were trying to do and any message you saw.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <%= mail_to Brand.support_email, "Contact support", class: "btn-primary btn-lg", subject: "Help with #{Brand.name}" %>
+        <%= link_to "API reference", api_docs_path, class: "btn-outline btn-lg" %>
+      </div>
+    </div>
+  </section>
+</div>

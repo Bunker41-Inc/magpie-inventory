@@ -1,0 +1,24 @@
+<details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
+  <summary class="list-none flex items-center gap-2.5 rounded-lg px-2 h-11 hover:bg-fill cursor-pointer">
+    <%= organization_mark(current_organization) %>
+    <span class="flex-1 min-w-0">
+      <span class="block text-[14px] font-semibold truncate"><%= current_organization.name %><span class="sr-only">, switch organization</span></span>
+      <% if current_organization.demo? %><span class="block text-[11px] font-medium text-warning">Sample data</span><% end %>
+    </span>
+    <%= icon("chevron-up-down", class: "size-4 text-faint") %>
+  </summary>
+  <div class="absolute left-0 right-0 mt-1 z-30 rounded-xl bg-raised shadow-pop p-1.5">
+    <p class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">Organizations</p>
+    <% current_user.active_memberships.includes(organization: { logo_attachment: :blob }).sort_by { |m| m.organization.name.downcase }.each do |m| %>
+      <%= link_to organization_root_path(m.organization), class: "flex items-center gap-2 rounded-lg px-2.5 h-9 text-[14px] hover:bg-fill" do %>
+        <%= organization_mark(m.organization, class: "size-5 rounded-md text-[10px]") %>
+        <span class="flex-1 truncate"><%= m.organization.name %></span>
+        <% if m.organization_id == current_organization.id %><%= icon("check", class: "size-4 text-accent-ink") %><% end %>
+      <% end %>
+    <% end %>
+    <div class="my-1 border-t border-line"></div>
+    <%= link_to new_organization_path, class: "flex items-center gap-2 rounded-lg px-2.5 h-9 text-[14px] hover:bg-fill" do %>
+      <%= icon("plus", class: "size-4") %> New organization
+    <% end %>
+  </div>
+</details>

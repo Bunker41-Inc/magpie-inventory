@@ -1,0 +1,167 @@
+<% content_for :title, "Home" %>
+<%= page_header("Good #{Time.current.hour < 12 ? 'morning' : Time.current.hour < 18 ? 'afternoon' : 'evening'}, #{current_user.first_name}", subtitle: current_organization.name, native_title: "Home") do %>
+  <% if can?("items.manage") %><%= link_to new_item_path, class: "btn-outline" do %><%= icon("plus", class: "size-4") %> Add item<% end %><% end %>
+  <% if can?("counts.manage") %><%= link_to new_stock_count_path, class: "btn-primary" do %><%= icon("clipboard-check", class: "size-4") %> Start a count<% end %><% end %>
+<% end %>
+
+<% if current_organization.demo? %>
+  <div class="mb-5 rounded-xl bg-warning-soft text-warning px-4 py-3 text-sm flex items-center gap-2">
+    <%= icon("sparkles", class: "size-4") %> This is a sample workspace. Feel free to experiment — nothing here affects your real organizations.
+  </div>
+<% end %>
+
+<% if @counting && !@counting[:any] && can?("counts.manage") %>
+  <%# First run: the fastest way in is to count what's already on the shelves. %>
+  <%# Step 2 of setting up (organizations/new says "Step 1 of 2"). Counting first suits shelves full of
+      barcodes; the setup steps beside it are for everything else (vans, rooms, things without codes). %>
+  <% places = current_organization.locations.active.count %>
+  <% things = current_organization.items.active.count %>
+  <section class="card card-pad sm:p-6 mb-6" aria-labelledby="first-count">
+    <p class="text-[13px] font-medium text-accent-ink">Step 2 of 2 · Get your stock in</p>
+    <h2 id="first-count" class="mt-1 text-[20px] font-semibold tracking-tight">Start by counting what you have</h2>
+    <p class="mt-1 text-muted max-w-2xl">Walk your shelves and scan. You don't need an item list first: new barcodes are saved with what you count, and naming them builds your list as you go. Nothing changes until you review the count.</p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <%= button_to stock_counts_path, params: { stock_count: { scope_kind: "everything", start_now: "1" } }, class: "btn-primary", form: { data: { turbo_submits_with: "Starting…" } } do %><%= icon("scan", class: "size-4") %> Start counting<% end %>
+      <% if can?("items.manage") %><%= link_to new_import_path, class: "btn-outline" do %><%= icon("upload", class: "size-4") %> Import your list first<% end %><% end %>
+    </div>
+    <p class="mt-3 text-[13px] text-muted">Have a spreadsheet or a Sortly export? Import it, then count against it to see what's really there.</p>
+    <div class="mt-4 pt-4 border-t border-line">
+      <p class="text-[14px] font-medium">No barcodes? Set things up by hand:</p>
+      <ol class="mt-2 grid sm:grid-cols-2 gap-2 text-[14px]">
+        <li><%= link_to (can?("locations.manage") ? new_location_path : locations_path), class: "flex items-center gap-3 rounded-xl border border-line p-3 min-h-11 hover:bg-fill" do %>
+          <span class="size-8 shrink-0 rounded-lg <%= places.positive? ? 'bg-success-soft text-success' : 'bg-accent-soft text-accent-ink' %> flex items-center justify-center"><%= icon(places.positive? ? "check" : "map-pin", class: "size-4") %></span>
+          <span><span class="block font-medium">1. Add your places</span><span class="block text-[13px] text-muted"><%= places.positive? ? "#{pluralize(places, 'place')} so far — vans, rooms, shelves" : "Vans, rooms, shelves, the shop" %></span></span>
+        <% end %></li>
+        <% if can?("items.manage") %>
+          <li><%= link_to new_item_path, class: "flex items-center gap-3 rounded-xl border border-line p-3 min-h-11 hover:bg-fill" do %>
+            <span class="size-8 shrink-0 rounded-lg <%= things.positive? ? 'bg-success-soft text-success' : 'bg-accent-soft text-accent-ink' %> flex items-center justify-center"><%= icon(things.positive? ? "check" : "package", class: "size-4") %></span>
+            <span><span class="block font-medium">2. Add what you keep</span><span class="block text-[13px] text-muted"><%= things.positive? ? "#{pluralize(things, 'item')} so far" : "With how many and where" %></span></span>
+          <% end %></li>
+        <% end %>
+      </ol>
+    </div>
+  </section>
+<% end %>
+
+<%# Quick actions: large, thumb-friendly %>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+  <% count_tile = if @counting&.dig(:continue)
+       [ "Continue counting", "clipboard-check", stock_count_path(@counting[:continue]), {} ]
+     elsif can?("counts.manage")
+       [ "Start a count", "clipboard-check", new_stock_count_path, {} ]
+     else
+       [ "Find an item", "search", search_path, {} ]
+     end %>
+  <% [
+    count_tile,
+    [ "Scan", "scan", nil, { action: "scanner#open", scanner_mode_param: "lookup" } ],
+    [ "Update stock", "plus", new_adjustment_path, {} ],
+    [ "Move stock", "arrow-right-left", new_transfer_path, {} ]
+  ].each do |label, ico, path, data| %>
+    <% classes = "card flex flex-col items-start gap-3 p-4 hover:bg-hover transition-colors text-left" %>
+    <% inner = capture do %>
+      <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center"><%= icon(ico) %></span>
+      <span class="font-medium"><%= label %></span>
+    <% end %>
+    <% if path %>
+      <%= link_to inner, path, class: classes %>
+    <% else %>
+      <button type="button" class="<%= classes %>" data-action="<%= data[:action] %>" data-scanner-mode-param="<%= data[:scanner_mode_param] %>"><%= inner %></button>
+    <% end %>
+  <% end %>
+</div>
+
+<% if @checklist && @counting&.dig(:any) != false %>
+  <section class="card card-pad mb-6" aria-labelledby="getting-started">
+    <h2 id="getting-started" class="font-semibold">Getting started</h2>
+    <ol class="mt-3 grid sm:grid-cols-2 gap-2">
+      <% @checklist.each do |step| %>
+        <li>
+          <% content = capture do %>
+            <span class="size-6 rounded-full flex items-center justify-center <%= step[:done] ? 'bg-success text-white' : 'border-2 border-line-strong' %>"><%= icon("check", class: "size-3.5") if step[:done] %></span>
+            <span class="<%= 'line-through text-muted' if step[:done] %>"><%= step[:label] %></span>
+          <% end %>
+          <% if step[:path] && !step[:done] %>
+            <%= link_to content, step[:path], class: "flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-fill" %>
+          <% else %>
+            <div class="flex items-center gap-3 px-2 py-2"><%= content %></div>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+<% end %>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+  <%# With the value tile full width on phones, Items is too, so no tile sits alone. %>
+  <%= render "dashboards/stat", label: "Items", value: number_with_delimiter(@stats[:items]), path: items_path, css: ("col-span-2 lg:col-span-1" if @stats.key?(:value)) %>
+  <%= render "dashboards/stat", label: "Low stock", value: number_with_delimiter(@stats[:low]), path: items_path(stock: "low"), tone: (@stats[:low].positive? ? "warning" : nil) %>
+  <%= render "dashboards/stat", label: "Out of stock", value: number_with_delimiter(@stats[:out]), path: items_path(stock: "out"), tone: (@stats[:out].positive? ? "danger" : nil) %>
+  <% if @stats.key?(:value) %>
+    <%# A big store's value ($51,124,739.20) needs the full width on a phone. %>
+    <%= render "dashboards/stat", label: "Inventory value", value: money(@stats[:value]), path: nil, css: "col-span-2 lg:col-span-1" %>
+  <% else %>
+    <%= render "dashboards/stat", label: "Locations", value: @stats[:locations], path: locations_path %>
+  <% end %>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+  <section class="lg:col-span-3 space-y-6">
+    <% if @counting&.dig(:any) %><%= render "dashboards/counting", counting: @counting %><% end %>
+    <div class="card overflow-hidden">
+      <div class="flex items-center justify-between px-4 sm:px-5 pt-4 pb-2">
+        <h2 class="font-semibold">Needs attention</h2>
+        <% if @attention.any? %><%= link_to "See all", items_path(stock: "at_risk"), class: "text-[14px] link inline-flex items-center min-h-11" %><% end %>
+      </div>
+      <% if @attention.any? %>
+        <div class="divide-line">
+          <% @attention.each do |entry| %>
+            <% item = entry.item %>
+            <%= link_to item_path(item), class: "row-link" do %>
+              <%= render "items/thumb", item: item, size: "size-10" %>
+              <span class="flex-1 min-w-0"><span class="block font-medium line-clamp-2 break-words"><%= item.name %></span><span class="block text-[13px] text-muted truncate">Min <%= qty(entry.min, item) %><%= " at #{entry.location.name}" if entry.location %></span></span>
+              <span class="text-right"><span class="block font-semibold tabular-nums"><%= qty(entry.on_hand, item) %></span><%= state_badge(entry.state) %></span>
+            <% end %>
+          <% end %>
+        </div>
+        <div class="px-4 sm:px-5 py-3 border-t border-line"><%= render "shared/order_prompt" %></div>
+      <% else %>
+        <p class="px-4 sm:px-5 pb-5 text-[14px] text-muted">Nothing needs attention. Items at or below a minimum, for all locations or one, show up here.</p>
+      <% end %>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="flex items-center justify-between px-4 sm:px-5 pt-4 pb-2">
+        <h2 class="font-semibold">Recent activity</h2>
+        <%= link_to "See all", stock_transactions_path, class: "text-[14px] link" %>
+      </div>
+      <% if @activity.any? %>
+        <div class="divide-line"><%= render partial: "stock_transactions/row", collection: @activity, as: :stock_transaction %></div>
+      <% else %>
+        <p class="px-4 sm:px-5 pb-5 text-[14px] text-muted">Stock changes will appear here.</p>
+      <% end %>
+    </div>
+  </section>
+
+  <aside class="lg:col-span-2 space-y-6">
+    <% if @health.total.positive? %><%= render "dashboards/health", health: @health %><% end %>
+    <% [ [ "Favorites", @favorites, "Star items you use often to keep them here." ], [ "Recently viewed", @recent, "Items you open will appear here." ] ].each do |title, list, blank| %>
+      <div class="card overflow-hidden">
+        <h2 class="font-semibold px-4 sm:px-5 pt-4 pb-2"><%= title %></h2>
+        <% if list.any? %>
+          <div class="divide-line">
+            <% list.each do |item| %>
+              <%= link_to item_path(item), class: "row-link" do %>
+                <%= render "items/thumb", item: item, size: "size-9" %>
+                <span class="flex-1 min-w-0 line-clamp-2 break-words"><%= item.name %></span>
+                <span class="text-[14px] text-muted tabular-nums"><%= qty(item.quantity_on_hand, item) %></span>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="px-4 sm:px-5 pb-5 text-[14px] text-muted"><%= blank %></p>
+        <% end %>
+      </div>
+    <% end %>
+  </aside>
+</div>

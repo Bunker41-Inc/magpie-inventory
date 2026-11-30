@@ -1,0 +1,68 @@
+<% content_for :title, "Move stock" %>
+<% t = @transfer %>
+<div class="max-w-xl mx-auto">
+  <%= page_header("Move stock", back: { path: item_path(@item), label: @item.name }) %>
+  <div class="card p-4 mb-4 flex items-center gap-3">
+    <%= render "items/thumb", item: @item, size: "size-12" %>
+    <div class="flex-1 min-w-0"><p class="font-semibold truncate"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
+    <%= link_to "Change", new_transfer_path, class: "btn-ghost btn-sm" %>
+  </div>
+
+  <% if @open_counts.present? %>
+    <div class="mb-4 rounded-xl bg-info-soft text-info px-4 py-3 text-sm flex items-start gap-2">
+      <%= icon("info", class: "size-4 mt-0.5 shrink-0") %>
+      <p><%= @item.name %> is being counted at <%= @from_location.name %> (<%= safe_join(@open_counts.map { |c| link_to(c.reference, stock_count_path(c), class: "underline") }, ", ") %>). Moving it now is fine: the count keeps the move when stock is updated.</p>
+    </div>
+  <% end %>
+  <% if @sources.empty? %>
+    <%= empty_state(title: "Nothing to move", body: "#{@item.name} has no stock in locations you can move from.", icon: "box") do %>
+      <% if can?("stock.adjust") %><%= link_to "Add stock", new_adjustment_path(item_id: @item.id), class: "btn-primary" %><% end %>
+    <% end %>
+  <% else %>
+    <%= form_with model: t, scope: :transfer, url: transfers_path(item_id: @item.id), class: "card card-pad space-y-5", data: { controller: "stepper" } do |f| %>
+      <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
+      <% if t.errors.any? %>
+        <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><ul class="list-disc pl-5"><% t.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div>
+      <% end %>
+      <div class="field">
+        <%= label_tag :from_location_id, "From", class: "label" %>
+        <%= select_tag :from_location_id, options_for_select(@source_locations.map { |location, total| [ "#{location.name} — #{qty(total, @item)}", location.id ] }, @from_location&.id), class: "input",
+              aria: { describedby: ("from-location-path" if @from_location&.ancestor_ids.present?) },
+              data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_transfer_path(item_id: @item.id), navigate_param_value: "from_location_id" } %>
+        <%# The full path only when it says more than the name (a shelf inside an aisle), not "Dry storage" twice. %>
+        <% if @from_location&.ancestor_ids.present? %><p id="from-location-path" class="hint"><%= location_label(@from_location) %></p><% end %>
+      </div>
+      <% if @item.track_lots? && @lot_levels.any? %>
+        <div class="field">
+          <%= label_tag :lot_id, "Lot", class: "label" %>
+          <%= select_tag :lot_id, options_for_select(@lot_levels.map { |s| [ "#{s.lot.number}#{" · exp. #{s.lot.expires_on.strftime('%b %-d, %Y')}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot_id ] }, @lot&.id), class: "input",
+                data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_transfer_path(item_id: @item.id, from_location_id: @from_location.id), navigate_param_value: "lot_id" } %>
+        </div>
+      <% end %>
+      <div class="flex justify-center -my-2 text-faint"><%= icon("arrow-down") %></div>
+      <div class="field">
+        <%= label_tag :to_location_id, "To", class: "label" %>
+        <%= select_tag :to_location_id, options_for_select(@locations.reject { |l| l == @from_location }.map { |l| [l.path_name, l.id] }, @to_location&.id), include_blank: "Choose a location", required: true, class: input_class(t, :to_location) %>
+        <%= field_error(t, :to_location) %>
+      </div>
+      <% if @item.serialized? %>
+        <fieldset class="field"><legend class="label">Serial numbers</legend>
+          <div class="divide-line"><% @item.item_units.in_stock.where(location: @from_location).order(:serial_number).each do |u| %><label class="flex items-center gap-3 text-[14px] min-h-11"><%= check_box_tag "unit_ids[]", u.id, Array(params[:unit_ids]).include?(u.id.to_s), class: "checkbox", id: "unit_#{u.id}" %><span class="font-mono"><%= u.serial_number %></span></label><% end %></div>
+        </fieldset>
+      <% else %>
+        <div class="field">
+          <%= f.label :quantity, class: "label" %>
+          <div class="flex items-stretch gap-2">
+            <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
+            <%= f.text_field :quantity, value: t.quantity || "1", inputmode: "decimal", required: true, autocomplete: "off", class: input_class(t, :quantity, "h-12 text-center text-xl font-semibold tabular-nums"), data: { stepper_target: "input", step: @item.quantity_step, max: t.available.to_s } %>
+            <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
+          </div>
+          <p class="hint flex justify-between"><span><%= qty(t.available, @item) %> available</span><button type="button" class="link" data-action="stepper#max">Move all</button></p>
+          <%= field_error(t, :quantity) %>
+        </div>
+      <% end %>
+      <div class="field"><%= f.label :note, class: "label" %><%= f.text_field :note, maxlength: 500, placeholder: "Optional", class: "input" %></div>
+      <%= f.submit "Move", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Moving…" } %>
+    <% end %>
+  <% end %>
+</div>

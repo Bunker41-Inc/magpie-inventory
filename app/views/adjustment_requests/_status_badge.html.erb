@@ -1,0 +1,2 @@
+<% klass = { "pending" => "badge-warning", "approved" => "badge-success", "rejected" => "badge-danger", "cancelled" => "badge-neutral" }[adjustment_request.status] %>
+<span class="<%= klass %>"><%= adjustment_request.status_label %></span>

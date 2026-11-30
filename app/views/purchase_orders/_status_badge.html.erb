@@ -1,0 +1,2 @@
+<% klass = { "draft" => "badge-neutral", "pending_approval" => "badge-warning", "approved" => "badge-accent", "ordered" => "badge-info", "partially_received" => "badge-info", "received" => "badge-success", "closed" => "badge-neutral", "cancelled" => "badge-neutral" }[po.status] %>
+<span class="<%= klass %>"><%= po.status_label %></span>

@@ -1,0 +1,8 @@
+<%# A round button on a photo's corner: inside the main photo, overlapping a
+    thumbnail's corner. Removing can't be undone, so it asks first. %>
+<%= button_to item_photo_path(item, photo), method: :delete,
+              form_class: (main ? "absolute top-1.5 right-1.5" : "absolute -top-1.5 -right-1.5"),
+              form: { data: { turbo_confirm: "Remove this photo? It can't be restored." } },
+              class: class_names("flex items-center justify-center rounded-full bg-surface text-muted shadow-sm ring-1 ring-line-strong hover:text-danger",
+                                 main ? "size-7" : "size-6"),
+              aria: { label: } do %><%= icon("trash", class: "size-3.5") %><% end %>

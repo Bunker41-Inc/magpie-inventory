@@ -1,0 +1,92 @@
+<% content_for :title, "Settings" %>
+<%# Its own forms: uploading saves straight away, separate from the settings form below. %>
+<%= settings_section "Logo", "Shown in the organization switcher and on purchase orders you send to vendors. A square PNG, JPEG or WebP works best." do %>
+  <div class="flex items-center gap-4">
+    <%= organization_mark(@organization, class: "size-16 rounded-2xl text-2xl") %>
+    <div class="flex flex-wrap gap-2">
+      <%= form_with url: settings_logo_path, method: :patch, multipart: true, data: { controller: "autosubmit" } do %>
+        <label class="btn-outline btn-sm cursor-pointer"><%= icon("upload", class: "size-4") %> <%= @organization.logo.attached? ? "Replace logo" : "Upload logo" %>
+          <%= file_field_tag :logo, accept: ImageValidator::TYPES.join(","), class: "sr-only", data: { action: "autosubmit#submit" } %>
+        </label>
+      <% end %>
+      <% if @organization.logo.attached? %>
+        <%= button_to "Remove", settings_logo_path, method: :delete, class: "btn-ghost btn-sm text-danger",
+                                                   form: { data: { turbo_confirm: "Remove the logo? You'll need the image again to put it back." } } %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<%= form_with model: @organization, url: settings_organization_path, method: :patch do |f| %>
+  <% if @organization.errors.any? %><div class="mb-4 rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @organization.errors.full_messages.to_sentence %></div><% end %>
+  <%= settings_section "Organization" do %>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="field sm:col-span-2"><%= f.label :name, class: "label" %><%= f.text_field :name, required: true, class: "input" %></div>
+      <div class="field"><%= f.label :currency, class: "label" %><%= f.select :currency, Money.currency_codes, {}, class: "input" %></div>
+      <div class="field"><%= f.label :time_zone, class: "label" %><%= f.time_zone_select :time_zone, time_zone_priority(@organization.time_zone), {}, class: "input", aria: { describedby: "org-time-zone-hint" } %><p id="org-time-zone-hint" class="text-[13px] text-muted mt-1">Sets "today", report dates and emails. Anyone who picks their own time zone in Your account sees times in theirs.</p></div>
+    </div>
+  <% end %>
+
+  <%= settings_section "Features", "Turn on only what you need. You can change this any time — nothing is deleted when a feature is off." do %>
+    <%= hidden_field_tag "organization[features][]", "" %>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <% Organization::FEATURES.each do |key, meta| %>
+        <label class="flex items-start gap-3 rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
+          <%= check_box_tag "organization[features][]", key, @organization.feature?(key), class: "checkbox mt-0.5", id: "feature_#{key}" %>
+          <span><span class="block font-medium text-[14px]"><%= meta[:label] %></span><span class="block text-[13px] text-muted"><%= meta[:description] %></span></span>
+        </label>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= settings_section "Stock rules" do %>
+    <div class="space-y-4">
+      <label class="flex items-start gap-3"><%= f.check_box :allow_negative_stock, class: "checkbox mt-0.5" %><span><span class="block font-medium text-[14px]">Allow negative stock</span><span class="block text-[13px] text-muted">Let people remove more than the system thinks is there. Off is safer.</span></span></label>
+      <div class="field sm:w-64"><%= f.label :expiry_warning_days, "Warn about expiring lots (days ahead)", class: "label" %><%= f.number_field :expiry_warning_days, min: 1, max: 365, class: "input" %></div>
+      <div class="field sm:w-64"><%= f.label :count_variance_tolerance, "Count differences to ignore (units)", class: "label" %><%= f.number_field :count_variance_tolerance, min: 0, step: "any", class: "input", value: (v = @organization.count_variance_tolerance) && number_with_precision(v, precision: 2, strip_insignificant_zeros: true, delimiter: "") %><p class="hint">Differences at or below this don't need review.</p></div>
+    </div>
+  <% end %>
+
+  <%= settings_section "Approvals" do %>
+    <div class="space-y-4">
+      <label class="flex items-start gap-3"><%= f.check_box :require_adjustment_approval, class: "checkbox mt-0.5" %><span><span class="block font-medium text-[14px]">Stock changes need approval</span><span class="block text-[13px] text-muted">Adding, removing or correcting stock by people without approval permission waits until someone approves it. Applies to the app, the API and offline devices. Counts, receiving, picking, check-outs and moves have their own controls.</span></span></label>
+      <div class="field sm:w-64"><%= f.label :adjustment_approval_threshold, "Only changes larger than (units)", class: "label" %><%= f.number_field :adjustment_approval_threshold, min: 0, step: "any", class: "input", placeholder: "Any size", value: (v = @organization.adjustment_approval_threshold) && number_with_precision(v, precision: 2, strip_insignificant_zeros: true, delimiter: "") %><p class="hint">Smaller changes apply straight away.</p></div>
+      <label class="flex items-start gap-3"><%= f.check_box :po_approval_required, class: "checkbox mt-0.5" %><span><span class="block font-medium text-[14px]">Purchase orders need approval</span><span class="block text-[13px] text-muted">Someone with approval permission must approve before ordering.</span></span></label>
+      <div class="field sm:w-64"><%= f.label :po_approval_threshold, "Only at or above this total (#{@organization.currency})", class: "label" %><%= f.number_field :po_approval_threshold, min: 0, step: "any", class: "input", placeholder: "Any amount", value: (v = @organization.po_approval_threshold) && number_with_precision(v, precision: 2, strip_insignificant_zeros: true, delimiter: "") %></div>
+      <label class="flex items-start gap-3"><%= f.check_box :allow_self_approval, class: "checkbox mt-0.5" %><span><span class="block font-medium text-[14px]">Allow people to approve their own requests</span><span class="block text-[13px] text-muted">Applies to purchase orders and stock change requests.</span></span></label>
+    </div>
+  <% end %>
+
+  <%# Kept in reach at the bottom of the screen: this is a long form. %>
+  <div class="flex justify-end sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 pointer-events-none">
+    <%= f.submit "Save settings", class: "btn-primary shadow-pop pointer-events-auto" %>
+  </div>
+<% end %>
+
+<% if current_membership.owner? %>
+  <section class="card card-pad mt-8">
+    <h2 class="font-semibold text-[17px]">Transfer ownership</h2>
+    <p class="mt-0.5 text-[14px] text-muted">Make someone else the owner. You'll become an admin.</p>
+    <% others = current_organization.memberships.active.includes(:user).where.not(user_id: current_user.id) %>
+    <% if others.any? %>
+      <%= form_with url: settings_transfer_ownership_path, class: "mt-3 flex flex-wrap gap-2" do %>
+        <%= select_tag :membership_id, options_for_select(others.map { |m| [m.user.name, m.id] }), class: "input w-auto", aria: { label: "New owner" } %>
+        <%= submit_tag "Transfer", class: "btn-outline", data: { turbo_confirm: "Transfer ownership? You'll no longer manage billing." } %>
+      <% end %>
+    <% else %><p class="mt-2 text-[14px] text-muted">Invite someone first.</p><% end %>
+  </section>
+
+  <section class="card card-pad mt-6 border border-danger/30">
+    <h2 class="font-semibold text-[17px] text-danger">Delete organization</h2>
+    <% if current_organization.deletion_scheduled_at %>
+      <p class="mt-1 text-[14px]">Scheduled for permanent deletion on <strong><%= l(current_organization.deletion_scheduled_at.to_date, format: :long) %></strong>.</p>
+      <%= button_to "Cancel deletion", settings_cancel_deletion_path, method: :delete, class: "btn-primary btn-sm mt-3" %>
+    <% else %>
+      <p class="mt-0.5 text-[14px] text-muted">Everything — items, history, files — is permanently deleted after <%= Organizations::Deletion::GRACE_PERIOD.inspect %>. <%= link_to "Export your data first", exports_path, class: "link" %>.</p>
+      <%= form_with url: settings_schedule_deletion_path, class: "mt-3 flex flex-wrap gap-2" do %>
+        <%= text_field_tag :confirm_name, nil, placeholder: "Type “#{current_organization.name}”", required: true, class: "input w-64", aria: { label: "Organization name" } %>
+        <%= submit_tag "Delete organization", class: "btn-danger", data: { turbo_confirm: "Schedule this organization for deletion?" } %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

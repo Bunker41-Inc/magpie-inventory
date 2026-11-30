@@ -1,0 +1,69 @@
+<% content_for :title, @location.name %>
+<%= page_header(@location.name, subtitle: [@location.kind_label, (@location.ancestors.map(&:name).join(" › ").presence)].compact.join(" · "),
+                back: { path: (@location.parent ? location_path(@location.parent) : locations_path), label: @location.parent&.name || "Locations" }) do %>
+  <% if can?("locations.manage") %>
+    <%= link_to new_location_path(parent_id: @location.id), class: "btn-outline" do %><%= icon("plus", class: "size-4") %> Add inside<% end %>
+    <%= link_to edit_location_path(@location), class: "btn-outline" do %><%= icon("pencil", class: "size-4") %> Edit<% end %>
+  <% end %>
+  <% if can?("locations.manage") %>
+    <%= link_to new_labels_path(location_ids: [@location.id, *@children.map(&:id)]), class: "btn-outline" do %><%= icon("printer", class: "size-4") %><span class="sr-only sm:not-sr-only">Labels</span><% end %>
+  <% end %>
+  <% if can?("counts.manage") %>
+    <%= link_to new_stock_count_path(location_id: @location.id), class: "btn-outline" do %><%= icon("clipboard-check", class: "size-4") %><span class="sr-only sm:not-sr-only">Count here</span><% end %>
+  <% end %>
+<% end %>
+
+<% if @location.archived? %>
+  <div class="mb-5 rounded-xl bg-fill px-4 py-3 text-sm text-muted flex items-center gap-2"><%= icon("archive", class: "size-4") %> Archived. <%= button_to "Restore", restore_location_path(@location), method: :patch, class: "link font-medium", form_class: "inline" if can?("locations.manage") %></div>
+<% end %>
+
+<% if @children.any? %>
+  <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 mb-6">
+    <% @children.each do |child| %>
+      <%= link_to location_path(child), class: "card p-3.5 flex items-center gap-3 hover:bg-hover" do %>
+        <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center shrink-0"><%= icon(child.icon) %></span>
+        <span class="min-w-0"><span class="block font-medium line-clamp-2 break-words"><%= child.name %></span><span class="block text-[13px] text-muted"><%= child.kind_label %></span></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+  <h2 class="text-lg font-semibold">What's here</h2>
+  <div class="flex gap-2">
+    <% if can?("stock.adjust", location: @location) %><%= link_to new_adjustment_path(location_id: @location.id), class: "btn-secondary btn-sm" do %><%= icon("plus", class: "size-4") %> Update stock<% end %><% end %>
+    <% if can?("stock.move", location: @location) %><%= link_to new_transfer_path(from_location_id: @location.id), class: "btn-secondary btn-sm" do %><%= icon("arrow-right-left", class: "size-4") %> Move stock<% end %><% end %>
+  </div>
+</div>
+
+<%= form_with url: location_path(@location), method: :get, class: "mb-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+  <label class="relative block"><span class="sr-only">Search this location</span>
+    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-4") %></span>
+    <%= search_field_tag :q, params[:q], placeholder: "Search in #{@location.name}", class: "input pl-9", data: { action: "input->autosubmit#debounced" } %>
+  </label>
+<% end %>
+
+<% if @page.empty? %>
+  <%= empty_state(title: params[:q].present? ? "No matching items here" : "Nothing here yet", body: params[:q].present? ? nil : "Stock you add or move to #{@location.name} (or anywhere inside it) shows up here.", icon: "box") %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @page.records.each do |level| %>
+      <%= link_to item_path(level.item), class: "row-link" do %>
+        <%= render "items/thumb", item: level.item %>
+        <span class="flex-1 min-w-0">
+          <span class="block font-medium line-clamp-2 break-words"><%= level.item.name %></span>
+          <span class="block text-[13px] text-muted truncate"><%= level.location_id == @location.id ? "Here" : level.location.path_name.delete_prefix("#{@location.path_name} › ") %><%= " · Lot #{level.lot.number}" if level.lot %></span>
+        </span>
+        <span class="font-semibold tabular-nums"><%= qty(level.quantity, level.item) %></span>
+      <% end %>
+    <% end %>
+  </div>
+  <%= render "shared/pagination", page: @page %>
+<% end %>
+
+<section class="mt-8 card card-pad text-[14px] flex flex-wrap items-center gap-4 justify-between">
+  <div><p class="text-muted">Location code</p><p class="font-mono font-medium"><%= @location.code %></p></div>
+  <% if can?("locations.manage") && !@location.archived? %>
+    <%= button_to "Archive location", archive_location_path(@location), method: :patch, class: "btn-danger-ghost btn-sm", form: { data: { turbo_confirm: "Archive #{@location.name}?" } } %>
+  <% end %>
+</section>

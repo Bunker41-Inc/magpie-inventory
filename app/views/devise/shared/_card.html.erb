@@ -1,0 +1,6 @@
+<div class="w-full max-w-sm">
+  <%= content_tag(local_assigns[:heading] || :h1, title, class: "text-[28px] font-bold tracking-tight text-center") %>
+  <% if local_assigns[:subtitle] %><p class="mt-2 text-center text-muted"><%= subtitle %></p><% end %>
+  <div class="card card-pad mt-6 sm:p-6"><%= yield %></div>
+  <% if local_assigns[:footer] %><div class="mt-5 text-center text-[14px] text-muted"><%= footer %></div><% end %>
+</div>

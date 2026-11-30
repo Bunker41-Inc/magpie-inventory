@@ -1,0 +1,28 @@
+<%# Everything that isn't a tab: the web's More sheet and the native apps' More page. %>
+<div class="flex items-center gap-3 px-3 py-2">
+  <%= organization_mark(current_organization, class: "size-9 rounded-xl text-base") %>
+  <div class="flex-1 min-w-0"><p class="font-semibold truncate"><%= current_organization.name %></p><p class="text-sm text-muted truncate"><%= current_user.name %> · <%= current_membership.role.name %></p></div>
+  <%= link_to "Switch", organizations_path, class: "btn-secondary btn-sm" %>
+</div>
+<nav class="mt-1 divide-line" aria-label="More">
+  <%= link_to search_path, class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("search") %></span><span class="flex-1">Search</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
+  <%# The web sheet leaves out what the tab bar already has. %>
+  <% tabs = local_assigns[:skip_tabs] ? [ dashboard_path, items_path, stock_counts_path ] : [] %>
+  <% primary_navigation.reject { |e| e[:section] || tabs.include?(e[:path]) }.each do |entry| %>
+    <%= link_to entry[:path], class: "row-link rounded-lg" do %>
+      <span class="text-muted"><%= icon(entry[:icon]) %></span><span class="flex-1"><%= entry[:label] %></span><% if entry[:badge] %><span class="badge-accent"><%= entry[:badge] %></span><% end %><%= icon("chevron-right", class: "size-4 text-faint") %>
+    <% end %>
+  <% end %>
+  <% if (settings_path = settings_entry_path) %>
+    <%= link_to settings_path, class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("settings") %></span><span class="flex-1">Settings</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
+  <% end %>
+  <%= link_to notifications_path, class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("bell") %></span><span class="flex-1">Notifications</span><% if unread_notifications_count.positive? %><span class="badge-accent"><%= unread_notifications_count %></span><% end %><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
+  <%= link_to help_path, class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("help") %></span><span class="flex-1">Help</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
+  <% unless Demo.enabled? %>
+    <%= link_to new_feedback_path(from: request.fullpath), class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("message") %></span><span class="flex-1">Send feedback</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
+  <% end %>
+  <% if Beta.enabled? %>
+    <%= link_to beta_path(script_name: ""), class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("sparkles") %></span><span class="flex-1">About the beta</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
+  <% end %>
+  <%= link_to account_path, class: "row-link rounded-lg" do %><%= user_avatar(current_user, class: "size-6 -mx-0.5 text-[10px]") %><span class="flex-1">Your account</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
+</nav>

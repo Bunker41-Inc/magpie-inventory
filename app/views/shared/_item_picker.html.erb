@@ -1,0 +1,23 @@
+<%# Type-ahead item picker (item_picker_controller.js): searches by name, SKU or
+    barcode, so it works for any catalog size where a select of every item
+    can't. Locals: name (hidden field for the item id), item (chosen item),
+    label, untracked (leave out lot/serial items), mode ("add" just fires the
+    event), wrapper_class, input_class, actions (data-action on the wrapper),
+    id (the text box's id), placeholder, required. %>
+<% untracked = local_assigns[:untracked] %>
+<% item = local_assigns[:item] %>
+<div class="relative <%= local_assigns[:wrapper_class] %>" data-controller="item-picker"
+     data-item-picker-url-value="<%= search_path(format: :json, **(untracked ? { untracked: 1 } : {})) %>"
+     data-item-picker-mode-value="<%= local_assigns[:mode] || "choose" %>"
+     <% if local_assigns[:actions] %>data-action="<%= local_assigns[:actions] %>"<% end %>>
+  <input type="hidden" <% if local_assigns[:name] %>name="<%= local_assigns[:name] %>"<% end %> value="<%= item&.id %>" data-item-picker-target="value">
+  <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" spellcheck="false"
+         <% if local_assigns[:id] %>id="<%= local_assigns[:id] %>"<% end %>
+         aria-label="<%= local_assigns[:label] || "Item" %>" value="<%= item&.name %>"
+         placeholder="<%= local_assigns[:placeholder] || "Search items by name, SKU or barcode" %>"
+         class="input <%= local_assigns[:input_class] %>" <%= "required" if local_assigns[:required] %>
+         data-item-picker-target="input" data-action="input->item-picker#search keydown->item-picker#key blur->item-picker#blur">
+  <ul role="listbox" aria-label="Matching items" hidden data-item-picker-target="list"
+      class="absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-line bg-surface shadow-card py-1"></ul>
+  <span class="sr-only" aria-live="polite" data-item-picker-target="status"></span>
+</div>

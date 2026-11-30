@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="<%= theme_attribute %>" class="h-full">
+  <head>
+    <title><%= document_title %></title>
+    <%= viewport_meta_tag %>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="<%= Brand.name %>">
+    <meta name="apple-mobile-web-app-title" content="<%= Brand.short_name %>">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= render "layouts/icons" %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="min-h-full flex flex-col<%= ' native' if native_app? %>">
+    <%= render "shared/demo_banner" %>
+    <%= render "shared/beta_banner" %>
+    <%# In the native apps the title bar names the page: no logo row, Help moves to the footer. %>
+    <% if !native_app? || user_signed_in? %>
+    <header class="px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-2 flex items-center justify-between max-w-6xl w-full mx-auto">
+      <% if native_app? %>
+        <span></span>
+      <% else %>
+        <span class="flex items-center gap-2">
+          <%= link_to root_path, class: "inline-flex rounded-lg" do %><%= render "shared/brand_lockup" %><% end %>
+          <%= render "shared/beta_badge" %>
+        </span>
+      <% end %>
+      <nav class="flex items-center gap-1 text-[14px]">
+        <%= link_to "Back to app", root_path, class: "btn-ghost btn-sm" if user_signed_in? && !native_app? %>
+        <%= link_to "Help", help_path, class: "btn-ghost btn-sm" unless native_app? %>
+        <% if !user_signed_in? && !native_app? && !Demo.enabled? && !current_page?(new_user_registration_path) %><%= link_to "Create account", new_user_registration_path, class: "btn-ghost btn-sm" %><% end %>
+        <% if user_signed_in? %>
+          <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn-ghost btn-sm", form: { data: { controller: "sign-out", action: "submit->sign-out#clear" } } %>
+        <% end %>
+      </nav>
+    </header>
+    <% end %>
+    <% if content_for?(:auth_aside) && !native_app? %>
+      <main id="main" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 lg:grid lg:grid-cols-2 lg:gap-16 lg:items-center" tabindex="-1">
+        <div class="flex flex-col items-center"><%= yield %></div>
+        <%= yield :auth_aside %>
+      </main>
+    <% else %>
+      <main id="main" class="flex-1 flex flex-col items-center px-4 py-8 sm:py-14" tabindex="-1">
+        <%= yield %>
+      </main>
+    <% end %>
+    <footer class="px-6 py-6 text-center text-[13px] text-faint safe-bottom">
+      © <%= Date.current.year %> <%= Brand.maker ? Brand.name : Brand.legal_entity %><%= render "shared/maker" %> · <%= link_to "Terms", legal_path("terms"), class: "underline underline-offset-2" %> · <%= link_to "Privacy", legal_path("privacy"), class: "underline underline-offset-2" %><% if native_app? %> · <%= link_to "Help", help_path, class: "underline underline-offset-2" %><% end %>
+    </footer>
+    <%= render "shared/flash" %>
+    <%= render "shared/announcer" %>
+  </body>
+</html>

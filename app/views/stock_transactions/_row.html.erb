@@ -1,0 +1,23 @@
+<% movements = stock_transaction.stock_movements %>
+<% first = movements.first %>
+<% item_count = movements.map(&:item_id).uniq.size %>
+<%= link_to stock_transaction_path(stock_transaction), class: "row-link text-[14px]" do %>
+  <span class="size-9 rounded-full bg-fill text-muted flex items-center justify-center shrink-0">
+    <%= icon({ "transfer" => "arrow-right-left", "receipt" => "truck", "count" => "clipboard-check", "checkout" => "log-out", "return" => "undo", "pick" => "list-checks", "import" => "upload", "reversal" => "undo" }.fetch(stock_transaction.kind, "pencil"), class: "size-4") %>
+  </span>
+  <span class="flex-1 min-w-0">
+    <span class="block font-medium line-clamp-2 break-words">
+      <%= stock_transaction.kind_label %> ·
+      <% if first %><%= first.item.name %><% if item_count > 1 %> and <%= pluralize(item_count - 1, "other") %><% end %><% end %>
+    </span>
+    <span class="block text-[13px] text-muted line-clamp-2 break-words"><%= stock_transaction.user&.name || "System" %> · <%= relative_time(stock_transaction.occurred_at) %><%= " · #{stock_transaction.note}" if stock_transaction.note.present? %></span>
+  </span>
+  <% if movements.size == 1 && first %>
+    <span class="font-semibold tabular-nums <%= first.increase? ? 'text-success' : 'text-danger' %>"><%= first.increase? ? "+" : "−" %><%= qty(first.quantity_delta.abs, first.item) %></span>
+  <% elsif stock_transaction.kind == "transfer" && first && item_count == 1 %>
+    <span class="font-semibold tabular-nums text-muted"><%= qty(first.quantity_delta.abs, first.item) %></span>
+  <% elsif item_count > 1 %>
+    <%# Several items: one item's quantity would read as the total. %>
+    <span class="text-[13px] text-muted whitespace-nowrap"><%= pluralize(item_count, "item") %></span>
+  <% end %>
+<% end %>

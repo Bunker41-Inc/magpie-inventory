@@ -1,0 +1,15 @@
+namespace :demo do
+  desc "Add Kestrel Steel, a made-up 30,000-part heavy diesel stores with two months of history, to the demo login (ITEMS=n, REPLACE=1)"
+  task large: :environment do
+    abort "The large demo is for development and the demo site only." if Rails.env.production? && !Demo.enabled?
+    require Rails.root.join("db/seeds/heavy_diesel").to_s
+    HeavyDieselSeed.new(items: Integer(ENV.fetch("ITEMS", "30000")), replace: ENV["REPLACE"].present?).run
+  end
+
+  desc "Wipe the demo site and build every example business and Kestrel Steel again (DEMO_SITE=1 only; runs nightly)"
+  task reset: :environment do
+    Demo::Reset.call
+  rescue Demo::Reset::Error => e
+    abort e.message
+  end
+end

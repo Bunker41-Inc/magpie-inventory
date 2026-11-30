@@ -1,0 +1,17 @@
+<%# Toast notifications. Replaced via Turbo Stream "flash" target. Screen
+    readers hear them through shared/_announcer (see toast_controller.js). %>
+<% notice = local_assigns.fetch(:notice, flash[:notice]) %>
+<% alert = local_assigns.fetch(:alert, flash[:alert]) %>
+<%# At the top on phones: at the bottom they covered the list being worked on (a count's − and + buttons),
+    which matters more than the header for a few seconds. Desktop: top right, clear of the banner's text. %>
+<section id="flash" aria-label="Messages" class="fixed z-50 inset-x-0 top-0 flex flex-col items-center lg:items-end lg:pr-8 gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pointer-events-none">
+  <% { notice: notice, alert: alert }.each do |kind, message| %>
+    <% next if message.blank? %>
+    <div class="toast pointer-events-auto flex items-start gap-3 max-w-md w-full sm:w-auto rounded-xl bg-raised shadow-pop px-4 py-3 text-[14px]"
+         data-controller="toast" data-toast-kind-value="<%= kind %>" data-toast-timeout-value="<%= kind == :alert ? 0 : 6000 %>">
+      <span class="<%= kind == :alert ? 'text-danger' : 'text-success' %> mt-0.5"><%= icon(kind == :alert ? "alert" : "check-circle", class: "size-5") %></span>
+      <p class="flex-1" data-toast-message><%= message %></p>
+      <button type="button" class="text-faint hover:text-ink -mr-1" data-action="toast#dismiss" aria-label="Dismiss"><%= icon("x", class: "size-4") %></button>
+    </div>
+  <% end %>
+</section>

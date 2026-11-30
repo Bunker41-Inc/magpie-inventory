@@ -1,0 +1,21 @@
+<% content_for :title, "Imports" %>
+<%= page_header("Imports", subtitle: "Bring in items from a spreadsheet or another inventory app.") do %>
+  <% if can?("stock.adjust") %><%= link_to "Sales imports", sales_imports_path, class: "btn-outline" %><% end %>
+  <%= link_to new_import_path, class: "btn-primary" do %><%= icon("upload", class: "size-4") %> Import a file<% end %>
+<% end %>
+<% if @imports.empty? %>
+  <%= empty_state(title: "No imports yet", body: "Upload a CSV or Excel file. You'll check how columns are matched and preview everything before anything is added.", icon: "upload") do %>
+    <%= link_to "Import a file", new_import_path, class: "btn-primary" %>
+  <% end %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @imports.each do |import| %>
+      <%= link_to import_path(import), class: "row-link" do %>
+        <%= icon("file", class: "size-5 text-muted") %>
+        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= import.filename %><%= tag.span(import.source.capitalize, class: "badge-neutral ml-1.5") if %w[sortly trakr].include?(import.source) %></span>
+          <span class="block text-[13px] text-muted"><%= import.user.name %> · <%= relative_time(import.created_at) %> · <%= pluralize(import.row_count, "row") %></span></span>
+        <span class="<%= { 'completed' => 'badge-success', 'failed' => 'badge-danger', 'importing' => 'badge-accent' }.fetch(import.status, 'badge-neutral') %>"><%= import.status.humanize %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

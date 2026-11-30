@@ -1,0 +1,626 @@
+@import "tailwindcss";
+/* The marketing video studio is a separate tool; keep its files out of the app's CSS. */
+@source not "../../../marketing";
+
+/* ==========================================================================
+   Design tokens
+   Semantic colors are CSS variables so light/dark (system or user choice)
+   switch without duplicating utilities. Use bg-canvas, bg-surface, bg-fill,
+   border-line, text-ink, text-muted, text-accent, bg-accent, etc.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  /* Brand (design/brand): magpie black, box teal and the cream of the app
+     icon. Neutrals are warmed toward the cream. */
+  --brand-ink: #121115;
+  --brand-teal: #055c54;
+  --brand-cream: #fdf4e4;
+  --canvas: #faf6ef;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --fill: #f3eee6;
+  --fill-strong: #e7e1d7;
+  --line: #e8e2d8;
+  --line-strong: #cec6b9;
+  /* Field borders: at least 3:1 on every background (WCAG 1.4.11), unlike
+     the softer lines around cards and tables. */
+  --line-field: #8c857b;
+  /* Row and card hover: a teal tint, so a hovered row on a white card
+     doesn't look like the cream page showing through. */
+  --hover: #e8f1ed;
+  --ink: #121115;
+  --muted: #5c574f;
+  --faint: #6b655c;
+  --accent: #055c54;
+  --accent-hover: #044a44;
+  --accent-ink: #055c54;
+  --accent-soft: #e1efec;
+  --on-accent: #ffffff;
+  /* Table headers: green with white text in both themes (7.9:1 light, 5.2:1 dark). */
+  --table-head: #055c54;
+  --on-table-head: #ffffff;
+  --danger: #b42318;
+  --on-danger: #ffffff;
+  --danger-soft: #fdecea;
+  --warning: #9a5b00;
+  --warning-soft: #fff4e0;
+  --success: #147a3b;
+  --success-soft: #e8f6ec;
+  --info: #1d5bd8;
+  --info-soft: #e8effc;
+  --focus: #055c54;
+  --shadow-color: 30 12% 14%;
+  --backdrop: rgb(18 17 21 / 0.32);
+  /* The public site's dark bands (ADR-038): magpie black with cream text in
+     light mode, deep teal in dark mode, the light teal as their accent. */
+  --band: #121115;
+  --band-surface: #1e1c21;
+  --band-line: #322f36;
+  --on-band: #fdf4e4;
+  --band-muted: #bdb5a8;
+  --band-accent: #72cfc2;
+  --band-accent-soft: #1b3431;
+  --on-band-accent: #04302b;
+  /* Logo parts (shared/_logo): the magpie's body, wing and tail/box. */
+  --logo-body: #121115;
+  --logo-wing: #ffffff;
+  --logo-teal: #055c54;
+}
+
+/* Dark: warm near-blacks so the theme keeps the cream's warmth, and the
+   light teal as the accent fill (with dark text) so buttons and progress
+   stand out. Keep this block and the [data-theme="dark"] one identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas: #110f0d;
+    --surface: #1a1815;
+    --surface-raised: #23201c;
+    --fill: #272420;
+    --fill-strong: #322e29;
+    --line: #2f2b26;
+    --line-strong: #4a453e;
+    --line-field: #75706a;
+    --hover: #212723;
+    --ink: #f5f2ec;
+    --muted: #aca79f;
+    --faint: #938e86;
+    --accent: #72cfc2;
+    --accent-hover: #8fdbd0;
+    --accent-ink: #72cfc2;
+    --accent-soft: #10302c;
+    --on-accent: #04302b;
+    --table-head: #0c7a6e;
+    --on-table-head: #ffffff;
+    --danger: #ff7b72;
+    --on-danger: #1f0a08;
+    --danger-soft: #3a1714;
+    --warning: #f5b84a;
+    --warning-soft: #33250b;
+    --success: #5fd68a;
+    --success-soft: #10291a;
+    --info: #9dbcff;
+    --info-soft: #14213d;
+    --focus: #72cfc2;
+    --shadow-color: 0 0% 0%;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --band: #0e2522;
+    --band-surface: #14312d;
+    --band-line: #224540;
+    --on-band: #f5f2ec;
+    --band-muted: #a9bdb8;
+    --band-accent: #72cfc2;
+    --band-accent-soft: #173d38;
+    --on-band-accent: #04302b;
+    /* A charcoal body keeps the magpie visible on dark backgrounds. */
+    --logo-body: #47454d;
+    --logo-wing: #ffffff;
+    --logo-teal: #0e8a7d;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #110f0d;
+  --surface: #1a1815;
+  --surface-raised: #23201c;
+  --fill: #272420;
+  --fill-strong: #322e29;
+  --line: #2f2b26;
+  --line-strong: #4a453e;
+  --line-field: #75706a;
+  --hover: #212723;
+  --ink: #f5f2ec;
+  --muted: #aca79f;
+  --faint: #938e86;
+  --accent: #72cfc2;
+  --accent-hover: #8fdbd0;
+  --accent-ink: #72cfc2;
+  --accent-soft: #10302c;
+  --on-accent: #04302b;
+  --table-head: #0c7a6e;
+  --on-table-head: #ffffff;
+  --danger: #ff7b72;
+  --on-danger: #1f0a08;
+  --danger-soft: #3a1714;
+  --warning: #f5b84a;
+  --warning-soft: #33250b;
+  --success: #5fd68a;
+  --success-soft: #10291a;
+  --info: #9dbcff;
+  --info-soft: #14213d;
+  --focus: #72cfc2;
+  --shadow-color: 0 0% 0%;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --band: #0e2522;
+  --band-surface: #14312d;
+  --band-line: #224540;
+  --on-band: #f5f2ec;
+  --band-muted: #a9bdb8;
+  --band-accent: #72cfc2;
+  --band-accent-soft: #173d38;
+  --on-band-accent: #04302b;
+  /* A charcoal body keeps the magpie visible on dark backgrounds. */
+  --logo-body: #47454d;
+  --logo-wing: #ffffff;
+  --logo-teal: #0e8a7d;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-field: var(--line-field);
+  --color-hover: var(--hover);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-on-danger: var(--on-danger);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-band: var(--band);
+  --color-band-surface: var(--band-surface);
+  --color-band-line: var(--band-line);
+  --color-on-band: var(--on-band);
+  --color-band-muted: var(--band-muted);
+  --color-band-accent: var(--band-accent);
+  --color-on-band-accent: var(--on-band-accent);
+
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+
+  --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 0 0 1px hsl(var(--shadow-color) / 0.04);
+  --shadow-pop: 0 10px 30px -8px hsl(var(--shadow-color) / 0.25), 0 0 0 1px hsl(var(--shadow-color) / 0.06);
+  --shadow-shot: 0 32px 64px -24px hsl(var(--shadow-color) / 0.35), 0 12px 24px -12px hsl(var(--shadow-color) / 0.12);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  /* File pickers are a visually hidden input inside a label styled as a
+     button: show the focus ring on the label. */
+  label:has(> input.sr-only:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::selection { background: var(--accent-soft); }
+  /* Checkboxes, radios and range inputs in the brand teal, not the
+     browser's blue. */
+  :root { accent-color: var(--accent); }
+  h1, h2, h3 { letter-spacing: -0.015em; }
+  [hidden] { display: none !important; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+}
+
+/* Focus lands on <main> after page changes (lib/accessibility.js); the
+   container itself needs no ring. */
+#main:focus { outline: none; }
+/* Fields Rails marks invalid (config/initializers/field_error_proc.rb). */
+[aria-invalid="true"] { border-color: var(--danger); }
+
+/* Inline logo artwork (BrandHelper#brand_svg): each part follows the theme. */
+.logo-body { fill: var(--logo-body); }
+.logo-wing { fill: var(--logo-wing); }
+.logo-teal { fill: var(--logo-teal); }
+.logo-text { fill: currentColor; }
+@media (forced-colors: active) {
+  .logo-body, .logo-teal, .logo-text { fill: CanvasText; }
+  .logo-wing { fill: Canvas; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Components
+   ========================================================================== */
+
+/* Reusable component utilities. Declared with @utility so they compose with
+   @apply and support variants (hover:, md:, …). */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 h-10 text-[15px] font-medium
+         select-none whitespace-nowrap transition-colors duration-150 cursor-pointer
+         disabled:opacity-50 disabled:cursor-not-allowed;
+  @media (pointer: coarse) { min-height: 44px; }
+}
+@utility btn-primary { @apply btn bg-accent text-on-accent hover:bg-accent-hover; }
+@utility btn-secondary { @apply btn bg-fill text-ink hover:bg-fill-strong; }
+@utility btn-outline { @apply btn border border-line-strong bg-surface text-ink hover:bg-fill; }
+@utility btn-ghost { @apply btn bg-transparent text-ink hover:bg-fill; }
+@utility btn-danger { @apply btn bg-danger text-on-danger hover:opacity-90; }
+@utility btn-danger-ghost { @apply btn text-danger hover:bg-danger-soft; }
+/* Small on screen, but still a 44px target on touch screens (WCAG 2.5.8 asks 24px; fingers want 44). */
+@utility btn-sm { @apply h-8 px-2.5 text-sm rounded-md; @media (pointer: coarse) { min-height: 44px; } }
+@utility btn-lg { @apply h-12 px-5 text-base rounded-xl; }
+@utility btn-icon { @apply btn w-10 px-0; @media (pointer: coarse) { min-width: 44px; } }
+
+/* 16px text on touch screens: iOS zooms into any field under 16px when it's
+   focused and stays zoomed, pushing the layout off screen. Locking the
+   viewport's scale would stop that too, and pinch-to-zoom with it. */
+@utility input {
+  @apply block w-full h-11 rounded-lg border border-line-field bg-surface px-3 text-[15px] pointer-coarse:text-base text-ink
+         placeholder:text-faint transition-shadow
+         focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/15
+         disabled:bg-fill disabled:text-muted;
+}
+@utility input-error { @apply border-danger focus:border-danger focus:ring-danger/15; }
+
+@utility card { @apply bg-surface rounded-xl shadow-card; }
+/* The public site's screenshots (ADR-036): real captures in a plain frame,
+   a window with its three dots or a phone with a magpie-black bezel. */
+@utility shot-window { @apply overflow-hidden rounded-xl border border-line bg-surface; box-shadow: var(--shadow-shot); }
+@utility shot-phone { @apply overflow-hidden rounded-[2.25rem] border-[6px] border-(--brand-ink) bg-surface ring-1 ring-line-strong; box-shadow: var(--shadow-shot); }
+@utility card-pad { @apply p-4 sm:p-5; }
+
+@utility row { @apply flex items-center gap-3 px-4 py-3 min-h-14; }
+@utility row-link { @apply row hover:bg-hover transition-colors; }
+
+@utility badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
+@utility badge-neutral { @apply badge bg-fill text-muted; }
+@utility badge-accent { @apply badge bg-accent-soft text-accent-ink; }
+@utility badge-danger { @apply badge bg-danger-soft text-danger; }
+@utility badge-warning { @apply badge bg-warning-soft text-warning; }
+@utility badge-success { @apply badge bg-success-soft text-success; }
+@utility badge-info { @apply badge bg-info-soft text-info; }
+
+@utility nav-item {
+  @apply flex items-center gap-3 rounded-lg px-2.5 h-9 text-[14px] font-medium text-muted
+         hover:bg-fill hover:text-ink transition-colors;
+  @media (pointer: coarse) { min-height: 44px; }
+}
+@utility tab-item { @apply flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-[11px] font-medium text-muted; }
+@utility field { @apply flex flex-col gap-1.5; }
+@utility label { @apply text-sm font-medium text-ink; }
+@utility hint { @apply text-[13px] text-muted; }
+@utility field-error { @apply text-[13px] text-danger; }
+/* shrink-0: a long label beside it mustn't squeeze the box. */
+@utility checkbox { @apply size-5 shrink-0 rounded-md border-line-strong accent-[var(--accent)]; }
+@utility kbd { @apply inline-flex items-center rounded border border-line bg-fill px-1.5 font-mono text-[11px] text-muted; }
+@utility skeleton { @apply animate-pulse rounded-md bg-fill; }
+/* Underlined so links in text don't rely on color alone (WCAG 1.4.1). */
+@utility link { @apply text-accent-ink underline decoration-accent-ink/40 underline-offset-2 hover:decoration-accent-ink; }
+@utility num { @apply tabular-nums text-right; }
+/* The unit after a number in a numeric table column (table_qty). A slot of the
+   same width on every row keeps the digits lined up when units differ. */
+@utility qty-unit { @apply inline-block min-w-[2.5em] text-left font-normal text-muted; }
+@utility segmented { @apply inline-flex rounded-lg bg-fill p-0.5; }
+
+@layer components {
+  .btn-icon.btn-sm { @apply w-8; }
+  textarea.input { @apply h-auto min-h-24 py-2.5 leading-normal; }
+  .divide-line > * + * { border-top: 1px solid var(--line); }
+  /* Locations tree (location_tree_controller): a collapsed parent hides its
+     children, except while filtering, when matches show whatever is collapsed. */
+  .location-tree li[data-collapsed] > ul { display: none; }
+  .location-tree[data-filtering] li[data-collapsed] > ul { display: block; }
+  .location-tree[data-filtering] .location-toggle { visibility: hidden; }
+  /* relative: screen-reader-only header text (absolutely positioned) would
+     otherwise escape a clipped card and widen the whole page on phones. */
+  .table { @apply relative w-full text-left text-[14px]; }
+  .table th { @apply px-4 py-2.5 text-xs font-semibold uppercase tracking-wide whitespace-nowrap;
+              background: var(--table-head); color: var(--on-table-head); }
+  /* A checkbox in the header (select all) stays visible on the green when checked. */
+  .table th .checkbox { accent-color: var(--on-table-head); }
+  .table td { @apply px-4 py-3 border-t border-line align-middle; }
+  /* A row header (the first cell of a comparison row) reads like a cell, not the green head. */
+  .table tbody th[scope="row"] { @apply py-3 border-t border-line align-middle text-[14px] font-medium normal-case tracking-normal whitespace-normal;
+                                 background: var(--surface); color: var(--ink); }
+  .table tbody tr { @apply transition-colors; }
+  .table tbody tr:hover { @apply bg-hover; }
+  /* Right-aligned numbers run into the text of a following left-aligned column. */
+  .table :is(th, td).num + :is(th, td):not(.num) { @apply pl-8; }
+  /* A number and its unit stay on one line ("−40 L"). */
+  .table :is(th, td).num { @apply whitespace-nowrap; }
+  /* A wide table's first column stays put while the rest scroll sideways
+     (table-scroll controller). While the table really is wider than its box,
+     the headers that move turn pale green and the pinned column gets an edge,
+     so it's clear which part stays and which part swipes. Pale green with
+     teal text: 6.7:1 light, 7.7:1 dark. */
+  .table :is(.pinned, .pinned-lead) { @apply sticky left-0 z-[1]; }
+  /* A checkbox column pinned ahead of the identifying one: narrow, and the
+     controller measures it so the next column pins right beside it. */
+  .table .pinned-lead { @apply w-12 pr-0; }
+  .table .pinned-lead + .pinned { left: var(--pin-offset, 3rem); }
+  /* Pinned cells need a solid background to hide what slides under them:
+     the row's own (hover, or a tinted row that sets --row-bg). */
+  .table tr { --row-bg: var(--surface); }
+  .table tbody tr:hover { --row-bg: var(--hover); }
+  .table tbody tr.row-danger { --row-bg: var(--danger-soft); background: var(--danger-soft); }
+  .table :is(td, tbody th):is(.pinned, .pinned-lead) { background: var(--row-bg); }
+  [data-overflowing] .table thead th:not(.pinned, .pinned-lead) { background: var(--accent-soft); color: var(--accent-ink); }
+  [data-overflowing] .table thead th:not(.pinned, .pinned-lead) .checkbox { accent-color: var(--accent); }
+  [data-overflowing] .table .pinned { box-shadow: inset -1px 0 0 var(--line-strong); }
+  /* Once scrolled, a soft shadow shows the other columns sliding under it. */
+  [data-scrolled] .table .pinned { box-shadow: inset -1px 0 0 var(--line-strong), 6px 0 8px -6px hsl(var(--shadow-color) / 0.35); }
+  /* Any table too wide for its box (a tablet, or large text, not only a phone): a floor
+     under the pinned and text columns, so names don't wrap a word to a line. */
+  [data-overflowing] .table .pinned { min-width: 10rem; }
+  [data-overflowing] .table .wide { min-width: 10rem; }
+  /* On phones the pinned column takes at most about half the screen, and
+     text columns marked "wide" don't squeeze below 10rem, so a table scrolls
+     instead of wrapping every word onto its own line. */
+  @media (width < 40rem) {
+    .table .pinned { min-width: 8rem; max-width: 45vw; overflow-wrap: break-word; }
+    .table .pinned-lead + .pinned { max-width: 40vw; }
+    .table .wide { min-width: 10rem; }
+  }
+  .nav-item[aria-current="page"] { @apply bg-fill-strong text-ink; }
+  .nav-item svg { @apply size-[18px] shrink-0; }
+  .tab-item[aria-current="page"] { @apply text-accent-ink; }
+  /* Options are links, or buttons inside button_to's form (class "contents"). */
+  .segmented > :not(form), .segmented > form > * { @apply px-3 h-8 pointer-coarse:h-11 inline-flex items-center justify-center shrink-0 rounded-md text-sm font-medium text-muted cursor-pointer whitespace-nowrap; }
+  .segmented > [aria-current="true"], .segmented > [aria-pressed="true"], .segmented > form > [aria-pressed="true"] { @apply bg-surface text-ink shadow-card; }
+  details > summary::-webkit-details-marker { display: none; }
+}
+
+/* Outside the layers on purpose: .input's px-3 lives in the utilities layer,
+   which beats anything in components, so the room for the arrow (pr-9) was
+   lost and long options ran under it. */
+select.input, .select-trigger {
+  @apply appearance-none pr-9 bg-no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238c857b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+}
+
+/* Searchable dropdowns (searchable_select_controller). The real select stays
+   in the form, out of sight and out of the way; the button stands in for it. */
+select.select-searchable { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+.select-trigger { @apply text-left cursor-pointer disabled:cursor-not-allowed; }
+.select-pop {
+  @apply m-0 p-0 border-0 bg-raised text-ink rounded-xl shadow-pop overflow-hidden;
+  position: fixed; inset: auto;
+}
+.select-pop:popover-open { display: flex; flex-direction: column; }
+.select-pop:focus { outline: none; }
+/* A soft shadow at whichever edge has more choices past it, so a cut-off list
+   ("Warehouse … Shelf", with Vehicle out of sight) reads as one that scrolls.
+   The covers scroll with the list (local) and hide the shadows at its ends. */
+.select-pop [role=listbox] {
+  background:
+    linear-gradient(var(--surface-raised) 30%, transparent) center top / 100% 2rem no-repeat local,
+    linear-gradient(transparent, var(--surface-raised) 70%) center bottom / 100% 2rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.16), transparent) center top / 100% 0.75rem no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.16), transparent) center bottom / 100% 0.75rem no-repeat scroll;
+}
+/* Phones: a full-screen sheet, so the list has room above the keyboard. */
+@media (width < 40rem) {
+  .select-pop { inset: 0; width: 100%; height: 100dvh; max-height: none; border-radius: 0;
+                padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+}
+
+/* A form's Save and Cancel on touch screens: wider, and further apart, so a
+   thumb (or large text) doesn't land on the wrong one. */
+@media (pointer: coarse) {
+  form .flex.justify-end.gap-2 { gap: 0.75rem; }
+  form .flex.justify-end > :is(input[type=submit], button[type=submit], a) { min-width: 6.5rem; }
+}
+
+/* Dialogs & sheets (native <dialog>) */
+dialog.sheet {
+  @apply m-0 p-0 bg-transparent max-w-none max-h-none w-full h-full;
+}
+dialog.sheet::backdrop { background: var(--backdrop); backdrop-filter: blur(2px); }
+dialog.sheet[open] .sheet-panel { animation: sheet-in 0.28s var(--ease-out-soft); }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+/* Native apps only (body.native): the title bar already shows this heading.
+   Visually hidden, still a heading for VoiceOver and TalkBack. */
+.native .native-sr-only { @apply sr-only; }
+
+/* Flash toast */
+.toast { animation: toast-in 0.25s var(--ease-out-soft); }
+@keyframes toast-in { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Scan feedback flash */
+@keyframes scan-ok { 0% { box-shadow: inset 0 0 0 4px var(--success); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
+.scan-ok { animation: scan-ok 0.6s ease-out; }
+@keyframes scan-bad { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.scan-bad { animation: scan-bad 0.3s ease-in-out; }
+
+/* Turbo progress bar uses accent */
+.turbo-progress-bar { background: var(--accent); height: 2px; }
+
+/* Print */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
+
+/* ==========================================================================
+   The public site (ADR-036, ADR-038)
+   ========================================================================== */
+
+@utility display-xl { font-size: clamp(2.4rem, 1.2rem + 4.6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; text-wrap: balance; }
+@utility display-lg { font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
+@utility eyebrow { @apply text-[13px] font-semibold uppercase tracking-[0.08em] text-accent-ink; }
+@utility lede { @apply text-lg sm:text-xl text-muted leading-relaxed; text-wrap: pretty; }
+@utility lift { @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-pop; }
+
+/* A dark band: the app's own tokens, redefined, so cards, links, badges and
+   muted text inside it keep working on magpie black (deep teal in dark mode). */
+@utility band {
+  color-scheme: dark;
+  --canvas: var(--band);
+  --ink: var(--on-band);
+  --muted: var(--band-muted);
+  --faint: var(--band-muted);
+  --line: var(--band-line);
+  --line-strong: var(--band-line);
+  --surface: var(--band-surface);
+  --fill: var(--band-surface);
+  --fill-strong: var(--band-line);
+  --hover: var(--band-surface);
+  --accent: var(--band-accent);
+  --accent-hover: #8fdbd0;
+  --accent-ink: var(--band-accent);
+  --accent-soft: var(--band-accent-soft);
+  --on-accent: var(--on-band-accent);
+  --focus: var(--band-accent);
+  --shadow-color: 0 0% 0%;
+  background-color: var(--band);
+  color: var(--on-band);
+}
+
+/* The hero's backdrop: a dot grid fading out, and a soft teal light. */
+.hero-backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.hero-backdrop::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 13%, transparent) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, black 25%, transparent 75%);
+}
+.hero-backdrop::after {
+  content: ""; position: absolute; width: 64rem; height: 44rem; right: -18rem; top: -14rem;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 20%, transparent), transparent);
+}
+/* A teal light behind a screenshot or inside a band. */
+.glow { position: relative; isolation: isolate; }
+.glow::before {
+  content: ""; position: absolute; inset: 8% 4%; z-index: -1; border-radius: 9999px; filter: blur(48px);
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+
+/* A window's title bar: three dots. */
+.shot-bar { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--fill); }
+.shot-bar > span { width: 9px; height: 9px; border-radius: 9999px; background: var(--line-strong); }
+
+/* The product tour (tabs_controller): before the script runs, every panel
+   shows, one under the other, and the tab list stays hidden. */
+.tour-tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+.tour-tab[aria-selected="true"] svg { color: var(--accent-ink); }
+
+/* Questions and answers. */
+.faq summary { list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq details[open] .faq-plus { transform: rotate(45deg); }
+
+/* Help article typography */
+.prose-help { line-height: 1.65; }
+.prose-help h2 { font-size: 1.25rem; font-weight: 600; margin: 1.6em 0 0.5em; }
+.prose-help h3 { font-size: 1.05rem; font-weight: 600; margin: 1.4em 0 0.4em; }
+.prose-help h2:first-child, .prose-help h3:first-child { margin-top: 0; }
+.prose-help p, .prose-help ul, .prose-help ol { margin: 0.75em 0; }
+.prose-help ul { list-style: disc; padding-left: 1.4em; }
+.prose-help ol { list-style: decimal; padding-left: 1.4em; }
+.prose-help li { margin: 0.3em 0; }
+.prose-help a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.prose-help code { font-family: var(--font-mono); font-size: 0.9em; background: var(--fill); padding: 0.1em 0.35em; border-radius: 4px; }
+.prose-help .callout { background: var(--accent-soft); border-radius: 12px; padding: 0.85em 1em; margin: 1em 0; }
+
+/* The help guides (ADR-039): numbered sections like the Rails Guides, real
+   screenshots in the public site's frames, callouts, steps and tables. */
+.guide { font-size: 1.0625rem; line-height: 1.75; }
+.guide > * + * { margin-top: 1.1em; }
+.guide h2 { margin-top: 2.4em; padding-top: 1.6em; border-top: 1px solid var(--line); font-size: 1.65rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.022em; text-wrap: balance; scroll-margin-top: 6rem; }
+.guide > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.guide h3 { margin-top: 1.9em; font-size: 1.22rem; line-height: 1.3; font-weight: 650; letter-spacing: -0.012em; text-wrap: balance; scroll-margin-top: 6rem; }
+.guide h2 + *, .guide h3 + * { margin-top: 0.55em; }
+.guide-heading-link { color: inherit; text-decoration: none; }
+.guide-heading-link::after { content: "#" / ""; margin-left: 0.4em; color: var(--faint); font-weight: 400; opacity: 0; transition: opacity 0.15s; }
+.guide-heading-link:hover::after, .guide-heading-link:focus-visible::after { opacity: 1; }
+.guide-num { margin-right: 0.35em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.guide p { text-wrap: pretty; }
+.guide strong { font-weight: 650; }
+.guide a:not(.guide-heading-link, .guide-shot) { color: var(--accent-ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--accent-ink) 40%, transparent); text-underline-offset: 3px; }
+.guide a:not(.guide-heading-link, .guide-shot):hover { text-decoration-color: currentColor; }
+.guide code { font-family: var(--font-mono); font-size: 0.86em; background: var(--fill); padding: 0.12em 0.4em; border-radius: 6px; }
+.guide ul { padding-left: 1.3em; list-style: disc; }
+.guide ul > li::marker { color: var(--accent); }
+.guide li + li { margin-top: 0.45em; }
+.guide ol { counter-reset: step; list-style: none; padding-left: 2.5em; }
+.guide ol > li { counter-increment: step; position: relative; }
+.guide ol > li::before { content: counter(step); position: absolute; left: -2.5em; top: 0.12em; width: 1.7em; height: 1.7em; border-radius: 9999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 0.85em; font-weight: 700; line-height: 1.7em; text-align: center; font-variant-numeric: tabular-nums; }
+.guide .callout { padding: 0.95em 1.15em 0.95em 1.35em; border-radius: 14px; background: var(--fill); box-shadow: inset 4px 0 0 var(--line-strong); font-size: 0.97em; }
+.guide .callout-label { margin-right: 0.45em; font-size: 0.78em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.guide .callout-tip { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+.guide .callout-tip .callout-label { color: var(--accent-ink); }
+.guide .callout-note { background: var(--info-soft); box-shadow: inset 4px 0 0 var(--info); }
+.guide .callout-note .callout-label { color: var(--info); }
+.guide .callout-warning { background: var(--warning-soft); box-shadow: inset 4px 0 0 var(--warning); }
+.guide .callout-warning .callout-label { color: var(--warning); }
+.guide-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.guide table { width: 100%; border-collapse: collapse; font-size: 0.93em; line-height: 1.55; }
+.guide th { padding: 0.7em 1em; background: var(--fill); text-align: left; font-weight: 650; }
+.guide td { padding: 0.7em 1em; border-top: 1px solid var(--line); vertical-align: top; }
+.guide-figure { margin-block: 2em; margin-inline: auto; }
+.guide-figure-phone { max-width: 17rem; margin-inline: auto; }
+.guide-figure figcaption { margin-top: 0.8em; text-align: center; font-size: 0.82em; color: var(--muted); }
+.guide-shot { cursor: zoom-in; transition: transform 0.2s, box-shadow 0.2s; }
+.guide-shot:hover { transform: translateY(-2px); }
+.guide-missing { padding: 1.5em; border: 2px dashed var(--line-strong); border-radius: 14px; text-align: center; font-size: 0.9em; color: var(--muted); }
+.lightbox { max-width: min(96vw, 1600px); max-height: 94dvh; margin: auto; padding: 0; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-pop); overflow: auto; }
+.lightbox::backdrop { background: rgb(0 0 0 / 0.72); }
+.lightbox img { display: block; width: auto; height: auto; max-width: min(96vw, 1600px); max-height: 94dvh; }
+@media (prefers-reduced-motion: reduce) { .guide-shot { transition: none; } .guide-shot:hover { transform: none; } }

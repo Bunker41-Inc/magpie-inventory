@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Placeholder display name. -->
+    <string name="app_name">Magpie</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_items">Items</string>
+    <string name="tab_scan">Scan</string>
+    <string name="tab_counts">Counts</string>
+    <string name="tab_more">More</string>
+
+    <string name="loading">Loading…</string>
+    <string name="error_offline_title">You’re offline</string>
+    <string name="error_offline_body">Check your connection and try again. Changes you made offline are saved on this device and sync automatically.</string>
+    <string name="error_server_title">Something went wrong</string>
+    <string name="error_server_body">The server couldn’t load this page. Try again in a moment.</string>
+    <string name="error_not_found_title">Page not found</string>
+    <string name="error_not_found_body">This page doesn’t exist or you don’t have access to it.</string>
+    <string name="error_generic_title">Couldn’t load this page</string>
+    <string name="error_generic_body">Something went wrong while loading. Try again.</string>
+    <string name="error_details">Details: %1$s</string>
+    <string name="retry">Retry</string>
+
+    <string name="scanner_default_title">Scan</string>
+    <string name="scanner_hint">Point the camera at a barcode or QR code</string>
+    <string name="scanner_close">Close scanner</string>
+    <string name="scanner_done">Done</string>
+    <string name="scanner_torch_on">Turn flashlight on</string>
+    <string name="scanner_torch_off">Turn flashlight off</string>
+    <plurals name="scanner_count">
+        <item quantity="one">%d code scanned</item>
+        <item quantity="other">%d codes scanned</item>
+    </plurals>
+    <string name="scanner_permission_title">Camera access</string>
+    <string name="scanner_permission_rationale">Magpie uses the camera only to read barcodes and QR codes. Nothing is recorded or uploaded.</string>
+    <string name="scanner_permission_continue">Continue</string>
+    <string name="scanner_permission_denied_title">Camera access is off</string>
+    <string name="scanner_permission_denied_body">To scan codes, allow camera access for Magpie in Settings. You can also type codes in the app instead.</string>
+    <string name="scanner_open_settings">Open Settings</string>
+    <string name="scanner_unavailable_title">Camera unavailable</string>
+    <string name="scanner_unavailable_body">The camera couldn’t be started on this device. You can type codes in the app instead.</string>
+
+    <plurals name="offline_attention">
+        <item quantity="one">%d offline change needs attention</item>
+        <item quantity="other">%d offline changes need attention</item>
+    </plurals>
+    <plurals name="offline_sign_in_required">
+        <item quantity="one">Sign in again to sync %d offline change</item>
+        <item quantity="other">Sign in again to sync %d offline changes</item>
+    </plurals>
+    <string name="offline_review">Review</string>
+    <string name="offline_sign_in">Sign in</string>
+    <string name="offline_attention_dialog_title">Offline changes not applied</string>
+    <string name="offline_attention_dismiss">Dismiss</string>
+    <string name="offline_attention_conflict">Conflict</string>
+    <string name="offline_attention_rejected">Rejected</string>
+    <string name="notification_channel_sync">Offline sync</string>
+    <string name="notification_channel_sync_description">Alerts when changes made offline could not be applied.</string>
+</resources>

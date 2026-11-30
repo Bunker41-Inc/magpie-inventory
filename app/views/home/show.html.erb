@@ -1,0 +1,287 @@
+<% content_for :title, "Inventory for teams with stock in more than one place" %>
+<% content_for :description, "Count together with a phone or scanner, move stock between sites before you buy, and give frontline staff simple screens. For cafés, trades, salons, clothing stores, parts rooms and tool cribs." %>
+<% demo = marketing_demo_url %>
+<% faq = Marketing.faq %>
+<%= marketing_json_ld({
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "SoftwareApplication", name: Brand.name, applicationCategory: "BusinessApplication", operatingSystem: "Web browser",
+          url: root_url, image: image_url("marketing/dashboard.webp"), description: content_for(:description),
+          publisher: { "@type": "Organization", name: Brand.legal_entity, url: Brand.maker_url.presence || root_url } },
+        { "@type": "FAQPage", mainEntity: faq.map { |q, a| { "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } } } }
+      ]
+    }) %>
+
+<%# Hero %>
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 sm:pb-24">
+    <div class="max-w-4xl mx-auto text-center">
+      <% if Beta.enabled? %>
+        <%= link_to beta_path, class: "group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 pl-1.5 pr-3 py-1 text-[13px] font-medium shadow-card hover:border-line-strong" do %>
+          <span class="badge-accent">Beta</span> Free during the beta, with every feature <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
+        <% end %>
+      <% end %>
+      <h1 class="display-xl mt-6">Know what you have at every site, and <span class="text-accent-ink">trust the number.</span></h1>
+      <p class="lede mt-6 max-w-2xl mx-auto">Count together with a phone or a hand scanner, move stock between sites before you buy more, and give frontline staff simple screens for their everyday jobs.</p>
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-lg" %>
+        <% if demo %>
+          <%= link_to "Try the demo", demo, class: "btn-outline btn-lg" %>
+        <% else %>
+          <%= link_to "See how it works", "#features", class: "btn-outline btn-lg" %>
+        <% end %>
+      </div>
+      <ul class="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[14px] text-muted">
+        <% [ "No credit card", "Any phone, tablet or computer", "Counts work offline" ].each do |point| %>
+          <li class="inline-flex items-center gap-1.5"><%= icon("check", class: "size-4 text-accent-ink") %><%= point %></li>
+        <% end %>
+      </ul>
+    </div>
+
+    <div class="relative mt-14 sm:mt-20 max-w-5xl mx-auto pr-[12%] sm:pr-[10%] glow">
+      <%= marketing_shot(Marketing.shot("dashboard", "Home for Kestrel Steel: shortcuts to count, scan, update and move stock, 30,000 items, low and out of stock, the count in progress and stock health."), eager: true) %>
+      <%= marketing_shot(Marketing.shot("count-phone", "A count on a phone: 109 of 217 counted.", phone: true), eager: true,
+                         class_name: "absolute -bottom-6 sm:-bottom-10 right-0 w-[27%] max-w-60") %>
+      <p class="hidden md:flex absolute -left-8 top-[44%] items-center gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] font-medium shadow-pop">
+        <span class="size-7 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("building-warehouse", class: "size-4") %></span> Every site on one Home
+      </p>
+      <p class="hidden md:flex absolute right-[22%] -bottom-4 items-center gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] font-medium shadow-pop">
+        <span class="size-7 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("wifi-off", class: "size-4") %></span> Keeps counting without signal
+      </p>
+    </div>
+  </div>
+</section>
+
+<%# Plain facts about the product %>
+<section aria-label="At a glance" class="border-y border-line bg-surface/50">
+  <ul class="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-4 text-[14px] font-medium">
+    <% Marketing.facts.each do |ico, fact| %>
+      <li class="flex items-center gap-2.5"><span class="size-8 shrink-0 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico, class: "size-4") %></span><%= fact %></li>
+    <% end %>
+  </ul>
+</section>
+
+<%# Where stock goes wrong %>
+<section aria-labelledby="gaps-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28">
+  <%= marketing_heading(id: "gaps-heading", eyebrow: "Where stock goes wrong", title: "Inventory breaks in the gaps between people and places",
+                        lede: "#{Brand.name} is built around the moments where the numbers usually drift.") %>
+  <div class="mt-10 grid sm:grid-cols-2 gap-4">
+    <% Marketing::PROBLEMS.each do |ico, problem, answer| %>
+      <div class="card p-6 sm:p-7">
+        <span class="size-11 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico) %></span>
+        <h3 class="mt-5 text-xl font-semibold tracking-tight"><%= problem %></h3>
+        <p class="mt-2 text-muted text-[15px] leading-relaxed"><%= answer %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<%# The product tour %>
+<section id="features" aria-labelledby="features-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <%= marketing_heading(id: "features-heading", eyebrow: "What it does", title: "From the first count to the purchase order",
+                        lede: "Real screens from the demo businesses. Pick one to see it.", center: true) %>
+  <div class="mt-10" data-controller="tabs">
+    <div role="tablist" aria-label="What it does" class="flex flex-wrap justify-center gap-1.5 rounded-2xl bg-fill p-1.5 w-fit max-w-full mx-auto" hidden data-tabs-target="list">
+      <% Marketing::FEATURES.each_with_index do |item, i| %>
+        <button type="button" role="tab" id="tour-tab-<%= i %>" aria-controls="tour-panel-<%= i %>" aria-selected="<%= i.zero? %>" tabindex="<%= i.zero? ? 0 : -1 %>"
+                class="tour-tab inline-flex items-center gap-2 rounded-xl px-3.5 min-h-10 text-[14px] font-medium text-muted hover:text-ink cursor-pointer"
+                data-tabs-target="tab" data-action="click->tabs#show keydown->tabs#key">
+          <%= icon(item.icon, class: "size-4") %><%= item.tab %>
+        </button>
+      <% end %>
+    </div>
+    <div class="mt-10 grid gap-16">
+      <% Marketing::FEATURES.each_with_index do |item, i| %>
+        <div role="tabpanel" id="tour-panel-<%= i %>" aria-labelledby="tour-tab-<%= i %>" data-tabs-target="panel"
+             class="grid lg:grid-cols-[1fr_2fr] gap-8 lg:gap-12 items-center">
+          <div>
+            <h3 class="text-2xl sm:text-[28px] font-semibold tracking-tight leading-tight"><%= item.title %></h3>
+            <p class="mt-3 text-muted text-[16px] leading-relaxed"><%= item.body %></p>
+            <ul class="mt-5 space-y-2.5 text-[15px]">
+              <% item.points.each do |point| %><li class="flex items-start gap-2"><%= icon("check", class: "size-5 text-accent-ink shrink-0 mt-0.5") %><span><%= point %></span></li><% end %>
+            </ul>
+            <%= link_to features_path(anchor: item.anchor), class: "mt-6 inline-flex items-center gap-1 link text-[15px] font-medium" do %>More about <%= item.tab.downcase %><%= icon("chevron-right", class: "size-4") %><% end %>
+          </div>
+          <div class="relative <%= 'pr-[14%]' if item.phone %>">
+            <%= marketing_shot(item.shot) %>
+            <% if item.phone %><%= marketing_shot(item.phone, class_name: "absolute -bottom-6 right-0 w-[26%]") %><% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<%# How it works %>
+<section aria-labelledby="steps-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <%= marketing_heading(id: "steps-heading", eyebrow: "Getting started", title: "From sign-up to your first order") %>
+  <ol class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <% Marketing::STEPS.each_with_index do |(ico, title, body), i| %>
+      <li class="relative card p-6">
+        <span class="size-11 rounded-xl bg-accent text-on-accent flex items-center justify-center" aria-hidden="true"><%= icon(ico) %></span>
+        <p class="mt-5 eyebrow">Step <%= i + 1 %></p>
+        <h3 class="mt-1 text-lg font-semibold"><%= title %></h3>
+        <p class="mt-1.5 text-[15px] text-muted leading-relaxed"><%= body %></p>
+      </li>
+    <% end %>
+  </ol>
+</section>
+
+<%# Frontline staff %>
+<section aria-labelledby="crew-heading" class="band mt-24 sm:mt-32 overflow-hidden">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-[1fr_1.35fr] gap-12 lg:gap-16 items-center">
+    <div>
+      <p class="eyebrow mb-3">For the people on the floor</p>
+      <h2 id="crew-heading" class="display-lg">Simple screens for frontline staff</h2>
+      <p class="mt-4 lede">Baristas, technicians, stylists and store staff get a Home with today's counts and big buttons for their everyday jobs, named the way your business talks.</p>
+      <ul class="mt-7 space-y-3 text-[15px]">
+        <% [ "Log waste, use stock on a job, check in deliveries", "Restock a van, check out a tool, find an item", "You choose the buttons for each role", "No costs, reports or settings in the way" ].each do |point| %>
+          <li class="flex items-start gap-2.5"><%= icon("check-circle", class: "size-5 text-accent-ink shrink-0 mt-0.5") %><span><%= point %></span></li>
+        <% end %>
+      </ul>
+    </div>
+    <div class="-mx-4 sm:mx-0 overflow-x-auto sm:overflow-visible snap-x snap-mandatory" tabindex="0" role="region" aria-label="Staff screens from three demo businesses">
+      <ul class="flex sm:grid sm:grid-cols-3 gap-4 sm:gap-6 px-4 sm:px-0 pb-2 w-max sm:w-auto">
+        <% Marketing::CREW.each_with_index do |(who, shot), i| %>
+          <li class="snap-center w-[62vw] max-w-56 sm:w-auto sm:max-w-none <%= 'sm:-translate-y-8' if i == 1 %>">
+            <%= marketing_shot(shot) %>
+            <p class="mt-4 text-center text-[14px] font-medium"><%= who %></p>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<%# Industries %>
+<section aria-labelledby="industries-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <%= marketing_heading(id: "industries-heading", eyebrow: "By kind of business", title: "Set up for your kind of business",
+                        lede: "Pick your business type when you sign up and you start with places, folders and staff screens that fit. Each one has a demo business to try.") %>
+  <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <% Marketing::INDUSTRIES.each do |industry| %>
+      <%= link_to industry_page_path(industry.slug), class: "group card p-6 flex flex-col lift" do %>
+        <span class="size-12 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(industry.icon, class: "size-6") %></span>
+        <span class="mt-5 block text-lg font-semibold"><%= industry.name %></span>
+        <span class="mt-1 block text-[15px] text-muted"><%= industry.short %></span>
+        <span class="mt-4 block border-t border-line pt-4 text-[14px] text-muted flex-1">
+          <% industry.sections.first(3).each do |section| %><span class="flex items-start gap-2 mt-1.5 first:mt-0"><%= icon("check", class: "size-4 text-accent-ink shrink-0 mt-0.5") %><%= section.title %></span><% end %>
+        </span>
+        <span class="mt-5 inline-flex items-center gap-1 text-[14px] font-medium text-accent-ink" aria-hidden="true">See how it works <%= icon("chevron-right", class: "size-4 transition-transform group-hover:translate-x-0.5") %></span>
+      <% end %>
+    <% end %>
+  </div>
+  <p class="mt-5 text-[14px] text-muted">Also set up for auto repair and body shops, construction, warehouses, retail, facilities and office supplies.</p>
+</section>
+
+<%# Everything else %>
+<section aria-labelledby="more-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <%= marketing_heading(id: "more-heading", eyebrow: "And everything around it", title: "The rest of the toolkit") %>
+    <%= link_to features_path, class: "btn-outline" do %>See every feature<% end %>
+  </div>
+  <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
+    <% Marketing::MORE.each do |ico, title, body| %>
+      <div class="border-t border-line pt-5">
+        <span class="text-accent-ink" aria-hidden="true"><%= icon(ico, class: "size-6") %></span>
+        <h3 class="mt-3 font-semibold"><%= title %></h3>
+        <p class="mt-1 text-[14px] text-muted leading-relaxed"><%= body %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<%# Security and data %>
+<section aria-labelledby="trust-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <div class="rounded-3xl bg-surface shadow-card p-6 sm:p-10 lg:p-12">
+    <%= marketing_heading(id: "trust-heading", eyebrow: "Security and your data", title: "Records you can stand behind",
+                          lede: "Stock numbers only mean something if you can see how they got there, and know who can see them.") %>
+    <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8">
+      <% Marketing::TRUST.each do |ico, title, body| %>
+        <div>
+          <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico, class: "size-5") %></span>
+          <h3 class="mt-4 font-semibold"><%= title %></h3>
+          <p class="mt-1 text-[14px] text-muted leading-relaxed"><%= body %></p>
+        </div>
+      <% end %>
+      <div class="flex flex-col justify-end">
+        <%= link_to legal_path("privacy"), class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Read the Privacy Policy <%= icon("chevron-right", class: "size-4") %><% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%# Bringing your data %>
+<section aria-labelledby="switch-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <div class="grid lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-16 items-center">
+    <div>
+      <%= marketing_heading(id: "switch-heading", eyebrow: "Switching", title: "Bring what you have",
+                            lede: "Upload a spreadsheet, or the export from Sortly, Trakr or Shopify, as it is. No list yet? Your first count builds it.") %>
+      <div class="mt-7 flex flex-wrap gap-2">
+        <%= link_to "From Sortly", help_article_path("moving-from-sortly"), class: "btn-secondary" %>
+        <%= link_to "From Trakr", help_article_path("moving-from-trakr"), class: "btn-secondary" %>
+        <%= link_to "Importing", help_article_path("importing"), class: "btn-secondary" %>
+      </div>
+    </div>
+    <ol class="grid gap-3">
+      <% [ [ "upload", "Upload the file as it is", "Spreadsheets, CSV and Excel, or the export from Sortly, Trakr or Shopify." ],
+           [ "columns", "Columns are matched for you", "Places in the file are found or made, and nothing is added until you say so." ],
+           [ "check-circle", "Check the totals, then add", "A preview shows what will be added. Problem rows can be downloaded and fixed." ] ].each_with_index do |(ico, title, body), i| %>
+        <li class="card p-5 flex items-start gap-4">
+          <span class="size-10 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico, class: "size-5") %></span>
+          <span class="min-w-0"><span class="block font-semibold"><span class="sr-only">Step <%= i + 1 %>: </span><%= title %></span><span class="block mt-0.5 text-[14px] text-muted"><%= body %></span></span>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+</section>
+
+<% if Beta.enabled? %>
+  <%# The beta %>
+  <section aria-labelledby="beta-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+    <div class="rounded-3xl border-2 border-accent/30 bg-accent-soft/40 p-6 sm:p-10 lg:p-12 grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-14 items-center">
+      <div>
+        <span class="badge-accent">Beta</span>
+        <h2 id="beta-heading" class="display-lg mt-4">Free during the beta</h2>
+        <p class="mt-4 lede">Use all of it for real, tell us what works and what doesn't, and help decide what comes next.</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-lg" %>
+          <%= link_to "What the beta means", beta_path, class: "btn-outline btn-lg" %>
+        </div>
+      </div>
+      <ul class="grid gap-4 text-[15px]">
+        <% [ [ "sparkles", "Every feature, no credit card", "No limits on items, places or people." ],
+             [ "calendar", "Notice before anything costs money", "At least #{pluralize(Beta.notice_days, 'day')}' notice by email, and nothing is charged unless you choose a plan." ],
+             [ "download", "Your data stays yours", "Export everything whenever you like." ] ].each do |ico, title, body| %>
+          <li class="flex items-start gap-3">
+            <span class="size-10 shrink-0 rounded-xl bg-surface text-accent-ink flex items-center justify-center shadow-card" aria-hidden="true"><%= icon(ico, class: "size-5") %></span>
+            <span class="min-w-0"><span class="block font-semibold"><%= title %></span><span class="block text-muted"><%= body %></span></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </section>
+<% end %>
+
+<%# Questions %>
+<section aria-labelledby="faq-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <div class="grid lg:grid-cols-[1fr_1.6fr] gap-8 lg:gap-16">
+    <div>
+      <%= marketing_heading(id: "faq-heading", eyebrow: "Questions", title: "Before you sign up") %>
+      <p class="mt-4 text-muted">Something else? Email <%= mail_to Brand.support_email, nil, class: "link" %>, or read the <%= link_to "help articles", help_path, class: "link" %>.</p>
+    </div>
+    <div class="faq divide-line border-y border-line">
+      <% faq.each do |question, answer| %>
+        <details class="group">
+          <summary class="flex items-center justify-between gap-4 py-5 cursor-pointer text-[17px] font-semibold rounded-lg">
+            <%= question %>
+            <span class="faq-plus size-8 shrink-0 rounded-full bg-fill flex items-center justify-center transition-transform" aria-hidden="true"><%= icon("plus", class: "size-4") %></span>
+          </summary>
+          <p class="pb-5 -mt-1 pr-12 text-muted leading-relaxed"><%= answer %></p>
+        </details>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>

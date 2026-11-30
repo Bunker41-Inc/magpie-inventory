@@ -1,0 +1,74 @@
+<% r = @adjustment_request %>
+<% content_for :title, r.reference %>
+<%= page_header("#{r.reference} · #{r.item.name}",
+      subtitle: "Asked by #{r.requested_by.name} #{time_ago_in_words(r.created_at)} ago · #{r.source_label}",
+      back: { path: adjustment_requests_path, label: @can_review ? "Approvals" : "Your requests" }) do %>
+  <%= render "adjustment_requests/status_badge", adjustment_request: r %>
+<% end %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-2 space-y-4">
+    <div class="card card-pad">
+      <div class="flex items-center gap-3">
+        <%= render "items/thumb", item: r.item, size: "size-12" %>
+        <div class="flex-1 min-w-0">
+          <p class="text-[22px] font-semibold tabular-nums <%= r.increase? ? 'text-success' : 'text-danger' %>"><%= r.summary %></p>
+          <p class="text-[14px] text-muted"><%= link_to r.item.name, item_path(r.item), class: "link" %> at <%= r.location.path_name %><%= " · lot #{r.lot&.number || r.lot_number}" if r.lot || r.lot_number %></p>
+        </div>
+      </div>
+
+      <dl class="mt-5 grid grid-cols-3 gap-2 sm:gap-3 text-[14px]">
+        <div class="rounded-xl bg-fill px-3 py-2.5"><dt class="text-muted text-[13px]">When asked</dt><dd class="font-semibold tabular-nums"><%= qty(r.quantity_before, r.item) %></dd></div>
+        <% if r.pending? %>
+          <div class="rounded-xl bg-fill px-3 py-2.5"><dt class="text-muted text-[13px]">Now</dt><dd class="font-semibold tabular-nums"><%= qty(r.current_quantity, r.item) %></dd></div>
+          <div class="rounded-xl bg-accent-soft text-accent-ink px-3 py-2.5"><dt class="text-[13px]">After approval</dt><dd class="font-semibold tabular-nums"><%= qty(r.projected_quantity, r.item) %></dd></div>
+        <% elsif r.stock_transaction %>
+          <div class="rounded-xl bg-fill px-3 py-2.5 sm:col-span-2"><dt class="text-muted text-[13px]">Applied</dt><dd><%= link_to "Stock change ##{r.stock_transaction_id}", stock_transaction_path(r.stock_transaction), class: "link" %> · <%= l(r.decided_at, format: :long) %></dd></div>
+        <% end %>
+      </dl>
+
+      <% if r.pending? && r.current_quantity != r.quantity_before %>
+        <p class="mt-3 rounded-lg bg-info-soft text-info px-3 py-2 text-[13px]">
+          Stock here changed since this was asked. Approving applies the requested difference (<%= r.increase? ? "+" : "−" %><%= qty(r.quantity_change.abs, r.item) %>), so those other changes are kept.
+        </p>
+      <% end %>
+      <% if r.serial_numbers.any? %>
+        <p class="mt-4 text-[14px]"><span class="text-muted">Serial numbers:</span> <span class="font-mono"><%= r.serial_numbers.join(", ") %></span></p>
+      <% elsif r.item_unit_ids.any? %>
+        <p class="mt-4 text-[14px]"><span class="text-muted">Serial numbers:</span> <span class="font-mono"><%= r.item.item_units.where(id: r.item_unit_ids).order(:serial_number).pluck(:serial_number).join(", ") %></span></p>
+      <% end %>
+    </div>
+
+    <div class="card card-pad text-[14px] space-y-2">
+      <p><span class="text-muted">Reason:</span> <%= r.reason_label %></p>
+      <% if r.note.present? %><p><span class="text-muted">Note:</span> <%= r.note %></p><% end %>
+      <% if r.job %><p><span class="text-muted">Job:</span> <%= link_to "#{r.job.reference} · #{r.job.name}", job_path(r.job), class: "link" %></p><% end %>
+      <% unless r.pending? %>
+        <p><span class="text-muted"><%= r.cancelled? ? "Withdrawn" : r.status_label %> by:</span> <%= r.decided_by&.name %> · <%= l(r.decided_at, format: :long) %></p>
+        <% if r.decision_note.present? %><p><span class="text-muted"><%= r.rejected? ? "Why:" : "#{r.decided_by&.first_name || 'Approver'}'s note:" %></span> <%= r.decision_note %></p><% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <aside class="space-y-4">
+    <% if r.pending? && @can_review && !@own_request %>
+      <%= form_with url: approve_adjustment_request_path(r), class: "card card-pad space-y-3" do %>
+        <h2 class="font-semibold">Approve</h2>
+        <p class="text-[14px] text-muted">Stock changes immediately and the history shows who asked and who approved.</p>
+        <%= text_field_tag :note, nil, maxlength: 500, placeholder: "Note (optional)", class: "input", aria: { label: "Approval note" } %>
+        <%= submit_tag "Approve", class: "btn-primary w-full", data: { turbo_submits_with: "Approving…" } %>
+      <% end %>
+      <%= form_with url: reject_adjustment_request_path(r), class: "card card-pad space-y-3" do %>
+        <h2 class="font-semibold">Reject</h2>
+        <%= text_field_tag :reason, nil, required: true, maxlength: 500, placeholder: "Why? The requester will see this.", class: "input", aria: { label: "Reason for rejecting" } %>
+        <%= submit_tag "Reject", class: "btn-danger-ghost w-full" %>
+      <% end %>
+    <% elsif r.pending? && @own_request && @can_review %>
+      <p class="card card-pad text-[14px] text-muted">Someone else needs to approve a change you asked for.</p>
+    <% end %>
+    <% if r.pending? && r.requested_by_id == current_user.id %>
+      <%= button_to "Withdraw request", cancel_adjustment_request_path(r), class: "btn-secondary w-full", form: { class: "card card-pad" },
+            data: { turbo_confirm: "Withdraw this request? Stock won't change." } %>
+    <% end %>
+  </aside>
+</div>

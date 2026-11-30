@@ -1,0 +1,26 @@
+<%# One feature or industry section beside or above a real screenshot: a phone
+    beside the words, a desktop screen full width under them so it can be
+    read. Locals: feature (Marketing::Section), flip (phone on the left), heading (:h2 or :h3, default :h3) %>
+<% words = capture do %>
+  <%= content_tag(local_assigns[:heading] || :h3, feature.title, class: "text-2xl sm:text-[32px] font-bold tracking-[-0.02em] leading-tight text-balance") %>
+  <p class="mt-4 text-muted text-[17px] leading-relaxed"><%= feature.body %></p>
+<% end %>
+<% points = capture do %>
+  <ul class="space-y-2.5 text-[15px]">
+    <% feature.points.each do |point| %><li class="flex items-start gap-2.5"><%= icon("check-circle", class: "size-5 text-accent-ink shrink-0 mt-0.5") %><span><%= point %></span></li><% end %>
+  </ul>
+<% end %>
+<% if feature.shot.phone %>
+  <div class="grid md:grid-cols-[1.3fr_1fr] gap-10 lg:gap-20 items-center">
+    <div class="<%= 'md:order-2' if flip %>"><%= words %><div class="mt-6"><%= points %></div></div>
+    <div class="max-w-64 sm:max-w-72 mx-auto w-full glow"><%= marketing_shot(feature.shot) %></div>
+  </div>
+<% else %>
+  <div>
+    <div class="grid md:grid-cols-[1.3fr_1fr] gap-6 md:gap-16 items-end">
+      <div><%= words %></div>
+      <div><%= points %></div>
+    </div>
+    <div class="mt-10 glow"><%= marketing_shot(feature.shot) %></div>
+  </div>
+<% end %>

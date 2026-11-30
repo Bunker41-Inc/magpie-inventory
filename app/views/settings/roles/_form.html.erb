@@ -1,0 +1,53 @@
+<% if role.system? %>
+  <%# Built-in roles can't change: shown as a plain list, granted or not at a glance. %>
+  <div class="card card-pad space-y-5">
+    <div><h2 class="font-semibold"><%= role.name %></h2><p class="text-[14px] text-muted mt-1"><%= role.description %></p></div>
+    <div>
+      <h3 class="label mb-2">Permissions</h3>
+      <ul class="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-[14px]">
+        <% Permissions::ALL.each do |key, label| %>
+          <% granted = role.permissions.include?(key) %>
+          <li class="flex items-start gap-2 <%= 'text-faint' unless granted %>">
+            <%= icon(granted ? "check" : "x", class: "size-4 mt-0.5 shrink-0 #{granted ? 'text-accent-ink' : ''}") %>
+            <span><%= label %><span class="sr-only"><%= granted ? " (included)" : " (not included)" %></span></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+    <% unless role.owner? %>
+      <%= form_with model: role, url: settings_role_path(role), method: :patch, class: "rounded-xl bg-fill p-3 space-y-3" do |f| %>
+        <%= render "settings/roles/crew_screens_field", f: %>
+        <%= f.submit "Save", class: "btn-primary btn-sm" %>
+      <% end %>
+    <% end %>
+    <div class="flex flex-wrap justify-between gap-2">
+      <%= link_to "Back", settings_roles_path, class: "btn-secondary" %>
+      <%= link_to new_settings_role_path(from: role.id), class: "btn-outline" do %><%= icon("plus", class: "size-4") %> Copy to a new role<% end %>
+    </div>
+  </div>
+<% else %>
+<%= form_with model: role, url: (role.persisted? ? settings_role_path(role) : settings_roles_path), class: "card card-pad space-y-5" do |f| %>
+  <% if role.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= role.errors.full_messages.to_sentence %></div><% end %>
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div class="field"><%= f.label :name, class: "label" %><%= f.text_field :name, required: true, disabled: role.system?, class: "input" %></div>
+    <div class="field"><%= f.label :description, class: "label" %><%= f.text_field :description, disabled: role.system?, class: "input" %></div>
+  </div>
+  <fieldset><legend class="label mb-2">Permissions</legend>
+    <%= hidden_field_tag "role[permissions][]", "" %>
+    <div class="grid sm:grid-cols-2 gap-2">
+      <% Permissions::ALL.each do |key, label| %>
+        <% grantable = current_membership.role.grants?(key) %>
+        <label class="flex items-start gap-2 text-[14px] <%= 'opacity-50' unless grantable %>">
+          <%= check_box_tag "role[permissions][]", key, role.permissions.include?(key), class: "checkbox mt-0.5", id: "perm_#{key.tr('.', '_')}", disabled: role.system? || !grantable %>
+          <span><%= label %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+  <%= render "settings/roles/crew_screens_field", f: %>
+  <div class="flex justify-between">
+    <% if role.persisted? && role.custom? %><%= link_to "Delete role", settings_role_path(role), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Delete this role?" } %><% else %><span></span><% end %>
+    <div class="flex gap-2"><%= link_to "Back", settings_roles_path, class: "btn-secondary" %><% unless role.system? %><%= f.submit "Save role", class: "btn-primary" %><% end %></div>
+  </div>
+<% end %>
+<% end %>

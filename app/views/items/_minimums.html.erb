@@ -1,0 +1,68 @@
+<%# Minimum by location (ADR-025). Locals: item, minimums, locations (where one can still be added). %>
+<% manage = item.active? && can?("items.manage") %>
+<section class="card overflow-hidden" id="minimums" aria-labelledby="minimums-heading">
+  <div class="px-4 sm:px-5 pt-4 pb-2">
+    <h2 id="minimums-heading" class="font-semibold">Minimum by location</h2>
+    <p class="mt-0.5 text-[13px] text-muted">We'll warn you when stock at a location drops to its minimum. Stock in places inside it counts.</p>
+  </div>
+  <% if minimums.any? %>
+    <ul class="divide-line">
+      <% minimums.each do |level| %>
+        <% can_change = manage && can?("items.manage", location: level.location) %>
+        <li class="px-4 sm:px-5 py-3">
+          <div class="flex items-center gap-3">
+            <span class="text-muted"><%= icon(level.location.icon || "map-pin", class: "size-5") %></span>
+            <span class="flex-1 min-w-0">
+              <%= link_to level.location.path_name, location_path(level.location), class: "block font-medium truncate hover:underline" %>
+              <span class="block text-[13px] text-muted">Minimum <%= qty(level.min_quantity, item) %><%= " · reorder #{qty(level.reorder_quantity, item)}" if level.reorder_quantity %></span>
+            </span>
+            <span class="text-right">
+              <span class="block font-semibold tabular-nums"><%= qty(level.on_hand, item) %></span>
+              <%= state_badge(level.stock_state) %>
+            </span>
+            <% if can_change %>
+              <%= button_to item_minimum_path(item, level), method: :delete, class: "btn-icon btn-ghost btn-sm text-faint",
+                            aria: { label: "Remove the minimum for #{level.location.name}" },
+                            form: { data: { turbo_confirm: "Remove the minimum for #{level.location.name}?" } } do %><%= icon("x", class: "size-4") %><% end %>
+            <% end %>
+          </div>
+          <% if can_change %>
+            <details class="mt-2 ml-8">
+              <summary class="text-[13px] link cursor-pointer w-fit">Change</summary>
+              <%= form_with url: item_minimum_path(item, level), method: :patch, class: "mt-2 flex flex-wrap items-end gap-2" do |f| %>
+                <div class="field">
+                  <%= f.label :min_quantity, "Minimum", for: "minimum_#{level.id}_min", class: "label" %>
+                  <%= f.number_field :min_quantity, value: Quantity.to_api(level.min_quantity), id: "minimum_#{level.id}_min", min: 0, step: "any", inputmode: "decimal", required: true, class: "input h-10 w-28" %>
+                </div>
+                <div class="field">
+                  <%= f.label :reorder_quantity, "Usually reorder", for: "minimum_#{level.id}_reorder", class: "label" %>
+                  <%= f.number_field :reorder_quantity, value: Quantity.to_api(level.reorder_quantity), id: "minimum_#{level.id}_reorder", min: 0, step: "any", inputmode: "decimal", class: "input h-10 w-28" %>
+                </div>
+                <%= f.submit "Save", class: "btn-secondary h-10" %>
+              <% end %>
+            </details>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if manage && locations.any? %>
+    <%= form_with url: item_minimums_path(item), class: "px-4 sm:px-5 py-4 border-t border-line flex flex-wrap items-end gap-2" do |f| %>
+      <div class="field flex-1 min-w-48">
+        <%= f.label :location_id, "Location", for: "new_minimum_location", class: "label" %>
+        <%= f.select :location_id, options_for_select(locations.map { |l| [ l.path_name, l.id ] }), { prompt: "Choose a location" }, id: "new_minimum_location", required: true, class: "input h-10" %>
+      </div>
+      <div class="field">
+        <%= f.label :min_quantity, "Minimum", for: "new_minimum_min", class: "label" %>
+        <%= f.number_field :min_quantity, id: "new_minimum_min", min: 0, step: "any", inputmode: "decimal", required: true, class: "input h-10 w-28" %>
+      </div>
+      <div class="field">
+        <%= f.label :reorder_quantity, "Usually reorder", for: "new_minimum_reorder", class: "label" %>
+        <%= f.number_field :reorder_quantity, id: "new_minimum_reorder", min: 0, step: "any", inputmode: "decimal", class: "input h-10 w-28" %>
+      </div>
+      <%= f.submit "Add minimum", class: "btn-secondary h-10" %>
+    <% end %>
+  <% elsif minimums.empty? %>
+    <p class="px-4 sm:px-5 pb-5 text-[14px] text-muted">No location has its own minimum.</p>
+  <% end %>
+</section>

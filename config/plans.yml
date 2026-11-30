@@ -1,0 +1,22 @@
+# Plans and entitlements. Pricing and limits are business decisions that
+# haven't been made yet, so only one unlimited plan is defined. To add plans:
+#
+#   starter:
+#     name: "Starter"
+#     stripe_price_id: <%= ENV["STRIPE_PRICE_STARTER"] %>
+#     limits: { members: 3, items: 500, locations: 5, custom_fields: 5 }   # omit or null = unlimited
+#     features: [checkouts, purchasing]                                     # optional modules allowed
+#     api: false
+#
+# Limits are checked when creating records; existing data is never deleted
+# or hidden when a plan changes or a subscription lapses.
+shared:
+  default_plan: default
+  trial_days: <%= ENV.fetch("TRIAL_DAYS", 0) %>
+  plans:
+    default:
+      name: "Standard"
+      stripe_price_id: <%= ENV["STRIPE_PRICE_DEFAULT"] %>
+      limits: {}
+      features: all
+      api: true

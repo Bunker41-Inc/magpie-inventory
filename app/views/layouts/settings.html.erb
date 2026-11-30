@@ -1,0 +1,15 @@
+<% content_for :content do %>
+  <div class="lg:grid lg:grid-cols-[220px_1fr] lg:gap-8">
+    <nav class="mb-6 lg:mb-0" aria-label="Settings">
+      <h1 class="text-[26px] font-bold tracking-tight mb-4 lg:mb-6 native-sr-only">Settings</h1>
+      <%# On phones a sideways strip, scrolled so the current section shows (scroll_current_controller). %>
+      <div class="flex lg:flex-col gap-1 overflow-x-auto -mx-4 px-4 lg:mx-0 lg:px-0 pb-1 scroll-px-4" data-controller="scroll-current">
+        <% settings_navigation.each do |label, path, match| %>
+          <%= link_to label, path, class: "nav-item whitespace-nowrap shrink-0", aria: { current: (settings_current?(match) ? "page" : nil) } %>
+        <% end %>
+      </div>
+    </nav>
+    <div class="min-w-0"><%= yield %></div>
+  </div>
+<% end %>
+<%= render template: "layouts/application" %>

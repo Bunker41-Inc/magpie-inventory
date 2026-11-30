@@ -1,0 +1,6 @@
+Entry Name,Sortly ID (SID),Quantity,Unit,Min Level,Price,Notes,Tags,Barcode/QR1-Data,Primary Folder,Subfolder-level1
+Cordless drill,SDR001,3,units,1,129.00,,power,0885911612617,Shop,Shelf A
+Cordless drill,SDR001,1,units,1,129.00,,power,0885911612617,Truck 1,
+Safety glasses,SDR002,24,units,10,4.25,Clear,"ppe, eye",,Shop,Shelf B
+,SDR003,5,units,,,missing name,,,Shop,
+Tape measure,SDR004,abc,units,,,,,,Shop,

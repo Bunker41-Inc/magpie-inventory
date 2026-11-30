@@ -1,0 +1,20 @@
+<% content_for :title, "Lots · #{@item.name}" %>
+<%= page_header("Lots", subtitle: @item.name, back: { path: item_path(@item), label: @item.name }) do %>
+  <% if can?("items.manage") %><%= link_to "Add lot", new_item_lot_path(@item), class: "btn-primary" %><% end %>
+<% end %>
+<%= scroll_table(label: "Lots") do %>
+  <table class="table">
+    <%# Edit is left off phones: the lot number itself opens it. %>
+    <thead><tr><th class="pinned">Lot</th><th>Expires</th><th class="num">In stock</th><th class="hidden sm:table-cell"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      <% @lots.each do |lot| %>
+        <tr>
+          <td class="pinned font-mono"><% if can?("items.manage") %><%= link_to lot.number, edit_item_lot_path(@item, lot), class: "link" %><% else %><%= lot.number %><% end %></td>
+          <td class="whitespace-nowrap <%= 'text-danger font-medium' if lot.expired? %>"><%= lot.expires_on ? l(lot.expires_on, format: :long) : "—" %><%= " (expired)" if lot.expired? %></td>
+          <td class="num"><%= table_qty(@quantities[lot.id] || 0, @item) %></td>
+          <td class="text-right hidden sm:table-cell"><% if can?("items.manage") %><%= link_to "Edit", edit_item_lot_path(@item, lot), class: "link text-[14px] inline-flex items-center min-h-11", aria: { label: "Edit lot #{lot.number}" } %><% end %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

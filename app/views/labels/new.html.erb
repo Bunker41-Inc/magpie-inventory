@@ -1,0 +1,64 @@
+<% content_for :title, "Print labels" %>
+<div class="max-w-3xl mx-auto">
+  <%= page_header("Print labels", subtitle: "Stick them on shelves, bins and items, then scan with any phone or scanner.", back: { path: items_path, label: "Items" }) %>
+  <%= form_with url: labels_path, method: :post, class: "grid grid-cols-1 md:grid-cols-5 gap-6", data: { turbo: false, controller: "label-preview" } do %>
+    <div class="md:col-span-3 space-y-5">
+      <section class="card card-pad">
+        <h2 class="font-semibold mb-2">What to label</h2>
+        <% if @items.empty? && @locations.empty? %>
+          <p class="text-[14px] text-muted">Choose items from the <%= link_to "item list", items_path, class: "link" %> (tick them and press “Labels”) or a <%= link_to "location", locations_path, class: "link" %>.</p>
+        <% end %>
+        <ul class="max-h-56 overflow-y-auto divide-line text-[14px]">
+          <% @items.each do |item| %>
+            <li class="py-1.5 flex items-center gap-2"><%= hidden_field_tag "item_ids[]", item.id, id: nil %><%= icon("package", class: "size-4 text-muted") %><span class="flex-1 truncate"><%= item.name %></span><span class="font-mono text-faint text-[12px]"><%= item.code %></span></li>
+          <% end %>
+          <% @locations.each do |location| %>
+            <li class="py-1.5 flex items-center gap-2"><%= hidden_field_tag "location_ids[]", location.id, id: nil %><%= icon("map-pin", class: "size-4 text-muted") %><span class="flex-1 truncate"><%= location.path_name %></span><span class="font-mono text-faint text-[12px]"><%= location.code %></span></li>
+          <% end %>
+        </ul>
+      </section>
+
+      <section class="card card-pad space-y-4">
+        <fieldset>
+          <legend class="label mb-2">Code type</legend>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft"><%= radio_button_tag :symbology, "qr", true, class: "sr-only", data: { action: "label-preview#update" } %><span class="block font-medium text-[14px]">QR code</span><span class="block text-[13px] text-muted">Phone cameras open it directly.</span></label>
+            <label class="rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft"><%= radio_button_tag :symbology, "code128", false, class: "sr-only", data: { action: "label-preview#update" } %><span class="block font-medium text-[14px]">Barcode</span><span class="block text-[13px] text-muted">Best for handheld laser scanners.</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <%= label_tag :template, "Label size", class: "label" %>
+          <%= select_tag :template, options_for_select(Labels::Template.all.map { |t| [t.name, t.key] }, current_user.preferences["label_template"]), class: "input" %>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <% if @items.any? %>
+            <div class="field">
+              <%= label_tag :copies, "How many per item", class: "label" %>
+              <%= select_tag :copies, options_for_select([["A set number", "each"], ["One per unit in stock", "quantity"]]), class: "input" %>
+            </div>
+            <div class="field"><%= label_tag :copies_each, "Copies", class: "label" %><%= number_field_tag :copies_each, 1, min: 1, max: 100, class: "input" %></div>
+            <div class="field"><%= label_tag :extra, "Also show", class: "label" %><%= select_tag :extra, options_for_select(LabelsController::EXTRAS.invert.to_a), class: "input" %></div>
+          <% end %>
+          <div class="field"><%= label_tag :start_position, "Start at label #", class: "label" %><%= number_field_tag :start_position, 1, min: 1, class: "input" %><p class="hint">Reuse a partly used sheet.</p></div>
+        </div>
+      </section>
+      <button type="submit" class="btn-primary btn-lg w-full" <%= "disabled" if @items.empty? && @locations.empty? %>><%= icon("printer") %> Create printable PDF</button>
+    </div>
+
+    <aside class="md:col-span-2">
+      <div class="card card-pad sticky top-4">
+        <p class="label mb-3">Preview</p>
+        <div class="rounded-lg border border-line bg-white p-3 flex items-center gap-3 text-black" data-label-preview-target="qr">
+          <div class="size-20 shrink-0">
+            <%= Barcodes::Qr.svg("#{request.base_url}/s/#{@preview_code}", size: 80).html_safe %>
+          </div>
+          <div class="min-w-0 text-[12px] leading-tight"><p class="font-bold truncate"><%= @items.first&.name || @locations.first&.name || "Item name" %></p><p class="font-mono"><%= @preview_code %></p></div>
+        </div>
+        <div class="rounded-lg border border-line bg-white p-3 text-center text-black" data-label-preview-target="barcode" hidden>
+          <div class="[&>svg]:w-full [&>svg]:h-14" id="code128-preview" data-code="<%= @preview_code %>"><%= Barcodes::Code128.svg(@preview_code, height: 56).html_safe %></div>
+          <p class="mt-1 text-[12px] font-bold truncate"><%= @items.first&.name || @locations.first&.name || "Item name" %></p><p class="font-mono text-[11px]"><%= @preview_code %></p>
+        </div>
+      </div>
+    </aside>
+  <% end %>
+</div>

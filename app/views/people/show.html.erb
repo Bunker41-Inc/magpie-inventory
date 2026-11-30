@@ -1,0 +1,14 @@
+<% content_for :title, @person.name %>
+<%= page_header(@person.name, subtitle: [@person.email, @person.phone].compact_blank.join(" · ").presence, back: { path: people_path, label: "People" }) do %>
+  <% if can?("checkouts.manage") %><%= link_to "Edit", edit_person_path(@person), class: "btn-outline" %><% end %>
+<% end %>
+<h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Has now</h2>
+<% if @open.any? %>
+  <div class="card overflow-hidden divide-line mb-6"><%= render partial: "checkouts/row", collection: @open, as: :checkout %></div>
+<% else %>
+  <p class="card card-pad text-[14px] text-muted mb-6">Nothing checked out.</p>
+<% end %>
+<% if @history.any? %>
+  <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">History</h2>
+  <div class="card overflow-hidden divide-line"><%= render partial: "checkouts/row", collection: @history, as: :checkout %></div>
+<% end %>

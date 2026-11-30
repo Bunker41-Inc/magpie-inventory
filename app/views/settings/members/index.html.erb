@@ -1,0 +1,33 @@
+<% content_for :title, "People" %>
+<div class="flex items-center justify-between mb-4">
+  <%= settings_title("People") %>
+  <%= link_to new_settings_invitation_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Invite people<% end %>
+</div>
+<div class="card overflow-hidden divide-line mb-6">
+  <% @memberships.each do |m| %>
+    <div class="row">
+      <%= user_avatar(m.user, class: "size-9 text-xs") %>
+      <span class="flex-1 min-w-0">
+        <span class="block font-medium truncate"><%= m.name %><%= " (you)" if m.user_id == current_user.id %></span>
+        <span class="block text-[13px] text-muted truncate"><%= m.email %></span>
+        <%# Where they can work is what matters on this screen: its own line, never cut off. %>
+        <% if m.membership_locations.any? %><span class="block text-[13px] text-muted line-clamp-2 break-words">Only <%= m.membership_locations.map { |ml| location_label(ml.location) }.to_sentence %></span><% end %>
+      </span>
+      <% if m.status == "suspended" %><span class="badge-danger">Suspended</span><% end %>
+      <span class="badge-neutral"><%= m.role.name %></span>
+      <% unless m.user_id == current_user.id %><%= link_to "Edit", edit_settings_member_path(m), class: "btn-ghost btn-sm" %><% end %>
+    </div>
+  <% end %>
+</div>
+<% if @invitations.any? %>
+  <h3 class="font-semibold mb-2">Pending invitations</h3>
+  <div class="card overflow-hidden divide-line">
+    <% @invitations.each do |inv| %>
+      <div class="row text-[14px]">
+        <%= icon("inbox", class: "size-5 text-muted") %>
+        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= inv.email %></span><span class="block text-[13px] text-muted"><%= inv.role.name %> · invited by <%= inv.invited_by.name %> · expires <%= relative_time(inv.expires_at) %></span></span>
+        <%= button_to "Cancel", settings_invitation_path(inv), method: :delete, class: "btn-ghost btn-sm text-danger" %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

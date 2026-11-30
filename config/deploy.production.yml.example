@@ -1,0 +1,53 @@
+# Your deployment: copy to config/deploy.production.yml (kept out of the repository by .gitignore) and fill it in.
+# Kamal merges it over config/deploy.yml whenever you pass `-d production`. docs/DEPLOYMENT.md §3 walks through it.
+
+# The image name on your registry (below).
+image: your-github-name/magpie
+
+servers:
+  web:
+    hosts:
+      - 203.0.113.10            # your server's IP address
+    # options:
+    #   memory: 1200m           # raise it if `docker stats` shows Magpie near the cap
+
+proxy:
+  host: inventory.example.com   # DNS must point here before the first deploy
+
+registry:
+  server: ghcr.io
+  username: your-github-name
+
+# How Kamal signs in to the server. Without this it uses root and your SSH agent's keys.
+# ssh:
+#   user: root
+#   keys: [ "~/.ssh/id_ed25519" ]
+
+env:
+  clear:
+    APP_HOST: inventory.example.com
+
+    # Your mail relay. Many hosts block outgoing ports 25 and 587; most relays also listen on 2525.
+    SMTP_ADDRESS: smtp.example.com
+    SMTP_PORT: 587
+
+    # Who runs this copy: shown in emails, the footer and the Terms and Privacy Policy, which otherwise name the company
+    # behind magpieinventory.com. See TRADEMARKS.md and docs/DEPLOYMENT.md §2.
+    BRAND_NAME: Your Inventory
+    BRAND_SHORT_NAME: Inventory
+    BRAND_SUPPORT_EMAIL: support@example.com
+    BRAND_MAILER_FROM: "Your Inventory <no-reply@example.com>"
+    BRAND_LEGAL_ENTITY: Example Ltd.
+    BRAND_MAKER: ""
+
+    # What the Terms and Privacy Policy state (config/legal.yml). Check each one before anyone else signs in.
+    LEGAL_JURISDICTION: Ontario
+    LEGAL_DATA_LOCATION: Canada
+    LEGAL_BACKUP_RETENTION_DAYS: 14
+    # LEGAL_PROVIDER_HOSTING: DigitalOcean
+    # LEGAL_PROVIDER_STORAGE: DigitalOcean
+    # LEGAL_PROVIDER_EMAIL: Postmark
+
+    # Email each new error to staff (they're always listed at /support/errors).
+    # SOLIDERRORS_SEND_EMAILS: true
+    # SOLIDERRORS_EMAIL_TO: support@example.com

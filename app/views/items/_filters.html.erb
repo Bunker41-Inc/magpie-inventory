@@ -1,0 +1,57 @@
+<%= form_with url: items_path, method: :get, class: "mb-5 space-y-3", data: { controller: "autosubmit", turbo_action: "replace" } do |f| %>
+  <%= hidden_field_tag :folder, folder&.id %>
+  <div class="flex gap-2">
+    <label class="relative flex-1">
+      <span class="sr-only">Search items</span>
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-4") %></span>
+      <%= search_field_tag :q, filters[:q], placeholder: "Search name, SKU, barcode or serial", class: "input pl-9", autocomplete: "off",
+            data: { action: "input->autosubmit#debounced", search_target: "input" } %>
+    </label>
+    <%# Phones and tablets have the tab bar's Scan button; desktops get one here. %>
+    <button type="button" class="btn-icon btn-outline hidden lg:inline-flex" data-action="scanner#open" data-scanner-mode-param="lookup" aria-label="Scan a barcode"><%= icon("scan", class: "size-4") %></button>
+    <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
+      <summary class="list-none btn-outline cursor-pointer">
+        <%= icon("filter", class: "size-4") %><span class="sr-only sm:not-sr-only">Filter</span>
+        <% active = filters.slice(:location, :category, :tag, :vendor, :stock, :counted, :type).values.count(&:present?) %>
+        <% if active.positive? %><span class="badge-accent"><%= active %><span class="sr-only"> active</span></span><% end %>
+      </summary>
+      <div class="absolute right-0 mt-1 z-30 w-72 rounded-xl bg-raised shadow-pop p-4 space-y-3">
+        <div class="field">
+          <%= label_tag :stock, "Stock", class: "label" %>
+          <%= select_tag :stock, options_for_select([["Any", ""], ["In stock", "in"], ["Healthy", "healthy"], ["Low stock", "low"], ["Out of stock", "out"], ["Low or out of stock", "at_risk"], ["No minimum set", "no_min"]], filters[:stock]), class: "input", data: { action: "autosubmit#submit" } %>
+        </div>
+        <div class="field">
+          <%= label_tag :counted, "Last counted", class: "label" %>
+          <%= select_tag :counted, options_for_select([["Any time", ""]] + Counts::Freshness::BUCKETS.map { |key, label| [label, key] }, filters[:counted]), class: "input", data: { action: "autosubmit#submit" } %>
+        </div>
+        <div class="field">
+          <%= label_tag :location, "Location", class: "label" %>
+          <%= select_tag :location, options_for_select([["Anywhere", ""]] + current_membership.visible_locations.active.ordered.map { |l| [l.path_name, l.id] }, filters[:location]), class: "input", data: { action: "autosubmit#submit" } %>
+        </div>
+        <div class="field">
+          <%= label_tag :category, "Category", class: "label" %>
+          <%= select_tag :category, options_for_select([["Any", ""]] + current_organization.categories.ordered.pluck(:name, :id), filters[:category]), class: "input", data: { action: "autosubmit#submit" } %>
+        </div>
+        <div class="field">
+          <%= label_tag :tag, "Tag", class: "label" %>
+          <%= select_tag :tag, options_for_select([["Any", ""]] + current_organization.tags.ordered.pluck(:name, :id), filters[:tag]), class: "input", data: { action: "autosubmit#submit" } %>
+        </div>
+        <div class="field">
+          <%= label_tag :type, "Type", class: "label" %>
+          <%= select_tag :type, options_for_select([["Any", ""]] + Item::TYPES.invert.to_a, filters[:type]), class: "input", data: { action: "autosubmit#submit" } %>
+        </div>
+        <%= link_to "Clear all", items_path(folder: folder&.id), class: "btn-secondary w-full" %>
+      </div>
+    </details>
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <div class="segmented" role="group" aria-label="View">
+      <%= link_to items_path(request.query_parameters.merge(view: "list")), data: in_place_visit, aria: { current: (params[:view] || current_user.preferences["items_view"] || "list") == "list" }, title: "List" do %><%= icon("list", class: "size-4") %><span class="sr-only">List view</span><% end %>
+      <%= link_to items_path(request.query_parameters.merge(view: "grid")), data: in_place_visit, aria: { current: (params[:view] || current_user.preferences["items_view"]) == "grid" }, title: "Grid" do %><%= icon("layout-grid", class: "size-4") %><span class="sr-only">Grid view</span><% end %>
+    </div>
+    <label class="flex items-center gap-2 text-[14px] text-muted">
+      <span class="sr-only sm:not-sr-only">Sort</span>
+      <%= select_tag :sort, options_for_select([["Name", "name"], ["Most stock", "-quantity"], ["Least stock", "quantity"], ["Recently updated", "-updated"], ["Item number", "number"]], filters[:sort]), class: "input h-9 py-0 w-auto", aria: { label: "Sort" }, data: { action: "autosubmit#submit" } %>
+    </label>
+  </div>
+<% end %>

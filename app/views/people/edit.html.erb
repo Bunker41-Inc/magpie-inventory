@@ -1,0 +1,2 @@
+<% content_for :title, "Edit person" %>
+<div class="max-w-xl mx-auto"><%= page_header("Edit #{@person.name}", back: { path: person_path(@person), label: @person.name }) %><%= render "people/form", person: @person %></div>

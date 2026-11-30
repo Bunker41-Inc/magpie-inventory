@@ -1,0 +1,18 @@
+<% index = local_assigns[:index] || "NEW_RECORD" %>
+<% name = ->(attr) { "purchase_order[lines_attributes][#{index}][#{attr}]" } %>
+<div class="grid grid-cols-12 gap-2 items-end py-2" data-nested-row data-persisted="<%= line&.persisted? %>" data-controller="po-line">
+  <% if line&.persisted? %><%= hidden_field_tag name.("id"), line.id, id: nil %><% end %>
+  <%= hidden_field_tag name.("_destroy"), "0", id: nil %>
+  <%# Choosing an item fills in its ordering pack (ADR-026) as "per package". %>
+  <%= render "shared/item_picker", name: name.("item_id"), item: line&.item, label: "Item", wrapper_class: "col-span-12 sm:col-span-5",
+                                   actions: "item-picker:change->po-line#itemChanged" %>
+  <%# Labels show on phones, where the column headings are hidden. %>
+  <label class="col-span-3 sm:col-span-2 flex flex-col gap-1"><span class="text-xs text-muted sm:sr-only">Quantity</span>
+    <%= text_field_tag name.("quantity_ordered"), (line&.quantity_ordered && Quantity.to_api(line.quantity_ordered)), placeholder: "Qty", inputmode: "decimal", class: "input tabular-nums", id: nil %></label>
+  <label class="col-span-4 sm:col-span-2 flex flex-col gap-1"><span class="text-xs text-muted sm:sr-only">Unit cost</span>
+    <%= text_field_tag name.("unit_cost"), line&.unit_cost&.nonzero?&.to_s("F"), placeholder: "0.00", inputmode: "decimal", class: "input tabular-nums", id: nil %></label>
+  <label class="col-span-3 sm:col-span-2 flex flex-col gap-1"><span class="text-xs text-muted sm:sr-only">Per package</span>
+    <%= text_field_tag name.("units_per_package"), (line&.units_per_package ? Quantity.to_api(line.units_per_package) : "1"), inputmode: "decimal", class: "input tabular-nums", id: nil,
+          title: "Stock units per package", data: { po_line_target: "units", action: "input->po-line#typed" } %></label>
+  <button type="button" class="btn-icon btn-ghost col-span-2 sm:col-span-1 text-faint" data-action="nested-rows#remove" aria-label="Remove line"><%= icon("x", class: "size-4") %></button>
+</div>

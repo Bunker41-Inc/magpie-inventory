@@ -1,0 +1,18 @@
+<% content_for :title, "Check-outs" %>
+<%= page_header("Check-outs", subtitle: "Who has what, and when it's due back.") do %>
+  <%= link_to people_path, class: "btn-outline" do %><%= icon("users", class: "size-4") %><span class="sr-only sm:not-sr-only">People</span><% end %>
+  <% if can?("checkouts.manage") %><%= link_to new_checkout_path, class: "btn-primary" do %><%= icon("log-out", class: "size-4") %> Check out<% end %><% end %>
+<% end %>
+<div class="segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label="Show">
+  <%= link_to "Out (#{@counts[:out]})", checkouts_path(tab: "out"), data: in_place_visit, aria: { current: @tab == "out" } %>
+  <%= link_to "Overdue (#{@counts[:overdue]})", checkouts_path(tab: "overdue"), data: in_place_visit, aria: { current: @tab == "overdue" } %>
+  <%= link_to "Returned", checkouts_path(tab: "returned"), data: in_place_visit, aria: { current: @tab == "returned" } %>
+</div>
+<% if @page.empty? %>
+  <%= empty_state(title: @tab == "overdue" ? "Nothing overdue" : "Nothing checked out", body: "Check out a tool to a person or job and it shows up here until it's returned.", icon: "log-out") do %>
+    <% if can?("checkouts.manage") && @tab == "out" %><%= link_to "Check something out", new_checkout_path, class: "btn-primary" %><% end %>
+  <% end %>
+<% else %>
+  <div class="card overflow-hidden divide-line"><%= render partial: "checkouts/row", collection: @page.records, as: :checkout %></div>
+  <%= render "shared/pagination", page: @page %>
+<% end %>

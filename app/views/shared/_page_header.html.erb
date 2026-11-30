@@ -1,0 +1,14 @@
+<header class="mb-5 lg:mb-7">
+  <% if back %>
+    <%= link_to back[:path], class: "inline-flex items-center gap-1 text-[14px] text-accent-ink mb-2 -ml-1 hover:underline" do %>
+      <%= icon("chevron-left", class: "size-4") %><%= back[:label] %>
+    <% end %>
+  <% end %>
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="text-[26px] sm:text-[30px] font-bold leading-tight tracking-tight break-words<%= ' native-sr-only' if in_title_bar %>"><%= title %></h1>
+      <% if subtitle %><p class="mt-1 text-muted"><%= subtitle %></p><% end %>
+    </div>
+    <% if actions %><div class="flex flex-wrap items-center gap-2"><%= actions %></div><% end %>
+  </div>
+</header>

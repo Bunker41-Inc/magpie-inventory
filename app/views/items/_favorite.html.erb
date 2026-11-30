@@ -1,0 +1,8 @@
+<% favorited = item.favorited_by?(current_user) %>
+<%# The id is on the form so the Turbo Stream replaces the whole form, not just the button. %>
+<%= button_to favorite_item_path(item), method: (favorited ? :delete : :post),
+      class: "btn-icon btn-ghost #{favorited ? 'text-warning' : 'text-faint'}",
+      aria: { label: favorited ? "Remove from favorites" : "Add to favorites", pressed: favorited },
+      form: { class: "inline", id: dom_id(item, :favorite) } do %>
+  <%= icon("star", class: "size-5", fill: (favorited ? "currentColor" : "none")) %>
+<% end %>

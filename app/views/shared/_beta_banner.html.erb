@@ -1,0 +1,16 @@
+<%# The free beta (ADR-037): one line across the top of every page, shorter on a phone, and it can be put
+    away for the rest of the browser session. Left off /beta itself, and off the demo site, which has its own notice. %>
+<% if Beta.enabled? && !Demo.enabled? && !(controller_name == "home" && action_name == "beta") %>
+  <aside aria-label="About the beta" class="bg-accent-soft text-accent-ink text-[13px] leading-snug no-print"
+         data-controller="dismissible" data-dismissible-key-value="beta-banner">
+    <div class="max-w-6xl mx-auto pl-4 pr-2 flex items-center gap-2 min-h-10">
+      <p class="flex-1 min-w-0 text-center py-1.5">
+        <strong class="font-semibold"><%= Brand.name %> is in beta.</strong>
+        <span class="hidden sm:inline">It's free for now, with at least <%= pluralize(Beta.notice_days, "day") %>' notice before anything costs money.</span>
+        <span class="sm:hidden">Free for now.</span>
+        <%= link_to "What the beta means", beta_path(script_name: ""), class: "font-medium underline underline-offset-2 whitespace-nowrap" %>
+      </p>
+      <button type="button" class="shrink-0 size-9 flex items-center justify-center rounded-lg hover:bg-fill" data-action="dismissible#dismiss" aria-label="Hide the beta notice"><%= icon("x", class: "size-4") %></button>
+    </div>
+  </aside>
+<% end %>

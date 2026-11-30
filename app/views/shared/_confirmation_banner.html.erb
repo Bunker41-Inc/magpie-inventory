@@ -1,0 +1,19 @@
+<% if current_organization&.deletion_scheduled_at %>
+  <div class="mx-4 sm:mx-6 lg:mx-8 mt-4 rounded-xl bg-danger-soft text-danger px-4 py-3 text-sm flex flex-wrap items-center gap-2">
+    <%= icon("alert", class: "size-4") %> This organization will be deleted on <%= l(current_organization.deletion_scheduled_at.to_date, format: :long) %>.
+    <% if current_membership&.owner? %><%= link_to "Cancel or export", settings_organization_path, class: "font-medium underline" %><% end %>
+  </div>
+<% elsif current_organization&.subscription_lapsed? && can?("billing.manage") %>
+  <div class="mx-4 sm:mx-6 lg:mx-8 mt-4 rounded-xl bg-warning-soft text-warning px-4 py-3 text-sm">Your subscription needs attention. Your data is safe. <%= link_to "Plan & billing", settings_billing_path, class: "font-medium underline" %></div>
+<% end %>
+<% if current_user && !current_user.confirmed? %>
+  <%# One short line on a phone, and it can be put away for the session: at full size it took a sixth of
+      the screen on every page and pushed Save buttons under the tab bar. %>
+  <div class="mx-4 sm:mx-6 lg:mx-8 mt-3 sm:mt-4 rounded-xl bg-info-soft text-info px-3 sm:px-4 py-2 sm:py-3 text-[13px] sm:text-sm flex items-center gap-2"
+       data-controller="dismissible" data-dismissible-key-value="confirm-email-<%= current_user.id %>">
+    <%= icon("info", class: "size-4 shrink-0") %>
+    <span class="flex-1 min-w-0"><span class="sm:hidden">Confirm your email to keep your account.</span><span class="hidden sm:inline">Please confirm your email address (<strong><%= current_user.unconfirmed_email || current_user.email %></strong>) to keep your account.</span></span>
+    <%= button_to "Resend", user_confirmation_path, params: { user: { email: current_user.email } }, class: "font-medium underline min-h-11 sm:min-h-0", form_class: "inline shrink-0", aria: { label: "Resend the confirmation email" } %>
+    <button type="button" class="shrink-0 -mr-1 size-11 sm:size-8 flex items-center justify-center rounded-lg hover:bg-fill" data-action="dismissible#dismiss" aria-label="Hide this for now"><%= icon("x", class: "size-4") %></button>
+  </div>
+<% end %>

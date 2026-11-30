@@ -1,0 +1,21 @@
+# Brand settings. Names and addresses can be overridden with BRAND_*
+# environment variables; every user-facing surface follows (layouts, emails,
+# PWA manifest, PDFs, native app configuration endpoints). The logo and icons
+# are artwork in app/assets/images/brand (see design/brand/README.md).
+shared:
+  name: <%= ENV.fetch("BRAND_NAME", "Magpie") %>
+  short_name: <%= ENV.fetch("BRAND_SHORT_NAME", "Magpie") %>
+  tagline: "Count everything you have, together."
+  support_email: <%= ENV.fetch("BRAND_SUPPORT_EMAIL", "support@magpieinventory.com") %>
+  mailer_from: <%= ENV.fetch("BRAND_MAILER_FROM", "Magpie <no-reply@magpieinventory.com>") %>
+  # Box teal: buttons in emails, native app tint.
+  theme_color: "#055c54"
+  # App icon cream: PWA launch screen and browser bar while it shows.
+  background_color: "#fdf4e4"
+  # The company that provides the service: named in the Terms and Privacy Policy, emails, and the
+  # copyright line when there's no maker. Defaults to the maker (Bunker41 Inc.), then the product name.
+  legal_entity: <%= ENV.fetch("BRAND_LEGAL_ENTITY") { ENV.fetch("BRAND_MAKER", "Bunker41 Inc.").presence || ENV.fetch("BRAND_NAME", "Magpie") } %>
+  # The company behind the product, named in the signed-out footers ("A product of …").
+  # Set BRAND_MAKER to an empty string to leave the line out (a white-labelled deployment).
+  maker: <%= ENV.fetch("BRAND_MAKER", "Bunker41 Inc.") %>
+  maker_url: <%= ENV.fetch("BRAND_MAKER_URL", "https://bunker41.ca") %>

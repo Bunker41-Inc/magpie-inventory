@@ -1,0 +1,61 @@
+<% content_for :title, "Check out #{@item.name}" %>
+<% f_obj = @form %>
+<div class="max-w-xl mx-auto">
+  <%= page_header("Check out", back: { path: item_path(@item), label: @item.name }) %>
+  <div class="card p-4 mb-4 flex items-center gap-3">
+    <%= render "items/thumb", item: @item, size: "size-12" %>
+    <div class="flex-1 min-w-0"><p class="font-semibold truncate"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> available</p></div>
+    <%= link_to "Change", new_checkout_path, class: "btn-ghost btn-sm" %>
+  </div>
+  <% if @levels.empty? %>
+    <%= empty_state(title: "Nothing available", body: "#{@item.name} isn't in stock anywhere you can check out from.", icon: "box") %>
+  <% else %>
+    <%= form_with model: f_obj, scope: :checkout, url: checkouts_path(item_id: @item.id), class: "card card-pad space-y-5", data: { controller: "stepper holder" } do |f| %>
+      <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
+      <% if f_obj.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= f_obj.errors.full_messages.to_sentence %></div><% end %>
+      <div class="field">
+        <%= label_tag :holder, "Who's taking it?", class: "label" %>
+        <%= select_tag :holder, grouped_options_for_select({
+              "Team" => @members.map { |u| [u.name, "user:#{u.id}"] },
+              "Other people" => @people.reject(&:user_id).map { |p| [p.name, "person:#{p.id}"] },
+              "" => [["Someone new…", "new"]] }, params[:holder] || "user:#{current_user.id}"),
+              class: "input", data: { action: "holder#toggle", holder_target: "select" } %>
+        <%= text_field_tag :new_person_name, params[:new_person_name], placeholder: "Their name", class: "input mt-2", hidden: params[:holder] != "new", data: { holder_target: "newName" }, aria: { label: "New person's name" } %>
+      </div>
+      <% if @jobs.any? %>
+        <div class="field"><%= label_tag :job_id, "For a job (optional)", class: "label" %><%= select_tag :job_id, options_for_select(@jobs.map { |j| ["#{j.reference} · #{j.name}", j.id] }, params[:job_id]), include_blank: "No job", class: "input" %></div>
+      <% end %>
+      <div class="field">
+        <%= label_tag :location_id, "From", class: "label" %>
+        <%= select_tag :location_id, options_for_select(@levels.group_by(&:location).map { |place, levels| ["#{place.path_name} — #{qty(levels.sum(&:quantity), @item)}", place.id] }, @location&.id), class: "input",
+              data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_checkout_path(item_id: @item.id), navigate_param_value: "location_id" } %>
+      </div>
+      <% if @item.track_lots? %>
+        <div class="field">
+          <%= label_tag :lot_id, "Lot", class: "label" %>
+          <%= select_tag :lot_id, options_for_select(@lot_levels.map { |l| [ "#{l.lot.number}#{" · exp. #{l.lot.expires_on.strftime('%b %-d, %Y')}" if l.lot.expires_on} — #{qty(l.quantity, @item)}", l.lot_id ] }, @lot&.id),
+                include_blank: (@lot_levels.empty? ? "No lot of it here" : false), class: "input", aria: { describedby: "lot-hint" } %>
+          <p id="lot-hint" class="hint">First to expire is first in the list. It comes back to the same lot.</p>
+        </div>
+      <% end %>
+      <% if @item.serialized? %>
+        <div class="field"><%= label_tag :item_unit_id, "Serial number", class: "label" %><%= select_tag :item_unit_id, options_for_select(@units.map { |u| [u.serial_number, u.id] }, params[:item_unit_id]), include_blank: "Choose the serial number on it…", required: true, class: "input font-mono" %></div>
+      <% else %>
+        <div class="field">
+          <%= f.label :quantity, class: "label" %>
+          <div class="flex items-stretch gap-2">
+            <button type="button" class="btn-secondary btn-lg w-14" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
+            <%= f.text_field :quantity, inputmode: "decimal", class: "input h-12 text-center text-xl font-semibold tabular-nums", data: { stepper_target: "input", step: @item.quantity_step } %>
+            <button type="button" class="btn-secondary btn-lg w-14" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
+          </div>
+        </div>
+      <% end %>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="field"><%= f.label :due_at, "Due back", class: "label" %><%= f.datetime_field :due_at, class: "input" %></div>
+        <div class="field"><%= f.label :condition_out, "Condition", class: "label" %><%= f.select :condition_out, ItemUnit::CONDITIONS.map { |c| [c.humanize, c] }, { include_blank: "—" }, class: "input" %></div>
+      </div>
+      <div class="field"><%= f.label :notes, class: "label" %><%= f.text_field :notes, class: "input", placeholder: "Optional" %></div>
+      <%= f.submit "Check out", class: "btn-primary btn-lg w-full" %>
+    <% end %>
+  <% end %>
+</div>

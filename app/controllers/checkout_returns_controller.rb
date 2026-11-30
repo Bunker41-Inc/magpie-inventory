@@ -1,0 +1,27 @@
+class CheckoutReturnsController < ApplicationController
+  requires_feature :checkouts
+  before_action :set_checkout
+
+  def new
+    @form = Checkouts::CheckIn.new(quantity: Quantity.format(@checkout.outstanding, @checkout.item, unit: false).delete(","))
+    @locations = current_membership.visible_locations.active.ordered
+  end
+
+  def create
+    @form = Checkouts::CheckIn.new(params.expect(check_in: %i[quantity outcome condition notes]))
+    @form.checkout = @checkout
+    @form.actor = current_membership
+    @form.location = current_membership.visible_locations.find_by(id: params[:location_id])
+    @form.idempotency_key = idempotency_key_param("checkin")
+    @locations = current_membership.visible_locations.active.ordered
+    if @form.save
+      redirect_to checkout_path(@checkout), notice: @form.outcome == "lost" ? "Recorded as lost." : "Returned to #{@form.return_location.name}."
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def set_checkout = @checkout = current_organization.checkouts.find(params[:checkout_id])
+end

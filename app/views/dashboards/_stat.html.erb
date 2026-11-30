@@ -1,0 +1,10 @@
+<% tone_class = { "warning" => "text-warning", "danger" => "text-danger" }[local_assigns[:tone]] %>
+<% body = capture do %>
+  <span class="block text-[13px] font-medium text-muted"><%= label %></span>
+  <span class="block mt-1 text-[24px] font-semibold tabular-nums tracking-tight break-words <%= tone_class %>"><%= value %></span>
+<% end %>
+<% if path %>
+  <%= link_to body, path, class: "card p-4 min-w-0 hover:bg-hover transition-colors #{local_assigns[:css]}" %>
+<% else %>
+  <div class="card p-4 min-w-0 <%= local_assigns[:css] %>"><%= body %></div>
+<% end %>

@@ -1,0 +1,42 @@
+<% content_for :title, @transaction.kind_label %>
+<%= page_header(@transaction.kind_label, subtitle: "#{@transaction.user&.name || 'System'} · #{l(@transaction.occurred_at, format: :long)}", back: { path: stock_transactions_path, label: "Activity" }) %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <%= scroll_table(label: "Changes", wrapper_class: "lg:col-span-2 min-w-0") do %>
+    <table class="table">
+      <thead><tr><th class="pinned">Item</th><th>Location</th><th>Reason</th><th class="num">Change</th><th class="num">After</th></tr></thead>
+      <tbody>
+        <% @movements.each do |m| %>
+          <tr>
+            <td class="pinned"><%= link_to m.item.name, item_path(m.item), class: "font-medium hover:underline" %><% if m.item_unit %><span class="block text-[12px] font-mono text-muted"><%= m.item_unit.serial_number %></span><% end %><% if m.lot %><span class="block text-[12px] text-muted">Lot <%= m.lot.number %></span><% end %></td>
+            <td class="wide text-muted"><%= location_label(m.location) %></td>
+            <td class="text-muted whitespace-nowrap"><%= m.reason_label %></td>
+            <td class="num font-semibold <%= m.increase? ? 'text-success' : 'text-danger' %>"><%= m.increase? ? "+" : "−" %><%= table_qty(m.quantity_delta.abs, m.item) %></td>
+            <td class="num text-muted"><%= qty(m.quantity_after, m.item, unit: false) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <aside class="space-y-4">
+    <div class="card card-pad text-[14px] space-y-2">
+      <% if @transaction.note.present? %><p class="whitespace-pre-line"><%= @transaction.note %></p><% end %>
+      <% if (count = @transaction.source).is_a?(StockCount) %>
+        <p>From the count <%= link_to "#{count.reference} #{count.name}", review_stock_count_path(count), class: "link" %></p>
+      <% end %>
+      <% if (approval = @transaction.source).is_a?(AdjustmentRequest) %>
+        <p>Asked by <%= approval.requested_by.name %> · approved by <%= approval.decided_by&.name %> · <%= link_to approval.reference, adjustment_request_path(approval), class: "link" %></p>
+      <% end %>
+      <p class="text-muted">Reference <span class="font-mono">#<%= @transaction.id %></span></p>
+      <% if @transaction.reversal_of %><p>Reverses <%= link_to "##{@transaction.reversal_of_id}", stock_transaction_path(@transaction.reversal_of), class: "link" %></p><% end %>
+      <% if @transaction.reversal %><p class="text-warning">Reversed by <%= link_to "##{@transaction.reversal.id}", stock_transaction_path(@transaction.reversal), class: "link" %></p><% end %>
+    </div>
+    <% if @transaction.reversible? && can?("stock.approve_adjustments") %>
+      <%= form_with url: reverse_stock_transaction_path(@transaction), class: "card card-pad space-y-3" do %>
+        <h2 class="font-semibold">Undo this change</h2>
+        <p class="text-[14px] text-muted">Records the opposite change. The original stays in the history.</p>
+        <%= text_field_tag :note, nil, required: true, placeholder: "Why are you undoing it?", class: "input", aria: { label: "Reason" } %>
+        <%= submit_tag "Reverse change", class: "btn-danger-ghost w-full", data: { turbo_confirm: "Reverse this change?" } %>
+      <% end %>
+    <% end %>
+  </aside>
+</div>

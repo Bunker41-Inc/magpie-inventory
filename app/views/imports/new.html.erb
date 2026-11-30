@@ -1,0 +1,36 @@
+<% content_for :title, "Import a file" %>
+<div class="max-w-2xl mx-auto">
+  <%= page_header("Import a file", back: { path: imports_path, label: "Imports" }) %>
+  <%= form_with url: imports_path, multipart: true, class: "card card-pad space-y-5" do %>
+    <label class="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-strong p-10 text-center cursor-pointer hover:bg-fill">
+      <span class="size-12 rounded-2xl bg-accent-soft text-accent-ink flex items-center justify-center"><%= icon("upload", class: "size-6") %></span>
+      <span class="font-medium">Choose a CSV or Excel (.xlsx) file</span>
+      <span class="text-[13px] text-muted">Up to 50,000 rows. Nothing is added until you review it.</span>
+      <%= file_field_tag :file, accept: ".csv,.xlsx,.txt", required: true, class: "sr-only", data: { controller: "file-name", action: "file-name#show" } %>
+      <span class="text-[13px] font-medium text-accent-ink" data-file-name-target="label"></span>
+    </label>
+    <%= submit_tag "Upload and continue", class: "btn-primary w-full", data: { turbo_submits_with: "Reading file…" } %>
+  <% end %>
+  <div class="grid sm:grid-cols-2 gap-4 mt-6">
+    <section class="card card-pad">
+      <h2 class="font-semibold">Starting fresh?</h2>
+      <p class="mt-1 text-[14px] text-muted">Download a template with the right columns, including your custom fields.</p>
+      <%= link_to "Download template", import_template_path, class: "btn-secondary btn-sm mt-3", data: { turbo: false } %>
+    </section>
+    <section class="card card-pad">
+      <h2 class="font-semibold">Coming from Sortly or Trakr?</h2>
+      <p class="mt-1 text-[14px] text-muted">Export your items as CSV or Excel and upload the file here. Places in the file (a Bin or Location column, Sortly folders, Trakr storage paths) are matched to the locations you have or created for you, so there's no need to add them first. Trakr count types become packs, and you'll check the totals before anything is added. Guides: <%= link_to "from Sortly", help_article_path("moving-from-sortly"), class: "link" %>, <%= link_to "from Trakr", help_article_path("moving-from-trakr"), class: "link" %>.</p>
+    </section>
+    <section class="card card-pad">
+      <h2 class="font-semibold">Coming from Shopify?</h2>
+      <p class="mt-1 text-[14px] text-muted">Upload the product export as it is. Each product's sizes and colours are grouped, and later rows without a title get it from the first.</p>
+    </section>
+    <% if can?("stock.adjust") %>
+      <section class="card card-pad">
+        <h2 class="font-semibold">Selling through a till?</h2>
+        <p class="mt-1 text-[14px] text-muted">Upload its items-sold report and stock goes down by what sold. Square, Shopify, Lightspeed, Clover or any CSV.</p>
+        <%= link_to "Import sales", new_sales_import_path, class: "btn-secondary btn-sm mt-3" %>
+      </section>
+    <% end %>
+  </div>
+</div>

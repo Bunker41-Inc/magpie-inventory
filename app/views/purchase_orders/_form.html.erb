@@ -1,0 +1,30 @@
+<%= form_with model: po, class: "space-y-5", data: { controller: "nested-rows" } do |f| %>
+  <% if po.errors.any? %><div class="rounded-xl bg-danger-soft text-danger px-4 py-3 text-sm" role="alert"><%= po.errors.full_messages.to_sentence %></div><% end %>
+  <section class="card card-pad grid sm:grid-cols-3 gap-4">
+    <div class="field">
+      <%= f.label :vendor_id, class: "label" %>
+      <%= f.select :vendor_id, current_organization.vendors.active.ordered.pluck(:name, :id), { include_blank: "Choose vendor…" }, class: "input", required: true %>
+      <%= link_to "Add a vendor", new_settings_vendor_path, class: "hint link", target: "_blank", rel: "noopener" %>
+    </div>
+    <div class="field"><%= f.label :ship_to_location_id, "Deliver to", class: "label" %><%= f.select :ship_to_location_id, current_organization.locations.active.ordered.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, { include_blank: "—" }, class: "input" %></div>
+    <div class="field"><%= f.label :expected_on, "Expected", class: "label" %><%= f.date_field :expected_on, class: "input" %></div>
+  </section>
+  <section class="card card-pad">
+    <div class="hidden sm:grid grid-cols-12 gap-2 text-xs font-medium uppercase tracking-wide text-muted pb-1">
+      <span class="col-span-5">Item</span><span class="col-span-2">Quantity</span><span class="col-span-2">Unit cost</span><span class="col-span-2" title="Stock units per package">Per package</span>
+    </div>
+    <div class="divide-line" data-nested-rows-target="container">
+      <% po.lines.includes(:item).each_with_index do |line, i| %><%= render "purchase_orders/line_fields", line:, index: i %><% end %>
+    </div>
+    <template data-nested-rows-target="template"><%= render "purchase_orders/line_fields", line: nil %></template>
+    <button type="button" class="btn-ghost btn-sm mt-2" data-action="nested-rows#add"><%= icon("plus", class: "size-4") %> Add line</button>
+  </section>
+  <section class="card card-pad grid sm:grid-cols-3 gap-4">
+    <div class="field"><%= f.label :tax, class: "label" %><%= f.number_field :tax, step: "any", min: 0, class: "input", value: number_with_precision(po.tax, precision: 2, strip_insignificant_zeros: true, delimiter: "") %></div>
+    <div class="field"><%= f.label :shipping, class: "label" %><%= f.number_field :shipping, step: "any", min: 0, class: "input", value: number_with_precision(po.shipping, precision: 2, strip_insignificant_zeros: true, delimiter: "") %></div>
+    <div class="field"><%= f.label :discount, class: "label" %><%= f.number_field :discount, step: "any", min: 0, class: "input", value: number_with_precision(po.discount, precision: 2, strip_insignificant_zeros: true, delimiter: "") %></div>
+    <div class="field sm:col-span-3"><%= f.label :vendor_notes, "Notes for the vendor (printed on the PDF)", class: "label" %><%= f.text_area :vendor_notes, rows: 2, class: "input" %></div>
+    <div class="field sm:col-span-3"><%= f.label :notes, "Internal notes", class: "label" %><%= f.text_area :notes, rows: 2, class: "input" %></div>
+  </section>
+  <div class="flex justify-end gap-2"><%= cancel_link_to "Cancel", (po.persisted? ? purchase_order_path(po) : purchase_orders_path), class: "btn-secondary" %><%= f.submit "Save draft", class: "btn-primary" %></div>
+<% end %>

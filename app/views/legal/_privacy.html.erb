@@ -1,0 +1,139 @@
+<%# Privacy Policy (ADR-037). Deployment facts come from Brand and Legal (config/legal.yml); every
+    statement about what the app does is checked against the code it describes. %>
+<% entity, name, email = Brand.legal_entity, Brand.name, Brand.support_email %>
+<% email_link = mail_to(email) %>
+<% sections = {
+     "who" => "Who we are and our role", "collect" => "What we collect", "use" => "How we use it", "share" => "Who we share it with",
+     "where" => "Where it's stored", "keep" => "How long we keep it", "rights" => "Your choices and rights",
+     "security" => "How we protect it", "children" => "Children", "changes" => "Changes to this policy", "contact" => "Contact"
+   } %>
+
+<p>This policy explains how <%= entity %> (“we”, “us”) handles personal information in <%= name %>: the website, the web app, the iPhone and Android apps and the API (together, the “Service”). We follow Canada's <em>Personal Information Protection and Electronic Documents Act</em> (PIPEDA) and the provincial privacy laws that apply to us.</p>
+
+<section aria-labelledby="privacy-summary" class="callout">
+  <h2 id="privacy-summary">The short version</h2>
+  <ul>
+    <li>We collect what we need to run the Service: your account details, what your organization puts in, and technical details such as your IP address and device.</li>
+    <li>We don't sell personal information, show ads, or use analytics or tracking cookies.</li>
+    <li>Your organization decides what inventory information it adds, and we handle that information on its behalf.</li>
+    <li>You can see, correct, export and delete your information.</li>
+    <li>Questions or requests: <%= email_link %>.</li>
+  </ul>
+</section>
+
+<nav aria-labelledby="privacy-contents">
+  <h2 id="privacy-contents">Contents</h2>
+  <ol>
+    <% sections.each do |id, title| %><li><a href="#<%= id %>"><%= title %></a></li><% end %>
+  </ol>
+</nav>
+
+<h2 id="who" class="scroll-mt-20">1. Who we are and our role</h2>
+<p><%= entity %> is responsible for the personal information described here. Our Privacy Officer can be reached at <%= email_link %>.</p>
+<p>We handle information in two ways:</p>
+<ul>
+  <li><strong>Your account.</strong> We decide how your account information is used, as this policy describes.</li>
+  <li><strong>What organizations put in.</strong> Each organization decides what goes into it and who can see it, for example items, counts and the names of staff, customers or suppliers. We handle that information on the organization's behalf under our <%= link_to "Terms of Service", legal_path("terms") %>. If you have a question about information about you in an organization, such as your name on a count, ask that organization. We'll help it respond.</li>
+</ul>
+
+<h2 id="collect" class="scroll-mt-20">2. What we collect</h2>
+<h3>Information you give us</h3>
+<ul>
+  <li><strong>Account:</strong> your name, email address, password, time zone, display preferences and, if you add one, a profile photo. We store your password only as a one-way hash, so we never know it.</li>
+  <li><strong>Two-step sign-in:</strong> if you turn it on, your authenticator secret (stored encrypted) and backup codes (stored only as hashes).</li>
+  <li><strong>Organization:</strong> its name, logo, business type, currency and time zone, plus the names, email addresses and roles of the people invited to it.</li>
+  <li><strong>What you add:</strong> items, photos, barcodes, places, counts, stock changes, notes and comments (including mentions), check-outs and jobs (which can include the person, customer or vehicle they're for), suppliers, purchase orders, and the files you import, such as spreadsheets and sales reports.</li>
+  <li><strong>Feedback and support:</strong> what you write in “Send feedback” or email to us. Feedback arrives with the page you were on, your browser or app and device, and your organization and role, so we can look into it.</li>
+  <li><strong>Billing, once paid plans exist:</strong> payment details go directly to our payment processor, Stripe. We keep a reference to your Stripe customer and subscription, your plan, its status and its renewal dates. We never receive your full card number.</li>
+</ul>
+<h3>Information collected automatically</h3>
+<ul>
+  <li><strong>Sign-in and devices:</strong> your IP address, your browser or device, sign-in times, failed sign-in attempts (to lock accounts under attack), and when each signed-in device was last used. You can see your signed-in devices and sign them out in Your account.</li>
+  <li><strong>Activity and audit log:</strong> what changed, when, by whom, and the IP address and device it came from. People in your organization with permission can see it.</li>
+  <li><strong>Server logs:</strong> the requests our servers receive, with IP addresses and times. Passwords, tokens, email addresses and similar values are filtered out.</li>
+  <li><strong>Error reports:</strong> when something breaks, we record the error, where it happened and which account and organization were involved. These reports are stored in our own database, not sent to an outside service, and don't include what was typed into forms.</li>
+  <li><strong>Push notifications:</strong> if you allow notifications in the iPhone or Android app, a device token used to send them to that device.</li>
+  <li><strong>Camera:</strong> barcode scanning uses your camera on your device. What the camera sees, and any photo you choose to read a barcode from, is decoded on your device and isn't uploaded. Only photos you attach, such as item photos or your profile photo, are uploaded.</li>
+</ul>
+<h3>Cookies and storage on your device</h3>
+<p>We only use what the Service needs to work: a cookie that keeps you signed in, an optional “remember me” cookie, and a security token that protects your forms from forgery. The web app and phone apps also keep some pages and unsent changes on your device so they work offline, and remember settings such as your theme. We don't use advertising, analytics or third-party tracking cookies, and the Service's pages load nothing from other companies' servers.</p>
+
+<h2 id="use" class="scroll-mt-20">3. How we use it</h2>
+<ul>
+  <li><strong>To provide the Service:</strong> signing you in, showing your organization's information to the right people, syncing your devices, and sending the notifications you've set up.</li>
+  <li><strong>To email you:</strong> account emails (confirming your address, password resets, unlocking, invitations), security notices (such as support access or an organization being deleted), the alerts and digests you choose, and notices about the Service, such as changes to the beta or upcoming fees. We don't send marketing emails without your consent.</li>
+  <li><strong>To keep it secure:</strong> detecting and preventing abuse, locking accounts after repeated failed sign-ins, limiting request rates, and investigating incidents.</li>
+  <li><strong>To support and improve it:</strong> answering questions and feedback, fixing errors, and deciding what to build next.</li>
+  <li><strong>For billing, legal obligations and enforcing our Terms.</strong></li>
+</ul>
+<p>We don't sell or rent personal information. We don't use it for advertising, build marketing profiles from it, or use your content to train machine-learning models.</p>
+<p>By using the Service, you consent to this use. You can withdraw your consent by deleting your account, though we then can't provide the Service to you.</p>
+
+<h2 id="share" class="scroll-mt-20">4. Who we share it with</h2>
+<ul>
+  <li><strong>People in your organization:</strong> your name, photo, role and what you record, such as counts, changes and comments, are visible to members according to their permissions.</li>
+  <li><strong>Service providers</strong> that run parts of the Service for us. They're bound by contract to protect the information and use it only for us:
+    <ul>
+      <li>Hosting and database: <%= Legal.provider(:hosting) || "our cloud hosting provider" %></li>
+      <li>File storage for photos, imports and exports: <%= Legal.provider(:storage) || "our cloud storage provider" %></li>
+      <li>Email delivery: <%= Legal.provider(:email) || "our email delivery provider" %></li>
+      <li>Payments, once paid plans exist: Stripe. Stripe's own privacy policy covers what it collects from you.</li>
+      <li>Push notifications: Apple Push Notification service and Google Firebase Cloud Messaging, which receive your device token and the notification's text.</li>
+    </ul>
+    You can ask us for the current list at any time.
+  </li>
+  <li><strong>Our support staff,</strong> only while an owner of your organization has granted support access, as described in the Terms.</li>
+  <li><strong>Places you choose:</strong> webhooks, apps connected through the API, and exports you download and share.</li>
+  <li><strong>When the law requires it,</strong> or when it's needed to protect the rights, property or safety of our customers, the public or us.</li>
+  <li><strong>In a business transfer:</strong> if we merge with or are acquired by another company, personal information may transfer to it under this policy. We'll tell you if that happens.</li>
+</ul>
+
+<h2 id="where" class="scroll-mt-20">5. Where it's stored</h2>
+<% if Legal.data_location %>
+  <p>We store the Service's data in <%= Legal.data_location %>. Some providers, such as email delivery, Stripe, Apple and Google, may process information in other countries, including the United States.</p>
+<% else %>
+  <p>We and our providers may store and process the Service's data in Canada and in other countries, including the United States.</p>
+<% end %>
+<p>Information processed outside Canada is subject to the laws of the country where it's held, and may be accessible to that country's courts, law enforcement and national security authorities. We use contracts and other measures to protect it.</p>
+
+<h2 id="keep" class="scroll-mt-20">6. How long we keep it</h2>
+<ul>
+  <li><strong>Your account:</strong> for as long as you have one. When you delete it in Your account, we immediately remove your name, email address, password, two-step sign-in settings, profile photo and sign-in details, and sign out all your devices. Records of what you did in organizations stay, shown as “Deleted user”, because they're part of those organizations' history.</li>
+  <li><strong>Organization information:</strong> until an owner deletes the organization. After a 14-day grace period, during which owners are emailed a link to export everything, it's permanently deleted along with its files.</li>
+  <li><strong>Exports:</strong> export files can be downloaded for 7 days.</li>
+  <li><strong>Sign-in records, device records and the audit log:</strong> kept as part of your account's or organization's security history while it exists.</li>
+  <li><strong>Error reports:</strong> deleted once the problem is marked fixed and the report is more than 90 days old.</li>
+  <li><strong>Server logs:</strong> kept for a limited time for security and troubleshooting, then deleted.</li>
+  <li><strong>Feedback and support emails:</strong> for as long as we need them to deal with what you raised and to improve the Service.</li>
+  <li><strong>Billing records:</strong> for as long as tax and accounting laws require.</li>
+  <li><strong>Backups:</strong> copies of deleted information stay in backups until they age out, within <%= Legal.backup_retention_days %> days.</li>
+</ul>
+
+<h2 id="rights" class="scroll-mt-20">7. Your choices and rights</h2>
+<ul>
+  <li><strong>See and correct:</strong> view and edit your profile in Your account, or ask us for a copy of the personal information we hold about you.</li>
+  <li><strong>Export:</strong> people with permission can export their organization's data at any time.</li>
+  <li><strong>Delete:</strong> delete your account in Your account. Owners can delete their organization.</li>
+  <li><strong>Notifications:</strong> choose which alerts and digests you get in notification settings. Account and security emails can't be turned off while you have an account.</li>
+  <li><strong>Withdraw consent:</strong> you can withdraw consent at any time, subject to legal or contractual limits. Some withdrawals mean we can no longer provide the Service.</li>
+</ul>
+<p>Email requests to <%= email_link %>. We'll respond within 30 days, and may need to confirm your identity first. If you're unhappy with our answer, you can complain to the <a href="https://www.priv.gc.ca/" rel="nofollow">Office of the Privacy Commissioner of Canada</a> or the privacy commissioner in your province.</p>
+
+<h2 id="security" class="scroll-mt-20">8. How we protect it</h2>
+<ul>
+  <li>All connections to the Service are encrypted (HTTPS).</li>
+  <li>Passwords and backup codes are stored as hashes, and authenticator secrets are encrypted.</li>
+  <li>Two-step sign-in is available to everyone, and our staff must use it to open a customer's organization. Accounts lock after repeated failed sign-ins, and sign-in and other sensitive actions are rate-limited.</li>
+  <li>Each organization controls what each role can see and do, and changes are recorded in an audit log.</li>
+  <li>Our staff can open an organization only while an owner allows it, and owners are emailed when they do.</li>
+</ul>
+<p>No system is perfectly secure. If a breach creates a real risk of significant harm, we'll notify the people affected and the Privacy Commissioner of Canada, as the law requires.</p>
+
+<h2 id="children" class="scroll-mt-20">9. Children</h2>
+<p>The Service is for businesses and other organizations, and isn't meant for children. We don't knowingly collect personal information from anyone under 16.</p>
+
+<h2 id="changes" class="scroll-mt-20">10. Changes to this policy</h2>
+<p>We may update this policy. For a material change, we'll tell organization owners by email or in the app before it takes effect. The date at the top shows when it last changed.</p>
+
+<h2 id="contact" class="scroll-mt-20">11. Contact</h2>
+<p>Privacy Officer, <%= entity %>, email <%= email_link %>.</p>

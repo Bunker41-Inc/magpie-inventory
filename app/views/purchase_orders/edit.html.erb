@@ -1,0 +1,2 @@
+<% content_for :title, "Edit #{@po.reference}" %>
+<div class="max-w-4xl mx-auto"><%= page_header("Edit #{@po.reference}", back: { path: purchase_order_path(@po), label: @po.reference }) %><%= render "purchase_orders/form", po: @po %></div>

@@ -1,0 +1,56 @@
+<% content_for :title, "Delivery arrived" %>
+<div class="max-w-xl mx-auto">
+  <%= page_header("Delivery arrived", back: { path: dashboard_path, label: "Home" }) %>
+
+  <% if @orders %>
+    <section aria-labelledby="deliveries-orders" class="mb-6">
+      <h2 id="deliveries-orders" class="text-[17px] font-semibold mb-2">On the way</h2>
+      <% if @orders.any? %>
+        <div class="card overflow-hidden divide-line">
+          <% @orders.each do |po| %>
+            <%= link_to new_purchase_order_receipt_path(po), class: "row-link min-h-16" do %>
+              <span class="size-11 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("truck") %></span>
+              <span class="flex-1 min-w-0">
+                <span class="block font-semibold line-clamp-2 break-words"><%= po.vendor.name %></span>
+                <span class="block text-[13px] text-muted"><%= po.reference %><%= " · to #{po.ship_to_location.name}" if po.ship_to_location %><%= " · expected #{po.expected_on.strftime('%a %b %-d')}" if po.expected_on %><%= " · partly here" if po.partially_received? %></span>
+              </span>
+              <span class="btn-primary btn-sm pointer-events-none">Check in</span>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="card card-pad text-[15px] text-muted">No orders on the way.</p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if can?("stock.adjust") %>
+    <section aria-labelledby="deliveries-other" class="mb-6">
+      <h2 id="deliveries-other" class="text-[17px] font-semibold mb-2"><%= @orders ? "Came without an order?" : "Add what came in" %></h2>
+      <div class="card card-pad space-y-3">
+        <p class="text-[15px]">Add each item and how many came. Use-by dates go in when an item has them.</p>
+        <%= link_to new_adjustment_path(change: "add", return_to: "deliveries"), class: "btn-primary btn-lg w-full" do %><%= icon("plus") %> Add an item<% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section aria-labelledby="deliveries-today">
+    <h2 id="deliveries-today" class="text-[17px] font-semibold mb-2">Came in today</h2>
+    <% if @received_today.any? %>
+      <div class="card overflow-hidden divide-line">
+        <% @received_today.each do |movement| %>
+          <% at = movement.created_at.in_time_zone(current_organization.zone) %>
+          <div class="row">
+            <span class="flex-1 min-w-0">
+              <span class="block font-medium line-clamp-2 break-words"><%= movement.item.name %></span>
+              <span class="block text-[13px] text-muted"><%= movement.location.name %> · <%= movement.stock_transaction.user&.name || "Someone" %>, <time datetime="<%= at.iso8601 %>" class="whitespace-nowrap"><%= at.strftime("%-l:%M %p") %></time></span>
+            </span>
+            <span class="tabular-nums font-medium whitespace-nowrap">+<%= qty(movement.quantity_delta, movement.item) %></span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="card card-pad text-[15px] text-muted">Nothing checked in yet today.</p>
+    <% end %>
+  </section>
+</div>

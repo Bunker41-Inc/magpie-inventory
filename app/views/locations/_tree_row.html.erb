@@ -1,0 +1,38 @@
+<%# One location and, nested, its sublocations. A parent opens and closes with
+    its own button, so tapping the row still opens the location. Below the top
+    level, rows are tighter and indent less, leaving room for names on phones. %>
+<% children = Array(@children[location.id]) %>
+<% items = @item_counts[location.id].to_i %>
+<% collapsed = children.any? && @large_tree %>
+<% top = depth.zero? %>
+<%= tag.li data: { location_tree_target: "node", name: location.name, collapsed: (true if collapsed) } do %>
+  <div class="flex items-center border-t border-line hover:bg-hover transition-colors pr-3"
+       style="padding-left: calc(0.5rem + <%= depth %> * var(--tree-indent))">
+    <% if children.any? %>
+      <button type="button" class="location-toggle group size-8 pointer-coarse:size-10 shrink-0 rounded-md flex items-center justify-center text-muted hover:bg-fill-strong hover:text-ink"
+              data-action="location-tree#toggle" aria-expanded="<%= !collapsed %>" aria-controls="location-<%= location.id %>-children"
+              aria-label="Sublocations of <%= location.name %>">
+        <%= icon("chevron-right", class: "size-4 transition-transform group-aria-expanded:rotate-90") %>
+      </button>
+    <% else %>
+      <span class="size-8 pointer-coarse:size-10 shrink-0"></span>
+    <% end %>
+    <%= link_to location_path(location), class: class_names("flex-1 min-w-0 flex items-center gap-3 pl-1", top ? "min-h-14 py-2.5" : "min-h-12 py-2") do %>
+      <span class="<%= class_names("bg-accent-soft text-accent-ink flex items-center justify-center shrink-0", top ? "size-9 rounded-xl" : "size-7 rounded-lg") %>"><%= icon(location.icon, class: top ? "size-5" : "size-4") %></span>
+      <span class="flex-1 min-w-0">
+        <span class="block font-medium truncate"><%= location.name %></span>
+        <span class="block text-[13px] text-muted truncate"><%= safe_join([ location.kind_label,
+                                                                             (pluralize(children.size, "sublocation") if children.any?),
+                                                                             (pluralize(items, "item") if items.positive?) ].compact, " · ") %></span>
+      </span>
+      <%= icon("chevron-right", class: "size-4 text-faint shrink-0") %>
+    <% end %>
+  </div>
+  <% if children.any? %>
+    <ul id="location-<%= location.id %>-children">
+      <% children.each do |child| %>
+        <%= render "locations/tree_row", location: child, depth: depth + 1 %>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

@@ -1,0 +1,6 @@
+<% content_for :title, "Invitation not valid" %>
+<div class="w-full max-w-sm text-center">
+  <h1 class="text-[28px] font-bold tracking-tight">This invitation isn't valid</h1>
+  <p class="mt-2 text-muted">It may have expired, been used already, or been cancelled. Ask the person who invited you to send a new one.</p>
+  <%= link_to "Go to sign in", new_user_session_path, class: "btn-primary mt-6" %>
+</div>

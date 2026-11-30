@@ -1,0 +1,24 @@
+<% content_for :title, "Jobs" %>
+<%= page_header("Jobs", subtitle: "Track what's reserved, sent out, used and returned for each job.") do %>
+  <% if can?("jobs.manage") %><%= link_to new_job_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> New job<% end %><% end %>
+<% end %>
+<div class="segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label="Status">
+  <%= link_to "Open", jobs_path, data: in_place_visit, aria: { current: @status.nil? } %>
+  <% Job::STATUSES.each do |key, label| %><%= link_to label, jobs_path(status: key), data: in_place_visit, aria: { current: @status == key } %><% end %>
+</div>
+<% if @page.empty? %>
+  <%= empty_state(title: "No jobs here", body: "A job collects everything you reserve, send out and use for a project or work order — and what it cost.", icon: "briefcase") do %>
+    <% if can?("jobs.manage") %><%= link_to "Create a job", new_job_path, class: "btn-primary" %><% end %>
+  <% end %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @page.records.each do |job| %>
+      <%= link_to job_path(job), class: "row-link" do %>
+        <span class="size-9 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center"><%= icon("briefcase", class: "size-5") %></span>
+        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= job.name %></span><span class="block text-[13px] text-muted truncate"><%= [job.reference, job.client_name, job.vehicle, job.location&.name].compact_blank.join(" · ") %></span></span>
+        <span class="<%= job.status == 'active' ? 'badge-accent' : job.status == 'completed' ? 'badge-success' : 'badge-neutral' %>"><%= job.status_label %></span>
+      <% end %>
+    <% end %>
+  </div>
+  <%= render "shared/pagination", page: @page %>
+<% end %>

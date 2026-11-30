@@ -1,0 +1,10 @@
+<% terms = @page == "terms" %>
+<% content_for :title, terms ? "Terms of Service" : "Privacy Policy" %>
+<% content_for :description, terms ? "The terms for using #{Brand.name}, including the beta." : "How #{Brand.legal_entity} handles personal information in #{Brand.name}." %>
+<div class="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6">
+  <h1 class="text-[30px] sm:text-4xl font-bold tracking-tight"><%= content_for(:title) %></h1>
+  <p class="mt-2 text-muted">Last updated <%= l(Legal.updated_on, format: :long) %></p>
+  <div class="prose-help mt-8">
+    <%= render(terms ? "legal/terms" : "legal/privacy") %>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<% content_for :title, "Send feedback" %>
+<div class="<%= current_organization ? 'max-w-2xl mx-auto' : 'w-full max-w-lg' %>">
+  <%= page_header("Send feedback", subtitle: "Tell the #{Brand.name} team what's working, what isn't, or what you'd like it to do.") %>
+  <%= form_with model: @feedback, scope: :feedback, url: feedback_path, class: "card card-pad space-y-4" do |f| %>
+    <% if @feedback.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @feedback.errors.full_messages.to_sentence %></div><% end %>
+    <%= f.hidden_field :page %>
+    <div class="field">
+      <%= f.label :message, "Your feedback", class: "label" %>
+      <%= f.text_area :message, rows: 7, maxlength: Feedback::MAX_LENGTH, required: true, class: "input", aria: { describedby: "feedback-hint" } %>
+      <p class="hint" id="feedback-hint">It's emailed to the team with the page you were on and the device you're using, and replies come to <%= current_user.email %>.</p>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2">
+      <%= link_to "Cancel", return_path, class: "btn-secondary" %>
+      <%= f.submit "Send feedback", class: "btn-primary" %>
+    </div>
+  <% end %>
+</div>

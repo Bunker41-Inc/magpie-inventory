@@ -1,0 +1,89 @@
+<% g = @grid %>
+<% items = @group.active_items %>
+<% content_for :title, @group.name %>
+<%= page_header(@group.name, subtitle: "#{@group.option_names.to_sentence} · #{pluralize(items.size, 'item')}", back: { path: items_path, label: "Items" }) do %>
+  <% if can?("items.manage") %><%= link_to "Rename", edit_item_group_path(@group), class: "btn-ghost" %><% end %>
+<% end %>
+
+<% if @editing %>
+  <div class="mb-3 rounded-xl bg-accent-soft text-accent-ink px-4 py-3 text-[14px]">
+    Change the numbers to what's at <strong><%= @stock_location.path_name %></strong>, then save. Numbers you don't change stay as they are.
+  </div>
+<% end %>
+<div class="mb-3 max-w-sm">
+  <%= label_tag :location_id, (@editing ? "Place" : "Where"), class: "label" %>
+  <% choices = (@editing ? [] : [ [ "Everywhere you can see", "" ] ]) + @locations.select { |l| !@editing || can?("stock.adjust", location: l) }.map { |l| [ l.path_name, l.id ] } %>
+  <%= select_tag :location_id, options_for_select(choices, (@editing ? @stock_location : @location)&.id), class: "input",
+        data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: item_group_path(@group, **(@editing ? { stock: 1 } : {})), navigate_param_value: "location_id" } %>
+</div>
+
+<% table = capture do %>
+  <%= scroll_table(label: "#{@group.name}: stock by #{@group.option_names.to_sentence}") do %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="pinned"><%= g[:down].join(" / ").presence || "In stock" %></th>
+          <% g[:columns].each do |column| %><th class="num"><%= column %></th><% end %>
+          <% unless @editing %><th class="num">Total</th><% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% g[:rows].each do |row| %>
+          <tr>
+            <th class="pinned font-medium" scope="row"><%= row.join(" / ").presence || "Here" %></th>
+            <% g[:columns].each do |column| %>
+              <% item = g[:cells][row + [ column ]] %>
+              <td class="num">
+                <% if item.nil? %><span class="text-faint">—</span>
+                <% elsif @editing && !item.track_lots? && !item.serialized? %>
+                  <%= text_field_tag "quantities[#{item.id}]", Quantity.to_api(@on_hand.fetch(item.id, 0)), inputmode: "decimal", class: "input w-20 text-right tabular-nums",
+                                     aria: { label: "#{item.variant_label} at #{@stock_location.name}" } %>
+                <% else %>
+                  <%= link_to qty(@on_hand.fetch(item.id, 0), item, unit: false), item_path(item), class: "link tabular-nums", title: item.name %>
+                <% end %>
+              </td>
+            <% end %>
+            <% unless @editing %><td class="num font-medium tabular-nums"><%= qty(g[:columns].sum { |c| (i = g[:cells][row + [ c ]]) ? @on_hand.fetch(i.id, 0) : 0 }, items.first, unit: false) %></td><% end %>
+          </tr>
+        <% end %>
+      </tbody>
+      <% unless @editing %>
+        <tfoot>
+          <tr>
+            <td class="pinned font-semibold">Total</td>
+            <% g[:columns].each do |column| %>
+              <td class="num font-medium tabular-nums"><%= qty(g[:rows].sum { |r| (i = g[:cells][r + [ column ]]) ? @on_hand.fetch(i.id, 0) : 0 }, items.first, unit: false) %></td>
+            <% end %>
+            <td class="num font-semibold tabular-nums"><%= qty(items.sum { |i| @on_hand.fetch(i.id, 0) }, items.first, unit: false) %></td>
+          </tr>
+        </tfoot>
+      <% end %>
+    </table>
+  <% end %>
+<% end %>
+
+<% if @editing %>
+  <%= form_with url: stock_item_group_path(@group), method: :patch, class: "space-y-3" do %>
+    <%= hidden_field_tag :location_id, @stock_location.id %>
+    <%= hidden_field_tag :idempotency_key, new_idempotency_key %>
+    <%= table %>
+    <% if items.any? { |i| i.track_lots? || i.serialized? } %><p class="hint">Items with lots or serial numbers are added on Update stock.</p><% end %>
+    <div class="flex justify-end gap-2"><%= link_to "Cancel", item_group_path(@group), class: "btn-secondary" %><%= submit_tag "Save numbers", class: "btn-primary", data: { turbo_submits_with: "Saving…" } %></div>
+  <% end %>
+<% else %>
+  <%= table %>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <% if can?("stock.adjust") %><%= link_to item_group_path(@group, stock: 1, location_id: @location&.id), class: "btn-secondary" do %><%= icon("pencil", class: "size-4") %> Type in stock<% end %><% end %>
+  </div>
+  <% if can?("items.manage") %>
+    <%= form_with url: values_item_group_path(@group), method: :post, class: "card card-pad mt-5 space-y-3 max-w-2xl" do %>
+      <h2 class="font-semibold">Add a <%= @group.option_names.map(&:downcase).join(" or ") %></h2>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div class="field"><%= label_tag :option, "Option", class: "label" %><%= select_tag :option, options_for_select(@group.option_names), class: "input" %></div>
+        <div class="field sm:col-span-2"><%= label_tag :values, "New values, separated by commas", class: "label" %><%= text_field_tag :values, nil, required: true, placeholder: "e.g. XXL", class: "input" %></div>
+      </div>
+      <p class="hint">Makes one item for each new value with every <%= (@group.option_names - [ @group.option_names.first ]).map(&:downcase).to_sentence.presence || "existing value" %>, copying the details of the others.</p>
+      <%= submit_tag "Add", class: "btn-primary" %>
+    <% end %>
+  <% end %>
+<% end %>

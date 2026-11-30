@@ -1,0 +1,44 @@
+<% content_for :title, @query.present? ? "Search: #{@query}" : "Search" %>
+<%= page_header("Search") %>
+<%= form_with url: search_path, method: :get, class: "mb-6", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+  <div class="flex gap-2">
+    <label class="relative flex-1"><span class="sr-only">Search</span>
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-5") %></span>
+      <%= search_field_tag :q, @query, autofocus: true, placeholder: "Items, SKUs, barcodes, serial numbers, locations…", class: "input h-12 pl-10 text-base", autocomplete: "off", data: { action: "input->autosubmit#debounced" } %>
+    </label>
+    <button type="button" class="btn-outline h-12 w-12 px-0" data-action="scanner#open" data-scanner-mode-param="lookup" aria-label="Scan"><%= icon("scan") %></button>
+  </div>
+<% end %>
+
+<% if @query.blank? %>
+  <p class="text-muted text-center py-10">Type to search, or scan a barcode.</p>
+<% else %>
+  <% if @exact && @exact.kind != :location %>
+    <div class="card card-pad mb-6 flex items-center gap-3 bg-accent-soft">
+      <%= icon("barcode", class: "size-5 text-accent-ink") %>
+      <p class="flex-1">Exact match: <%= link_to @exact.item.name, item_path(@exact.item), class: "font-semibold link" %><%= " · serial #{@exact.record.serial_number}" if @exact.kind == :unit %></p>
+    </div>
+  <% end %>
+  <section class="mb-6">
+    <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Items</h2>
+    <% if @items.any? %>
+      <div class="card overflow-hidden divide-line"><%= render partial: "items/row", collection: @items, as: :item %></div>
+    <% else %>
+      <div class="card card-pad text-[14px] text-muted">No items match "<%= @query %>". <% if can?("items.manage") %><%= link_to "Add “#{@query.first(40)}” as a new item", new_item_path(name: @query), class: "link" %><% end %></div>
+    <% end %>
+  </section>
+  <% if @locations.any? || @folders.any? %>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <% if @locations.any? %>
+        <section><h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Locations</h2>
+          <div class="card overflow-hidden divide-line"><% @locations.each do |l| %><%= link_to location_path(l), class: "row-link" do %><%= icon(l.icon, class: "size-5 text-muted") %><span class="flex-1 truncate"><%= l.path_name %></span><% end %><% end %></div>
+        </section>
+      <% end %>
+      <% if @folders.any? %>
+        <section><h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Folders</h2>
+          <div class="card overflow-hidden divide-line"><% @folders.each do |f| %><%= link_to items_path(folder: f.id), class: "row-link" do %><%= icon("folder", class: "size-5 text-muted") %><span class="flex-1 truncate"><%= f.path_name %></span><% end %><% end %></div>
+        </section>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

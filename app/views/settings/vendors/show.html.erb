@@ -1,0 +1,27 @@
+<% content_for :title, @vendor.name %>
+<%= link_to settings_vendors_path, class: "inline-flex items-center gap-1 text-[14px] text-accent-ink mb-3" do %><%= icon("chevron-left", class: "size-4") %>Vendors<% end %>
+<div class="flex items-center justify-between mb-4">
+  <%= settings_title(@vendor.name) %>
+  <% if can?("purchasing.manage") %>
+    <div class="flex gap-2">
+      <% if @vendor.archived? %><%= button_to "Restore", restore_settings_vendor_path(@vendor), method: :patch, class: "btn-primary" %><% end %>
+      <%= link_to "Edit", edit_settings_vendor_path(@vendor), class: "btn-outline" %>
+    </div>
+  <% end %>
+</div>
+<% if @vendor.archived? %>
+  <p class="mb-4 rounded-xl bg-fill px-4 py-3 text-sm text-muted">Archived <%= l(@vendor.archived_at.to_date, format: :long) %>. It isn't offered for items or new orders until it's restored.</p>
+<% end %>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="card card-pad"><dl class="space-y-3 text-[14px]">
+    <%= render "items/detail", label: "Contact", value: @vendor.contact_name %>
+    <%= render "items/detail", label: "Email", value: (@vendor.email && mail_to(@vendor.email, nil, class: "link")) %>
+    <%= render "items/detail", label: "Phone", value: @vendor.phone %>
+    <%= render "items/detail", label: "Website", value: (@vendor.website && link_to(@vendor.website, @vendor.website, class: "link", rel: "noopener noreferrer nofollow", target: "_blank")) %>
+    <%= render "items/detail", label: "Account #", value: @vendor.account_number %>
+    <%= render "items/detail", label: "Lead time", value: (@vendor.lead_time_days && pluralize(@vendor.lead_time_days, "day")) %>
+  </dl><% if @vendor.address.present? %><p class="mt-3 text-[14px] whitespace-pre-line"><%= @vendor.address %></p><% end %></div>
+  <div class="card overflow-hidden"><h3 class="font-semibold px-4 pt-4 pb-2">Items from this vendor</h3>
+    <% if @items.any? %><div class="divide-line"><%= render partial: "items/row", collection: @items, as: :item %></div><% else %><p class="px-4 pb-4 text-[14px] text-muted">No items linked yet.</p><% end %>
+  </div>
+</div>

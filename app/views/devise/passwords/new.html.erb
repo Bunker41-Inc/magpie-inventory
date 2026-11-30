@@ -1,0 +1,12 @@
+<% content_for :title, "Reset password" %>
+<%= render layout: "devise/shared/card", locals: { title: "Reset your password", subtitle: "We'll email you a link to choose a new one.",
+      footer: link_to("Back to sign in", new_user_session_path, class: "link") } do %>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="field">
+      <%= f.label :email, class: "label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, class: "input" %>
+    </div>
+    <%= f.submit "Email me a reset link", class: "btn-primary w-full h-11" %>
+  <% end %>
+<% end %>

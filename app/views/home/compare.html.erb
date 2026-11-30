@@ -1,0 +1,92 @@
+<% content_for :title, "#{Brand.name}, Sortly and Trakr compared" %>
+<% content_for :description, "How #{Brand.name} compares with Sortly and Trakr on counting, sites, ordering, tracking and platform, including where they're ahead. From their public websites, checked November 2026." %>
+<% content_for :og_image, "reorder" %>
+<% names = [ Brand.name, "Sortly", "Trakr" ] %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-4">
+    <p class="eyebrow">Compared</p>
+    <h1 class="display-xl mt-3 max-w-4xl"><%= Brand.name %>, Sortly and Trakr</h1>
+    <p class="lede mt-5 max-w-3xl">All three keep track of stock with a phone. They differ most in how counting works, whether you can see every site at once, and what happens after a count: ordering, receiving and tracking lots, serials and jobs. Here's an honest side-by-side, including where the others are ahead.</p>
+  </div>
+</section>
+
+<section aria-labelledby="glance-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-10">
+  <h2 id="glance-heading" class="sr-only">At a glance</h2>
+  <div class="grid md:grid-cols-2 gap-4">
+    <% [ [ "Sortly", [ "Counts of any size", "Blind counts", "Your first count before you have a list", "Approvals for stock changes", "Lots and expiry dates", "Serial numbers", "Check-outs with due dates", "Every site at once" ],
+           "apps in the app stores, QuickBooks Online, Slack and Teams alerts, and scheduled report emails." ],
+         [ "Trakr", [ "Purchase orders and approvals", "Jobs", "Lots and expiry dates", "Blind counts and recounts", "Every counter's numbers kept", "Reports across every site", "Webhooks", "Two-step sign-in" ],
+           "apps in the app stores, QuickBooks Online, a label designer with direct printing, and RFID and scanner sleds." ] ].each do |name, adds, theirs| %>
+      <div class="card p-6 sm:p-8 flex flex-col">
+        <h3 class="text-xl font-semibold">Compared with <%= name %></h3>
+        <p class="mt-4 text-[15px] font-semibold"><%= Brand.name %> adds:</p>
+        <ul class="mt-2 grid sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[15px]">
+          <% adds.each do |point| %><li class="flex items-start gap-2"><%= icon("check", class: "size-5 text-success shrink-0") %><%= point %></li><% end %>
+        </ul>
+        <p class="mt-5 pt-4 border-t border-line text-[15px] text-muted"><strong class="font-semibold text-ink"><%= name %> has:</strong> <%= theirs %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section aria-labelledby="table-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20">
+  <h2 id="table-heading" class="display-lg">Side by side</h2>
+  <nav aria-label="Comparison areas" class="mt-5 flex flex-wrap gap-2">
+    <% Marketing::COMPARISON.each do |group, _| %><%= link_to group, "#compare-#{group.parameterize}", class: "rounded-full bg-fill px-3.5 min-h-10 inline-flex items-center text-[14px] hover:bg-fill-strong" %><% end %>
+  </nav>
+  <p class="mt-2 text-[14px] text-muted">
+    <span class="inline-flex items-center gap-1"><span class="text-success" aria-hidden="true"><%= icon("check", class: "size-4") %></span> Yes</span> ·
+    <span class="inline-flex items-center gap-1"><span class="text-warning" aria-hidden="true"><%= icon("minus", class: "size-4") %></span> Partly</span> ·
+    <span class="inline-flex items-center gap-1"><span class="text-danger" aria-hidden="true"><%= icon("x", class: "size-4") %></span> No</span> ·
+    <span>— Not in their public documentation</span>
+  </p>
+  <% Marketing::COMPARISON.each do |group, rows| %>
+    <div id="compare-<%= group.parameterize %>" class="scroll-mt-24"></div>
+    <%= scroll_table(label: "#{group}: #{names.join(', ')}", wrapper_class: "mt-5") do %>
+      <table class="table">
+        <caption class="sr-only"><%= group %></caption>
+        <thead>
+          <tr>
+            <th scope="col" class="pinned min-w-48"><%= group %></th>
+            <% names.each do |name| %><th scope="col" class="min-w-40"><%= name %></th><% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.each do |feature, *cells| %>
+            <tr>
+              <th scope="row" class="pinned font-medium text-left align-top"><%= feature %></th>
+              <% cells.each do |cell| %><td class="align-top"><%= render "home/compare_cell", cell: %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+</section>
+
+<section aria-labelledby="switch-compare-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20">
+  <div class="rounded-3xl bg-surface shadow-card p-6 sm:p-10">
+    <p class="eyebrow mb-3">Switching</p>
+    <h2 id="switch-compare-heading" class="display-lg">Switching is a file upload</h2>
+    <p class="mt-2 text-muted max-w-3xl">Export your items from Sortly or Trakr and upload the file as it is. Columns are matched, folders and storage paths become places, Trakr's count types become packs, and you check the totals before anything is added.</p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <%= link_to "Moving from Sortly", help_article_path("moving-from-sortly"), class: "btn-secondary" %>
+      <%= link_to "Moving from Trakr", help_article_path("moving-from-trakr"), class: "btn-secondary" %>
+      <%= link_to "Every feature", features_path, class: "btn-ghost" %>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="sources-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-10">
+  <h2 id="sources-heading" class="text-[15px] font-semibold">How this was put together</h2>
+  <p class="mt-2 text-[14px] text-muted max-w-3xl">
+    From each company's public website and help centre: <%= link_to "sortly.com", "https://www.sortly.com/", class: "link", rel: "noopener nofollow", target: "_blank" %> on <%= Marketing::COMPARED_ON["Sortly"] %>, and
+    <%= link_to "trakrsuite.com", "https://trakrsuite.com/", class: "link", rel: "noopener nofollow", target: "_blank" %> on <%= Marketing::COMPARED_ON["Trakr"] %>. Where their own pages disagreed, we went by the help centre.
+    Products change, and plans can differ: if anything here is wrong or out of date, email <%= mail_to Brand.support_email, nil, class: "link" %> and we'll correct it.
+    Sortly and Trakr are trademarks of their owners; <%= Brand.name %> isn't affiliated with either.
+  </p>
+</section>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>

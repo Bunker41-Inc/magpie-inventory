@@ -1,0 +1,30 @@
+# Solid Queue recurring tasks. Times are UTC.
+shared: &shared
+  recurring_counts:
+    class: RecurringCountsJob
+    schedule: every day at 5am
+  daily_alerts:
+    class: DailyAlertsJob
+    schedule: every day at 6am
+  organization_purge:
+    class: OrganizationPurgeJob
+    schedule: every day at 3am
+  notification_digest:
+    class: NotificationDigestJob
+    schedule: every day at 1pm
+  error_report_cleanup:
+    class: ErrorReportCleanupJob
+    schedule: every day at 4am
+
+development:
+  <<: *shared
+
+production:
+  <<: *shared
+  # The demo site rebuilds itself overnight (ADR-035); a no-op anywhere else.
+  demo_reset:
+    class: DemoResetJob
+    schedule: "0 3 * * * America/Toronto"
+  clear_solid_queue_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12

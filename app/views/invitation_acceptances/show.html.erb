@@ -1,0 +1,22 @@
+<% content_for :title, "Join #{@invitation.organization.name}" %>
+<div class="w-full max-w-sm">
+  <h1 class="text-[28px] font-bold tracking-tight text-center">Join <%= @invitation.organization.name %></h1>
+  <p class="mt-2 text-center text-muted"><%= @invitation.invited_by.name %> invited you as <strong><%= @invitation.role.name %></strong>.</p>
+  <% if @invitation.message.present? %><blockquote class="mt-4 card card-pad text-[14px] italic">“<%= @invitation.message %>”</blockquote><% end %>
+  <%= form_with url: invitation_acceptance_path(params[:token]), method: :post, scope: :user, model: @user || false, class: "card card-pad mt-6 space-y-4" do |f| %>
+    <% if user_signed_in? %>
+      <p class="text-[14px]">Signed in as <strong><%= current_user.email %></strong>.</p>
+      <% unless current_user.email.casecmp?(@invitation.email) %>
+        <p class="rounded-lg bg-warning-soft text-warning px-3.5 py-3 text-sm" role="alert">This invitation was sent to <strong><%= @invitation.email %></strong>. Sign out, then open the link again and sign in with that email.</p>
+      <% end %>
+    <% else %>
+      <% if @user&.errors&.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @user.errors.full_messages.to_sentence %></div><% end %>
+      <div class="field"><span class="label">Email</span><p><%= @invitation.email %></p></div>
+      <div class="field"><%= f.label :name, "Your name", class: "label" %><%= f.text_field :name, required: true, autocomplete: "name", class: "input" %></div>
+      <div class="field"><%= f.label :password, "Choose a password", class: "label" %><%= f.password_field :password, required: true, autocomplete: "new-password", minlength: 12, class: "input" %></div>
+      <div class="field"><%= f.label :password_confirmation, "Confirm password", class: "label" %><%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input" %></div>
+      <p class="text-[13px] text-muted">Already have an account? <%= link_to "Sign in", new_user_session_path, class: "link" %> first.</p>
+    <% end %>
+    <%= f.submit "Accept invitation", class: "btn-primary w-full h-11" %>
+  <% end %>
+</div>

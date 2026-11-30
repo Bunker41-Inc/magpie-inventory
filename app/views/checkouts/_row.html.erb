@@ -1,0 +1,15 @@
+<%= link_to checkout_path(checkout), class: "row-link" do %>
+  <%= render "items/thumb", item: checkout.item %>
+  <span class="flex-1 min-w-0">
+    <span class="block font-medium line-clamp-2 break-words"><%= checkout.item.name %><%= " · #{checkout.item_unit.serial_number}" if checkout.item_unit %></span>
+    <%# When it's due (or came back) first: that's what this list is for. %>
+    <span class="block text-[13px] text-muted line-clamp-2 break-words">
+      <% if checkout.open? %><% if checkout.due_at %><span class="<%= 'text-danger font-medium' if checkout.overdue? %>">due <%= l(checkout.due_at.to_date, format: :short) %></span> · <% end %><%= checkout.holder_name %><span class="hidden sm:inline"> · since <%= l(checkout.checked_out_at.to_date, format: :short) %></span>
+      <% else %><%= checkout.returned_at ? "#{checkout.status == 'lost' ? 'reported lost' : 'returned'} #{l(checkout.returned_at.to_date, format: :short)}" : checkout.status_label %> · <%= checkout.holder_name %><% end %>
+    </span>
+  </span>
+  <span class="text-right shrink-0">
+    <span class="block tabular-nums font-semibold"><%= qty(checkout.open? ? checkout.outstanding : checkout.quantity, checkout.item) %></span>
+    <span class="<%= checkout.overdue? || checkout.status == 'lost' ? 'badge-danger' : checkout.open? ? 'badge-info' : 'badge-neutral' %>"><%= checkout.status_label %></span>
+  </span>
+<% end %>

@@ -1,0 +1,18 @@
+<% content_for :title, "Count schedules" %>
+<%= page_header("Count schedules", subtitle: "Counts that start automatically — weekly, monthly, or a few items every day (cycle counting).", back: { path: stock_counts_path, label: "Counts" }) do %>
+  <%= link_to new_count_template_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> New schedule<% end %>
+<% end %>
+<% if @templates.empty? %>
+  <%= empty_state(title: "No schedules", body: "Cycle counting checks a few items every day so you never need a big shutdown count.", icon: "calendar") %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @templates.each do |t| %>
+      <%= link_to edit_count_template_path(t), class: "row-link" do %>
+        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= t.name %></span>
+          <span class="block text-[13px] text-muted"><%= t.schedule_label %><%= " · #{t.cycle_size} items each time" if t.cycle? %><%= " · blind" if t.blind? %> · next <%= l(t.next_run_on, format: :long) %></span></span>
+        <% unless t.active? %><span class="badge-neutral">Paused</span><% end %>
+        <%= icon("chevron-right", class: "size-4 text-faint") %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

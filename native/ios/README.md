@@ -1,0 +1,66 @@
+# Magpie iOS (Hotwire Native shell)
+
+Thin native shell around the Rails app. Contract: `../../docs/NATIVE.md`. No inventory business logic lives in Swift.
+
+## Prerequisites
+- Xcode 26+ (built and tested with Xcode 27), iOS 17+ deployment target, Swift 6 language mode
+- XcodeGen: `brew install xcodegen`
+- Swift Package Manager resolves HotwireNative 1.3.1 automatically
+
+## Generate, build, run
+```
+cd native/ios
+xcodegen generate            # regenerates Magpie.xcodeproj from project.yml
+xcodebuild -scheme Magpie -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
+```
+Run from Xcode (open `Magpie.xcodeproj`, scheme Magpie) or install the built app with `xcrun simctl install booted <Magpie.app>` and `xcrun simctl launch booted ca.bunker41.magpieinventory`.
+Start the Rails server first (`bin/dev`, port 3000). The Debug build talks to `http://localhost:3000`.
+
+## Tests
+```
+xcodebuild -scheme Magpie -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
+```
+Covers the offline queue (ordering/persistence, result handling, 401, clear, batching, backoff) with a mocked `URLProtocol`, symbology mapping, scan debounce, deep-link routing and the scan hand-off script. The app skips Hotwire/network setup when hosted by XCTest.
+
+## Configuration
+- Base URL: build setting `MAGPIE_BASE_URL` in `project.yml` (surfaced as Info.plist `MagpieBaseURL`). Debug `http://localhost:3000`, Release `https://magpieinventory.com`. Change it there and re-run `xcodegen generate`.
+- ATS: the localhost exception is compiled into Info.plist only for Debug (`INFOPLIST_PREPROCESSOR_DEFINITIONS = MAGPIE_DEBUG_ATS=1`). Release has no ATS exceptions.
+- Path configuration: loaded from `<base>/configurations/ios_v1.json`, with `Magpie/Resources/path-configuration.json` as bundled fallback (refresh it from the server when rules change).
+- User agent: `Magpie iOS/<version>;` is prefixed to Hotwire Native's own tokens (`Hotwire Native iOS; Turbo Native iOS; bridge-components: [...]`).
+- Display name `Magpie`, bundle id `ca.bunker41.magpieinventory` (background sync task `ca.bunker41.magpieinventory.sync`), theme `#055c54` (AccentColor asset, with a lighter dark-mode variant, read by `AppConfig.themeColor`). Icon, launch logo and launch colour come from `bin/rails brand:assets`. Change `PRODUCT_BUNDLE_IDENTIFIER`, `BG_TASK_IDENTIFIER` and `SyncCoordinator.backgroundTaskIdentifier` together; the bundle id is permanent once the app is submitted.
+
+## Navigation
+Tabs: Home `/go/home`, Items `/go/items`, Scan (native action), Counts `/go/counts`, More `/go/more` (everything that isn't a tab, as on the web's More sheet, starting with Search). The first screen of each tab has a search button in its title bar (`MagpieWebViewController`), and every web screen and web view has the pages' background (`AppConfig.canvasColor`) so pushes don't flash white.
+
+Signing in or out restarts every tab on Home (`SessionChange`): tabs load lazily, so one opened while signed out would otherwise stay on the sign-in page.
+
+Scan tab: selection is intercepted (`ScanTabInterceptor`) and the native scanner opens in `lookup` mode. On a code the app ensures the web scan page is showing (visit `/go/scan`, a modal per path config) and dispatches `scanner:external` `{code, symbology, mode:"lookup"}` into it once the page's `scanner` Stimulus controller exists (polls up to ~10 s). Reason: that listener only exists on the scan page, so a bare dispatch from an arbitrary screen would be dropped, and the web controller already owns lookup, rate limiting and navigation.
+
+## Deep links
+- Custom scheme (development): `magpie://s/<code>`, `magpie://o/<org>/...` map onto the configured base URL. Try: `xcrun simctl openurl booted magpie://s/ABC123`.
+- Universal Links: set the host in `Magpie/Magpie.entitlements` (`applinks:magpieinventory.com`), enable the Associated Domains capability for your App ID, and serve `https://<host>/.well-known/apple-app-site-association` (Rails side) with:
+  `{"applinks":{"details":[{"appIDs":["<TEAMID>.<bundle id>"],"components":[{"/":"/s/*"},{"/":"/o/*"}]}]}}`
+  Only `/s/*` and `/o/*` on the configured base host are routed; everything else is ignored.
+
+## Signing
+No secrets or team IDs are committed (`DEVELOPMENT_TEAM` is empty). Set your team in Xcode (Signing & Capabilities) or pass `DEVELOPMENT_TEAM=XXXXXXXXXX` to `xcodebuild`. Keep it out of `project.yml` or use a local, git-ignored xcconfig.
+
+## Push notes
+Not implemented. When added: enable Push Notifications capability, register in `AppDelegate`, send the APNs token to the server with the device token flow, and add a "needs attention" notification for conflict/rejected replay results (currently an in-app banner only; no notification permission is requested).
+
+## Offline queue summary
+Token + device id in Keychain (`AfterFirstUnlockThisDeviceOnly`); queue JSON in Application Support with `completeUntilFirstUserAuthentication`. Replay on connectivity regain (NWPathMonitor), app active, after enqueue/configure, with exponential backoff (5 s, doubling, max 5 min), and in a `BGAppRefreshTask`. Applied/conflict/rejected are removed (conflict/rejected logged); network/5xx keep; 401 keeps the queue, sets sign-in-required and `status` reports `configured:false` so the web view fetches a new token. Only `clear` drops operations without a server outcome. A queue file that cannot be decoded is moved aside to `offline-queue.json.corrupt`, never overwritten.
+
+## Release checklist
+- Replace bundle id, team, display name, base URL, associated domain, BG task id
+- App icon (`Assets.xcassets/AppIcon`, 1024 px, no alpha) and launch screen come from the brand artwork: rerun `bin/rails brand:assets` if it changes
+- Host `apple-app-site-association`; verify Universal Links on device
+- Confirm Release Info.plist has no ATS exceptions and the Release base URL is HTTPS
+- Privacy manifest / App Privacy answers (camera, identifiers; photos: item photos and the optional profile photo, linked to the account) and review `NSCameraUsageDescription`
+- Archive with the Release configuration; test on a physical device (camera, background refresh, offline replay)
+- TestFlight, then App Store review notes with a demo account
+
+## Verification status
+Verified (run in this repo): `xcodegen generate`; `xcodebuild ... build` succeeds; `xcodebuild ... test` runs 28 tests, 0 failures; the Debug app installs and launches in the simulator against `http://localhost:3000`, loads `/go/home` (redirected to the web sign-in page) with the five-tab bar.
+
+Not verified: camera scanning (VisionKit and AVFoundation paths, torch, denied/Open Settings UI) because the simulator has no camera; Scan-tab hand-off and the bridge components end to end with a signed-in session; BGAppRefreshTask execution; NWPathMonitor-triggered replay against the real server; Universal Links; push; any physical device; Release configuration; App Store submission.

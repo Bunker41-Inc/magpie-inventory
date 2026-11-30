@@ -1,0 +1,19 @@
+<%# Not set up yet (docs/DEPLOYMENT.md §3b). A destination is merged over deploy.yml, whose service name, network,
+    volume paths and accessories are production's: on a server that also runs production, -d demo would use its
+    magpie-db and magpie-backup containers (accessory names follow the service name) and its data folder, with
+    DEMO_SITE on. Before removing this, give the demo its own service name, hosts, database, volume paths and
+    network here, and .kamal/secrets.demo. %>
+<% raise "The demo site isn't set up yet: see config/deploy.demo.yml and docs/DEPLOYMENT.md §3b." %>
+# The public demo site (ADR-035): `bin/kamal deploy -d demo`, merged over deploy.yml. It must have its own database
+# server or databases, whose primary database name includes "demo" (the nightly reset refuses anything else). Leave
+# the Stripe and SMTP settings unset: billing and email are off here. After the first deploy, build the data once with
+#   bin/kamal app exec -d demo "bin/rails demo:reset"
+# and it rebuilds itself every night at 3am Eastern.
+proxy:
+  host: demo.magpieinventory.com
+
+env:
+  clear:
+    DEMO_SITE: "1"
+    APP_HOST: demo.magpieinventory.com
+    LABEL_BASE_URL: https://demo.magpieinventory.com

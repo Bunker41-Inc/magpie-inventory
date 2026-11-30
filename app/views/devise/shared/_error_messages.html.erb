@@ -1,0 +1,8 @@
+<% if resource.errors.any? %>
+  <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert" id="error_explanation">
+    <p class="font-medium"><%= resource.errors.count == 1 ? "Please fix this:" : "Please fix these #{resource.errors.count} things:" %></p>
+    <ul class="mt-1 list-disc pl-5">
+      <% resource.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  </div>
+<% end %>

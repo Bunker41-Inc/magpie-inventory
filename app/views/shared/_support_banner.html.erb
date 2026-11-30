@@ -1,0 +1,8 @@
+<%# Shown to Magpie staff while they're in a customer's organization (ADR-029). %>
+<% if (support = current_membership&.support_session) %>
+  <div class="bg-warning-soft text-warning px-4 sm:px-6 lg:px-8 py-2 text-[14px] flex flex-wrap items-center gap-x-3 gap-y-1 no-print" role="region" aria-label="Support session">
+    <%= icon("shield", class: "size-4") %>
+    <span class="flex-1 min-w-0">You're in <strong><%= current_organization.name %></strong> as <%= Brand.name %> support · <%= support.grant.access_label.downcase %> · until <%= l(support.grant.expires_at, format: :short) %>. Everything you do is recorded under your name.</span>
+    <%= button_to "Leave", end_support_session_path(support, script_name: ""), method: :delete, class: "btn-outline btn-sm bg-surface" %>
+  </div>
+<% end %>

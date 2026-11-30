@@ -1,0 +1,58 @@
+<% content_for :title, "Locations" %>
+<%= page_header("Locations", subtitle: "Real places where you keep things — warehouses, rooms, shelves, bins, vans and job sites.") do %>
+  <%# Add location keeps its place; the comparison appeared in front of it once there were two places, and got the click. %>
+  <% if can?("locations.manage") %><%= link_to new_location_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add location<% end %><% end %>
+  <% if @location_count > 1 %><%= link_to sites_path, class: "btn-outline", title: "How much of each item is at each of your top-level places, side by side" do %><%= icon("columns", class: "size-4") %> Stock by site<% end %><% end %>
+<% end %>
+
+<% if @roots.empty? %>
+  <%= empty_state(title: "Add your first location", body: "A location can be as big as a warehouse or as small as a bin. You can nest them: Warehouse › Aisle 3 › Shelf B.", icon: "map-pin") do %>
+    <% if can?("locations.manage") %><%= link_to "Add location", new_location_path, class: "btn-primary" %><% end %>
+    <% if can?("data.import") && can?("items.manage") %><%= link_to new_import_path, class: "btn-secondary" do %><%= icon("upload", class: "size-4") %> Import a spreadsheet<% end %><% end %>
+  <% end %>
+  <% if can?("data.import") %><p class="hint text-center -mt-2">Importing items creates the places named in the file, so you can skip this step.</p><% end %>
+<% else %>
+  <div data-controller="location-tree">
+    <% if @large_tree %>
+      <div class="flex items-center gap-2 mb-3">
+        <label class="relative block flex-1"><span class="sr-only">Filter locations</span>
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-4") %></span>
+          <%= search_field_tag :filter, nil, placeholder: "Filter by name", class: "input pl-9", autocomplete: "off",
+                                             data: { location_tree_target: "filter", action: "input->location-tree#filter keydown.esc->location-tree#clearFilter" } %>
+        </label>
+        <button type="button" class="btn-outline btn-icon sm:w-auto sm:px-3.5" data-action="location-tree#expandAll">
+          <%= icon("chevron-up-down", class: "size-4") %><span class="sr-only sm:not-sr-only">Expand all</span>
+        </button>
+        <button type="button" class="btn-outline btn-icon sm:w-auto sm:px-3.5" data-action="location-tree#collapseAll">
+          <%= icon("chevron-down-up", class: "size-4") %><span class="sr-only sm:not-sr-only">Collapse all</span>
+        </button>
+      </div>
+    <% end %>
+    <%# The list sits 1px up so the card clips the first visible row's top border. %>
+    <div class="location-tree card overflow-hidden [--tree-indent:1.25rem] sm:[--tree-indent:1.5rem]" data-location-tree-target="tree">
+      <ul class="-mt-px">
+        <% @roots.each do |location| %>
+          <%= render "locations/tree_row", location:, depth: 0 %>
+        <% end %>
+      </ul>
+    </div>
+    <p class="card card-pad text-center text-muted" data-location-tree-target="empty" hidden>No locations match "<span data-location-tree-target="query"></span>".</p>
+    <p class="sr-only" role="status" data-location-tree-target="status"></p>
+  </div>
+<% end %>
+
+<%# Archived places: hidden everywhere else, so this is the way back to one. %>
+<% if @archived.any? %>
+  <details class="mt-6 group">
+    <summary class="cursor-pointer text-[14px] font-medium text-muted min-h-11 flex items-center gap-1"><%= icon("chevron-right", class: "size-4 group-open:rotate-90 transition-transform") %>Archived places (<%= @archived.size %>)</summary>
+    <div class="card overflow-hidden divide-line mt-2">
+      <% @archived.each do |location| %>
+        <div class="row bg-fill/50">
+          <%= link_to location.path_name, location_path(location), class: "flex-1 min-w-0 truncate font-medium hover:underline" %>
+          <span class="text-[13px] text-muted hidden sm:inline">Archived <%= l(location.archived_at.to_date, format: :long) %></span>
+          <% if can?("locations.manage") %><%= button_to "Restore", restore_location_path(location), method: :patch, class: "btn-ghost btn-sm" %><% end %>
+        </div>
+      <% end %>
+    </div>
+  </details>
+<% end %>

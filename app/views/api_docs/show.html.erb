@@ -1,0 +1,65 @@
+<% content_for :title, "API" %>
+<% base = "#{request.base_url}/api/v1" %>
+<article class="w-full max-w-3xl prose-help">
+  <h1 class="text-[30px] font-bold tracking-tight">API reference (v1)</h1>
+  <p>A small, stable JSON API for integrations, the mobile apps and offline sync. It uses the same rules as the app — permissions, location limits and stock integrity are enforced identically.</p>
+
+  <h2>Authentication</h2>
+  <p>Create a token in <strong>Settings › API &amp; webhooks</strong>. Send it as a bearer token. Tokens belong to one organization and one person, carry scopes, can expire, and can be revoked at any time. A token stops working if its owner is removed or suspended.</p>
+  <pre class="rounded-xl bg-fill p-3 overflow-x-auto text-[13px]" tabindex="0"><code>curl <%= base %>/me -H "Authorization: Bearer mgp_…"</code></pre>
+  <p>Scopes: <code>read</code>, <code>write</code> (items), <code>stock</code> (adjust/move), <code>counts</code>, <code>sync</code>.</p>
+
+  <h2>Conventions</h2>
+  <ul>
+    <li>Quantities and money are <strong>strings</strong> (exact decimals), e.g. <code>"12.5"</code>.</li>
+    <li>Pagination: <code>?limit=100&amp;after=&lt;id&gt;</code> → <code>meta.has_more</code>, <code>meta.next_after</code> (max 500).</li>
+    <li>Rate limit: 600 requests per minute per token (<code>429</code> when exceeded).</li>
+    <li>Errors: <code>{"error": {"code": "...", "message": "...", "details": {...}}}</code> with codes <code>unauthorized</code>, <code>forbidden</code>, <code>not_found</code>, <code>invalid</code>, <code>insufficient_stock</code>, <code>stale_quantity</code>, <code>idempotency_conflict</code>, <code>rate_limited</code>.</li>
+    <li>Stock-changing requests require an <code>Idempotency-Key</code> header. Retrying with the same key returns the original result; the same key with different details returns <code>409 idempotency_conflict</code>.</li>
+  </ul>
+
+  <h2>Endpoints</h2>
+  <%# Method and path together ("GET /items") so the endpoint stays in view while the rest swipes. %>
+  <%= scroll_table(label: "Endpoints", card: false, inset: false) do %>
+  <table class="table text-[13px]">
+    <thead><tr><th class="pinned">Endpoint</th><th>Scope</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">GET</span> <code>/me</code></td><td class="whitespace-nowrap">any</td><td class="wide">Token, user, organization and permissions</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">GET</span> <code>/items</code></td><td class="whitespace-nowrap">read</td><td class="wide">List items (<code>q</code>, <code>updated_since</code>, <code>include_archived</code>)</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">GET</span> <code>/items/:id</code></td><td class="whitespace-nowrap">read</td><td class="wide">Item with stock by location and <code>minimums</code> (each location's own minimum, with <code>on_hand</code> including places inside it)</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">POST</span> <code>/items</code></td><td class="whitespace-nowrap">write</td><td class="wide">Create (<code>item{…}</code>, optional <code>initial_quantity</code>, <code>location_id</code>, <code>barcode</code>; Idempotency-Key)</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">PATCH</span> <code>/items/:id</code></td><td class="whitespace-nowrap">write</td><td class="wide">Update item details (never quantities)</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">PUT</span> <code>/items/:id/minimums/:location_id</code></td><td class="whitespace-nowrap">write</td><td class="wide">Set a location's minimum: <code>minimum{min_quantity, reorder_quantity}</code>. <code>201</code> when new, <code>200</code> when changed</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">DELETE</span> <code>/items/:id/minimums/:location_id</code></td><td class="whitespace-nowrap">write</td><td class="wide">Remove a location's minimum</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">GET</span> <code>/locations</code></td><td class="whitespace-nowrap">read</td><td class="wide">Locations you can see</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">GET</span> <code>/stock_levels</code></td><td class="whitespace-nowrap">read</td><td class="wide">Balances (<code>item_id</code>, <code>location_id</code>)</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">POST</span> <code>/adjustments</code></td><td class="whitespace-nowrap">stock</td><td class="wide"><code>item_id, location_id, change (add|remove|set), quantity, reason, note, expected_quantity</code>. When the organization requires approval for this member: <code>202 Accepted</code> with <code>approval_request</code> (<code>status: "pending"</code>, <code>quantity_change</code>, …) and no stock change; a retry returns it with <code>200</code>.</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">POST</span> <code>/transfers</code></td><td class="whitespace-nowrap">stock</td><td class="wide"><code>item_id, from_location_id, to_location_id, quantity, note</code></td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">POST</span> <code>/scans</code></td><td class="whitespace-nowrap">read</td><td class="wide">Resolve a scanned code to an item, serial or location</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">GET</span> <code>/stock_counts</code>, <code>/stock_counts/:id</code></td><td class="whitespace-nowrap">counts</td><td class="wide">Active counts and lines (expected quantities hidden for blind counts)</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">POST</span> <code>/stock_counts/:id/entries</code></td><td class="whitespace-nowrap">counts</td><td class="wide">Record a count entry (<code>client_uuid</code> required; <code>line_id</code> or <code>code</code>+<code>location_id</code>). A pack's barcode counts the whole pack; <code>packs: {"&lt;pack id&gt;": 3, "each": 2}</code> counts in packs (the server works out the total). Items and count lines list their <code>packs</code></td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">GET</span> <code>/sync/snapshot?count_id=</code></td><td class="whitespace-nowrap">sync</td><td class="wide">Everything needed to count offline</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">GET</span> <code>/sync/changes?since=</code></td><td class="whitespace-nowrap">sync</td><td class="wide">Changed items/locations/counts plus deletions</td></tr>
+      <tr><td class="pinned [overflow-wrap:anywhere]"><span class="font-semibold">POST</span> <code>/sync/mutations</code></td><td class="whitespace-nowrap">sync</td><td class="wide">Ordered batch of offline operations</td></tr>
+    </tbody>
+  </table>
+  <% end %>
+
+  <h2>Offline sync</h2>
+  <p>Each offline operation has a client-generated <code>id</code> that is its idempotency key. Submit operations in the order they were recorded:</p>
+  <pre class="rounded-xl bg-fill p-3 overflow-x-auto text-[13px]" tabindex="0"><code>POST /api/v1/sync/mutations
+{ "sent_at": "2026-11-11T15:00:00Z",
+  "mutations": [
+    { "id": "7d0c…", "type": "count_entry.create", "recorded_at": "…", "payload": { "count_id": 12, "line_id": 340, "quantity": "1" } },
+    { "id": "1a9e…", "type": "adjustment.create", "payload": { "item_id": 5, "location_id": 2, "change": "set", "quantity": "8", "expected_quantity": "10", "note": "recount" } }
+  ] }</code></pre>
+  <p>Each result is <code>applied</code>, <code>conflict</code> (needs a person — e.g. the quantity changed since the device saw it, or the count was closed) or <code>rejected</code> (invalid or not permitted). Replays return the stored result. Quantities are applied as changes, never last-write-wins; an offline “set” must include the quantity the device last saw. Device times are corrected for clock skew using <code>sent_at</code>.</p>
+  <p>An <code>adjustment.create</code> that needs approval is <code>applied</code> (accepted; the answer won't change) with <code>data.approval_status: "pending"</code>, <code>data.adjustment_request_id</code> and <code>data.changed: false</code>. Stock changes when someone approves it; subscribe to <code>adjustment_request.status_changed</code> to hear the decision.</p>
+
+  <h2>Webhooks</h2>
+  <p>Events: <code>stock.changed</code>, <code>item.low_stock</code>, <code>stock_count.completed</code>, <code>purchase_order.status_changed</code>, <code>checkout.overdue</code>, <code>adjustment_request.status_changed</code>. <code>item.low_stock</code> carries <code>location_id</code> and <code>location</code> when a location's own minimum was reached. Verify every delivery:</p>
+  <pre class="rounded-xl bg-fill p-3 overflow-x-auto text-[13px]" tabindex="0"><code>X-Webhook-Signature: t=1700000000,v1=&lt;hex&gt;
+expected = HMAC_SHA256(secret, "#{t}.#{raw_body}")
+reject if |now - t| &gt; 300 seconds, or v1 != expected (constant-time compare)</code></pre>
+  <p>Failed deliveries retry with exponential backoff (8 attempts). Use <code>X-Webhook-Id</code> to ignore duplicates.</p>
+</article>

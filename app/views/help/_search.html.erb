@@ -1,0 +1,13 @@
+<%# The guides' search box. Locals: query, size (:lg on the guides' front page, :sm in the sidebar) %>
+<% large = local_assigns[:size] == :lg %>
+<%= form_with url: help_path, method: :get, role: "search", class: (large ? "mt-8 max-w-2xl mx-auto" : nil),
+              data: (large ? { controller: "autosubmit", turbo_action: "replace" } : {}) do %>
+  <label class="relative block">
+    <span class="sr-only">Search the guides</span>
+    <span class="absolute <%= large ? 'left-4' : 'left-3' %> top-1/2 -translate-y-1/2 text-faint pointer-events-none"><%= icon("search", class: (large ? "size-5" : "size-4")) %></span>
+    <%= search_field_tag :q, query, id: (large ? "help-search" : nil), autocomplete: "off",
+          placeholder: (large ? "Search for counting, labels, moving stock…" : "Search the guides"),
+          class: class_names("input", large ? "h-14 pl-12 text-base rounded-2xl shadow-card" : "h-10 pl-9 text-[14px]"),
+          data: (large ? { action: "input->autosubmit#debounced", turbo_permanent: true } : {}) %>
+  </label>
+<% end %>

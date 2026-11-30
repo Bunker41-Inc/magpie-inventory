@@ -1,0 +1,22 @@
+# Facts the Terms of Service and Privacy Policy state that depend on how and
+# where this deployment runs (ADR-037). The pages read them from here, so the
+# wording can't drift from the deployment. Check each one before inviting
+# customers. The company named is BRAND_LEGAL_ENTITY (config/brand.yml).
+shared:
+  # When the current versions took effect. Change it with any material edit,
+  # and tell owners first (the Terms promise notice of material changes).
+  updated_on: "2026-11-26"
+  # Whose laws govern the Terms, and whose courts hear disputes: a province
+  # or territory of Canada, as the company is Canadian.
+  jurisdiction: <%= ENV.fetch("LEGAL_JURISDICTION", "Ontario") %>
+  # Where customer data is stored, e.g. "Canada". Left blank, the policy says
+  # it may be stored outside the customer's province or country.
+  data_location: <%= ENV["LEGAL_DATA_LOCATION"] %>
+  # How long database backups are kept before they age out (DEPLOYMENT.md §4).
+  backup_retention_days: <%= ENV.fetch("LEGAL_BACKUP_RETENTION_DAYS", 30) %>
+  # Service providers named in the Privacy Policy, e.g. "Amazon Web Services".
+  # Left blank, the kind of provider is described without a name.
+  providers:
+    hosting: <%= ENV["LEGAL_PROVIDER_HOSTING"] %>
+    storage: <%= ENV["LEGAL_PROVIDER_STORAGE"] %>
+    email: <%= ENV["LEGAL_PROVIDER_EMAIL"] %>

@@ -1,0 +1,9 @@
+<% content_for :title, "Add item" %>
+<div class="max-w-2xl mx-auto">
+  <%= page_header("Add item", back: { path: items_path, label: "Items" }) %>
+  <%# Sizes and colours (ADR-034) are made all at once on their own screen. %>
+  <%= link_to new_item_group_path(folder_id: params[:folder_id]), class: "mb-4 flex items-center gap-3 rounded-xl border border-line bg-surface px-4 min-h-12 text-[14px] hover:bg-fill" do %>
+    <%= icon("layout-grid", class: "size-5 text-accent-ink shrink-0") %><span class="flex-1 py-2">Comes in sizes or colours? <span class="text-accent-ink font-medium">Add them all at once</span></span><%= icon("chevron-right", class: "size-4 text-faint") %>
+  <% end %>
+  <%= render "items/form", item: @item %>
+</div>

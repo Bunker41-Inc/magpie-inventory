@@ -1,0 +1,118 @@
+# Deploying Magpie with Kamal (docs/DEPLOYMENT.md §3). This file is what every deployment shares. Your server,
+# domain, registry and mail settings go in a destination file, config/deploy.production.yml, copied from
+# config/deploy.production.yml.example and kept out of the repository (.gitignore). Kamal merges it over this one:
+#
+#   bin/kamal setup -d production     # the first time
+#   bin/kamal deploy -d production    # afterwards
+#
+# Secrets come from .kamal/secrets.production (copied from .kamal/secrets.production.example), never from here.
+<% if ENV["KAMAL_DESTINATION"].to_s.empty? %>
+<% raise "Name a destination, e.g. `bin/kamal deploy -d production`: config/deploy.yml has no server of its own (docs/DEPLOYMENT.md §3)." %>
+<% end %>
+service: magpie
+
+# The app joins two Docker networks: Kamal's shared one (kamal), where kamal-proxy reaches it, and Magpie's own
+# (magpie), where its database is. Other apps on the same server aren't on magpie, so they can't reach Magpie's
+# database. Make it once on the server with `docker network create magpie` (docs/DEPLOYMENT.md §3).
+#
+# One container: Solid Queue runs inside Puma (SOLID_QUEUE_IN_PUMA, below) and Puma runs one process. The cap keeps
+# Magpie from taking memory that other apps on the server need: if Magpie goes over, only Magpie's processes are
+# stopped. During a deploy the old and new containers both run for a moment, so leave room for two (or add swap).
+# Check `docker stats` after deploys and raise the cap in your destination file if Magpie sits near it.
+# The destination file lists the hosts.
+servers:
+  web:
+    options:
+      network: magpie
+      memory: 1200m
+
+# Let's Encrypt certificates from kamal-proxy, issued on the first request once DNS points at the server. The
+# destination file sets the host. Requires config.assume_ssl and config.force_ssl in production.rb, which are on.
+proxy:
+  ssl: true
+  healthcheck:
+    path: /up
+
+# The destination file sets the registry's server and username.
+registry:
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# The app's secrets are in your production credentials (config/credentials/production.yml.enc, docs/DEPLOYMENT.md §2),
+# so the container only needs the key that opens them. Environment variables with the secrets' own names override the
+# credentials: to pass them that way instead, list them under env: secret: in your destination file, which replaces
+# this list. Every name listed must resolve in .kamal/secrets.production.
+env:
+  secret:
+    - RAILS_MASTER_KEY
+  clear:
+    # The magpie-db accessory (below). The cache, queue and cable databases are on the same server
+    # (config/database.yml); the first boot creates all four.
+    DATABASE_HOST: magpie-db
+    DATABASE_USERNAME: magpie
+
+    # Files in /mnt/magpie_data/storage on the server (volumes, below), served only through AttachmentsController.
+    ACTIVE_STORAGE_SERVICE: local
+
+    # Jobs in Puma, one Solid Queue worker process. WEB_CONCURRENCY stays unset: Puma reads it, and any value starts
+    # a cluster (a master plus workers), which costs memory.
+    SOLID_QUEUE_IN_PUMA: true
+    JOB_CONCURRENCY: 1
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+  verify-ledger: app exec "bin/rails inventory:verify"
+
+# Magpie's data (the database, files and backups) lives in /mnt/magpie_data on the server: a folder, or better a
+# separate disk mounted there (DigitalOcean mounts a volume named magpie-data at that path and encrypts it at rest).
+# docs/DEPLOYMENT.md §3 has the one-time setup.
+volumes:
+  - "/mnt/magpie_data/storage:/rails/storage"
+
+# Bridge fingerprinted assets between versions, so in-flight requests don't 404.
+asset_path: /rails/public/assets
+
+builder:
+  arch: amd64
+
+# Postgres 18 on the web hosts (role: web). The app reaches it as magpie-db on the magpie network; it publishes no
+# port. Use `bin/kamal dbc -d production` or `bin/kamal accessory exec db … -d production` to get at it.
+accessories:
+  db:
+    image: postgres:18
+    role: web
+    env:
+      clear:
+        POSTGRES_USER: magpie
+        POSTGRES_DB: magpie_inventory_production
+      secret:
+        - POSTGRES_PASSWORD
+    # Postgres 18's image wants the parent of its data directory, not /var/lib/postgresql/data.
+    volumes:
+      - /mnt/magpie_data/db:/var/lib/postgresql
+    cmd: postgres -c shared_buffers=128MB -c max_connections=60
+    network: magpie
+
+  # A nightly pg_dump of the main database (config/backup/pg-backup.sh) from the same image, so pg_dump matches the
+  # server, then a snapshot of the uploaded files (mounted read-only). 14 days of each in /mnt/magpie_data/backups.
+  # Copy them somewhere other than the server too (docs/DEPLOYMENT.md §4).
+  backup:
+    image: postgres:18
+    role: web
+    env:
+      clear:
+        PGHOST: magpie-db
+        PGUSER: magpie
+        PGDATABASE: magpie_inventory_production
+      secret:
+        - PGPASSWORD
+    files:
+      - config/backup/pg-backup.sh:/backup.sh
+    volumes:
+      - /mnt/magpie_data/backups:/backups
+      - /mnt/magpie_data/storage:/storage:ro
+    cmd: bash /backup.sh
+    network: magpie

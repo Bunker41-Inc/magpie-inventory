@@ -1,0 +1,23 @@
+<% content_for :title, "Check in" %>
+<div class="max-w-xl mx-auto">
+  <%= page_header("Check in #{@checkout.item.name}", subtitle: [ "From #{@checkout.holder_name}", (@checkout.item_unit && "serial #{@checkout.item_unit.serial_number}"), "#{qty(@checkout.outstanding, @checkout.item)} still out" ].compact.join(" · "), back: { path: checkout_path(@checkout), label: "Check-out" }) %>
+  <%= form_with model: @form, scope: :check_in, url: checkout_returns_path(@checkout), class: "card card-pad space-y-5" do |f| %>
+    <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
+    <% if @form.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @form.errors.full_messages.to_sentence %></div><% end %>
+    <fieldset><legend class="label mb-2">What happened?</legend>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-accent/25"><%= f.radio_button :outcome, "returned", class: "sr-only" %><span class="font-medium text-[14px]">Returned</span></label>
+        <label class="rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-danger has-[:checked]:bg-danger-soft has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-accent/25"><%= f.radio_button :outcome, "lost", class: "sr-only" %><span class="font-medium text-[14px]">Lost or not coming back</span></label>
+      </div>
+    </fieldset>
+    <% unless @checkout.item.serialized? %>
+      <div class="field"><%= f.label :quantity, class: "label" %><%= f.text_field :quantity, inputmode: "decimal", class: "input tabular-nums" %><p class="hint">Return part now and the rest later.</p></div>
+    <% end %>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="field"><%= label_tag :location_id, "Back to", class: "label" %><%= select_tag :location_id, options_for_select(@locations.map { |l| [l.path_name, l.id] }, @checkout.location_id), class: "input" %></div>
+      <div class="field"><%= f.label :condition, class: "label" %><%= f.select :condition, ItemUnit::CONDITIONS.map { |c| [c.humanize, c] }, { include_blank: "—" }, class: "input" %></div>
+    </div>
+    <div class="field"><%= f.label :notes, class: "label" %><%= f.text_field :notes, class: "input", placeholder: "Optional" %></div>
+    <%= f.submit "Check in", class: "btn-primary btn-lg w-full" %>
+  <% end %>
+</div>

@@ -1,0 +1,5 @@
+<div id="offline-banner" hidden data-controller="connection" data-connection-target="banner"
+     class="sticky top-0 z-40 flex items-center justify-center gap-2 bg-warning-soft text-warning text-sm font-medium px-4 py-2 safe-top" role="status">
+  <%= icon("wifi-off", class: "size-4") %>
+  <span data-connection-target="message">You're offline. Counts you record are saved on this device and will sync when you reconnect.</span>
+</div>

@@ -1,0 +1,50 @@
+<% content_for :title, "Counts" %>
+<%= page_header("Counts", subtitle: "Count what's on the shelves and fix the differences.") do %>
+  <% if can?("counts.manage") %>
+    <%= link_to count_templates_path, class: "btn-outline btn-icon sm:w-auto sm:px-3.5" do %><%= icon("calendar", class: "size-4") %><span class="sr-only sm:not-sr-only">Schedules</span><% end %>
+    <%= link_to new_stock_count_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> New count<% end %>
+  <% end %>
+<% end %>
+
+<% if @active.empty? && @finished.empty? %>
+  <%= empty_state(title: "No counts yet", body: "A count compares what's really on the shelves with what the system thinks is there. Start with one shelf or count everything.", icon: "clipboard-check") do %>
+    <% if can?("counts.manage") %><%= link_to "Start a count", new_stock_count_path, class: "btn-primary" %><% end %>
+  <% end %>
+<% else %>
+  <% if @active.any? %>
+    <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">In progress</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mb-8">
+      <% @active.each do |count| %>
+        <%= link_to stock_count_path(count), class: "card p-4 hover:shadow-pop transition-shadow block" do %>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0"><p class="font-semibold line-clamp-2 break-words"><%= count.name %></p><p class="text-[13px] text-muted line-clamp-2 break-words"><%= count.reference %> · <%= count.scope_description %></p></div>
+            <%= render "stock_counts/status_badge", count: count %>
+          </div>
+          <div class="mt-4">
+            <div class="flex justify-between text-[13px] text-muted mb-1"><span><%= count.counted_lines_count %> of <%= count.lines_count %> counted</span><span><%= count.progress_percent %>%</span></div>
+            <div class="h-1.5 rounded-full bg-fill overflow-hidden"><div class="h-full bg-accent rounded-full" style="width: <%= count.progress_percent %>%"></div></div>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-[13px] text-muted">
+            <span><%= count.assignees.any? ? count.assignees.map(&:first_name).to_sentence : "Anyone can count" %></span>
+            <% if count.due_on %><span class="<%= 'text-danger font-medium' if count.due_on < Date.current %>">Due <%= l(count.due_on, format: :short) %></span><% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @finished.records.any? %>
+    <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">History</h2>
+    <div class="card overflow-hidden divide-line">
+      <% @finished.records.each do |count| %>
+        <%= link_to review_stock_count_path(count), class: "row-link" do %>
+          <span class="flex-1 min-w-0"><span class="block font-medium line-clamp-2 break-words"><%= count.name %></span><span class="block text-[13px] text-muted"><%= count.reference %> · <%= count.completed_at ? "Completed #{l(count.completed_at.to_date, format: :long)}" : "Cancelled" %></span></span>
+          <% if count.accuracy_percent %><span class="text-[14px] tabular-nums text-muted whitespace-nowrap"><%= number_to_percentage(count.accuracy_percent, precision: 1, strip_insignificant_zeros: true) %> accurate</span><% end %>
+          <%# The line above already says completed; only a cancelled count needs the badge. %>
+          <% unless count.completed_at %><%= render "stock_counts/status_badge", count: count %><% end %>
+        <% end %>
+      <% end %>
+    </div>
+    <%= render "shared/pagination", page: @finished %>
+  <% end %>
+<% end %>

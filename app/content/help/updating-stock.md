@@ -1,0 +1,98 @@
+---
+title: "Adding, removing and correcting stock"
+summary: "Record what came in, what was used or written off, and fix a number that's wrong."
+chapter: stock
+position: 1
+learn:
+  - How to add, remove or set the quantity of an item at one place, and which reason to choose.
+  - How to write off waste, damage and loss so the waste report adds it up.
+  - How lots and serial numbers work when you update stock.
+  - What happens when someone else changed the number while you were looking.
+  - What Magpie records for every change, and how to fix a mistake.
+keywords: [adjust, adjustment, update stock, add stock, remove stock, set quantity, correct, correction, reason, write off, write-off, waste, damaged, lost, shrinkage, found, returned, received, starting stock, lot, serial number, negative stock, stock in, stock out]
+---
+**Update stock** is how you change the quantity of one item at one place by hand: something arrived, something was used, something broke, or the number on screen is wrong. Every change goes into the history with who made it, when, where and why.
+
+To move stock from one place to another, use **Move** instead (see [Moving stock between locations](/help/moving-stock)). To check a whole shelf or store, run a count (see [Counting your inventory](/help/counting)).
+
+## Open Update stock
+You can start from several places:
+
+- **An item's page**: choose **Update stock** under the quantity. To change the stock at one particular place, choose the pencil next to that place under **Where it is**. For an item with lots, each lot has its own pencil.
+- **Home**: the **Update stock** tile. Scan the item with **Scan an item**, or type its name, SKU or barcode in the search box and tap it.
+- **A location's page**: **Update stock** above **What's here** opens the same search with that place already chosen.
+- **A job's page**: **Record materials used** and **Return unused** open Update stock with the job filled in (see [Jobs and projects](/help/jobs)).
+
+The built-in Owner, Admin, Manager and Member roles can update stock, and so can the frontline role on crew screens. Viewers can't. If someone's access is limited to certain locations, they can only update stock there.
+
+![The Update stock form for an oil filter, with the location, Added, Removed and Set to, the quantity with minus and plus buttons, the reason and a note](stock-update-form "Update stock")
+
+## Add, remove or set
+The top of the form shows the item, how many there are in total and a **Change** button to pick a different item. Then:
+
+1. **Location**: the place whose stock is changing. It starts at the place with the most of this item. The line under it shows how many are there now.
+2. **What happened?**: choose **Added**, **Removed** or **Set to**.
+3. **Quantity**: how many came in or went out. Type it, or use − and +. For **Set to**, the field becomes **New quantity** and starts at today's number: enter what's really there.
+4. **Reason**: why it changed (see below). **Set to** always records the reason **Correction**, so the reason list disappears.
+5. **Job (optional)**: shown when jobs are turned on and there are open jobs. Link the change to one. Stock used on a job counts toward that job's materials.
+6. **Note**: anything worth knowing, up to 500 characters. For **Set to** this becomes **Why is it changing?** and you must fill it in.
+
+Choose **Save**. You go back to the item, with a message saying it was updated. If you set a quantity to the number it already was, nothing is recorded and Magpie tells you there was no change.
+
+Quantities follow the item's unit. Items counted in whole units take whole numbers; items kept in metres, litres or kilograms can take decimals, up to the places their unit allows.
+
+> Tip: Use **Added** and **Removed** whenever you know what came in or went out. They change stock by a difference, so they stay right even if someone else changes the same shelf at the same moment. Keep **Set to** for when you've checked the shelf and the number on screen is wrong.
+
+### Choose a reason
+The reason is what reports group by, so pick the one that says what happened.
+
+| What happened | Reasons you can choose |
+|---|---|
+| **Added** | **Received**, **Found**, **Returned**, **Correction**, **Starting stock** |
+| **Removed** | **Used or sold**, **Damaged**, **Lost**, **Correction** |
+| **Set to** | Always **Correction** |
+
+- **Received** is a delivery that isn't on a purchase order. Deliveries on an order are received on the order instead (see [Purchase orders and receiving](/help/purchase-orders)).
+- **Returned** is stock coming back, such as parts a technician didn't use.
+- **Used or sold** is ordinary use. It's what the usage report and a job's materials count.
+- **Starting stock** is for the first quantity of an item you're setting up.
+
+### When there isn't enough
+Magpie won't let a removal take a place below zero. You'll see how many are there and how many you asked for. If your team sometimes uses stock before it's been recorded as arriving, an owner or admin can tick **Allow negative stock** in **Settings › General** under **Stock rules**. Leaving it off is safer.
+
+## Write off waste, damage and loss
+Removing stock as **Damaged** or **Lost** on Update stock writes it off. So do the reasons on the write-off screen that businesses with frontline staff get: **Log waste** in cafés, kitchens and salons, **Damaged or missing** in shops, **Damaged or lost** elsewhere. That screen offers the reasons for your kind of business, such as **Expired**, **Went bad**, **Spilled or dropped** and **Made wrong**, and shows what was written off today. See [Crew screens for frontline staff](/help/crew-screens).
+
+Every write-off, from either screen, appears in **Reports › Waste and write-offs** with why, who and what it cost (see [Reports and exports](/help/reports)).
+
+## Lots and serial numbers
+Items that track lots or serial numbers need a little more on the form. See [Lots, expiry dates and serial numbers](/help/lots-and-serials) for how to turn them on.
+
+**Lots.** When you add stock, enter the **Lot number** (existing lots are suggested as you type) and when it **Expires**. A lot number the item doesn't have yet is created when you save. When you remove or set stock, choose the **Lot** from the ones at that place; each shows its expiry date and how many are there. The line under **Location** lists the lots at that place.
+
+**Serial numbers.** Items with serial numbers have **Added** and **Removed** only, because each unit is counted one by one. To add, type the **Serial numbers** one per line (commas work too); new ones are added to the item, and one that's already in stock can't be added twice. To remove, tick the serial numbers that are leaving from the list of those in stock at that place. A serial number removed as **Lost** is marked lost; other removals mark it not in stock.
+
+![Update stock for a grease cartridge kept in lots, with Removed chosen and the Lot list showing each lot's expiry date and quantity](stock-update-lots "Update stock › Removed, with lots")
+
+## When someone else changed it first
+**Set to** replaces a number, so Magpie checks that the number you were looking at is still the real one. If someone else changed that item at that place after you opened the form, saving stops and the form tells you the new quantity and the one you saw. Look at the shelf again, fix **New quantity** if you need to, and save again to apply it. Nothing is overwritten without you seeing the latest number first.
+
+**Added** and **Removed** don't need this check: they add or take away a difference, so both changes count.
+
+Pressing **Save** twice, or saving again after the connection dropped, records the change once.
+
+## What gets recorded
+Each saved change becomes an entry in **Activity** with the type **Stock updated**, and a line in the item's **History**. It records:
+
+- who made it and when;
+- the item, the place, and the lot or serial number;
+- the reason, the change (+ or −) and the quantity at that place afterwards;
+- the note and the job, if you gave them.
+
+Entries can't be edited or deleted afterwards. See [Activity and history](/help/activity).
+
+## When a change needs approval
+Your organization can require someone to approve stock changes before they apply. When that's on for you, the form says so above **Location**, for example *Changes of more than 10 units here need approval before stock changes.* Saving then sends a request instead of changing stock, and you see its number, such as ADJ-000012. The item's page lists it under **Waiting for approval** until someone decides. See [Approving stock changes](/help/approving-stock-changes).
+
+## Fix a mistake
+If a change was wrong, record another one that puts it right: remove what was added by mistake, or use **Set to** with a note. People who can approve stock changes can also open the entry in **Activity** and choose **Reverse change**, which records the exact opposite change and keeps the original in the history. See [Reverse a change](/help/activity#reverse-a-change).

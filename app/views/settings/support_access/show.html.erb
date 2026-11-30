@@ -1,0 +1,58 @@
+<% content_for :title, "Support access" %>
+<%= settings_title("Support access", css: "mb-1") %>
+<p class="text-[14px] text-muted mb-5">Let <%= Brand.name %> support open <%= current_organization.name %> to help you, without sharing anyone's password. Access ends on its own, and you can end it any time. Every owner is emailed each time support opens it.</p>
+
+<% if @grant %>
+  <section class="card card-pad mb-6 border-l-4 border-l-success" aria-labelledby="support-on">
+    <div class="flex flex-wrap items-start gap-3">
+      <span class="size-10 shrink-0 rounded-xl bg-success-soft text-success flex items-center justify-center"><%= icon("shield") %></span>
+      <div class="flex-1 min-w-0">
+        <h3 id="support-on" class="font-semibold">Support can open <%= current_organization.name %></h3>
+        <p class="text-[14px] text-muted"><%= @grant.access_label %>, until <%= l(@grant.expires_at, format: :long) %>. Granted by <%= @grant.granted_by.name %>.</p>
+        <% if @grant.note.present? %><p class="text-[14px] mt-1">“<%= @grant.note %>”</p><% end %>
+      </div>
+      <%= button_to "End access now", settings_support_access_path, method: :delete, class: "btn-danger-ghost btn-sm",
+                                     form: { data: { turbo_confirm: "End support access now? Anyone from support who's in will be signed out of #{current_organization.name}." } } %>
+    </div>
+  </section>
+<% end %>
+
+<%= settings_section(@grant ? "Change access" : "Allow support access", @grant ? "This replaces the access above." : "Support sees what the people you choose below would see. They can never manage people, billing, API keys or exports.") do %>
+  <%= form_with url: settings_support_access_path, class: "space-y-4" do %>
+    <fieldset>
+      <legend class="label">What support can do</legend>
+      <div class="space-y-2 mt-1">
+        <% { "view" => "Look around, to answer questions and find problems. Nothing can be changed.", "full" => "Also fix things for you: items, stock, counts, imports and settings. Every change is recorded under their name." }.each do |value, help| %>
+          <label class="flex items-start gap-3 rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-accent">
+            <%= radio_button_tag :access, value, (@grant&.access || "view") == value, class: "mt-1" %>
+            <span><span class="font-medium"><%= SupportGrant::ACCESS[value] %></span><span class="block text-[13px] text-muted"><%= help %></span></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+    <div class="field">
+      <%= label_tag :days, "For", class: "label" %>
+      <%= select_tag :days, options_for_select([ [ "1 day", "1" ], [ "3 days", "3" ], [ "7 days", "7" ] ], "3"), class: "input pr-9 sm:w-48" %>
+    </div>
+    <div class="field">
+      <%= label_tag :note, "What do you need help with? (optional)", class: "label" %>
+      <%= text_area_tag :note, nil, rows: 2, maxlength: 1000, class: "input", placeholder: "For example: our import didn't bring the bin locations across" %>
+    </div>
+    <%= submit_tag(@grant ? "Update access" : "Allow access", class: "btn-primary") %>
+  <% end %>
+<% end %>
+
+<%= settings_section "When support opened #{current_organization.name}", "The latest 20 visits. Their changes are in Activity and the audit log under their name." do %>
+  <% if @sessions.empty? %>
+    <p class="text-[14px] text-muted">Support hasn't opened <%= current_organization.name %>.</p>
+  <% else %>
+    <ul class="divide-y divide-line -my-2">
+      <% @sessions.each do |session| %>
+        <li class="py-2.5 text-[14px]">
+          <p><span class="font-medium"><%= session.user.name %></span> · <%= l(session.started_at, format: :long) %><%= session.ended_at ? " to #{l(session.ended_at, format: :short)}" : (session.active? ? " · in now" : "") %></p>
+          <p class="text-muted"><%= session.reason %> · <%= session.grant.access_label.downcase %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

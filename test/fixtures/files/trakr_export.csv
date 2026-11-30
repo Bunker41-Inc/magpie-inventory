@@ -1,0 +1,3 @@
+SKU,Name,Description,Count Type,Count Type Quantity,Barcodes,UOM,Cost Price,Retail Price,MSL1,MSL2,Brand,Category,Tags,Storage Paths,Is Asset,Asset Number
+GLV-100,Nitrile gloves,Box of 100,Case,10,"0012345678905, 10012345678902",ea,4.25,7.99,20,40,Acme,PPE,"safety, gloves","Main Warehouse > Shelf 1, Van 3",No,
+DRL-7,Hammer drill,,Each,1,DRL7,ea,180.00,,,,Bosch,Tools,,Tool Crib,Yes,A-0007

@@ -1,0 +1,93 @@
+---
+title: "Finding and changing many items"
+summary: "Search, browse, filter and sort your item list, then change or archive many items at once."
+chapter: items
+position: 2
+learn:
+  - What the item list's search looks at, from names to barcodes, serial numbers and part numbers.
+  - How to browse by folder and narrow the list with each filter and sort.
+  - How to change the folder, category, tags or minimum of many items at once, or archive them.
+  - How to find archived items, your favourites and the search across everything.
+keywords: [find, search, look up, lookup, filter, sort, browse, folder, list view, grid view, low stock, out of stock, last counted, bulk edit, bulk update, bulk action, mass edit, select all, archive, archived, restore, saved view, bookmark, favourite, favorite]
+---
+The item list under **Items** is where you look things up and tidy your catalogue. Everyone who can sign in can search and filter it. Changing many items at once is for people who can edit items.
+
+![The item list with folder tiles across the top, the search box and filters, and a table of items](item-list "Items")
+
+## Search the list
+Type in **Search name, SKU, barcode or serial**; on a computer, pressing **/** jumps to it. The list updates as you type. Search looks at:
+
+- the name, SKU, description and private notes, matching the start of each word you type
+- the vendor's part number and **Other part numbers**, anywhere in the number
+- the item's label code, any of its barcodes and any of its serial numbers, which must match exactly
+
+Typing *bolt 24* finds items with words starting *bolt* and *24*. Barcodes, serial numbers and label codes have to be complete: part of a barcode won't find it.
+
+On a computer, the scan button next to the search box opens the camera to look up a barcode. On a phone or tablet, use the round scan button in the middle of the tab bar. See [Scanning](/help/scanning).
+
+Archived items aren't searched. Custom field values aren't either; use a tag or category for anything you need to filter by.
+
+## Browse by folder
+Folders sit as tiles above the list, each with how many items it holds, its subfolders included. At the top level, the first tile, **All items**, shows everything.
+
+Click a folder to open it. The folders beside it stay on screen with the open one outlined, so you can switch between them, and its own subfolders are listed under **Folders in** with its name. The list shows the items filed directly in that folder. As soon as you search or filter, the results include everything in its subfolders too.
+
+People who can edit items see **New folder** here, and a pencil to rename or move the open folder. See [Locations, folders, categories and tags](/help/locations-folders-categories#folders).
+
+## Filter the list
+Click **Filter** to open the filters. Each one applies as soon as you choose it, and the button shows how many are on. **Clear all** turns them off.
+
+| Filter | Choices |
+|---|---|
+| **Stock** | **In stock** (more than zero). **Healthy**: in stock with a minimum and not low. **Low stock**: in stock but at or below its minimum, or at or below a minimum for a place you can see. **Out of stock**: none left. **Low or out of stock**. **No minimum set**: in stock with no minimum anywhere. |
+| **Last counted** | **In the last 7 days**, **8–30 days ago**, **31–90 days ago**, **Over 90 days ago** or **Never counted**. An item is as fresh as the least recently counted place it's stocked that you can see. |
+| **Location** | Items with stock at that place or anywhere inside it. |
+| **Category** | Items in that category. |
+| **Tag** | Items with that tag. Clicking a tag on an item's page does the same. |
+| **Type** | **Stocked item** or **Tool or equipment**. |
+
+With a **Stock** filter on, the heading says what's showing, with **Show everything** to drop it. When you're looking at low or out-of-stock items, purchase orders are on and you can manage purchasing, **Order what's low** takes you to what to reorder (see [Reordering](/help/reordering)).
+
+![The Filter panel open over the item list, with Stock, Last counted, Location, Category, Tag and Type](item-list-filters "Items › Filter")
+
+The cards on Home open this list already filtered: **Low stock**, **Out of stock**, each group under **Stock health**, and each age under **Counting**.
+
+> Tip: The search, filters, sort and open folder are all part of the page's address. Bookmark a list you use often, or send the link to a teammate.
+
+## Sort and switch views
+**Sort** orders the list by **Name**, **Most stock**, **Least stock**, **Recently updated** or **Item number**.
+
+The two buttons beside it switch between **List** and **Grid**. Magpie remembers your choice.
+
+- **List** on a computer is a table: **Name**, **SKU**, **Folder**, **Quantity**, **Min**, **Value** (for people who can see costs) and **Updated**. On a phone it's a row per item with its folder and SKU.
+- **Grid** shows a card per item with its photo, which helps when you know a thing by sight.
+
+The list shows 50 items at a time. **Previous** and **Next** at the bottom move between pages.
+
+## Change many items at once
+On a computer or tablet, in **List** view, people who can edit items see a tick box at the start of each row. Tick the items you want, or tick the box in the heading to select every item on the page. A bar appears at the bottom with how many are selected:
+
+- **Move to folder…**: files them all in one folder.
+- **Set category…**: gives them all one category.
+- **Set vendor…**: gives them all one vendor. It's there once you have a vendor in **Settings › Vendors** (see [Vendors](/help/vendors)).
+- **Add tags**: adds tags, separated by commas, to the tags they already have.
+- **Min qty**: sets the same **Minimum quantity** on each, the one for all places together.
+- **Labels**: opens label printing for the selected items (see [Printing labels](/help/printing-labels)).
+- **Archive**: archives them all, after you confirm.
+
+Fill in one or more of the boxes and click **Apply**. Boxes you leave empty change nothing, so you can't use the bar to clear a folder, category or vendor; do that on each item's **Edit** page.
+
+![Three items ticked in the list and the bar at the bottom with Move to folder, Set category, Set vendor, Add tags, Min qty, Apply, Labels and Archive](item-list-bulk "Changing several items at once")
+
+A change applies to every selected item or to none. If one item can't be saved, for example because a required custom field is empty, nothing changes and Magpie names the item and the problem.
+
+> Tip: To find everything without a minimum, filter **Stock** by **No minimum set**, select the page, type a number in **Min qty** and click **Apply**.
+
+## Archived items
+**Archived items** at the bottom of the list shows what's been archived, newest first, with when. People who can edit items can click **Restore** to put one back in the list. Archived items keep their history but don't appear in search, scans or new counts. See [Adding and editing items](/help/adding-items#archive-restore-or-delete).
+
+## Favourites and recently viewed
+Star an item on its page to keep it on your Home screen: the **Favorites** card lists up to six of your starred items, and **Recently viewed** the last six you opened. Each person has their own.
+
+## Search everything
+**Search** (in the sidebar on a computer, or under **More** on a phone) looks through items, places and folders at once. A complete barcode, label code, SKU or serial number shows **Exact match** at the top, with the item's name. If nothing matches, people who can edit items get a link to add what they typed as a new item.

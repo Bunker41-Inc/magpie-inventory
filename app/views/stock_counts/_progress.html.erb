@@ -1,0 +1,11 @@
+<%# Replaced live by Turbo broadcasts; count-session reads data-counted/data-total from it to keep the
+    tabs and the "Done counting" warning in step (progressTargetConnected). %>
+<div id="<%= dom_id(count, :progress) %>" class="card p-4 mb-4" data-count-session-target="progress" data-counted="<%= count.counted_lines_count %>" data-total="<%= count.lines_count %>">
+  <div class="flex items-baseline justify-between gap-3">
+    <p class="text-[15px]"><span class="text-[22px] font-semibold tabular-nums" data-progress="counted"><%= count.counted_lines_count %></span> <span class="text-muted" data-progress="of">of <%= count.lines_count %> counted</span></p>
+    <p class="text-[13px] text-muted tabular-nums" data-progress="percent"><%= count.progress_percent %>%</p>
+  </div>
+  <div class="mt-2 h-2 rounded-full bg-fill overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="<%= count.lines_count %>" aria-valuenow="<%= count.counted_lines_count %>" aria-label="Count progress">
+    <div class="h-full bg-accent rounded-full transition-all" style="width: <%= count.progress_percent %>%"></div>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+{
+  "name": "<%= j Brand.name %>",
+  "short_name": "<%= j Brand.short_name %>",
+  "description": "<%= j Brand.tagline %>",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  <%# The launch screen is cream (background_color); a cream browser bar matches it. %>
+  "theme_color": "<%= Brand.background_color %>",
+  "background_color": "<%= Brand.background_color %>",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/icon.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" },
+    { "src": "/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" },
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ],
+  "shortcuts": [
+    <%# /go/scan opens Scan in the organization you last used (HomeController#go). %>
+    { "name": "Scan", "short_name": "Scan", "description": "Scan a barcode or QR code", "url": "/go/scan", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

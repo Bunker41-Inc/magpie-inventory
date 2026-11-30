@@ -1,0 +1,44 @@
+<%# The type follows the name as it's typed ("Van 2" → Vehicle) until someone picks one (location_kind_controller,
+    Location::KIND_HINTS). New places can be added several at a time, one name per line. %>
+<%= form_with model: location, class: "card card-pad space-y-5", data: { controller: "location-kind", location_kind_hints_value: Location::KIND_HINTS.to_json, location_kind_fallback_value: location.parent_id ? "area" : "building" } do |f| %>
+  <% if location.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= location.errors.full_messages.to_sentence %></div><% end %>
+  <div class="field">
+    <%= f.label :name, class: "label" %>
+    <%= f.text_field :name, required: true, autofocus: true, maxlength: 100, placeholder: "e.g. Main warehouse, Van 2, Shelf B", class: input_class(location, :name),
+                     data: { location_kind_target: "name", action: "input->location-kind#guess" } %>
+    <% if location.new_record? %>
+      <details class="mt-1" <%= "open" if params[:names].present? %>>
+        <summary class="text-[13px] link cursor-pointer w-fit">Adding several? Put one name per line</summary>
+        <%= text_area_tag :names, params[:names], rows: 5, class: "input mt-2", placeholder: "Shelf A1\nShelf A2\nShelf A3", aria: { label: "Names, one per line" },
+                          data: { location_kind_target: "names", action: "input->location-kind#several" } %>
+        <p class="hint">Each gets the type and the “Inside” below. Leave the type as it is and each one's type is guessed from its name.</p>
+      </details>
+    <% end %>
+  </div>
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div class="field">
+      <%= f.label :kind, "Type", class: "label" %>
+      <%= f.select :kind, Location::KINDS.map { |k, v| [v[:label], k] }, {}, class: "input", data: { location_kind_target: "kind", action: "change->location-kind#chosen" } %>
+      <%= hidden_field_tag :kind_chosen, params[:kind_chosen].presence || (location.persisted? ? "1" : ""), data: { location_kind_target: "chosen" } %>
+      <p class="hint">Picked from the name; change it if it's wrong. It only sets the icon.</p>
+    </div>
+    <div class="field">
+      <%= f.label :parent_id, "Inside another place?", class: "label" %>
+      <% candidates = current_organization.locations.active.ordered.reject { |l| location.persisted? && (l.id == location.id || l.descendant_of?(location)) } %>
+      <%= f.select :parent_id, candidates.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, { include_blank: "No, it's a place of its own" }, class: input_class(location, :parent) %>
+      <%= field_error(location, :parent) %>
+    </div>
+  </div>
+  <div class="field">
+    <%= f.label :address, "Address", class: "label" %>
+    <%= f.text_area :address, rows: 2, class: "input", placeholder: "Optional" %>
+  </div>
+  <div class="field">
+    <%= f.label :description, "Notes", class: "label" %>
+    <%= f.text_area :description, rows: 2, class: "input", placeholder: "Optional" %>
+  </div>
+  <div class="flex justify-end gap-2">
+    <%= cancel_link_to "Cancel", (location.persisted? ? location_path(location) : locations_path), class: "btn-secondary" %>
+    <%= f.submit location.persisted? ? "Save" : "Add location", class: "btn-primary" %>
+  </div>
+<% end %>

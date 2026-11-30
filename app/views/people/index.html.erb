@@ -1,0 +1,17 @@
+<% content_for :title, "People" %>
+<%= page_header("People", subtitle: "Crew, contractors and anyone else who borrows equipment. Team members are added automatically.", back: { path: checkouts_path, label: "Check-outs" }) do %>
+  <% if can?("checkouts.manage") %><%= link_to "Add person", new_person_path, class: "btn-primary" %><% end %>
+<% end %>
+<% if @people.empty? %>
+  <%= empty_state(title: "No people yet", body: "Add the people you lend tools to. Team members appear automatically when you check something out to them.", icon: "users") %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @people.each do |person| %>
+      <%= link_to person_path(person), class: "row-link" do %>
+        <span class="size-9 rounded-full bg-fill-strong text-xs font-semibold flex items-center justify-center"><%= person.name.split.first(2).map(&:first).join.upcase %></span>
+        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= person.name %><%= tag.span("Team", class: "badge-neutral ml-1.5") if person.user_id %></span><span class="block text-[13px] text-muted truncate"><%= [person.email, person.phone].compact_blank.join(" · ") %></span></span>
+        <% if (n = @open_counts[person.id].to_i).positive? %><span class="badge-info"><%= n %> out</span><% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

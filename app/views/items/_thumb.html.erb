@@ -1,0 +1,6 @@
+<% size = local_assigns.fetch(:size, "size-10") %>
+<% if item.photos.attached? %>
+  <%= image_tag attachment_path(item.photos.first, variant: :thumb), alt: "", loading: "lazy", class: "#{size} rounded-lg object-cover bg-fill shrink-0" %>
+<% else %>
+  <span class="<%= size %> rounded-lg bg-fill text-faint flex items-center justify-center shrink-0" aria-hidden="true"><%= icon(item.equipment? ? "wrench" : "package", class: "size-1/2") %></span>
+<% end %>

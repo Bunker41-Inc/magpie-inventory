@@ -1,0 +1,9 @@
+<% content_for :title, "Backup codes" %>
+<div class="w-full max-w-sm">
+  <h1 class="text-[26px] font-bold tracking-tight text-center">Save your backup codes</h1>
+  <p class="mt-2 text-center text-muted">If you lose your phone, each code signs you in once. This is the only time they're shown.</p>
+  <div class="card card-pad mt-6">
+    <ul class="grid grid-cols-2 gap-2 font-mono text-[15px] text-center select-all"><% @backup_codes.each do |c| %><li class="rounded-lg bg-fill py-1.5"><%= c %></li><% end %></ul>
+  </div>
+  <%= link_to "I've saved them", security_account_path, class: "btn-primary w-full mt-4" %>
+</div>

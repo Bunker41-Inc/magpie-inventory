@@ -1,0 +1,3 @@
+<% if value.present? %>
+  <div class="flex justify-between gap-4"><dt class="text-muted shrink-0"><%= label %></dt><dd class="text-right min-w-0 break-words <%= 'font-mono' if local_assigns[:mono] %>"><%= value %></dd></div>
+<% end %>

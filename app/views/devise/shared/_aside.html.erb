@@ -1,0 +1,13 @@
+<%# Beside the sign-in and sign-up forms on wide screens (ADR-038): what the product does, and a real screen. %>
+<aside aria-label="About <%= Brand.name %>" class="hidden lg:block band relative isolate overflow-hidden rounded-3xl p-10 xl:p-12 min-h-[42rem]">
+  <div class="absolute -right-24 -top-24 -z-10 size-[28rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--band-accent)_26%,transparent),transparent)]" aria-hidden="true"></div>
+  <p class="eyebrow"><%= Beta.enabled? ? "Free during the beta" : "Inventory for teams" %></p>
+  <p class="mt-3 text-[32px] font-bold leading-tight tracking-[-0.025em] max-w-sm text-balance">Know what you have at every site, and trust the number.</p>
+  <ul class="mt-8 space-y-4 text-[15px]">
+    <% [ [ "clipboard-check", "Count together, even offline" ], [ "arrow-right-left", "Move stock between sites before you buy" ], [ "users", "Simple screens for frontline staff" ], [ "history", "Every change recorded, none edited" ] ].each do |ico, point| %>
+      <li class="flex items-start gap-3"><span class="size-8 shrink-0 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico, class: "size-4") %></span><span class="pt-1"><%= point %></span></li>
+    <% end %>
+  </ul>
+  <%= marketing_shot(Marketing.shot("count-phone", "A count on a phone: 109 of 217 counted, with lines to type quantities into and a button to scan barcodes.", phone: true),
+                     class_name: "absolute top-[29rem] right-10 w-56 rotate-[4deg]") %>
+</aside>

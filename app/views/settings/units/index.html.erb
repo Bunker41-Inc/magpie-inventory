@@ -1,0 +1,22 @@
+<% content_for :title, "Units of measure" %>
+<div class="flex items-center justify-between mb-1">
+  <%= settings_title("Units of measure") %>
+  <%= link_to new_settings_unit_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add unit<% end %>
+</div>
+<p class="mb-4 text-[14px] text-muted">What stock is measured in: each, metres, kilograms. Cases or boxes an item comes in aren't units: add them as packs on the item's page.</p>
+<% if @records.empty? %>
+  <%= empty_state(title: "Nothing here yet", icon: "list") %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @records.each do |record| %>
+      <div class="row">
+        <% used = @item_counts.fetch(record.id, 0) %>
+        <span class="flex-1 min-w-0"><span class="font-medium"><%= record.name %></span> <span class="text-muted">(<%= record.abbreviation %><%= ", #{record.decimal_places} decimals" if record.decimal_places.positive? %>)</span>
+          <span class="block sm:inline text-[13px] text-muted"><%= used.positive? ? pluralize(number_with_delimiter(used), "item") : "Not used" %></span></span>
+        <%= link_to "Edit", edit_settings_unit_path(record), class: "btn-ghost btn-sm" %>
+        <%# Units in use can't be deleted (items are measured in them), so don't offer it. %>
+        <% if used.zero? %><%= button_to "Delete", settings_unit_path(record), method: :delete, class: "btn-ghost btn-sm text-danger", form: { data: { turbo_confirm: "Delete #{record.name}?" } } %><% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

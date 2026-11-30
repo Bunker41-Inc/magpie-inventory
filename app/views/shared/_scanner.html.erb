@@ -1,0 +1,39 @@
+<%# Camera scanner overlay (web/PWA). Controlled by scanner_controller on <body>. %>
+<dialog class="sheet" data-scanner-target="dialog" data-action="close->scanner#closed click->scanner#backdropClick" aria-labelledby="scanner-title">
+  <div class="flex min-h-full items-end sm:items-center justify-center sm:p-6">
+    <div class="sheet-panel w-full sm:max-w-md bg-surface rounded-t-2xl sm:rounded-2xl shadow-pop overflow-hidden safe-bottom" data-scanner-target="result">
+      <div class="flex items-center justify-between px-4 pt-4 pb-2">
+        <h2 id="scanner-title" class="text-lg font-semibold">Scan</h2>
+        <div class="flex items-center gap-1">
+          <select class="input h-9 py-0 w-36 text-[13px] pointer-coarse:text-base" data-scanner-target="cameraSelect" data-action="change->scanner#switchCamera" aria-label="Camera" hidden></select>
+          <button type="button" class="btn-icon btn-ghost" data-scanner-target="torch" data-action="scanner#toggleTorch" aria-label="Flashlight" aria-pressed="false" hidden><%= icon("flashlight", class: "size-5") %></button>
+          <button type="button" class="btn-icon btn-ghost" data-action="scanner#close" aria-label="Close scanner"><%= icon("x", class: "size-5") %></button>
+        </div>
+      </div>
+      <div class="relative mx-4 rounded-xl overflow-hidden bg-black aspect-[4/3]" data-scanner-target="preview">
+        <video class="absolute inset-0 w-full h-full object-cover" data-scanner-target="video" playsinline muted autoplay aria-label="Camera preview"></video>
+        <div class="absolute inset-[18%] border-2 border-white/80 rounded-2xl pointer-events-none" aria-hidden="true"></div>
+      </div>
+      <p class="px-4 pt-3 text-[14px] text-muted text-center min-h-10" data-scanner-target="status" role="status" aria-live="polite">Starting camera…</p>
+
+      <div class="mx-4 mb-3 rounded-xl bg-warning-soft p-4 text-[14px]" data-scanner-target="unknown" hidden role="alert">
+        <p class="font-medium text-warning">We don't recognize <span class="font-mono" data-scanner-target="unknownCode"></span></p>
+        <p class="mt-1 text-muted">Nothing was changed. You can add it as a new item, or scan again.</p>
+        <div class="mt-3 flex gap-2">
+          <a href="#" class="btn-primary btn-sm" data-scanner-target="createLink" data-action="scanner#close">Create item</a>
+          <button type="button" class="btn-secondary btn-sm" data-action="scanner#scanAgain">Scan again</button>
+        </div>
+      </div>
+
+      <form class="flex gap-2 px-4 pb-3" data-scanner-target="manual" data-action="submit->scanner#submitManual">
+        <input type="text" class="input font-mono" placeholder="Or type a code" autocomplete="off" autocapitalize="off" spellcheck="false" data-scanner-target="manualInput" aria-label="Type a code">
+        <button type="submit" class="btn-secondary">Go</button>
+      </form>
+      <div class="px-4 pb-4">
+        <label class="btn-ghost btn-sm w-full cursor-pointer text-muted"><%= icon("image", class: "size-4") %> Scan from a photo
+          <input type="file" accept="image/*" class="sr-only" data-scanner-target="fileInput" data-action="change->scanner#decodeFile">
+        </label>
+      </div>
+    </div>
+  </div>
+</dialog>

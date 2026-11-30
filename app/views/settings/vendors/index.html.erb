@@ -1,0 +1,31 @@
+<% content_for :title, "Vendors" %>
+<div class="flex items-center justify-between mb-4">
+  <%= settings_title("Vendors") %>
+  <% if can?("purchasing.manage") %><%= link_to "Add vendor", new_settings_vendor_path, class: "btn-primary" %><% end %>
+</div>
+<% if @vendors.empty? %>
+  <%= empty_state(title: "No vendors yet", body: "Keep supplier contacts here and link items to who you buy them from.", icon: "truck") %>
+<% else %>
+  <div class="card overflow-hidden divide-line">
+    <% @vendors.each do |v| %>
+      <%= link_to settings_vendor_path(v), class: "row-link" do %>
+        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= v.name %></span><span class="block text-[13px] text-muted truncate"><%= [v.contact_name, v.email, v.phone].compact_blank.join(" · ") %></span></span>
+        <%= icon("chevron-right", class: "size-4 text-faint") %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+<% if @archived.any? %>
+  <details class="mt-6 group">
+    <summary class="cursor-pointer text-[14px] font-medium text-muted min-h-11 flex items-center gap-1"><%= icon("chevron-right", class: "size-4 group-open:rotate-90 transition-transform") %>Archived vendors (<%= @archived.size %>)</summary>
+    <div class="card overflow-hidden divide-line mt-2">
+      <% @archived.each do |v| %>
+        <div class="row bg-fill/50">
+          <%= link_to v.name, settings_vendor_path(v), class: "flex-1 min-w-0 truncate font-medium hover:underline" %>
+          <span class="text-[13px] text-muted hidden sm:inline">Archived <%= l(v.archived_at.to_date, format: :long) %></span>
+          <% if can?("purchasing.manage") %><%= button_to "Restore", restore_settings_vendor_path(v), method: :patch, class: "btn-ghost btn-sm" %><% end %>
+        </div>
+      <% end %>
+    </div>
+  </details>
+<% end %>

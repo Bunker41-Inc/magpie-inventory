@@ -1,0 +1,10 @@
+<%# One thing thrown out (crew Home, Log waste). Locals: movement %>
+<% at = movement.created_at.in_time_zone(current_organization.zone) %>
+<div class="row">
+  <span class="size-9 shrink-0 rounded-lg bg-fill text-muted flex items-center justify-center" aria-hidden="true"><%= icon(CrewHelper::WASTE_ICONS.fetch(movement.reason, "trash"), class: "size-4") %></span>
+  <span class="flex-1 min-w-0">
+    <span class="block font-medium line-clamp-2 break-words"><%= movement.item.name %></span>
+    <span class="block text-[13px] text-muted"><%= movement.reason_label %> · <%= movement.location.name %> · <%= movement.stock_transaction.user&.name || "Someone" %>, <time datetime="<%= at.iso8601 %>" class="whitespace-nowrap"><%= at.strftime("%-l:%M %p") %></time></span>
+  </span>
+  <span class="tabular-nums font-medium whitespace-nowrap"><%= qty(-movement.quantity_delta, movement.item) %></span>
+</div>

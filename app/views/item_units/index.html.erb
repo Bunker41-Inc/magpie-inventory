@@ -1,0 +1,29 @@
+<% content_for :title, "Serial numbers · #{@item.name}" %>
+<%= page_header("Serial numbers", subtitle: @item.name, back: { path: item_path(@item), label: @item.name }) do %>
+  <% if can?("items.manage") %><%= link_to "Register serial", new_item_serial_path(@item), class: "btn-primary" %><% end %>
+<% end %>
+<% if @units.empty? %>
+  <%= empty_state(title: "No serial numbers yet", body: "Add stock with serial numbers from Update stock, or register them here first.", icon: "barcode") %>
+<% else %>
+  <%= scroll_table(label: "Serial numbers") do %>
+    <table class="table">
+      <%# Edit is left off phones: the serial number itself opens it. %>
+      <thead><tr><th class="pinned">Serial</th><th>Status</th><th>Location</th><th>Condition</th><th>Maintenance due</th><th class="hidden sm:table-cell"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        <% @units.each do |unit| %>
+          <tr>
+            <% due = unit.maintenance_due_on && unit.maintenance_due_on <= Date.current %>
+            <td class="pinned font-mono">
+              <% if can?("items.manage") %><%= link_to unit.serial_number, edit_item_serial_path(@item, unit), class: "link" %><% else %><%= unit.serial_number %><% end %>
+            </td>
+            <td class="whitespace-nowrap"><span class="<%= unit.in_stock? ? 'badge-success' : unit.checked_out? ? 'badge-info' : 'badge-neutral' %>"><%= unit.status_label %></span></td>
+            <td class="wide text-muted"><%= unit.location ? location_label(unit.location) : "—" %></td>
+            <td class="text-muted whitespace-nowrap"><%= unit.condition&.humanize || "—" %></td>
+            <td class="whitespace-nowrap <%= due ? 'text-danger font-medium' : 'text-muted' %>"><%= unit.maintenance_due_on ? l(unit.maintenance_due_on, format: :long) : "—" %></td>
+            <td class="text-right hidden sm:table-cell"><% if can?("items.manage") %><%= link_to "Edit", edit_item_serial_path(@item, unit), class: "link text-[14px] inline-flex items-center min-h-11", aria: { label: "Edit #{unit.serial_number}" } %><% end %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+<% end %>

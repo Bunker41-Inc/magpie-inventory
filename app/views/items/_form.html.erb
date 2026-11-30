@@ -1,0 +1,196 @@
+<%# Progressive disclosure: the basics are always visible; everything else is under "More details". %>
+<% creating = item.new_record? %>
+<%= form_with model: item, url: (creating ? items_path : item_path(item)), class: "space-y-6", multipart: true, data: { controller: "item-form" } do |f| %>
+  <% if creating %><%= hidden_field_tag :idempotency_key, new_idempotency_key %><% end %>
+  <% if item.errors.any? %>
+    <div class="rounded-xl bg-danger-soft text-danger px-4 py-3 text-sm" role="alert">
+      <ul class="list-disc pl-5 space-y-0.5"><% item.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <section class="card card-pad space-y-5">
+    <div class="field">
+      <%= f.label :name, "Name", class: "label" %>
+      <%= f.text_field :name, required: true, autofocus: creating, maxlength: 190, placeholder: "What is it?", class: input_class(item, :name) %>
+      <%= field_error(item, :name) %>
+    </div>
+
+    <% if creating %>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="field">
+          <%= label_tag :initial_quantity, "Quantity", class: "label" %>
+          <%# Empty, not a 0 to type after: tapping in and typing 4 gave "04". %>
+          <%= number_field_tag :initial_quantity, params[:initial_quantity], min: 0, step: "any", inputmode: "decimal", placeholder: "0", class: "input tabular-nums" %>
+        </div>
+        <div class="field">
+          <%= label_tag :location_id, "Location", class: "label" %>
+          <%# With several places, nobody's stock should land in the first one by accident. %>
+          <% places = current_membership.visible_locations.active.ordered.sort_by(&:path_name) %>
+          <%= select_tag :location_id, options_for_select(places.map { |l| [l.path_name, l.id] }, @location&.id),
+                include_blank: places.none? ? "No locations yet" : (places.size > 1 && !@location ? "Choose where it is…" : false), class: "input" %>
+        </div>
+      </div>
+      <% if current_membership.visible_locations.active.none? %>
+        <p class="hint -mt-3">Add a <%= link_to "location", new_location_path, class: "link" %> to record where stock is kept. You can still add the item now.</p>
+      <% end %>
+      <%# Cases, boxes, jugs: say so here, so "4" can mean 4 cases (ADR-026 packs; stock is kept in single units). %>
+      <details class="rounded-xl border border-line px-4 py-3 group" <%= "open" if params[:pack_name].present? %>>
+        <summary class="list-none flex items-center justify-between gap-2 cursor-pointer text-[14px] font-medium">Comes in cases, boxes or packs? <span class="text-faint group-open:rotate-180 transition-transform"><%= icon("chevron-down", class: "size-4") %></span></summary>
+        <div class="mt-3 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="field"><%= label_tag :pack_name, "Pack name", class: "label" %><%= text_field_tag :pack_name, params[:pack_name], placeholder: "Case", maxlength: 40, class: "input" %></div>
+            <div class="field"><%= label_tag :pack_quantity, "How many in one", class: "label" %><%= number_field_tag :pack_quantity, params[:pack_quantity], min: 2, step: "any", inputmode: "decimal", placeholder: "12", class: "input tabular-nums" %></div>
+          </div>
+          <label class="flex items-start gap-3 text-[14px] min-h-11"><%= check_box_tag :quantity_in_packs, "1", params[:quantity_in_packs] == "1", class: "checkbox mt-0.5" %><span>The quantity above is in these packs <span class="block text-[13px] text-muted">4 cases of 12 is kept as 48. You can count in cases later.</span></span></label>
+        </div>
+      </details>
+      <div class="field">
+        <%= label_tag :barcode, "Barcode", class: "label" %>
+        <div class="flex gap-2">
+          <%= text_field_tag :barcode, @barcode, placeholder: "Optional — scan or type", class: "input font-mono", autocomplete: "off" %>
+          <button type="button" class="btn-icon btn-outline shrink-0" data-action="scanner#open" data-scanner-mode-param="capture" data-scanner-target-param="#barcode" aria-label="Scan barcode"><%= icon("scan", class: "size-4") %></button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">Photo</span>
+        <label class="flex items-center gap-3 rounded-xl border border-dashed border-line-strong p-4 cursor-pointer hover:bg-fill">
+          <span class="size-10 rounded-xl bg-fill text-muted flex items-center justify-center"><%= icon("camera") %></span>
+          <span class="text-[14px]"><span class="font-medium">Add photos</span> <span class="text-muted">— optional</span></span>
+          <%= f.file_field :photos, multiple: true, accept: "image/*", class: "sr-only", data: { action: "item-form#previewPhotos" } %>
+        </label>
+        <div class="flex gap-2 flex-wrap" data-item-form-target="previews"></div>
+      </div>
+    <% end %>
+  </section>
+
+  <details class="card group" <%= "open" if !creating || item.errors.any? %>>
+    <summary class="list-none flex items-center justify-between px-4 sm:px-5 py-4 cursor-pointer">
+      <span><span class="font-semibold">More details</span> <span class="text-[14px] text-muted">— SKU, folder, cost, minimum stock and more</span></span>
+      <span class="text-faint group-open:rotate-180 transition-transform"><%= icon("chevron-down", class: "size-5") %></span>
+    </summary>
+    <div class="px-4 sm:px-5 pb-5 space-y-5 border-t border-line pt-5">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="field">
+          <%= f.label :item_type, "Type", class: "label" %>
+          <%= f.select :item_type, Item::TYPES.invert, {}, class: "input" %>
+          <%# Type only sets the icon and the item list's Type filter: any item can be checked out. %>
+          <p class="hint">Sets the icon shown without a photo, and the item list can filter by it. Any item can be checked out.</p>
+        </div>
+        <div class="field">
+          <%= f.label :unit_id, "Counted in", class: "label" %>
+          <%# No unit means each. When the organization has an Each unit, that's the only Each offered. %>
+          <% units = current_organization.units.ordered.to_a %>
+          <% each_unit = units.find { |u| u.abbreviation.casecmp?("ea") && u.decimal_places.zero? } %>
+          <%= f.select :unit_id, units.map { |u| ["#{u.name} (#{u.abbreviation})", u.id] }, { include_blank: (each_unit ? false : "Each (ea)"), selected: item.unit_id || each_unit&.id },
+                       class: input_class(item, :unit), disabled: item.has_movements?, aria: { describedby: "unit-hint" } %>
+          <%= field_error(item, :unit) %>
+          <p class="hint" id="unit-hint">The single thing you'd count: a roll, a can, a jug. Cases or boxes it comes in are packs<%= creating ? " (“Comes in cases” above)" : ", on the item's page" %>.</p>
+          <% if item.has_movements? %><p class="hint">Can't be changed once stock has been recorded.</p><% end %>
+        </div>
+        <div class="field">
+          <%= f.label :sku, "SKU", class: "label" %>
+          <%= f.text_field :sku, maxlength: 64, autocomplete: "off", class: input_class(item, :sku, "font-mono") %>
+          <%= field_error(item, :sku) %>
+        </div>
+        <div class="field">
+          <%= f.label :folder_id, "Folder", class: "label" %>
+          <%= f.select :folder_id, current_organization.folders.active.ordered.sort_by(&:path_name).map { |fo| [fo.path_name, fo.id] }, { include_blank: "None" }, class: "input" %>
+          <p class="hint">Where it's filed in your item list, like a folder on a computer. One per item.</p>
+        </div>
+        <div class="field">
+          <%= f.label :category_id, "Category", class: "label" %>
+          <%= f.select :category_id, current_organization.categories.ordered.pluck(:name, :id), { include_blank: "None" }, class: "input" %>
+          <p class="hint">What kind of thing it is, for reports: Filters, Cleaning, Fasteners.</p>
+        </div>
+        <div class="field">
+          <%= f.label :tag_names, "Tags", class: "label" %>
+          <%= f.text_field :tag_names, value: item.tag_names.join(", "), placeholder: "Comma separated", class: "input", list: "tag-suggestions" %>
+          <datalist id="tag-suggestions"><% current_organization.tags.ordered.limit(100).each do |t| %><option value="<%= t.name %>"><% end %></datalist>
+          <p class="hint">Any extra labels to filter the item list by. An item can have several.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="field">
+          <%= f.label :min_quantity, "Minimum quantity", class: "label" %>
+          <%= f.number_field :min_quantity, value: plain_number(item.min_quantity), min: 0, step: "any", inputmode: "decimal", class: input_class(item, :min_quantity) %>
+          <p class="hint">Also called a reorder point or par level. We'll warn you when total stock drops to this level.<%= " Minimums for one location are on the item's page." if current_organization.locations.active.count > 1 %></p>
+        </div>
+        <div class="field">
+          <%= f.label :reorder_quantity, "Usually reorder", class: "label" %>
+          <%= f.number_field :reorder_quantity, value: plain_number(item.reorder_quantity), min: 0, step: "any", inputmode: "decimal", class: input_class(item, :reorder_quantity) %>
+          <p class="hint">How many you normally order at once. Without it, suggested orders only top up to the minimum.</p>
+        </div>
+        <% if can?("stock.view_cost") %>
+          <div class="field">
+            <%= f.label :cost, "Cost per unit", class: "label" %>
+            <%= f.number_field :cost, value: plain_number(item.cost), min: 0, step: "any", inputmode: "decimal", class: input_class(item, :cost) %>
+          </div>
+        <% end %>
+        <div class="field">
+          <%= f.label :price, "Selling price", class: "label" %>
+          <%= f.number_field :price, value: plain_number(item.price), min: 0, step: "any", inputmode: "decimal", class: input_class(item, :price) %>
+          <p class="hint">Only if you sell it. Leave it empty otherwise.</p>
+        </div>
+        <div class="field">
+          <%= f.label :vendor_id, "Vendor", class: "label" %>
+          <%= f.select :vendor_id, current_organization.vendors.active.ordered.pluck(:name, :id), { include_blank: "None" }, class: "input" %>
+          <% if can?("purchasing.manage") %>
+            <%# A new supplier without leaving the form; ItemsController finds or adds it by name. %>
+            <%= text_field_tag :new_vendor_name, params[:new_vendor_name], placeholder: "Or type a new vendor's name", maxlength: 120, class: "input mt-2", aria: { label: "New vendor name" } %>
+          <% end %>
+        </div>
+        <div class="field">
+          <%= f.label :vendor_sku, "Vendor's part number", class: "label" %>
+          <%= f.text_field :vendor_sku, maxlength: 64, class: "input font-mono" %>
+        </div>
+      </div>
+      <div class="field">
+        <%= f.label :part_numbers_text, "Other part numbers", class: "label" %>
+        <%= f.text_field :part_numbers_text, class: input_class(item, :part_numbers, "font-mono"), placeholder: "OEM, aftermarket or old numbers, separated by commas", aria: { describedby: "part-numbers-hint" } %>
+        <p id="part-numbers-hint" class="hint">Search finds the item by any of them.</p>
+        <%= field_error(item, :part_numbers) %>
+      </div>
+
+      <div class="field">
+        <%= f.label :description, class: "label" %>
+        <%= f.text_area :description, rows: 3, maxlength: 5000, class: "input" %>
+      </div>
+      <div class="field">
+        <%= f.label :notes, "Private notes", class: "label" %>
+        <%= f.text_area :notes, rows: 2, maxlength: 10_000, class: "input" %>
+      </div>
+
+      <% definitions = current_organization.custom_field_definitions.active.ordered %>
+      <% if definitions.any? %>
+        <fieldset class="space-y-4">
+          <legend class="font-semibold text-[15px] mb-1">Custom fields</legend>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <% definitions.each do |definition| %>
+              <%= render "items/custom_field", definition: definition, item: item %>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+
+      <% if current_organization.feature?("serials") || current_organization.feature?("lots") %>
+        <fieldset class="space-y-2">
+          <legend class="font-semibold text-[15px] mb-1">Tracking</legend>
+          <% if current_organization.feature?("serials") %>
+            <label class="flex items-start gap-3"><%= f.check_box :serialized, class: "checkbox mt-0.5", disabled: item.has_movements? %><span><span class="block text-[14px] font-medium">Track serial numbers</span><span class="block text-[13px] text-muted">Each unit has its own serial number and history.</span></span></label>
+          <% end %>
+          <% if current_organization.feature?("lots") %>
+            <label class="flex items-start gap-3"><%= f.check_box :track_expiry, class: "checkbox mt-0.5", disabled: item.has_movements? %><span><span class="block text-[14px] font-medium">Track lots and expiry dates</span><span class="block text-[13px] text-muted">Stock is recorded per batch so you know what expires first.</span></span></label>
+          <% end %>
+          <% if item.has_movements? %><p class="hint">Tracking can't be changed once stock has been recorded.</p><% end %>
+        </fieldset>
+      <% end %>
+    </div>
+  </details>
+
+  <%# Clear of the tab bar's raised Scan button, on a backdrop so it doesn't float over fields. %>
+  <div class="flex gap-2 justify-end sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 bg-canvas/90 backdrop-blur rounded-xl p-2 -mx-2">
+    <%= cancel_link_to "Cancel", (creating ? items_path : item_path(item)), class: "btn-secondary" %>
+    <%= f.submit (creating ? "Add item" : "Save changes"), class: "btn-primary", data: { turbo_submits_with: "Saving…" } %>
+  </div>
+<% end %>

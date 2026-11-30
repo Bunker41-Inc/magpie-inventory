@@ -1,0 +1,2 @@
+<% content_for :title, "New purchase order" %>
+<div class="max-w-4xl mx-auto"><%= page_header("New purchase order", back: { path: purchase_orders_path, label: "Purchase orders" }) %><%= render "purchase_orders/form", po: @po %></div>

@@ -1,0 +1,4 @@
+<%# The beta label beside the logo (ADR-037), opening what the beta means. Only with BETA=1. %>
+<% if Beta.enabled? %>
+  <%= link_to "Beta", beta_path(script_name: ""), class: "badge-accent hover:underline underline-offset-2", aria: { label: "Beta: what it means" } %>
+<% end %>

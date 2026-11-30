@@ -1,0 +1,23 @@
+<% locations = current_membership.visible_locations.active.ordered.sort_by(&:path_name) %>
+<%= form_with model: list, class: "space-y-5", data: { controller: "nested-rows" } do |f| %>
+  <% if list.errors.any? %><div class="rounded-xl bg-danger-soft text-danger px-4 py-3 text-sm" role="alert"><%= list.errors.full_messages.to_sentence %></div><% end %>
+  <section class="card card-pad grid sm:grid-cols-2 gap-4">
+    <div class="field sm:col-span-2"><%= f.label :name, class: "label" %><%= f.text_field :name, required: true, class: "input" %></div>
+    <div class="field"><%= f.label :assigned_to_id, "Picker", class: "label" %><%= f.select :assigned_to_id, current_organization.memberships.active.includes(:user).map(&:user).sort_by(&:name).map { |u| [u.name, u.id] }, { include_blank: "Anyone" }, class: "input" %></div>
+    <div class="field"><%= f.label :due_on, "Due", class: "label" %><%= f.date_field :due_on, class: "input" %></div>
+    <div class="field"><%= f.label :outcome, "When completed", class: "label" %><%= f.select :outcome, PickList::OUTCOMES.invert, {}, class: "input" %></div>
+    <div class="field"><%= f.label :destination_location_id, "Move to", class: "label" %><%= f.select :destination_location_id, locations.map { |l| [l.path_name, l.id] }, { include_blank: "—" }, class: "input", aria: { describedby: "pick-list-move-hint" } %><p id="pick-list-move-hint" class="hint">Only when the list moves stock.</p></div>
+    <% if current_organization.feature?("jobs") %><div class="field"><%= f.label :job_id, "Job", class: "label" %><%= f.select :job_id, current_organization.jobs.open.order(:name).map { |j| ["#{j.reference} · #{j.name}", j.id] }, { include_blank: "No job" }, class: "input" %></div><% end %>
+    <div class="field"><%= f.label :destination, "Order or customer reference", class: "label" %><%= f.text_field :destination, class: "input", placeholder: "Optional" %></div>
+  </section>
+  <section class="card card-pad">
+    <div class="hidden sm:grid grid-cols-12 gap-2 text-xs font-medium uppercase tracking-wide text-muted pb-1"><span class="col-span-6">Item</span><span class="col-span-3">Pick from</span><span class="col-span-2">Quantity</span></div>
+    <div class="divide-line" data-nested-rows-target="container">
+      <% list.lines.includes(:item).each_with_index do |line, i| %><%= render "pick_lists/line_fields", line:, locations:, index: i %><% end %>
+    </div>
+    <template data-nested-rows-target="template"><%= render "pick_lists/line_fields", line: nil, locations: %></template>
+    <button type="button" class="btn-ghost btn-sm mt-2" data-action="nested-rows#add"><%= icon("plus", class: "size-4") %> Add item</button>
+  </section>
+  <div class="field"><%= f.label :notes, "Notes for the picker", class: "label" %><%= f.text_area :notes, rows: 2, class: "input" %></div>
+  <div class="flex justify-end gap-2"><%= cancel_link_to "Cancel", (list.persisted? ? pick_list_path(list) : pick_lists_path), class: "btn-secondary" %><%= f.submit "Save", class: "btn-primary" %></div>
+<% end %>

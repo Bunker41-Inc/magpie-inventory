@@ -1,0 +1,23 @@
+<% content_for :title, "Kits" %>
+<div class="max-w-3xl mx-auto">
+  <%= page_header("Kits", subtitle: "Items used together and taken out in one go, like a full colour or a brake job.", back: { path: usage_path, label: current_organization.preset.use_profile[:label] }) do %>
+    <% if can?("items.manage") %><%= link_to new_kit_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add kit<% end %><% end %>
+  <% end %>
+  <% if @kits.any? %>
+    <div class="card overflow-hidden divide-line">
+      <% @kits.each do |kit| %>
+        <div class="row">
+          <span class="flex-1 min-w-0">
+            <span class="block font-medium line-clamp-2 break-words"><%= kit.name %></span>
+            <span class="block text-[13px] text-muted line-clamp-2"><%= kit.lines.map { |l| "#{qty(l.quantity, l.item)} #{l.item.name}" }.join(" · ") %></span>
+          </span>
+          <% if can?("items.manage") %><%= link_to "Edit", edit_kit_path(kit), class: "btn-ghost btn-sm" %><% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <%= empty_state(title: "No kits yet", body: "Set up the items a service or a job always uses, and how much of each. Then they come out of stock in one tap.", icon: "box") do %>
+      <% if can?("items.manage") %><%= link_to "Add kit", new_kit_path, class: "btn-primary" %><% end %>
+    <% end %>
+  <% end %>
+</div>

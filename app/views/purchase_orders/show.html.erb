@@ -1,0 +1,96 @@
+<% content_for :title, @po.reference %>
+<% show_cost = can?("stock.view_cost") || can?("purchasing.manage") %>
+<%= page_header("#{@po.reference} · #{@po.vendor.name}", subtitle: [ "Created #{l(@po.created_at.to_date, format: :long)} by #{@po.created_by&.name}", (@po.expected_on && "expected #{l(@po.expected_on, format: :long)}") ].compact.join(" · "), back: { path: purchase_orders_path, label: "Purchase orders" }) do %>
+  <%= render "purchase_orders/status_badge", po: @po %>
+  <%= link_to pdf_purchase_order_path(@po), class: "btn-outline", target: "_blank" do %><%= icon("printer", class: "size-4") %><span class="sr-only sm:not-sr-only">PDF</span><% end %>
+  <% if @po.draft? && can?("purchasing.manage") %>
+    <%= link_to "Edit", edit_purchase_order_path(@po), class: "btn-outline" %>
+    <%= button_to "Submit", submit_purchase_order_path(@po), class: "btn-primary" %>
+  <% elsif @po.pending_approval? && can?("purchasing.approve") %>
+    <%= button_to "Approve", approve_purchase_order_path(@po), class: "btn-primary" %>
+  <% elsif @po.approved? && can?("purchasing.manage") %>
+    <%= button_to "Mark as ordered", mark_ordered_purchase_order_path(@po), class: "btn-primary" %>
+  <% elsif @po.receivable? && can?("purchasing.receive") %>
+    <%= link_to new_purchase_order_receipt_path(@po), class: "btn-primary" do %><%= icon("truck", class: "size-4") %> Receive<% end %>
+  <% end %>
+<% end %>
+
+<% if @po.pending_approval? %>
+  <div class="mb-5 rounded-xl bg-warning-soft text-warning px-4 py-3 text-sm flex flex-wrap items-center gap-3">
+    <span class="flex-1">Waiting for approval<%= " · submitted by #{@po.submitted_by.name}" if @po.submitted_by %>.</span>
+    <% if can?("purchasing.approve") %>
+      <%= form_with url: reject_purchase_order_path(@po), class: "flex gap-2" do %>
+        <%= text_field_tag :reason, nil, placeholder: "Reason to send back", required: true, class: "input h-9 w-56 bg-surface", aria: { label: "Reason" } %>
+        <%= submit_tag "Send back", class: "btn-outline btn-sm" %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<% lines = @po.lines.includes(:item).to_a %>
+<% short = lines.select { |l| l.quantity_short.positive? } %>
+<% if short.any? %>
+  <div class="mb-5 rounded-xl bg-warning-soft text-warning px-4 py-3 text-sm flex flex-wrap items-center gap-2" id="po-short">
+    <%= icon("alert", class: "size-4") %>
+    <span class="flex-1">Closed short: <%= short.map { |l| "#{l.item.name} (#{qty(l.quantity_short, l.item, unit: false)} didn't arrive)" }.to_sentence %>. Anything still needed shows up in <%= link_to "What to reorder", reorder_suggestions_path, class: "underline font-medium" %>.</span>
+  </div>
+<% end %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <%= scroll_table(label: "Order lines", wrapper_class: "lg:col-span-2 min-w-0") do %>
+    <table class="table">
+      <thead><tr><th class="pinned">Item</th><th class="num">Ordered</th><th class="num">Received</th><% if short.any? %><th class="num">Short</th><% end %><% if show_cost %><th class="num">Unit cost</th><th class="num">Total</th><% end %></tr></thead>
+      <tbody>
+        <% lines.each do |line| %>
+          <tr>
+            <td class="pinned"><%= link_to line.item.name, item_path(line.item), class: "font-medium hover:underline" %><% if line.units_per_package != 1 %><span class="block text-[12px] text-muted">× <%= Quantity.to_api(line.units_per_package) %> per package</span><% end %></td>
+            <td class="num"><%= qty(line.quantity_ordered, line.item, unit: false) %></td>
+            <td class="num <%= line.quantity_received >= line.quantity_ordered ? 'text-success' : '' %>"><%= qty(line.quantity_received, line.item, unit: false) %></td>
+            <% if short.any? %><td class="num <%= 'text-danger font-medium' if line.quantity_short.positive? %>"><%= line.quantity_short.positive? ? qty(line.quantity_short, line.item, unit: false) : "—" %></td><% end %>
+            <% if show_cost %><td class="num"><%= number_to_currency(line.unit_cost, unit: Money.symbol(@po.currency)) %></td><td class="num"><%= number_to_currency(line.line_total, unit: Money.symbol(@po.currency)) %></td><% end %>
+          </tr>
+        <% end %>
+      </tbody>
+      <% if show_cost %>
+        <% span = short.any? ? 5 : 4 %>
+        <%# Labels sit beside their amounts; on phones they start at the left and stay in view while the
+            table swipes across to the Total column. %>
+        <tfoot class="text-[14px]">
+          <% [["Subtotal", @po.subtotal], ["Tax", @po.tax], ["Shipping", @po.shipping], ["Discount", -@po.discount]].each do |label, v| %>
+            <% next if v.zero? && label != "Subtotal" %><tr><td colspan="<%= span %>" class="px-4 py-1.5 sm:text-right text-muted"><span class="inline-block sticky left-4"><%= label %></span></td><td class="num px-4 py-1.5"><%= number_to_currency(v, unit: Money.symbol(@po.currency)) %></td></tr>
+          <% end %>
+          <tr><td colspan="<%= span %>" class="px-4 py-2 sm:text-right font-semibold"><span class="inline-block sticky left-4">Total</span></td><td class="num px-4 py-2 font-semibold"><%= number_to_currency(@po.total, unit: Money.symbol(@po.currency)) %></td></tr>
+        </tfoot>
+      <% end %>
+    </table>
+  <% end %>
+  <div class="lg:col-span-2"><%= render "comments/thread", commentable: @po %></div>
+  <aside class="space-y-6 lg:row-start-1 lg:col-start-3">
+    <section class="card card-pad text-[14px] space-y-1.5">
+      <p><span class="text-muted">Vendor:</span> <%= link_to @po.vendor.name, settings_vendor_path(@po.vendor), class: "link" %></p>
+      <p><span class="text-muted">Deliver to:</span> <%= @po.ship_to_location&.path_name || "—" %></p>
+      <% if @po.stock_count %><p><span class="text-muted">From count:</span> <%= link_to "#{@po.stock_count.reference} #{@po.stock_count.name}", review_stock_count_path(@po.stock_count), class: "link" %></p><% end %>
+      <% if @po.approved_by %><p><span class="text-muted">Approved by:</span> <%= @po.approved_by.name %></p><% end %>
+      <% if @po.notes.present? %><p class="whitespace-pre-line pt-2"><%= @po.notes %></p><% end %>
+    </section>
+    <section class="card overflow-hidden">
+      <h2 class="font-semibold px-4 pt-4 pb-2">Receipts</h2>
+      <% if @receipts.any? %>
+        <ol class="divide-line">
+          <% @receipts.each do |r| %>
+            <li class="px-4 py-3 text-[14px]"><p class="font-medium"><%= l(r.received_at, format: :short) %> · <%= r.location.name %></p>
+              <p class="text-[13px] text-muted"><%= r.received_by&.name %> · <%= r.lines.map { |rl| receipt_line_summary(rl) }.join(", ") %></p>
+              <% if r.stock_transaction %><%= link_to "Stock changes", stock_transaction_path(r.stock_transaction), class: "text-[13px] link" %><% end %></li>
+          <% end %>
+        </ol>
+      <% else %><p class="px-4 pb-4 text-[14px] text-muted">Nothing received yet.</p><% end %>
+    </section>
+    <% if can?("purchasing.manage") %>
+      <div class="flex flex-wrap gap-2">
+        <% if @po.partially_received? || @po.received? %><%= button_to "Close order", close_purchase_order_path(@po), class: "btn-secondary btn-sm", form: { data: { turbo_confirm: "Close this order? Anything not received is recorded as short and no longer expected." } } %><% end %>
+        <% if @po.cancellable? %><%= button_to "Cancel order", cancel_purchase_order_path(@po), class: "btn-danger-ghost btn-sm", form: { data: { turbo_confirm: "Cancel #{@po.reference}?" } } %><% end %>
+        <% if @po.draft? %><%= button_to "Delete draft", purchase_order_path(@po), method: :delete, class: "btn-danger-ghost btn-sm", form: { data: { turbo_confirm: "Delete this draft?" } } %><% end %>
+      </div>
+    <% end %>
+  </aside>
+</div>

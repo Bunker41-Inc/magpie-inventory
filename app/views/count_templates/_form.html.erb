@@ -1,0 +1,26 @@
+<%= form_with model: template, url: (template.persisted? ? count_template_path(template) : count_templates_path), class: "card card-pad space-y-5" do |f| %>
+  <% if template.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= template.errors.full_messages.to_sentence %></div><% end %>
+  <div class="field"><%= f.label :name, class: "label" %><%= f.text_field :name, required: true, class: "input", placeholder: "Monthly warehouse count" %></div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+    <div class="field"><%= f.label :interval, "Every", class: "label" %><%= f.number_field :interval, min: 1, max: 52, class: "input" %></div>
+    <div class="field"><%= f.label :frequency, "Period", class: "label" %><%= f.select :frequency, [["Day(s)", "daily"], ["Week(s)", "weekly"], ["Month(s)", "monthly"]], {}, class: "input" %></div>
+    <div class="field col-span-2 sm:col-span-1"><%= f.label :next_run_on, "Starting", class: "label" %><%= f.date_field :next_run_on, class: "input" %></div>
+  </div>
+  <div class="field sm:w-60"><%= f.label :cycle_size, "Cycle count: items each time", class: "label" %><%= f.number_field :cycle_size, min: 1, class: "input" %><p class="hint">Leave empty to count everything. Picks the items counted longest ago.</p></div>
+  <%= render "shared/location_checklist", name: "count_template[location_ids][]", locations: current_organization.locations.active.to_a,
+             selected_ids: template.scope["location_ids"], id_prefix: "tpl_loc_", legend: "Locations (leave empty for everywhere)" %>
+  <div class="field">
+    <span class="label">Assign to</span>
+    <div class="grid sm:grid-cols-2 gap-1.5">
+      <% current_organization.memberships.active.includes(:user, :role).select { |m| m.can?("counts.perform") }.sort_by { |m| m.user.name }.each do |m| %>
+        <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "count_template[assignee_user_ids][]", m.user_id, template.assignee_user_ids.include?(m.user_id), class: "checkbox", id: "tpl_user_#{m.user_id}" %><span><%= m.user.name %> <span class="text-muted"><%= m.role.name %></span></span></label>
+      <% end %>
+    </div>
+  </div>
+  <label class="flex items-start gap-3 text-[14px]"><%= f.check_box :blind, class: "checkbox mt-0.5" %><span><span class="block font-medium">Blind counts</span><span class="block text-[13px] text-muted">Counters don't see the expected quantity, so they count what's really there.</span></span></label>
+  <label class="flex items-start gap-3 text-[14px]"><%= f.check_box :active, class: "checkbox mt-0.5" %><span><span class="block font-medium">Active</span><span class="block text-[13px] text-muted">Untick to pause the schedule.</span></span></label>
+  <div class="flex justify-between">
+    <% if template.persisted? %><%= link_to "Delete", count_template_path(template), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Delete this schedule?" } %><% else %><span></span><% end %>
+    <div class="flex gap-2"><%= cancel_link_to "Cancel", count_templates_path, class: "btn-secondary" %><%= f.submit "Save schedule", class: "btn-primary" %></div>
+  </div>
+<% end %>

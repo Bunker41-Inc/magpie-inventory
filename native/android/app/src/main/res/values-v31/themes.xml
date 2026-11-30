@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system splash screen: the bird on cream, or on the dark canvas
+         in dark mode (splash_background and ic_splash have night variants). -->
+    <style name="Theme.Magpie" parent="Base.Theme.Magpie">
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+    </style>
+</resources>

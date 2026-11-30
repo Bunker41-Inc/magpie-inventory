@@ -1,0 +1,26 @@
+<% content_for :title, "Exports" %>
+<%= page_header("Exports", subtitle: "Exports from the last 7 days. Download links stop working after that.", back: { path: reports_path, label: "Reports" }) do %>
+  <%= button_to "Export all inventory", exports_path, class: "btn-primary" %>
+<% end %>
+<% if @exports.empty? %>
+  <%= empty_state(title: "No exports yet", body: "Large reports and full inventory exports are prepared in the background and appear here.", icon: "download") %>
+<% else %>
+  <div class="card overflow-hidden divide-line" data-controller="<%= 'auto-refresh' if @exports.any?(&:pending?) %>">
+    <% @exports.each do |export| %>
+      <div class="row">
+        <%= icon("file", class: "size-5 text-muted") %>
+        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= export.title %> · <%= export.format.upcase %></span>
+          <span class="block text-[13px] text-muted"><%= relative_time(export.created_at) %><%= " · #{number_with_delimiter(export.row_count)} rows" if export.row_count %><%= " · #{export.error}" if export.failed? %></span></span>
+        <% if export.completed? && !export.expired? %>
+          <%= link_to "Download", export_path(export), class: "btn-secondary btn-sm", data: { turbo: false } %>
+        <% elsif export.pending? %>
+          <span class="badge-accent">Preparing…</span>
+        <% elsif export.failed? %>
+          <span class="badge-danger">Failed</span>
+        <% else %>
+          <span class="badge-neutral">Expired</span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

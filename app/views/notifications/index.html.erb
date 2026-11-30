@@ -1,0 +1,49 @@
+<% content_for :title, "Notifications" %>
+<%= page_header("Notifications") do %>
+  <%= button_to "Mark all read", read_all_notifications_path, class: "btn-outline btn-sm" if @tab == "mine" %>
+  <%= link_to "Settings", notification_settings_path, class: "btn-ghost btn-sm" %>
+<% end %>
+<div class="segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label="Show">
+  <%= link_to "For you", notifications_path(tab: "mine"), data: in_place_visit, aria: { current: @tab == "mine" } %>
+  <%= link_to "Needs attention (#{number_with_delimiter(@alert_count)})", notifications_path(tab: "attention"), data: in_place_visit, aria: { current: @tab == "attention" } %>
+</div>
+<% if @tab == "attention" %>
+  <% if @alerts.empty? %>
+    <%= empty_state(title: "All clear", body: "Low stock, expiring lots, overdue tools and counts waiting for review show up here.", icon: "check-circle") %>
+  <% else %>
+    <div class="card overflow-hidden divide-line">
+      <% @alerts.records.each do |alert| %>
+        <% icon_tag = capture do %><span class="size-8 shrink-0 rounded-full flex items-center justify-center <%= alert.severity == 'critical' ? 'bg-danger-soft text-danger' : alert.severity == 'info' ? 'bg-info-soft text-info' : 'bg-warning-soft text-warning' %>"><%= icon("alert", class: "size-4") %></span><% end %>
+        <% text = capture do %><span class="flex-1 min-w-0">
+            <span class="block font-medium line-clamp-2 break-words"><%= alert.title %></span>
+            <span class="block text-[13px] text-muted line-clamp-2 break-words"><%= "#{alert.body} · " if alert.body.present? %><%= alert.kind_label %> · <%= relative_time(alert.triggered_at) %></span>
+          </span><% end %>
+        <div class="flex items-stretch">
+          <%# The whole row opens what the alert is about, like the rows under For you. %>
+          <% if alert.url_path %>
+            <%= link_to "#{TenantPath.prefix(current_organization)}#{alert.url_path}", class: "row-link flex-1 min-w-0" do %><%= icon_tag %><%= text %><%= icon("chevron-right", class: "size-4 text-faint shrink-0") %><% end %>
+          <% else %>
+            <div class="row flex-1 min-w-0"><%= icon_tag %><%= text %></div>
+          <% end %>
+          <% if can?("items.manage") %><div class="flex items-center pr-3"><%= button_to "Dismiss", dismiss_alert_path(alert), method: :patch, class: "btn-ghost btn-sm text-muted" %></div><% end %>
+        </div>
+      <% end %>
+    </div>
+    <%= render "shared/pagination", page: @alerts %>
+  <% end %>
+<% else %>
+  <% if @notifications.empty? %>
+    <%= empty_state(title: "Nothing new", body: "Assignments, approvals, mentions and alerts you follow appear here.", icon: "bell") %>
+  <% else %>
+    <div class="card overflow-hidden divide-line">
+      <% @notifications.records.each do |n| %>
+        <%= button_to notification_path(n), method: :patch, class: "row-link w-full text-left", form: { class: "block" } do %>
+          <span class="size-2 rounded-full shrink-0 <%= n.read? ? 'bg-transparent' : 'bg-accent' %>" aria-hidden="true"></span>
+          <span class="flex-1 min-w-0"><span class="block line-clamp-2 break-words <%= 'font-semibold' unless n.read? %>"><%= n.title %></span><span class="block text-[13px] text-muted truncate"><%= relative_time(n.created_at) %><%= " · #{n.body}" if n.body.present? %></span></span>
+          <%= icon("chevron-right", class: "size-4 text-faint") %>
+        <% end %>
+      <% end %>
+    </div>
+    <%= render "shared/pagination", page: @notifications %>
+  <% end %>
+<% end %>

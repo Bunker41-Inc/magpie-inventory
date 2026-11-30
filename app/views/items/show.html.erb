@@ -1,0 +1,253 @@
+<% content_for :title, @item.name %>
+<%= page_header(@item.name, back: { path: (@item.folder ? items_path(folder: @item.folder_id) : items_path), label: @item.folder&.name || "Items" }) do %>
+  <%= render "items/favorite", item: @item %>
+  <% if can?("items.manage") && @item.active? %>
+    <%= link_to edit_item_path(@item), class: "btn-outline" do %><%= icon("pencil", class: "size-4") %> Edit<% end %>
+  <% end %>
+  <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
+    <summary class="list-none btn-icon btn-outline cursor-pointer" aria-label="More actions"><%= icon("more") %></summary>
+    <div class="absolute right-0 mt-1 z-30 w-56 rounded-xl bg-raised shadow-pop p-1.5 text-[14px]">
+      <%= link_to history_item_path(@item), class: "flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill" do %><%= icon("history", class: "size-4") %> Full history<% end %>
+      <% if can?("items.manage") %><%= link_to new_labels_path(item_ids: [@item.id]), class: "flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill" do %><%= icon("printer", class: "size-4") %> Print label<% end %><% end %>
+      <%= link_to new_stock_count_path(scope_kind: "items", item_ids: [@item.id]), class: "flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill" do %><%= icon("clipboard-check", class: "size-4") %> Count this item<% end %>
+      <% if can?("items.manage") %>
+        <% if @item.active? %>
+          <%= button_to duplicate_item_path(@item), class: "w-full flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill" do %><%= icon("copy", class: "size-4") %> Duplicate<% end %>
+          <%= button_to archive_item_path(@item), method: :patch, class: "w-full flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill text-danger", form: { data: { turbo_confirm: "Archive #{@item.name}? It will be hidden from lists and scans, and you can restore it later." } } do %><%= icon("archive", class: "size-4") %> Archive<% end %>
+        <% else %>
+          <%= button_to restore_item_path(@item), method: :patch, class: "w-full flex items-center gap-2 rounded-lg px-2.5 h-9 hover:bg-fill" do %><%= icon("undo", class: "size-4") %> Restore<% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </details>
+<% end %>
+
+<% if @item.archived? %>
+  <div class="mb-5 rounded-xl bg-fill px-4 py-3 text-sm text-muted flex items-center gap-2"><%= icon("archive", class: "size-4") %> Archived <%= relative_time(@item.archived_at) %>. It won't appear in lists or scans until restored.</div>
+<% end %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 space-y-6">
+    <section class="card card-pad">
+      <div class="flex gap-4 sm:gap-5">
+        <div class="w-24 sm:w-44 shrink-0">
+          <%= render "items/photos", item: @item %>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] font-medium text-muted">On hand</p>
+          <p class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span class="text-[40px] font-semibold tracking-tight tabular-nums leading-none"><%= qty(@item.quantity_on_hand, @item, unit: false) %></span>
+            <%# The same unit as everywhere else on the page ("4 ea" under Where it is). %>
+            <span class="text-muted"><%= @item.unit_label %></span>
+            <%= stock_badge(@item) %>
+          </p>
+          <%# In its largest pack too: 24 ea is "4 cases" to whoever ordered them. %>
+          <% if (pack = @item.item_packs.max_by(&:quantity)) && @item.quantity_on_hand >= pack.quantity %>
+            <% whole = (@item.quantity_on_hand / pack.quantity).floor %>
+            <% loose = @item.quantity_on_hand - whole * pack.quantity %>
+            <p class="mt-1 text-[14px] text-muted">= <%= pluralize(number_with_delimiter(whole), pack.name.downcase) %> of <%= qty(pack.quantity, @item, unit: false) %><%= " + #{qty(loose, @item)}" if loose.positive? %></p>
+          <% end %>
+          <% if can?("stock.view_cost") && @item.cost %>
+            <p class="mt-1 text-[14px] text-muted"><%= money(@item.cost) %> each<%= " · worth #{money(@item.value)}" if @item.value %></p>
+          <% end %>
+          <% if @item.min_quantity %><p class="mt-1 text-[14px] text-muted">Minimum <%= qty(@item.min_quantity, @item) %><%= " across all locations" if @show_minimums %><%= " · reorder #{qty(@item.reorder_quantity, @item)}" if @item.reorder_quantity %></p><% end %>
+          <% if @item.active? %>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <% if can?("stock.adjust") %><%= link_to new_adjustment_path(item_id: @item.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Update stock<% end %><% end %>
+              <% if can?("stock.move") %><%= link_to new_transfer_path(item_id: @item.id), class: "btn-secondary" do %><%= icon("arrow-right-left", class: "size-4") %> Move<% end %><% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
+    <% if @pending_requests.any? %>
+      <section class="card overflow-hidden border-warning/40" aria-labelledby="pending-requests">
+        <h2 id="pending-requests" class="font-semibold px-4 sm:px-5 pt-4 pb-1">Waiting for approval</h2>
+        <p class="px-4 sm:px-5 pb-2 text-[13px] text-muted">These changes aren't in the quantities below yet.</p>
+        <div class="divide-line">
+          <% @pending_requests.each do |r| %><%= render "adjustment_requests/row", adjustment_request: r %><% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if (group = @item.item_group) %>
+      <%# Sizes and colours (ADR-034): the other variants, each with its stock. %>
+      <section class="card card-pad" aria-labelledby="variants">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 id="variants" class="font-semibold"><%= group.option_names.to_sentence %></h2>
+          <%= link_to "See the grid", item_group_path(group), class: "link text-[14px]" %>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <% group.active_items.each do |variant| %>
+            <%= link_to item_path(variant), class: "inline-flex items-center gap-1.5 rounded-lg border px-2.5 min-h-10 text-[14px] #{variant == @item ? 'border-accent bg-accent-soft text-accent-ink font-medium' : 'border-line hover:bg-fill'}",
+                        aria: { current: (variant == @item ? "page" : nil) } do %><%= variant.variant_label %><span class="tabular-nums text-muted"><%= qty(variant.quantity_on_hand, variant, unit: false) %></span><% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="card overflow-hidden" aria-labelledby="where">
+      <h2 id="where" class="font-semibold px-4 sm:px-5 pt-4 pb-2">Where it is</h2>
+      <% if @levels.any? %>
+        <div class="divide-line">
+          <% @levels.each do |level| %>
+            <div class="row">
+              <span class="text-muted"><%= icon(level.location.icon || "map-pin", class: "size-5") %></span>
+              <span class="flex-1 min-w-0">
+                <%= link_to level.location.path_name, location_path(level.location), class: "block font-medium break-words hover:underline" %>
+                <% if level.lot %><span class="block text-[13px] text-muted">Lot <%= level.lot.label %></span><% end %>
+              </span>
+              <span class="font-semibold tabular-nums"><%= qty(level.quantity, @item) %></span>
+              <% if @item.active? && can?("stock.adjust", location: level.location) %>
+                <%= link_to new_adjustment_path(item_id: @item.id, location_id: level.location_id, lot_id: level.lot_id), class: "btn-icon btn-ghost btn-sm", aria: { label: "Update stock at #{level.location.name}" } do %><%= icon("pencil", class: "size-4") %><% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="px-4 sm:px-5 pb-5 text-[14px] text-muted">No stock recorded yet. <% if can?("stock.adjust") && @item.active? %><%= link_to "Add stock", new_adjustment_path(item_id: @item.id), class: "link" %>.<% end %></p>
+      <% end %>
+    </section>
+
+    <% if @show_minimums %><%= render "items/minimums", item: @item, minimums: @minimums, locations: @minimum_locations %><% end %>
+
+    <% if @item.serialized? %>
+      <section class="card overflow-hidden">
+        <div class="flex items-center justify-between px-4 sm:px-5 pt-4 pb-2">
+          <h2 class="font-semibold">Serial numbers</h2>
+          <%= link_to "Manage", item_serials_path(@item), class: "text-[14px] link" %>
+        </div>
+        <div class="divide-line">
+          <% @item.item_units.includes(:location).limit(20).each do |unit| %>
+            <div class="row text-[14px]"><span class="font-mono flex-1"><%= unit.serial_number %></span><span class="text-muted"><%= unit.location&.name %></span><span class="<%= unit.in_stock? ? 'badge-success' : 'badge-neutral' %>"><%= unit.status_label %></span></div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if @item.track_lots? %>
+      <% lots = @item.lots.ordered_fefo.limit(10).to_a %>
+      <section class="card overflow-hidden">
+        <div class="flex items-center justify-between px-4 sm:px-5 pt-4 pb-2">
+          <h2 class="font-semibold">Lots</h2>
+          <%= link_to "Manage", item_lots_path(@item), class: "text-[14px] link inline-flex items-center min-h-11" %>
+        </div>
+        <% if lots.any? %>
+          <div class="divide-line">
+            <% lots.each do |lot| %>
+              <div class="row text-[14px]"><span class="font-mono flex-1"><%= lot.number %></span><span class="<%= lot.expired? ? 'text-danger font-medium' : 'text-muted' %>"><%= lot.expires_on ? "#{lot.expired? ? 'Expired' : 'Expires'} #{l(lot.expires_on, format: :long)}" : "No expiry date" %></span></div>
+            <% end %>
+          </div>
+        <% else %><p class="px-4 sm:px-5 pb-4 text-[14px] text-muted">No lots yet. They're added as stock arrives.</p><% end %>
+      </section>
+    <% end %>
+
+    <%= render "comments/thread", commentable: @item %>
+
+    <section class="card overflow-hidden" aria-labelledby="recent-history">
+      <div class="flex items-center justify-between px-4 sm:px-5 pt-4 pb-2">
+        <h2 id="recent-history" class="font-semibold">History</h2>
+        <%= link_to "See all", history_item_path(@item), class: "text-[14px] link" %>
+      </div>
+      <% if @movements.any? %>
+        <div class="divide-line"><%= render partial: "items/movement", collection: @movements, as: :movement, locals: { item: @item } %></div>
+      <% else %>
+        <p class="px-4 sm:px-5 pb-5 text-[14px] text-muted">Every stock change for this item will be listed here.</p>
+      <% end %>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="card card-pad">
+      <h2 class="font-semibold mb-3">Details</h2>
+      <dl class="space-y-3 text-[14px]">
+        <%= render "items/detail", label: "Item #", value: @item.number %>
+        <%= render "items/detail", label: "SKU", value: @item.sku, mono: true %>
+        <%= render "items/detail", label: "Vendor's part number", value: @item.vendor_sku, mono: true %>
+        <%= render "items/detail", label: "Other part numbers", value: @item.part_numbers_text.presence, mono: true %>
+        <%= render "items/detail", label: "Type", value: @item.type_label %>
+        <%= render "items/detail", label: "Folder", value: (@item.folder && link_to(@item.folder.path_name, items_path(folder: @item.folder_id), class: "link")) %>
+        <%= render "items/detail", label: "Category", value: @item.category&.name %>
+        <% if @item.tags.any? %>
+          <div><dt class="text-muted">Tags</dt><dd class="mt-1 flex flex-wrap gap-1"><% @item.tags.each do |tag| %><%= link_to tag.name, items_path(tag: tag.id), class: "badge-neutral hover:bg-fill-strong" %><% end %></dd></div>
+        <% end %>
+        <%= render "items/detail", label: "Vendor", value: @item.vendor&.name %>
+        <% if can?("stock.view_cost") %>
+          <%= render "items/detail", label: "Cost", value: (@item.cost && money(@item.cost)) %>
+          <%= render "items/detail", label: "Total value", value: (@item.value && money(@item.value)) %>
+        <% end %>
+        <%= render "items/detail", label: "Price", value: (@item.price && money(@item.price)) %>
+        <% @custom_fields.each do |definition| %>
+          <% value = @item.custom_field_value(definition) %>
+          <% next if value.nil? %>
+          <% display = definition.field_type == "checkbox" ? (value ? "Yes" : "No") : definition.field_type == "url" ? link_to(value, value, class: "link break-all", rel: "noopener noreferrer nofollow", target: "_blank") : value %>
+          <%= render "items/detail", label: definition.name, value: display %>
+        <% end %>
+      </dl>
+      <% if @item.description.present? %><p class="mt-4 text-[14px] whitespace-pre-line"><%= @item.description %></p><% end %>
+      <% if @item.notes.present? %><div class="mt-4 rounded-lg bg-fill p-3 text-[14px] whitespace-pre-line"><%= @item.notes %></div><% end %>
+    </section>
+
+    <section class="card card-pad">
+      <h2 class="font-semibold mb-3">Barcodes</h2>
+      <div class="flex items-center gap-2 text-[14px]">
+        <span class="badge-accent">Label code</span><span class="font-mono"><%= @item.code %></span>
+      </div>
+      <ul class="mt-2 space-y-1.5 text-[14px]">
+        <% @item.item_barcodes.each do |barcode| %>
+          <li class="flex items-center gap-2">
+            <%= icon("barcode", class: "size-4 text-muted") %><span class="font-mono flex-1 break-all"><%= barcode.value %></span>
+            <% if barcode.item_pack %><span class="badge-neutral" title="Each scan counts <%= qty(barcode.item_pack.quantity, @item) %>"><%= barcode.item_pack.name %></span><% end %>
+            <% if can?("items.manage") %>
+              <%= button_to item_barcode_path(@item, barcode), method: :delete, class: "btn-icon btn-ghost btn-sm text-faint", aria: { label: "Remove barcode #{barcode.value}" }, form: { data: { turbo_confirm: "Remove barcode #{barcode.value}?" } } do %><%= icon("x", class: "size-4") %><% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <% if can?("items.manage") && @item.active? %>
+        <%= form_with url: item_barcodes_path(@item), id: "item_barcode_form", class: "mt-3 flex gap-2", data: { controller: "scan-field" } do |f| %>
+          <%= f.text_field :value, placeholder: "Add a barcode", class: "input h-10", required: true, autocomplete: "off", data: { scan_field_target: "input" }, aria: { label: "Barcode value" } %>
+          <button type="button" class="btn-icon btn-outline" data-action="scanner#open" data-scanner-mode-param="capture" data-scanner-target-param="<%= "#item_barcode_value" %>" aria-label="Scan barcode"><%= icon("scan", class: "size-4") %></button>
+          <%= f.submit "Add", class: "btn-secondary" %>
+        <% end %>
+        <% if (packs = @item.item_packs.to_a).any? %>
+          <p class="mt-2 text-[13px] text-muted">The next barcode is on:
+            <%= select_tag :item_pack_id, options_for_select([ [ "Each (1 #{@item.unit_label})", "" ] ] + packs.map { |p| [ p.label, p.id ] }),
+                           form: "item_barcode_form", class: "input h-9 inline-block w-auto ml-1", aria: { label: "What the barcode is printed on" } %></p>
+        <% end %>
+      <% end %>
+    </section>
+
+    <% if @item.item_packs.any? || (can?("items.manage") && @item.active?) %><%= render "items/packs", item: @item %><% end %>
+
+    <% if @item.attachments.attached? || can?("items.manage") %>
+      <% manage_files = can?("items.manage") && @item.active? %>
+      <section class="card card-pad">
+        <h2 class="font-semibold mb-3">Files</h2>
+        <ul class="space-y-1.5 text-[14px]">
+          <% @item.attachments.each do |file| %>
+            <li class="flex items-center gap-2">
+              <%= icon("file", class: "size-4 text-muted") %>
+              <%= link_to file.filename.to_s, attachment_path(file), class: "flex-1 truncate link" %>
+              <span class="text-faint text-[12px]"><%= number_to_human_size(file.byte_size) %></span>
+              <% if manage_files %>
+                <%= button_to item_photo_path(@item, file), method: :delete, class: "btn-icon btn-ghost btn-sm -my-1 -mr-1.5 text-faint hover:text-danger",
+                              form: { data: { turbo_confirm: "Remove #{file.filename}? It can't be restored." } },
+                              aria: { label: "Remove #{file.filename}" } do %><%= icon("trash", class: "size-4") %><% end %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if manage_files %>
+          <%= form_with url: item_photos_path(@item), class: "mt-3", multipart: true, data: { controller: "autosubmit" } do |f| %>
+            <%= hidden_field_tag :kind, "attachments" %>
+            <label class="btn-outline btn-sm cursor-pointer"><%= icon("upload", class: "size-4") %> Attach file
+              <%= file_field_tag "files[]", multiple: true, class: "sr-only", accept: ".pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,image/*", data: { action: "autosubmit#submit" } %>
+            </label>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+  </aside>
+</div>

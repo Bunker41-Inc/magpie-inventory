@@ -1,0 +1,23 @@
+<% content_for :title, "Sales imports" %>
+<div class="max-w-3xl mx-auto">
+  <%= page_header("Sales imports", subtitle: "What your till sold, taken off stock.", back: { path: new_import_path, label: "Import" }) do %>
+    <%= link_to new_sales_import_path, class: "btn-primary" do %><%= icon("upload", class: "size-4") %> Import sales<% end %>
+  <% end %>
+  <% if @imports.any? %>
+    <div class="card overflow-hidden divide-line">
+      <% @imports.each do |import| %>
+        <%= link_to sales_import_path(import), class: "row-link" do %>
+          <span class="flex-1 min-w-0">
+            <span class="block font-medium truncate"><%= import.filename %></span>
+            <span class="block text-[13px] text-muted"><%= pluralize(import.lines.size, "line") %><%= " · #{import.location.name}" if import.location %> · <%= import.user&.name || "Someone" %>, <%= relative_time(import.created_at) %></span>
+          </span>
+          <span class="<%= import.applied? ? 'badge-success' : 'badge-neutral' %>"><%= import.applied? ? "Applied" : "Not applied yet" %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= empty_state(title: "No sales imported yet", body: "Export the items-sold report from your till for a day or a week and upload it here. Stock goes down by what sold.", icon: "upload") do %>
+      <%= link_to "Import sales", new_sales_import_path, class: "btn-primary" %>
+    <% end %>
+  <% end %>
+</div>

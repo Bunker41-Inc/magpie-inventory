@@ -1,0 +1,12 @@
+<%# One answer in the comparison. Locals: cell ([state, note]) %>
+<% state, note = cell %>
+<% label = { yes: "Yes", no: "No", partial: "Partly", unknown: "Not in their public docs" }.fetch(state) %>
+<% mark = { yes: [ "check", "text-success" ], no: [ "x", "text-danger" ], partial: [ "minus", "text-warning" ] }[state] %>
+<span class="inline-flex items-start gap-1.5">
+  <% if mark %><span class="<%= mark.last %>" aria-hidden="true"><%= icon(mark.first, class: "size-5") %></span><% else %><span class="text-faint" aria-hidden="true">—</span><% end %>
+  <% if note %>
+    <span class="text-[14px] leading-snug"><span class="sr-only"><%= label %>: </span><%= note %></span>
+  <% else %>
+    <span class="sr-only"><%= label %></span>
+  <% end %>
+</span>

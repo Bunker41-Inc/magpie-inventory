@@ -1,0 +1,212 @@
+require "test_helper"
+
+# The public site (ADR-036): the home page and a page for each kind of
+# business, with real screenshots, signing up as that business type, the demo
+# links, the sitemap and robots.txt.
+class PublicSiteTest < ActionDispatch::IntegrationTest
+  teardown { ENV.delete("DEMO_SITE_URL") }
+
+  test "the home page leads with what it does and links every kind of business" do
+    get root_path
+    assert_response :success
+    assert_select "h1", /Know what you have at every site/
+    Marketing::INDUSTRIES.each { |industry| assert_select "main a[href=?]", industry_page_path(industry.slug), text: /#{Regexp.escape(industry.name)}/ }
+    assert_select "#features h3", Marketing::FEATURES.size
+    assert_select "a[href=?]", new_user_registration_path, text: "Start free"
+    assert_select "meta[name=description]"
+  end
+
+  test "each business's page has its own screenshots and signs up as that business type" do
+    Marketing::INDUSTRIES.each do |industry|
+      get industry_page_path(industry.slug)
+      assert_response :success, industry.slug
+      assert_select "h1", industry.headline
+      industry.sections.each { |section| assert_select "img[src*='marketing/#{section.shot.name}'][alt=?]", section.shot.alt }
+      assert_select "a[href=?]", new_user_registration_path(use_case: industry.use_case), minimum: 1
+    end
+  end
+
+  test "the features page lists every area, linked from the menu and the home page" do
+    get features_path
+    assert_response :success
+    Marketing::FEATURE_GROUPS.each do |name, _, items|
+      assert_select "section##{name.parameterize} h2", text: name
+      assert_select "section##{name.parameterize} dt", items.size
+    end
+    get root_path
+    assert_select "header a[href=?]", features_path
+    assert_select "main a[href=?]", features_path, text: "See every feature"
+  end
+
+  test "the comparison shows every row for all three, says where the others are ahead, and how it was put together" do
+    get compare_path
+    assert_response :success
+    rows = Marketing::COMPARISON.sum { |_, r| r.size }
+    assert_select "tbody tr", rows
+    assert_select "tbody td", rows * 3
+    assert_select "caption", text: "Where they're ahead"
+    assert_select "section[aria-labelledby=sources-heading]", text: /November 11, 2026.*November 23, 2026/m
+    assert_select "a[href='https://www.sortly.com/'][rel~=nofollow]"
+    assert_select "a[href=?]", help_article_path("moving-from-trakr")
+    assert_select "section[aria-labelledby=sources-heading]", text: /isn't affiliated with either/
+  end
+
+  test "every comparison answer is one of the four kinds, and only qualified answers need a note" do
+    Marketing::COMPARISON.each do |_, rows|
+      rows.each do |feature, *cells|
+        assert_equal 3, cells.size, feature
+        cells.each do |state, note|
+          assert_includes %i[yes no partial unknown], state, feature
+          assert note.present?, "#{feature}: a partial answer says what's partial" if state == :partial
+          assert_nil note, "#{feature}: unknown means not in their docs, nothing more" if state == :unknown
+        end
+      end
+    end
+  end
+
+  test "the signed-out footers say whose product it is, linked" do
+    [ root_path, new_user_session_path ].each do |path|
+      get path
+      assert_select "footer a[href='https://bunker41.ca']", text: "Bunker41 Inc."
+      assert_select "footer", text: /A product of Bunker41 Inc\./
+    end
+  end
+
+  test "every screenshot the site uses exists, with a dark capture for visitors in dark mode" do
+    shots = Marketing::INDUSTRIES.flat_map(&:sections).map(&:shot) + Marketing::FEATURES.flat_map { |f| [ f.shot, f.phone ] }.compact +
+            Marketing::CREW.map(&:last)
+    names = shots.map(&:name) + %w[dashboard count-phone]
+    names.uniq.each do |name|
+      assert Rails.root.join("app/assets/images/marketing/#{name}.webp").exist?, "#{name}.webp is missing"
+      assert Rails.root.join("app/assets/images/marketing/#{name}-dark.webp").exist?, "#{name}-dark.webp is missing (THEME=dark ruby script/marketing_screenshots.rb)"
+    end
+    get root_path
+    assert_select "picture source[media='(prefers-color-scheme: dark)'][srcset*='marketing/dashboard-dark']"
+  end
+
+  test "the product tour is tabs over real screens, and every panel reads without the script" do
+    get root_path
+    assert_select "#features [role=tablist][hidden]" do
+      assert_select "[role=tab]", Marketing::FEATURES.size
+      assert_select "[role=tab][aria-selected=true]", 1
+    end
+    Marketing::FEATURES.each_with_index do |item, i|
+      assert_select "[role=tabpanel]#tour-panel-#{i}[aria-labelledby=tour-tab-#{i}]:not([hidden])" do
+        assert_select "h3", item.title
+        assert_select "img[alt=?]", item.shot.alt
+        assert_select "a[href=?]", features_path(anchor: item.anchor)
+      end
+    end
+    get features_path
+    Marketing::FEATURES.map(&:anchor).uniq.each { |anchor| assert_select "section##{anchor}" }
+  end
+
+  test "the home page answers questions, and tells search engines what it is" do
+    get root_path
+    data = JSON.parse(css_select("script[type='application/ld+json']").first.text)
+    faq = data["@graph"].find { |node| node["@type"] == "FAQPage" }
+    assert_equal Marketing.faq.map(&:first), faq["mainEntity"].map { |q| q["name"] }
+    assert_equal "SoftwareApplication", data["@graph"].first["@type"]
+    assert_select "details summary", text: /Do I need a barcode scanner\?/
+    assert_select "details summary", text: /How much does it cost/, count: 0
+    assert_select "meta[name='twitter:card'][content=summary_large_image]"
+
+    ENV["BETA"] = "1"
+    get root_path
+    assert_select "details summary", text: /How much does it cost/
+    assert_select "section[aria-labelledby=beta-heading]", text: /30 days' notice/
+  ensure
+    ENV.delete("BETA")
+  end
+
+  test "each business's page shows what that business type starts with" do
+    Marketing::INDUSTRIES.each do |industry|
+      preset = Organizations::Presets.fetch(industry.use_case)
+      get industry_page_path(industry.slug)
+      assert_select "section[aria-labelledby=preset-heading]" do
+        assert_select "h2", text: /#{Regexp.escape(preset.label)}/
+        place_names(preset.places).each { |name| assert_select "li", text: /#{Regexp.escape(name)}/ }
+        preset.folders.each { |folder| assert_select "li", text: folder }
+        assert_select "h3", text: /#{Regexp.escape(preset.crew_name)}/
+        assert_select "ul.grid li", preset.crew_jobs.size
+      end
+    end
+    get industry_page_path("cafes-restaurants")
+    assert_select "section[aria-labelledby=preset-heading] li", text: "Log waste"
+    get industry_page_path("plumbing-hvac-electrical")
+    assert_select "section[aria-labelledby=preset-heading] li", text: "Use on a job"
+  end
+
+  test "signing up and signing in show what it does beside the form, except on the demo site" do
+    [ new_user_registration_path, new_user_session_path ].each do |path|
+      get path
+      assert_select "aside[aria-label='About #{Brand.name}'] img[src*='marketing/count-phone']", 1, path
+    end
+    ENV["DEMO_SITE"] = "1"
+    get new_user_session_path
+    assert_select "aside[aria-label='About #{Brand.name}']", 0
+  ensure
+    ENV.delete("DEMO_SITE")
+  end
+
+  test "signing up from a business's page starts setup as that business type" do
+    get new_user_registration_path(use_case: "salon_spa")
+    post user_registration_path, params: { user: { name: "Sky", email: "sky@example.com", password: "correct horse battery", password_confirmation: "correct horse battery" } }
+    user = User.find_by!(email: "sky@example.com")
+    user.confirm
+    sign_in user
+    get new_organization_path
+    assert_select "input[type=radio][name='organization[use_case]'][value=salon_spa][checked]"
+  end
+
+  test "an unknown business page is not found, and nobody can pick a business type that doesn't exist" do
+    get "/for/spaceships"
+    assert_response :not_found
+    get new_user_registration_path(use_case: "spaceships")
+    assert_nil session[:signup_use_case]
+  end
+
+  test "demo links appear once there's a demo site, each opening its business" do
+    get industry_page_path("cafes-restaurants")
+    assert_select "a", text: /Try Corner Café/, count: 0
+    ENV["DEMO_SITE_URL"] = "https://demo.example.test/"
+    get industry_page_path("cafes-restaurants")
+    assert_select "a[href=?]", "https://demo.example.test/users/sign_in#demo-cafe", text: "Try Corner Café"
+    get root_path
+    assert_select "a[href=?]", "https://demo.example.test/users/sign_in", text: "Try the demo", minimum: 1
+  end
+
+  test "signed in, the home page opens the app and a business's page offers to" do
+    org, user, = setup_org
+    sign_in user
+    get root_path
+    assert_redirected_to "/o/#{org.slug}/"
+    get industry_page_path("salons-spas")
+    assert_select "a", text: "Open the app", minimum: 1
+  end
+
+  test "the sitemap lists the public pages, and robots.txt points at it" do
+    get sitemap_path
+    assert_response :success
+    assert_includes response.body, industry_page_url("plumbing-hvac-electrical")
+    assert_includes response.body, features_url
+    assert_includes response.body, compare_url
+    assert_includes response.body, help_article_url("getting-started")
+    get "/robots.txt"
+    assert_includes response.body, "Sitemap: #{sitemap_url}"
+  end
+
+  test "the demo site asks not to be indexed" do
+    ENV["DEMO_SITE"] = "1"
+    get "/robots.txt"
+    assert_includes response.body, "Disallow: /"
+    get industry_page_path("salons-spas")
+    assert_select "meta[name=robots][content=noindex]"
+  ensure
+    ENV.delete("DEMO_SITE")
+  end
+
+  private
+
+  def place_names(places) = places.flat_map { |name, _kind, children| [ name, *place_names(children || []) ] }
+end

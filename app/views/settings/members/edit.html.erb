@@ -1,0 +1,29 @@
+<% content_for :title, "Edit #{@membership.name}" %>
+<%= link_to settings_members_path, class: "inline-flex items-center gap-1 text-[14px] text-accent-ink mb-3" do %><%= icon("chevron-left", class: "size-4") %>People<% end %>
+<%= settings_title(@membership.name, css: "mb-4") %>
+<%= form_with model: @membership, url: settings_member_path(@membership), method: :patch, scope: :membership, class: "card card-pad space-y-5" do |f| %>
+  <fieldset><legend class="label mb-2">Role</legend>
+    <div class="space-y-2">
+      <% @roles.each do |role| %>
+        <label class="flex items-start gap-3 rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
+          <%= f.radio_button :role_id, role.id, class: "mt-1" %>
+          <span><span class="block font-medium text-[14px]"><%= role.name %></span><span class="block text-[13px] text-muted"><%= role.description %></span></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+  <fieldset><legend class="label mb-1">Limit to locations</legend>
+    <p class="hint mb-2">Leave empty for access to every location. Includes everything inside the chosen locations.</p>
+    <%= hidden_field_tag "membership[location_ids][]", "" %>
+    <div class="grid sm:grid-cols-2 gap-1.5 max-h-60 overflow-y-auto">
+      <% current_organization.locations.active.ordered.sort_by(&:path_name).each do |loc| %>
+        <label class="flex items-center gap-2 text-[14px]"><%= check_box_tag "membership[location_ids][]", loc.id, @membership.allowed_location_ids.include?(loc.id), class: "checkbox", id: "loc_#{loc.id}" %><%= loc.path_name %></label>
+      <% end %>
+    </div>
+  </fieldset>
+  <div class="field sm:w-60"><%= f.label :status, class: "label" %><%= f.select :status, [["Active", "active"], ["Suspended", "suspended"]], {}, class: "input" %></div>
+  <div class="flex justify-between">
+    <%= link_to "Remove from organization", settings_member_path(@membership), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Remove #{@membership.name}? They'll lose access immediately." } %>
+    <%= f.submit "Save", class: "btn-primary" %>
+  </div>
+<% end %>

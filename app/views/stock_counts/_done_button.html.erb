@@ -1,0 +1,14 @@
+<%# "Done counting". The warning uses the live progress, not the numbers from when the page loaded:
+    count-session#finish sends anything still waiting on the device, then fills in the message.
+    People who approve counts go on to check the differences themselves, so there's no "reviewer". %>
+<% remaining = local_assigns[:remaining].to_i %>
+<% total = count.lines_count %>
+<% approver = local_assigns[:approver] %>
+<% next_step = approver ? "Next you'll check any differences before stock changes." : "Counting stops until someone who approves counts looks at it." %>
+<% ask = approver ? "Finish counting?" : "Send for review?" %>
+<% some = "%{n} of %{total} not counted yet. #{approver ? 'Finish counting anyway?' : 'Send for review anyway?'} #{next_step}" %>
+<% all = "#{ask} #{next_step}" %>
+<% confirm = remaining.positive? ? some.sub("%{n}", number_with_delimiter(remaining)).sub("%{total}", number_with_delimiter(total)) : all %>
+<%= button_to submit_stock_count_path(count), class: local_assigns[:secondary] ? "btn-secondary" : "btn-primary",
+      form: { data: { turbo_confirm: confirm, count_done: true, confirm_some: some, confirm_all: all } },
+      data: { action: "count-session#finish" } do %><%= icon("check", class: "size-4") %> Done counting<% end %>

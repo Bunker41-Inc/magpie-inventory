@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<%# The public site (ADR-036): the home page and the pages for each kind of business. %>
+<html lang="en" data-theme="<%= theme_attribute %>" class="h-full scroll-smooth">
+  <head>
+    <title><%= document_title %></title>
+    <%= viewport_meta_tag %>
+    <% description = content_for?(:description) ? content_for(:description) : "Inventory for teams with stock in more than one place: count together, move before you buy, and give frontline staff simple screens." %>
+    <meta name="description" content="<%= description %>">
+    <link rel="canonical" href="<%= request.base_url + request.path %>">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<%= Brand.name %>">
+    <meta property="og:title" content="<%= content_for?(:title) ? "#{content_for(:title)} · #{Brand.name}" : Brand.name %>">
+    <meta property="og:description" content="<%= description %>">
+    <meta property="og:image" content="<%= image_url("marketing/#{content_for?(:og_image) ? content_for(:og_image) : 'dashboard'}.webp") %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <% if Demo.enabled? %><meta name="robots" content="noindex"><% end %>
+    <meta name="application-name" content="<%= Brand.name %>">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= render "layouts/icons" %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="min-h-full flex flex-col bg-canvas text-ink">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn-primary">Skip to content</a>
+    <%= render "shared/demo_banner" %>
+    <%= render "shared/beta_banner" %>
+    <header class="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-xl">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <span class="flex items-center gap-2 shrink-0">
+          <%= link_to root_path, class: "inline-flex rounded-lg" do %><%= render "shared/brand_lockup" %><% end %>
+          <%= render "shared/beta_badge" %>
+        </span>
+        <nav aria-label="Main" class="hidden md:flex items-center gap-1 text-[14px]">
+          <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
+            <summary class="btn-ghost btn-sm list-none cursor-pointer">Industries <%= icon("chevron-down", class: "size-4") %></summary>
+            <div class="absolute left-0 mt-2 w-80 card p-2 z-50">
+              <% Marketing::INDUSTRIES.each do |industry| %>
+                <%= link_to industry_page_path(industry.slug), class: "flex items-start gap-3 rounded-lg p-2.5 hover:bg-fill" do %>
+                  <span class="size-9 shrink-0 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(industry.icon, class: "size-5") %></span>
+                  <span class="min-w-0"><span class="block font-medium"><%= industry.name %></span><span class="block text-[13px] text-muted"><%= industry.short %></span></span>
+                <% end %>
+              <% end %>
+            </div>
+          </details>
+          <% [ [ "Features", features_path ], [ "Compare", compare_path ], [ "Help", help_path ] ].each do |name, path| %>
+            <%= link_to name, path, class: "btn-ghost btn-sm aria-[current=page]:bg-fill", aria: { current: ("page" if current_page?(path) || (path == help_path && controller_name == "help")) } %>
+          <% end %>
+          <% if user_signed_in? %>
+            <%= link_to "Open the app", root_path, class: "btn-primary btn-sm" %>
+          <% else %>
+            <% if (demo = marketing_demo_url) %><%= link_to "Try the demo", demo, class: "btn-ghost btn-sm" %><% end %>
+            <%= link_to "Sign in", new_user_session_path, class: "btn-ghost btn-sm" %>
+            <%= link_to marketing_signup_path(@industry&.use_case), class: "btn-primary btn-sm group" do %>Start free <%= icon("chevron-right", class: "size-4 transition-transform group-hover:translate-x-0.5") %><% end %>
+          <% end %>
+        </nav>
+        <details class="md:hidden" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
+          <summary class="btn-ghost btn-icon list-none cursor-pointer" aria-label="Menu"><%= icon("menu") %></summary>
+          <div class="absolute inset-x-0 top-16 border-b border-line bg-canvas px-4 pb-4 shadow-pop max-h-[calc(100dvh-4rem)] overflow-y-auto">
+            <p class="pt-3 pb-1 text-[12px] font-semibold uppercase tracking-wider text-faint">Industries</p>
+            <% Marketing::INDUSTRIES.each do |industry| %>
+              <%= link_to industry_page_path(industry.slug), class: "flex items-center gap-3 rounded-lg px-2 min-h-11 hover:bg-fill" do %><span class="text-accent-ink" aria-hidden="true"><%= icon(industry.icon, class: "size-5") %></span><%= industry.name %><% end %>
+            <% end %>
+            <div class="mt-2 border-t border-line pt-2">
+              <%= link_to "Features", features_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
+              <%= link_to "Compare", compare_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
+              <%= link_to "Help", help_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
+              <% if user_signed_in? %>
+                <%= link_to "Open the app", root_path, class: "btn-primary w-full mt-2" %>
+              <% else %>
+                <% if (demo = marketing_demo_url) %><%= link_to "Try the demo", demo, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %><% end %>
+                <%= link_to "Sign in", new_user_session_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
+                <%= link_to "Start free", marketing_signup_path(@industry&.use_case), class: "btn-primary w-full mt-2" %>
+              <% end %>
+            </div>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main id="main" class="flex-1 isolate" tabindex="-1"><%= yield %></main>
+
+    <footer class="border-t border-line mt-20 sm:mt-28 bg-surface/60">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] text-[14px]">
+        <div class="max-w-xs">
+          <%= render "shared/brand_lockup", decorative: true %>
+          <p class="mt-3 text-muted"><%= Brand.tagline %></p>
+          <% unless user_signed_in? %>
+            <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-sm mt-5" %>
+            <% if Beta.enabled? %><p class="mt-3 text-[13px] text-muted">Free during the beta. <%= link_to "What the beta means", beta_path, class: "link" %></p><% end %>
+          <% end %>
+        </div>
+        <nav aria-label="Product">
+          <h2 class="font-semibold mb-3">Product</h2>
+          <ul class="space-y-2">
+            <li><%= link_to "Every feature", features_path, class: "text-muted hover:text-ink" %></li>
+            <li><%= link_to "Compared with Sortly and Trakr", compare_path, class: "text-muted hover:text-ink" %></li>
+            <% if Beta.enabled? %><li><%= link_to "The beta", beta_path, class: "text-muted hover:text-ink" %></li><% end %>
+            <% if (demo = marketing_demo_url) %><li><%= link_to "Try the demo", demo, class: "text-muted hover:text-ink" %></li><% end %>
+            <li><%= link_to "Help", help_path, class: "text-muted hover:text-ink" %></li>
+            <li><%= link_to "Sign in", new_user_session_path, class: "text-muted hover:text-ink" %></li>
+          </ul>
+        </nav>
+        <nav aria-label="Industries">
+          <h2 class="font-semibold mb-3">Industries</h2>
+          <ul class="space-y-2"><% Marketing::INDUSTRIES.each do |industry| %><li><%= link_to industry.name, industry_page_path(industry.slug), class: "text-muted hover:text-ink" %></li><% end %></ul>
+        </nav>
+        <nav aria-label="Switching">
+          <h2 class="font-semibold mb-3">Switching</h2>
+          <ul class="space-y-2">
+            <li><%= link_to "Moving from Sortly", help_article_path("moving-from-sortly"), class: "text-muted hover:text-ink" %></li>
+            <li><%= link_to "Moving from Trakr", help_article_path("moving-from-trakr"), class: "text-muted hover:text-ink" %></li>
+            <li><%= link_to "Importing a spreadsheet", help_article_path("importing"), class: "text-muted hover:text-ink" %></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="border-t border-line">
+        <p class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-[13px] text-faint safe-bottom">
+          © <%= Date.current.year %> <%= Brand.maker ? Brand.name : Brand.legal_entity %><%= render "shared/maker" %> · <%= link_to "Terms", legal_path("terms"), class: "underline underline-offset-2" %> · <%= link_to "Privacy", legal_path("privacy"), class: "underline underline-offset-2" %>
+        </p>
+      </div>
+    </footer>
+    <%= render "shared/flash" %>
+    <%= render "shared/announcer" %>
+  </body>
+</html>

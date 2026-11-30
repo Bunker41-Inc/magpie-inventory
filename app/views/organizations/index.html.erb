@@ -1,0 +1,17 @@
+<% content_for :title, "Your organizations" %>
+<div class="w-full max-w-md">
+  <h1 class="text-[28px] font-bold tracking-tight text-center native-sr-only">Your organizations</h1>
+  <div class="card mt-6 divide-line overflow-hidden">
+    <% @memberships.each do |m| %>
+      <%= link_to organization_root_path(m.organization), class: "row-link" do %>
+        <%= organization_mark(m.organization, class: "size-9 rounded-xl text-base") %>
+        <span class="flex-1 min-w-0">
+          <span class="block font-medium truncate"><%= m.organization.name %></span>
+          <span class="block text-[13px] text-muted"><%= m.role.name %><%= " · Sample data" if m.organization.demo? %></span>
+        </span>
+        <%= icon("chevron-right", class: "size-4 text-faint") %>
+      <% end %>
+    <% end %>
+  </div>
+  <%= link_to new_organization_path, class: "btn-outline w-full mt-4" do %><%= icon("plus", class: "size-4") %> New organization<% end %>
+</div>

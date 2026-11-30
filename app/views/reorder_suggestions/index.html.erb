@@ -1,0 +1,68 @@
+<% content_for :title, "What to reorder" %>
+<div class="max-w-4xl mx-auto">
+  <%= page_header("What to reorder", subtitle: "Items at or below a minimum, after counting what's already on order#{' and what other locations can spare' if @use_moves}.", back: { path: purchase_orders_path, label: "Purchase orders" }) %>
+  <%# Why "2" when someone orders by the dozen: it tops up to the minimum unless the item says otherwise. %>
+  <p class="hint -mt-3 mb-4">Each amount is the item's usual reorder quantity, or just enough to get back to its minimum if that's more. To order more at a time, set <span class="font-medium">Usually reorder</span> on the item. You can change any amount before ordering.</p>
+  <% if @moves.any? %>
+    <%= render "transfers/suggestions", moves: @moves, return_to: "reorder" %>
+  <% end %>
+  <% if @suggestions.empty? %>
+    <% if @moves.any? %>
+      <%= empty_state(title: "Nothing to buy", body: "Once these moves are made, every location is back above its minimum.", icon: "check-circle") %>
+    <% else %>
+      <%= empty_state(title: "Nothing to reorder", body: "Set a minimum on items, for all locations or for one, and they'll show up here when they run low.", icon: "check-circle") %>
+    <% end %>
+  <% else %>
+    <% if @moves.any? %><h2 class="text-lg font-semibold mb-3">Then buy</h2><% end %>
+    <% if @vendor_counts.size > 1 %>
+      <%= form_with url: reorder_suggestions_path, method: :get, class: "mb-3 flex flex-wrap items-end gap-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+        <%= hidden_field_tag :moves, "off" unless @use_moves %>
+        <div class="field w-full sm:w-72">
+          <%= label_tag :vendor_id, "Vendor", class: "label" %>
+          <%= select_tag :vendor_id, options_for_select(@vendor_counts.map { |vendor, n| [ "#{vendor.name} (#{number_with_delimiter(n)})", vendor.id ] }, @vendor_id),
+                include_blank: "Every vendor (#{number_with_delimiter(@suggestions.size)})", class: "input", data: { action: "change->autosubmit#submit" } %>
+        </div>
+      <% end %>
+    <% end %>
+    <% if @vendor_counts.empty? %>
+      <p class="mb-3 rounded-xl bg-info-soft text-info px-4 py-3 text-sm">Items need a vendor before they can be ordered. Set one on each item, or in bulk from Items.</p>
+    <% end %>
+    <%= form_with url: reorder_suggestions_path, class: "space-y-4", data: { controller: "bulk-select" } do %>
+      <%= hidden_field_tag :moves, "off" unless @use_moves %>
+      <%# What to order sits right after the item, so it's in view on a phone before swiping to the rest. %>
+      <%= scroll_table(label: "What to reorder") do %>
+        <table class="table">
+          <thead><tr><th class="pinned-lead"><input type="checkbox" class="checkbox" checked data-bulk-select-target="all" data-action="bulk-select#toggleAll" aria-label="Select every row on this page"></th><th class="pinned">Item</th><th class="num">Suggested</th><th class="num">On hand</th><th class="num">On order</th><th>For</th><th>Vendor</th></tr></thead>
+          <tbody>
+            <% @page.records.each do |s| %>
+              <% where = s.location ? s.location.path_name : "All locations" %>
+              <tr>
+                <td class="pinned-lead"><%= check_box_tag "keys[]", s.key, s.vendor.present?, class: "checkbox", disabled: s.vendor.nil?, id: "reorder_#{s.key}", aria: { label: "Reorder #{s.item.name} for #{where}" },
+                      data: { bulk_select_target: "checkbox", action: "bulk-select#update" } %></td>
+                <td class="pinned"><%= link_to s.item.name, item_path(s.item), class: "inline-block py-1 font-medium hover:underline" %></td>
+                <td class="num font-semibold"><%= table_qty(s.suggested, s.item) %><% if (pack = s.item.order_pack) %><span class="block text-[13px] font-normal text-muted"><%= pluralize((s.suggested / pack.quantity).ceil, pack.name.downcase) %></span><% end %><% if s.moving.positive? %><span class="block text-[13px] font-normal text-muted">after moving <%= qty(s.moving, s.item, unit: false) %></span><% end %></td>
+                <td class="num"><%= qty(s.on_hand, s.item, unit: false) %></td>
+                <td class="num text-muted"><%= qty(s.on_order, s.item, unit: false) %></td>
+                <td class="wide text-muted"><%= where %></td>
+                <td class="wide text-muted"><%= s.vendor&.name || link_to("Set a vendor", edit_item_path(s.item), class: "link") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+      <%= render "shared/pagination", page: @page %>
+      <p class="text-[13px] text-muted">Drafts are made for the ticked rows on this page, one per vendor. Orders for a location ship there; the rest ship to your first location. You can change it on the draft.</p>
+      <%# In reach while scrolling a long list. %>
+      <div class="flex justify-end sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 pointer-events-none">
+        <%= submit_tag "Create draft orders", class: "btn-primary shadow-pop pointer-events-auto", disabled: @vendor_counts.empty? %>
+      </div>
+    <% end %>
+  <% end %>
+  <p class="mt-4 text-[13px] text-muted">
+    <% if @use_moves %>
+      <% if @moves.any? %>Rather buy than move? <%= link_to "Show everything as a purchase", reorder_suggestions_path(moves: "off"), class: "link", data: in_place_visit %>.<% end %>
+    <% else %>
+      Showing everything as a purchase. <%= link_to "Move spare stock first", reorder_suggestions_path, class: "link", data: in_place_visit %>.
+    <% end %>
+  </p>
+</div>

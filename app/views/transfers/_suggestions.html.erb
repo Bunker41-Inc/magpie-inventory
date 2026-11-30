@@ -1,0 +1,50 @@
+<%# Move before you buy (Inventory::Rebalance): locals moves, return_to %>
+<section class="card mb-6" aria-labelledby="moves-heading" id="move-suggestions">
+  <div class="card-pad pb-3">
+    <h2 id="moves-heading" class="text-lg font-semibold flex items-center gap-2"><%= icon("arrow-right-left", class: "size-5 text-accent") %> Move before you buy</h2>
+    <p class="text-[14px] text-muted mt-1">Stock other locations can spare without going below their own minimum. Moving it covers <%= pluralize(moves.map { |m| [m.item.id, m.to.id] }.uniq.size, "shortfall") %> without a purchase.</p>
+  </div>
+  <%= form_with url: suggested_transfers_path do %>
+    <%= hidden_field_tag :idempotency_key, new_idempotency_key %>
+    <%= hidden_field_tag :return_to, return_to %>
+    <%= scroll_table(label: "Moves", card: false) do %>
+      <table class="table">
+        <thead><tr><th class="pinned-lead"><span class="sr-only">Select</span></th><th class="pinned">Item</th><th class="num">Move</th><th>From</th><th>To</th></tr></thead>
+        <tbody>
+          <% moves.each do |move| %>
+            <% allowed = can?("stock.move", location: move.from) && can?("stock.move", location: move.to) %>
+            <tr>
+              <td class="pinned-lead">
+                <% if move.serialized? %>
+                  <span class="sr-only">Serial numbers are chosen on the move page</span>
+                <% else %>
+                  <%= check_box_tag "moves[]", move.key, allowed, id: "move_#{move.key}", class: "checkbox", disabled: !allowed,
+                                    aria: { label: "Move #{qty(move.quantity, move.item)} of #{move.item.name} from #{move.from.name} to #{move.to.name}" } %>
+                <% end %>
+              </td>
+              <td class="pinned">
+                <%= link_to move.item.name, item_path(move.item), class: "font-medium hover:underline" %>
+                <% if move.lot %><span class="block text-[13px] text-muted">Lot <%= move.lot.number %></span><% end %>
+              </td>
+              <td class="num font-semibold">
+                <%= table_qty(move.quantity, move.item) %>
+                <% if move.serialized? && allowed %>
+                  <%= link_to "Choose units", new_transfer_path(item_id: move.item.id, from_location_id: move.from.id, to_location_id: move.to.id), class: "link block text-[13px] font-normal" %>
+                <% end %>
+              </td>
+              <td class="wide text-muted"><%= move.from.path_name %></td>
+              <td class="wide text-muted"><%= move.to.path_name %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+    <% if moves.any? { |m| !m.serialized? && can?("stock.move", location: m.from) && can?("stock.move", location: m.to) } %>
+      <div class="card-pad pt-3 flex flex-wrap items-center justify-end gap-3">
+        <%= submit_tag "Make selected moves", class: "btn-primary" %>
+      </div>
+    <% elsif !can?("stock.move") %>
+      <p class="card-pad pt-3 text-[13px] text-muted">Ask someone who can move stock to make these moves.</p>
+    <% end %>
+  <% end %>
+</section>

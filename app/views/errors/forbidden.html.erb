@@ -1,0 +1,7 @@
+<% content_for :title, "Not allowed" %>
+<div class="max-w-md mx-auto text-center py-20">
+  <div class="mx-auto mb-4 size-14 rounded-2xl bg-fill flex items-center justify-center text-muted"><%= icon("lock", class: "size-7") %></div>
+  <h1 class="text-xl font-semibold">You don't have access to this</h1>
+  <p class="mt-2 text-muted"><%= message %>. Ask an owner or admin of this organization if you need it.</p>
+  <%= link_to "Go back", back_path, class: "btn-secondary mt-6" %>
+</div>

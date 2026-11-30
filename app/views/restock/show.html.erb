@@ -1,0 +1,46 @@
+<% content_for :title, "Restock" %>
+<div class="max-w-xl mx-auto">
+  <%= page_header(@place&.kind == "vehicle" || @place.nil? ? "Restock my van" : "Restock", back: { path: dashboard_path, label: "Home" }) %>
+
+  <% if @place.nil? %>
+    <%= empty_state(title: "No minimums to top up to", body: "A van gets restocked to the minimums set for it. A manager sets them on each item's page, under Minimum by location.", icon: "refresh") %>
+  <% else %>
+    <% if @places.size > 1 %>
+      <div class="field mb-4">
+        <%= label_tag :location_id, "Which one?", class: "label" %>
+        <%= select_tag :location_id, options_for_select(@places.map { |l| [ l.path_name, l.id ] }, @place.id), class: "input",
+              data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: restock_path, navigate_param_value: "location_id" } %>
+      </div>
+    <% end %>
+
+    <% if @needs.empty? %>
+      <%= empty_state(title: "#{@place.name} is stocked", body: "Nothing here is at or below its minimum.", icon: "check") %>
+    <% else %>
+      <p class="text-[14px] text-muted mb-2"><%= pluralize(@needs.size, "item") %> at or below the minimum in <%= @place.name %>.</p>
+      <div class="card overflow-hidden divide-line">
+        <% @needs.each do |need| %>
+          <div class="row min-h-16">
+            <span class="flex-1 min-w-0">
+              <span class="block font-medium line-clamp-2 break-words"><%= need.item.name %></span>
+              <span class="block text-[13px] text-muted">Has <%= qty(need.on_hand, need.item) %>, minimum <%= qty(need.min, need.item, unit: false) %><%= " · lot #{need.lot.number}" if need.lot %></span>
+            </span>
+            <% if need.source %>
+              <%= button_to restock_path, params: { item_id: need.item.id, location_id: @place.id, quantity: Quantity.to_api(need.quantity), idempotency_key: new_idempotency_key },
+                            class: "btn-outline btn-sm text-left", form: { data: { turbo_submits_with: "Moving…" } } do %>Move <%= qty(need.quantity, need.item) %><span class="block text-[12px] font-normal text-muted">from <%= need.source.name %></span><% end %>
+            <% else %>
+              <span class="text-[13px] text-muted text-right"><%= need.item.serialized? ? "Move it on the item's page" : "None spare" %></span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      <% movable = @needs.count(&:source) %>
+      <% if movable > 1 %>
+        <%= button_to restock_path, params: { location_id: @place.id, idempotency_key: new_idempotency_key }, class: "btn-primary btn-lg w-full mt-4",
+                      form: { data: { turbo_submits_with: "Moving…", turbo_confirm: "Move #{movable == 2 ? 'both' : "all #{movable}"} to #{@place.name}?" } } do %><%= movable == 2 ? "Move both" : "Move all #{movable}" %><% end %>
+      <% end %>
+      <% if @needs.any? { |n| n.source.nil? && !n.item.serialized? } %>
+        <p class="hint mt-3">"None spare" means no other place you can take from has any: tell whoever orders.</p>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

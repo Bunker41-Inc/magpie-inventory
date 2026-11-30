@@ -1,0 +1,4 @@
+<% content_for :title, @role.name %>
+<%= settings_title(@role.name, css: "mb-4") %>
+<% if @role.system? %><p class="mb-4 text-[14px] text-muted">A built-in role's permissions can't be changed. Copy it to a new role to choose exact permissions.</p><% end %>
+<%= render "settings/roles/form", role: @role %>

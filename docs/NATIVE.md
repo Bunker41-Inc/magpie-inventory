@@ -1,0 +1,116 @@
+# Native apps (Hotwire Native)
+
+The iOS and Android apps are thin native shells around the Rails app. Rails
+renders nearly every screen; native code exists only where the device adds real
+value: camera scanning, haptics, durable offline storage, push and lifecycle.
+**No inventory business logic lives in Swift or Kotlin.**
+
+```
+native/ios       Swift, Hotwire Native iOS (SPM), XcodeGen project spec
+native/android   Kotlin, Hotwire Native Android (Gradle)
+```
+
+## 1. Server contract
+
+| Purpose | Endpoint | Notes |
+|---|---|---|
+| Start URL | `GET /` | Redirects to the last organization's dashboard, or to sign-in |
+| Tab entry points | `GET /go/home`, `/go/items`, `/go/counts`, `/go/locations`, `/go/scan`, `/go/activity`, `/go/search`, `/go/more` | Redirect into the last-used organization |
+| Path configuration | `GET /configurations/ios_v1.json`, `/configurations/android_v1.json` | Hotwire Native rules (modal contexts, pull-to-refresh) |
+| Native detection | User-Agent contains `Hotwire Native` | Rails hides web chrome (sidebar, tab bar) for native |
+| Device token | `POST /o/<org>/native/device_token` (session cookie + CSRF, called by web JS) | Returns `{token, expires_at, organization, api_base, scopes}` |
+| Offline replay | `POST /api/v1/sync/mutations` with `Authorization: Bearer <token>` | Body `{ mutations: [{id, type, payload, recorded_at}], sent_at }` → `{ results: [{id, status: applied\|conflict\|rejected, ...}] }` |
+| Token check | `GET /api/v1/me` | 401 ⇒ token revoked/expired/membership removed |
+
+Authentication for web screens is the normal Devise session cookie inside the
+web view. Native code never sees or stores a password.
+
+## 2. Bridge components (`@hotwired/hotwire-native-bridge` 1.2.x)
+
+The web halves live in `app/javascript/controllers/bridge/`. They are attached to
+a hidden element rendered only for native requests inside an organization.
+
+### `barcode-scanner`
+
+| Direction | Event | Data |
+|---|---|---|
+| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"pick"\|"receive"\|"waste"\|"deliver"\|"use", continuous: Bool, title: String }` |
+| native → web | reply (repeatable for continuous) | `{ code: String, symbology: String }` |
+| native → web | reply | `{ cancelled: true }` when the person closes the scanner |
+| native → web | reply | `{ error: "camera_denied" \| "unavailable" }` |
+
+* `continuous: false` → close the scanner after the first code.
+* `continuous: true` → keep scanning; reply once per code; ignore the same code
+  repeated within 1.5 s; play a success haptic per accepted code.
+* `symbology` uses the shared vocabulary: `qr_code, code_128, code_39, code_93,
+  ean_13, ean_8, upc_a, upc_e, itf, data_matrix, pdf_417, aztec, codabar`.
+* iOS: VisionKit `DataScannerViewController` when `isSupported && isAvailable`,
+  otherwise an `AVCaptureSession` + `AVCaptureMetadataOutput` fallback. Torch
+  toggle, camera permission prompt (`NSCameraUsageDescription`), denied state
+  with a button to open Settings.
+* Android: ML Kit Barcode Scanning + CameraX `PreviewView` (continuous),
+  torch toggle, runtime `CAMERA` permission with rationale and denied state.
+
+### `haptics`
+
+| web → native | `feedback` | `{ style: "success" \| "error" \| "light" }` |
+
+### `offline-queue`
+
+Durable native copy of pending offline operations, replayed even when the web
+view is closed. The operation `id` is the server idempotency key, shared with
+the web outbox — duplicates from both paths are harmless.
+
+| Direction | Event | Data / reply |
+|---|---|---|
+| web → native | `status` | reply `{ configured: Bool, organization: String?, pending: Int }` |
+| web → native | `device` | reply `{ device_id, device_name, platform: "ios"\|"android", app_version }` (device_id: stable random UUID stored in Keychain / EncryptedSharedPreferences) |
+| web → native | `configure` | `{ token, api_base, organization, expires_at }` → store token in Keychain (iOS, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) / EncryptedSharedPreferences (Android) |
+| web → native | `enqueue` | `{ id, type, payload, recorded_at }` → persist to app-private storage with file protection; reply `{ id, status: "stored" }` |
+| web → native | `clear` | delete queue, token and organization (sign-out) |
+
+Replay rules (native):
+1. When connectivity returns (NWPathMonitor / ConnectivityManager callback), on
+   app foreground, and in background work (BGTaskScheduler `BGAppRefreshTask` /
+   WorkManager with network constraint), POST pending ops in `recorded_at`
+   order, ≤ 100 per request, with `sent_at` = device now.
+2. For each result: `applied`, `conflict`, `rejected` → remove from the queue
+   (an `applied` adjustment may carry `data.approval_status: "pending"` when the
+   organization requires approval — it was accepted and will apply once approved)
+   (conflicts and rejections are kept in a small "needs attention" log with the
+   server message, shown via a native banner/notification). Network error or
+   5xx → keep, exponential backoff.
+3. HTTP 401 → keep the queue, mark "sign-in required", stop retrying until the
+   web view reconfigures a new token.
+4. Never drop an operation without a server outcome, except on explicit `clear`.
+
+## 3. Navigation & UX
+
+* Tabs: Home (`/go/home`), Items (`/go/items`), Scan (native action → opens
+  scanner in `lookup` mode by dispatching the web scanner through the bridge),
+  Counts (`/go/counts`), More (`/go/more`: everything that isn't a tab, the same
+  list as the web's More sheet, starting with Search). On iOS the first screen of
+  each tab also has a search button in its title bar.
+* Modal context for forms per path configuration.
+* Titles: the title bar shows the page's `<title>`, which in the native apps is
+  the page's short heading without the brand (`document_title`). So pages don't
+  repeat it there: `page_header` moves its heading to the title bar (visually
+  hidden, still a heading for screen readers, via `.native-sr-only`) and drops
+  its back link for the native back button, which shows the previous screen's
+  title. Settings pages use `settings_title`; forms use `cancel_link_to` (Done
+  closes the modal). Pass `native_title:` when the heading isn't the title
+  (Home's greeting stays visible). Web and the installed web app are unchanged.
+* Native loading and error screens (offline error with Retry).
+* Deep links: `https://<host>/s/<code>` (label QR codes) and `/o/...` paths open
+  in the app (Universal Links / App Links config documented, host configurable).
+* Base URL from build configuration (`MagpieBaseURL` / `BuildConfig.BASE_URL`):
+  Debug `http://localhost:3000` (iOS simulator) / `http://10.0.2.2:3000` (Android
+  emulator); Release `https://magpieinventory.com`.
+* User agent suffix: `Magpie iOS/<version>` / `Magpie Android/<version>` in
+  addition to Hotwire Native's own token.
+
+## 4. Build & test
+
+See `native/ios/README.md` and `native/android/README.md` for exact commands.
+The apps build and pass their unit tests on the simulator and emulator; they haven't
+been tested on physical devices or submitted to the stores.

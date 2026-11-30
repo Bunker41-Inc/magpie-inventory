@@ -1,0 +1,8 @@
+<%# Generic sheet/dialog. Links with data-turbo-frame="dialog" load into it. %>
+<dialog id="app-dialog" class="sheet" data-controller="dialog" data-action="close->dialog#closed click->dialog#backdropClick turbo:frame-load->dialog#open" aria-modal="true">
+  <div class="flex min-h-full items-end sm:items-center justify-center sm:p-6">
+    <div class="sheet-panel w-full sm:max-w-lg bg-surface rounded-t-2xl sm:rounded-2xl shadow-pop max-h-[92vh] overflow-y-auto safe-bottom">
+      <%= turbo_frame_tag "dialog", data: { dialog_target: "frame" } %>
+    </div>
+  </div>
+</dialog>

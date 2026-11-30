@@ -1,0 +1,17 @@
+<% content_for :title, "Archived items" %>
+<%= page_header("Archived items", subtitle: "Hidden from lists and scans. Restore any time.", back: { path: items_path, label: "Items" }) %>
+<% if @page.empty? %>
+  <%= empty_state(title: "Nothing archived", body: "Items you archive will appear here.", icon: "archive") %>
+<% else %>
+  <div class="card divide-line overflow-hidden">
+    <% @page.records.each do |item| %>
+      <div class="row">
+        <%= render "items/thumb", item: item %>
+        <%= link_to item.name, item_path(item), class: "flex-1 font-medium hover:underline truncate" %>
+        <span class="text-[13px] text-muted hidden sm:inline">Archived <%= relative_time(item.archived_at) %></span>
+        <% if can?("items.manage") %><%= button_to "Restore", restore_item_path(item), method: :patch, class: "btn-secondary btn-sm" %><% end %>
+      </div>
+    <% end %>
+  </div>
+  <%= render "shared/pagination", page: @page %>
+<% end %>

@@ -1,0 +1,13 @@
+<% index = local_assigns[:index] || "NEW_RECORD" %>
+<% name = ->(attr) { "pick_list[lines_attributes][#{index}][#{attr}]" } %>
+<div class="grid grid-cols-12 gap-2 items-end py-2" data-nested-row data-persisted="<%= line&.persisted? %>">
+  <% if line&.persisted? %><%= hidden_field_tag name.("id"), line.id, id: nil %><% end %>
+  <%= hidden_field_tag name.("_destroy"), "0", id: nil %>
+  <%= render "shared/item_picker", name: name.("item_id"), item: line&.item, label: "Item", wrapper_class: "col-span-12 sm:col-span-6" %>
+  <%# Labels show on phones, where the column headings are hidden. %>
+  <label class="col-span-7 sm:col-span-3 flex flex-col gap-1 min-w-0"><span class="text-xs text-muted sm:sr-only">Pick from</span>
+    <%= select_tag name.("location_id"), options_for_select(locations.map { |l| [l.path_name, l.id] }, line&.location_id), include_blank: "Pick from…", class: "input", id: nil %></label>
+  <label class="col-span-3 sm:col-span-2 flex flex-col gap-1"><span class="text-xs text-muted sm:sr-only">Quantity</span>
+    <%= text_field_tag name.("quantity_requested"), (line&.quantity_requested && Quantity.to_api(line.quantity_requested)), placeholder: "Qty", inputmode: "decimal", class: "input tabular-nums", id: nil %></label>
+  <button type="button" class="btn-icon btn-ghost col-span-2 sm:col-span-1 text-faint" data-action="nested-rows#remove" aria-label="Remove line"><%= icon("x", class: "size-4") %></button>
+</div>

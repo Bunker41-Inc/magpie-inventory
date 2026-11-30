@@ -1,0 +1,150 @@
+<% content_for :title, "Review · #{@count.name}" %>
+<%= page_header(@count.name, subtitle: "#{@count.reference} · #{@count.scope_description}", back: { path: stock_counts_path, label: "Counts" }) do %>
+  <%= render "stock_counts/status_badge", count: @count %>
+  <%= link_to report_stock_count_path(@count, format: :csv), class: "btn-outline" do %><%= icon("download", class: "size-4") %><span class="sr-only sm:not-sr-only">CSV</span><% end %>
+  <%= link_to report_stock_count_path(@count, format: :pdf), class: "btn-outline", target: "_blank" do %><%= icon("printer", class: "size-4") %><span class="sr-only sm:not-sr-only">PDF</span><% end %>
+<% end %>
+
+<%# Counting finished before this device got its entries through: send what's waiting, and list what Magpie refused. %>
+<div data-controller="count-session" data-count-session-count-id-value="<%= @count.id %>" data-count-session-count-name-value="<%= @count.name %>"
+     data-count-session-org-value="<%= current_organization.slug %>" data-count-session-user-value="<%= current_user.id %>">
+  <div id="count-refused" class="mb-5 rounded-xl bg-danger-soft px-4 py-3 text-[14px] space-y-2" data-count-session-target="refused" role="region" aria-label="Entries that couldn't be saved" hidden></div>
+</div>
+
+<% if @count.completed? %>
+  <div class="mb-5 rounded-xl bg-success-soft text-success px-4 py-3 text-sm flex flex-wrap items-center gap-2">
+    <%= icon("check-circle", class: "size-4") %>
+    Completed <%= l(@count.completed_at, format: :long) %> by <%= @count.completed_by&.name || "—" %>.
+    <% if @count.completion_transaction %><%= link_to "See the stock changes", stock_transaction_path(@count.completion_transaction), class: "underline font-medium" %><% else %>No stock changes were needed.<% end %>
+  </div>
+<% elsif @count.voided? %>
+  <div class="mb-5 rounded-xl bg-fill px-4 py-3 text-sm text-muted">Cancelled <%= l(@count.voided_at, format: :long) %>: <%= @count.void_reason %>. Stock wasn't changed.</div>
+<% elsif @count.in_progress? %>
+  <div class="mb-5 rounded-xl bg-info-soft text-info px-4 py-3 text-sm flex items-center justify-between gap-2">
+    <span>Counting is still in progress. This is a live preview.</span>
+    <%= link_to "Back to counting", stock_count_path(@count), class: "font-medium underline" %>
+  </div>
+<% end %>
+
+<% if @count.completed? && current_organization.feature?("purchasing") && can?("purchasing.manage") %>
+  <%# From a finished count to an order (ADR-028). %>
+  <section class="card card-pad mb-5 flex flex-wrap items-center gap-3" id="count-order">
+    <span class="size-10 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center"><%= icon("cart") %></span>
+    <div class="flex-1 min-w-0">
+      <h2 class="font-medium">Order what's low</h2>
+      <p class="text-[13px] text-muted">What this count covered that's at or below a minimum, ready to order by vendor.</p>
+      <% if (orders = @count.purchase_orders.order(:id).to_a).any? %>
+        <p class="text-[13px] mt-1">Orders from this count: <%= safe_join(orders.map { |po| link_to("#{po.reference} (#{po.status_label.downcase})", purchase_order_path(po), class: "link") }, ", ") %></p>
+      <% end %>
+    </div>
+    <%= link_to "What to order", stock_count_order_path(@count), class: "btn-primary" %>
+  </section>
+<% end %>
+
+<%= render "stock_counts/review_summary", count: @count, summary: @summary, approver: @approver %>
+
+<% if @approver && @count.in_review? %>
+  <%# The next step at the top, not under the list: what's left to decide, or the button that finishes. %>
+  <section class="card card-pad mb-5 flex flex-wrap items-center gap-3" id="next-step">
+    <% if @summary[:unresolved].positive? %>
+      <div class="flex-1 min-w-60">
+        <h2 class="font-medium"><%= pluralize(@summary[:unresolved], "difference") %> to decide</h2>
+        <p class="text-[13px] text-muted">For each one, use what was counted, or keep the number Magpie expected.</p>
+      </div>
+      <%= button_to "Use all counts", resolve_all_stock_count_lines_path(@count), params: { resolution: "adjust" }, class: "btn-primary",
+            form: { data: { turbo_confirm: @summary[:unresolved] == 1 ? "Use what was counted for this difference?" : "Use what was counted for all #{@summary[:unresolved]} differences?" } } %>
+    <% else %>
+      <div class="flex-1 min-w-60">
+        <h2 class="font-medium">Ready to update stock</h2>
+        <p class="text-[13px] text-muted"><%= @summary[:variances].zero? ? "Everything counted matches what was expected." : "Every difference has a decision." %></p>
+      </div>
+      <% if @summary[:uncounted].zero? %>
+        <%= button_to "Finish and update stock", complete_stock_count_path(@count), class: "btn-primary",
+              form: { data: { turbo_confirm: "Finish this count and update stock? It can't be changed afterwards." } } %>
+      <% else %>
+        <%= link_to "Finish and update stock", "#complete-form", class: "btn-primary" %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>
+
+<%= render "stock_counts/found_codes", count: @count unless @count.final? %>
+
+<%# Side by side only when there's room for both; squeezed together the search box shows "Find an i". %>
+<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+  <%= form_with url: review_stock_count_path(@count), method: :get, class: "w-full lg:w-auto lg:flex-1 lg:max-w-sm order-last lg:order-none", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+    <%= hidden_field_tag :filter, @filter %>
+    <label class="relative block"><span class="sr-only">Find an item in this count</span>
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-4") %></span>
+      <%= search_field_tag :q, params[:q], placeholder: "Find an item", class: "input pl-9", data: { action: "input->autosubmit#debounced" } %>
+    </label>
+  <% end %>
+  <%# Two by two on phones, so the labels don't wrap. A finished count has nothing left to decide. %>
+  <%# The first tab counts what's still undecided, like the summary card; once all are decided it lists the decisions. %>
+  <% decide = @summary[:unresolved].positive? ? "To decide (#{@summary[:unresolved]})" : "Decided (#{@summary[:attention]})" %>
+  <% filters = { "attention" => decide, "variances" => "Differences (#{@summary[:variances]})", "uncounted" => "Not counted (#{@summary[:uncounted]})", "all" => "All (#{@summary[:lines]})" } %>
+  <% filters.delete("attention") if @count.final? %>
+  <div class="segmented grid grid-cols-2 w-full lg:w-auto lg:inline-flex" role="group" aria-label="Show">
+    <% filters.each do |value, label| %>
+      <%= link_to label, review_stock_count_path(@count, filter: value, q: params[:q].presence), data: in_place_visit, aria: { current: @filter == value } %>
+    <% end %>
+  </div>
+</div>
+
+<% if @rows.empty? %>
+  <div class="card card-pad text-center text-muted py-10">
+    <%= @query ? "No items in this list match “#{params[:q]}”." : { "attention" => "Nothing needs a decision. 🎉", "variances" => "No differences — what was counted matches what was expected.", "uncounted" => "Everything was counted." }.fetch(@filter, "Nothing to show.") %>
+  </div>
+<% else %>
+  <%# The recount form is empty and separate: rows contain their own button_to forms, and
+      HTML forms can't nest. Checkboxes and the bulk bar join it via the form="" attribute. %>
+  <%= form_with url: recount_stock_count_lines_path(@count), id: "recount-form" do %><% end %>
+  <div data-controller="bulk-select">
+    <div class="card overflow-hidden">
+      <% selectable = @approver && !@count.final? %>
+      <div class="hidden md:grid <%= selectable ? 'grid-cols-[2rem_minmax(0,1fr)_6rem_6rem_6rem_7rem_13rem]' : 'grid-cols-[minmax(0,1fr)_6rem_6rem_6rem_7rem_13rem]' %> gap-3 px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-muted bg-fill/60">
+        <% if selectable %><span><input type="checkbox" class="checkbox" data-action="bulk-select#toggleAll" aria-label="Select all"></span><% end %>
+        <span>Item</span><span class="text-right"><%= @show_expected ? "Expected" : "" %></span><span class="text-right">Counted</span><span class="text-right"><%= @show_expected ? "Difference" : "" %></span><span class="text-right"><%= @show_expected ? "Value" : "" %></span><span></span>
+      </div>
+      <div class="divide-line">
+        <% @rows.each do |row| %><%= render "stock_counts/review_row", row: row, count: @count, approver: @approver, show_expected: @show_expected %><% end %>
+      </div>
+    </div>
+    <%= render "shared/pagination", page: @page %>
+    <% if @approver && (@count.in_review? || @count.in_progress?) %>
+      <div class="fixed bottom-20 lg:bottom-6 inset-x-4 lg:left-72 lg:right-8 z-20 mx-auto max-w-xl" data-bulk-select-target="bar" hidden>
+        <div class="rounded-2xl bg-raised shadow-pop p-3 flex flex-wrap items-center gap-2">
+          <span class="font-medium px-2"><span data-bulk-select-target="count">0</span> selected</span>
+          <%= text_field_tag :note, nil, placeholder: "Note for counters (optional)", class: "input flex-1 min-w-40", form: "recount-form", aria: { label: "Recount note" } %>
+          <button type="submit" form="recount-form" class="btn-secondary btn-sm"><%= icon("refresh", class: "size-4") %> Recount</button>
+          <% if @count.in_review? %>
+            <%# Same ticked lines, decided in one go (StockCountLinesController#resolve_all). %>
+            <button type="submit" form="recount-form" formaction="<%= resolve_all_stock_count_lines_path(@count) %>" name="resolution" value="adjust" class="btn-primary btn-sm">Use count</button>
+            <button type="submit" form="recount-form" formaction="<%= resolve_all_stock_count_lines_path(@count) %>" name="resolution" value="keep" class="btn-outline btn-sm">Keep expected</button>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @approver && @count.in_review? %>
+  <%= form_with url: complete_stock_count_path(@count), class: "card card-pad mt-6 space-y-4", id: "complete-form" do %>
+    <h2 class="font-semibold text-[17px]">Finish and update stock</h2>
+    <p class="text-[14px] text-muted">Where you chose the count, stock changes to match it. Stock that moved after something was counted is kept as it is.</p>
+    <% if @summary[:uncounted].positive? %>
+      <fieldset class="space-y-2">
+        <legend class="label"><%= @summary[:uncounted] == 1 ? "1 line wasn't" : "#{@summary[:uncounted]} lines weren't" %> counted. What should happen to <%= @summary[:uncounted] == 1 ? "it" : "them" %>?</legend>
+        <label class="flex items-start gap-3"><%= radio_button_tag :uncounted_policy, "keep", true, class: "mt-1" %><span class="text-[14px]"><span class="font-medium">Leave their stock as it is</span> — they'll be counted another time.</span></label>
+        <label class="flex items-start gap-3"><%= radio_button_tag :uncounted_policy, "zero", false, class: "mt-1" %><span class="text-[14px]"><span class="font-medium">Set them to zero</span> — they weren't found.</span></label>
+      </fieldset>
+    <% end %>
+    <%= text_field_tag :note, nil, placeholder: "Note (optional)", class: "input", aria: { label: "Completion note" } %>
+    <% if @summary[:unresolved].positive? %>
+      <p class="text-[14px] text-warning font-medium"><%= pluralize(@summary[:unresolved], "line") %> still <%= @summary[:unresolved] == 1 ? "needs" : "need" %> a decision.</p>
+    <% end %>
+    <%= submit_tag "Finish and update stock", class: "btn-primary btn-lg w-full sm:w-auto", disabled: @summary[:unresolved].positive?, data: { turbo_confirm: "Finish this count and update stock? It can't be changed afterwards." } %>
+  <% end %>
+<% end %>
+
+<div class="mt-6"><%= render "comments/thread", commentable: @count %></div>

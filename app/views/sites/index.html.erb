@@ -1,0 +1,107 @@
+<% content_for :title, "Every site" %>
+<% o = @overview %>
+<%= page_header(o.within && !o.auto_drilled? ? o.within.name : "Every site",
+                subtitle: "Stock at #{o.within ? "every location inside #{o.within.name}" : 'every location you can see'}, side by side. Each one includes everything inside it.",
+                back: { path: locations_path, label: "Locations" }) %>
+
+<% if o.within && !o.auto_drilled? %>
+  <nav aria-label="Breadcrumb" class="mb-4 -mt-2 text-[14px]">
+    <ol class="flex flex-wrap items-center gap-1 text-muted">
+      <li><%= link_to "Every site", sites_path, class: "link" %></li>
+      <% o.trail.each do |location| %>
+        <li aria-hidden="true"><%= icon("chevron-right", class: "size-3.5") %></li>
+        <li><%= location == o.within ? tag.span(location.name, aria: { current: "page" }, class: "text-ink font-medium") : link_to(location.name, sites_path(within: location.id), class: "link") %></li>
+      <% end %>
+    </ol>
+  </nav>
+<% end %>
+
+<% if o.sites.empty? %>
+  <%= empty_state(title: "No locations yet", body: "Add the places you keep stock and they'll show up here side by side.", icon: "map-pin") do %>
+    <% if can?("locations.manage") %><%= link_to "Add location", new_location_path, class: "btn-primary" %><% end %>
+  <% end %>
+<% else %>
+  <ul class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-6" aria-label="Sites">
+    <% o.sites.each do |site| %>
+      <% s = o.summaries[site.id] %>
+      <li class="card p-4">
+        <div class="flex items-center gap-3">
+          <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center shrink-0"><%= icon(site.icon) %></span>
+          <div class="min-w-0 flex-1">
+            <%= link_to site.name, location_path(site), class: "block font-semibold truncate hover:underline" %>
+            <p class="text-[13px] text-muted"><%= pluralize(number_with_delimiter(s[:items]), "item") %> in stock<% if @show_cost %> · <%= money(s[:value]) %><% end %></p>
+          </div>
+        </div>
+        <p class="mt-3 flex flex-wrap gap-1.5 text-[13px]">
+          <% if s[:out].positive? %><span class="badge-danger"><%= s[:out] %> out</span><% end %>
+          <% if s[:low].positive? %><span class="badge-warning"><%= s[:low] %> low</span><% end %>
+          <% if (s[:low] + s[:out]).zero? %><span class="badge-success">Nothing below a minimum</span><% end %>
+        </p>
+        <% if site.children.active.exists? %>
+          <%= link_to sites_path(within: site.id), class: "mt-3 inline-flex items-center gap-1 text-[13px] link" do %>Compare inside <span class="sr-only"><%= site.name %></span><%= icon("chevron-right", class: "size-3.5") %><% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if @moves.any? %>
+    <%= render "transfers/suggestions", moves: @moves, return_to: "sites" %>
+  <% end %>
+
+  <h2 class="text-lg font-semibold mb-3">Items at each site</h2>
+  <%= form_with url: sites_path, method: :get, class: "flex flex-wrap gap-2 mb-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+    <%= hidden_field_tag :within, o.within.id if o.within && !o.auto_drilled? %>
+    <label class="relative block flex-1 min-w-48"><span class="sr-only">Search items</span>
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-4") %></span>
+      <%= search_field_tag :q, @filters[:q], placeholder: "Search items", class: "input pl-9", data: { action: "input->autosubmit#debounced" } %>
+    </label>
+    <label class="block"><span class="sr-only">Show</span>
+      <%= select_tag :state, options_for_select([ [ "All items", "" ], [ "Below a minimum", "low" ] ], @filters[:state]), class: "input pr-9", data: { action: "change->autosubmit#submit" } %>
+    </label>
+    <% if @categories.any? %>
+      <label class="block"><span class="sr-only">Category</span>
+        <%= select_tag :category_id, options_from_collection_for_select(@categories, :id, :name, @filters[:category_id]), include_blank: "Every category", class: "input pr-9", data: { action: "change->autosubmit#submit" } %>
+      </label>
+    <% end %>
+  <% end %>
+
+  <% if @page.empty? %>
+    <%= empty_state(title: @filters.values.any?(&:present?) ? "No matching items" : "No stock here yet", body: @filters.values.any?(&:present?) ? nil : "Items show up here once they're stocked at these sites or have a minimum here.", icon: "box") %>
+  <% else %>
+    <%= scroll_table(label: "Stock by site", hint: "Swipe the table left to see more sites.") do %>
+      <table class="table" id="site-stock">
+        <caption class="sr-only">Stock of each item at each site. Low and out mean a minimum inside that site is at or below its minimum.</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="pinned min-w-40">Item</th>
+            <% o.sites.each do |site| %><th scope="col" class="num whitespace-nowrap"><%= site.name %></th><% end %>
+            <% if o.sites.size > 1 %><th scope="col" class="num">Total</th><% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @page.records.each do |item| %>
+            <tr>
+              <th scope="row" class="pinned text-left max-w-56"><%= link_to item.name, item_path(item), class: "hover:underline line-clamp-2" %></th>
+              <% total = 0 %>
+              <% o.sites.each do |site| %>
+                <% cell = @cells[[item.id, site.id]] %>
+                <% total += cell&.quantity || 0 %>
+                <td class="num whitespace-nowrap <%= 'bg-danger-soft' if cell&.state == :out %><%= 'bg-warning-soft' if cell&.state == :low %>">
+                  <% if cell %>
+                    <span class="font-semibold"><%= qty(cell.quantity, item, unit: false) %></span>
+                    <% if cell.low? %><span class="block text-[12px] font-medium <%= cell.state == :out ? 'text-danger' : 'text-warning' %>"><%= cell.state == :out ? "Out" : "Low" %><%= " · min #{qty(cell.minimum, item, unit: false)}" if cell.minimum %></span>
+                    <% elsif cell.minimum %><span class="block text-[12px] text-muted">min <%= qty(cell.minimum, item, unit: false) %></span><% end %>
+                  <% else %>
+                    <span class="text-faint" aria-label="None">–</span>
+                  <% end %>
+                </td>
+              <% end %>
+              <% if o.sites.size > 1 %><td class="num font-semibold whitespace-nowrap"><%= table_qty(total, item) %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+    <%= render "shared/pagination", page: @page %>
+  <% end %>
+<% end %>

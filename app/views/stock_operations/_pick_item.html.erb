@@ -1,0 +1,31 @@
+<%# Shared "which item?" step for Update stock / Move stock. %>
+<div class="max-w-xl mx-auto">
+  <%= page_header(title, back: { path: dashboard_path, label: "Home" }) %>
+  <div class="card card-pad space-y-4" data-scan-mode="<%= mode %>">
+    <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="<%= mode %>"><%= icon("scan") %> Scan an item</button>
+    <div class="flex items-center gap-3 text-[13px] text-faint"><span class="flex-1 border-t border-line"></span>or search<span class="flex-1 border-t border-line"></span></div>
+    <%= form_with url: url, method: :get, data: { controller: "autosubmit", turbo_action: "replace" } do %>
+      <%= hidden_field_tag :location_id, params[:location_id] if params[:location_id] %>
+      <%= hidden_field_tag :from_location_id, params[:from_location_id] if params[:from_location_id] %>
+      <%= hidden_field_tag :job_id, params[:job_id] if params[:job_id] %>
+      <%= hidden_field_tag :change, params[:change] if params[:change] %>
+      <%= hidden_field_tag :return_to, params[:return_to] if params[:return_to] == "deliveries" %>
+      <%= search_field_tag :q, params[:q], placeholder: "Item name, SKU or barcode", autofocus: true, class: "input", autocomplete: "off", data: { action: "input->autosubmit#debounced" }, aria: { label: "Search items" } %>
+    <% end %>
+    <% if @query_results %>
+      <% if @query_results.any? %>
+        <div class="-mx-4 sm:-mx-5 divide-line border-t border-line">
+          <% @query_results.each do |item| %>
+            <%= link_to url_for(request.query_parameters.except("q").merge(item_id: item.id)), class: "row-link" do %>
+              <%= render "items/thumb", item: item %>
+              <span class="flex-1 min-w-0 line-clamp-2 break-words font-medium"><%= item.name %></span>
+              <span class="tabular-nums text-muted"><%= qty(item.quantity_on_hand, item) %></span>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-[14px] text-muted">No items match "<%= params[:q] %>".</p>
+      <% end %>
+    <% end %>
+  </div>
+</div>

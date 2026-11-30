@@ -1,0 +1,33 @@
+<% photos = item.photos.to_a %>
+<% manage = can?("items.manage") && item.active? %>
+<div class="space-y-2">
+  <% if photos.any? %>
+    <div class="relative">
+      <%= image_tag attachment_path(photos.first, variant: :medium), alt: "Photo of #{item.name}", class: "w-full aspect-square rounded-xl object-cover bg-fill" %>
+      <% if manage %><%= render "items/photo_remove_button", item:, photo: photos.first, main: true, label: photos.many? ? "Remove photo 1" : "Remove photo" %><% end %>
+    </div>
+    <% if photos.many? %>
+      <%# Wraps rather than scrolls (the column is only 96px on phones). Padded
+          top and right, with gaps wider than the overlap, so the remove buttons
+          on each corner stay clear of the next photo. %>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1.5 pr-1.5">
+        <% photos.drop(1).each.with_index(2) do |photo, n| %>
+          <div class="relative">
+            <%= link_to attachment_path(photo), target: "_blank", class: "block" do %><%= image_tag attachment_path(photo, variant: :thumb), alt: "Photo #{n} of #{item.name}", class: "w-full aspect-square rounded-lg object-cover bg-fill" %><% end %>
+            <% if manage %><%= render "items/photo_remove_button", item:, photo:, main: false, label: "Remove photo #{n}" %><% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="w-full aspect-square rounded-xl bg-fill text-faint flex items-center justify-center"><%= icon("image", class: "size-10") %></div>
+  <% end %>
+  <% if manage %>
+    <%= form_with url: item_photos_path(item), multipart: true, data: { controller: "autosubmit" } do %>
+      <%= hidden_field_tag :kind, "photos" %>
+      <label class="btn-outline btn-sm w-full cursor-pointer"><%= icon("camera", class: "size-4") %><span class="sr-only sm:not-sr-only"><%= photos.any? ? "Add photo" : "Add a photo" %></span><span class="sm:hidden">Photo</span>
+        <%= file_field_tag "files[]", multiple: true, accept: "image/*", class: "sr-only", data: { action: "autosubmit#submit" } %>
+      </label>
+    <% end %>
+  <% end %>
+</div>

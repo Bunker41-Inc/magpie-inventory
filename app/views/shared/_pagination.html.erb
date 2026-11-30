@@ -1,0 +1,11 @@
+<% if page.prev? || page.next? %>
+  <%# data-scroll-top: in the native apps the next page arrives in place (lib/native_in_place.js),
+      which keeps the scroll position; a new page of the list starts at the top, as on the web. %>
+  <nav class="mt-5 flex items-center justify-between text-[14px]" aria-label="Pagination">
+    <span class="text-muted">Showing <%= page.first_index %>–<%= page.last_index %></span>
+    <div class="flex gap-2">
+      <% if page.prev? %><%= link_to "Previous", url_for(request.query_parameters.merge(page: page.prev_page)), class: "btn-outline btn-sm", rel: "prev", data: in_place_visit.merge(scroll_top: true) %><% end %>
+      <% if page.next? %><%= link_to "Next", url_for(request.query_parameters.merge(page: page.next_page)), class: "btn-outline btn-sm", rel: "next", data: in_place_visit.merge(scroll_top: true) %><% end %>
+    </div>
+  </nav>
+<% end %>

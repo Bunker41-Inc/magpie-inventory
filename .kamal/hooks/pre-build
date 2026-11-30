@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Deploy main only, committed (docs/DEPLOYMENT.md §3).
+#
+# main is what's in production, so production is always a commit on main that a tag can point at and
+# `kamal rollback` can return to. Kamal builds the last commit, so uncommitted changes wouldn't ship anyway. Once
+# the repo has a GitHub remote, main must also match origin/main. Override with ALLOW_DEPLOY_ANY_BRANCH=1.
+set -euo pipefail
+
+[ -n "${ALLOW_DEPLOY_ANY_BRANCH:-}" ] && exit 0
+
+refuse() {
+  echo "" >&2
+  echo "  Refused: $1" >&2
+  echo "" >&2
+  echo "    $2" >&2
+  echo "" >&2
+  echo "  Override with ALLOW_DEPLOY_ANY_BRANCH=1 if you mean it." >&2
+  echo "" >&2
+  exit 1
+}
+
+branch="$(git branch --show-current)"
+[ "$branch" = "main" ] || refuse "deploying ${branch:-a detached HEAD}, not main." "git switch main"
+
+[ -z "$(git status --porcelain --untracked-files=no)" ] ||
+  refuse "uncommitted changes. They wouldn't be in the build." "git stash, or commit them on a branch"
+
+if git remote get-url origin >/dev/null 2>&1; then
+  git fetch --quiet origin main
+  local_head="$(git rev-parse HEAD)"
+  remote_head="$(git rev-parse origin/main)"
+  [ "$local_head" = "$remote_head" ] ||
+    refuse "main here (${local_head:0:7}) isn't origin/main (${remote_head:0:7})." "git pull, or git push"
+fi
+
+exit 0

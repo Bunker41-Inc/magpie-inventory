@@ -1,0 +1,31 @@
+class PurchaseOrderReceiptsController < ApplicationController
+  requires_feature :purchasing
+  before_action :set_po
+
+  def new
+    authorize!("purchasing.receive")
+    @locations = current_membership.visible_locations.active.ordered
+  end
+
+  def create
+    location = current_membership.visible_locations.find(params[:location_id])
+    result = Purchasing::Receive.call(po: @po, actor: current_membership, location:, quantities: params.fetch(:quantities, {}).to_unsafe_h,
+                                      lots: params.fetch(:lots, {}).to_unsafe_h, lot_expiries: params.fetch(:lot_expiries, {}).to_unsafe_h,
+                                      serials: params.fetch(:serials, {}).to_unsafe_h, notes: params[:notes],
+                                      idempotency_key: idempotency_key_param("receive"))
+    notice = result.replayed ? "That receipt was already recorded." : "Received into #{location.name}."
+    if params[:close_short] == "1" && can?("purchasing.manage") && @po.reload.partially_received?
+      Purchasing::Workflow.close!(po: @po, actor: current_membership)
+      notice += " Order closed; what didn't arrive is recorded as short."
+    end
+    redirect_to purchase_order_path(@po), notice:, status: :see_other
+  rescue Purchasing::Error, Inventory::Ledger::Error, ActiveRecord::RecordInvalid => e
+    @locations = current_membership.visible_locations.active.ordered
+    flash.now[:alert] = e.message
+    render :new, status: :unprocessable_content
+  end
+
+  private
+
+  def set_po = @po = current_organization.purchase_orders.find(params[:purchase_order_id])
+end

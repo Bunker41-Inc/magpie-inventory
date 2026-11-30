@@ -1,0 +1,19 @@
+<% content_for :title, "Scan" %>
+<div class="max-w-md mx-auto">
+  <%= page_header("Scan", subtitle: "Point your camera at a barcode or QR code, use a handheld scanner, or type the code.") %>
+  <% if @unknown %>
+    <div class="card card-pad mb-4 bg-warning-soft" role="alert">
+      <p class="font-medium text-warning">We don't recognize <span class="font-mono"><%= @unknown[:value] %></span></p>
+      <p class="mt-1 text-[14px] text-muted">Nothing was changed.</p>
+      <% if @unknown[:next_url] %><%= link_to "Create an item with this barcode", @unknown[:next_url], class: "btn-primary btn-sm mt-3" %><% end %>
+    </div>
+  <% end %>
+  <div class="card card-pad space-y-4">
+    <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="<%= @mode %>"><%= icon("camera") %> Open camera</button>
+    <%= form_with url: scan_path, class: "flex gap-2" do %>
+      <%= hidden_field_tag :mode, @mode %>
+      <%= text_field_tag :code, nil, placeholder: "Type a code", required: true, autocomplete: "off", class: "input font-mono", autofocus: true, aria: { label: "Code" } %>
+      <%= submit_tag "Go", class: "btn-secondary" %>
+    <% end %>
+  </div>
+</div>

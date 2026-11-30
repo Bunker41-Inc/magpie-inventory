@@ -1,0 +1,11 @@
+<%# A guide's sections, numbered as they are in the guide. Locals: toc (SimpleMarkdown::Heading list), spy (highlight the section being read) %>
+<ol class="space-y-0.5" <%= tag.attributes(data: ({ controller: "toc" } if local_assigns[:spy])) %>>
+  <% toc.each do |heading| %>
+    <li>
+      <a href="#<%= heading.id %>" data-toc-target="link"
+         class="flex gap-2 rounded-md py-1 <%= heading.level == 3 ? 'pl-5 text-[13px]' : 'pl-1' %> text-muted hover:text-ink aria-[current=location]:text-accent-ink aria-[current=location]:font-semibold">
+        <span class="shrink-0 tabular-nums text-faint <%= heading.level == 3 ? 'w-7' : 'w-4' %>"><%= heading.number %></span><span><%= heading.text %></span>
+      </a>
+    </li>
+  <% end %>
+</ol>

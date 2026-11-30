@@ -1,0 +1,80 @@
+<% content_for :title, "What to order · #{@count.name}" %>
+<div class="max-w-4xl mx-auto">
+  <%= page_header("What to order", subtitle: "After #{@count.reference} · #{@count.name}: what it covered that's at or below a minimum, after what's already on order#{' and what other locations can spare' if @use_moves}.",
+                  back: { path: review_stock_count_path(@count), label: @count.name }) %>
+
+  <% if @orders.any? %>
+    <section class="card card-pad mb-6" aria-labelledby="count-orders-heading">
+      <h2 id="count-orders-heading" class="font-semibold">Orders from this count</h2>
+      <ul class="mt-2 space-y-1 text-[14px]">
+        <% @orders.each do |po| %>
+          <li class="flex flex-wrap items-center gap-2"><%= link_to po.reference, purchase_order_path(po), class: "link font-medium" %> <span class="text-muted"><%= po.vendor.name %></span> <%= render "purchase_orders/status_badge", po: %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% moves = @plan.moves %>
+  <% if moves.any? %>
+    <%= render "transfers/suggestions", moves:, return_to: "count-#{@count.id}" %>
+  <% end %>
+
+  <% groups = @plan.by_vendor %>
+  <% if groups.empty? %>
+    <%= empty_state(title: moves.any? ? "Nothing to buy" : "Nothing to order",
+                    body: moves.any? ? "Once these moves are made, everything this count covered is above its minimum." : "Everything this count covered is above its minimum, or already on order. Items without a minimum aren't suggested.",
+                    icon: "check-circle") %>
+  <% else %>
+    <% if moves.any? %><h2 class="text-lg font-semibold mb-3">Then buy</h2><% end %>
+    <%= form_with url: stock_count_order_path(@count), class: "space-y-5" do %>
+      <%= hidden_field_tag :moves, "off" unless @use_moves %>
+      <% groups.each do |vendor, lines| %>
+        <section class="card overflow-hidden" aria-labelledby="vendor-<%= vendor&.id || 'none' %>">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4 pb-3">
+            <h2 id="vendor-<%= vendor&.id || 'none' %>" class="font-semibold"><%= vendor&.name || "No vendor yet" %></h2>
+            <span class="text-[13px] text-muted"><%= vendor ? pluralize(lines.size, "item") : "Set a vendor to order these" %></span>
+          </div>
+          <%# What to order sits right after the item, so it's in view on a phone before swiping to the rest. %>
+          <%= scroll_table(label: "#{vendor&.name || 'No vendor yet'} lines", card: false) do %>
+            <table class="table">
+              <thead><tr><th class="pinned-lead"><span class="sr-only">Select</span></th><th class="pinned">Item</th><th class="num">To order</th><th class="num">Counted</th><th class="num">Minimum</th><th class="num">On order</th></tr></thead>
+              <tbody>
+                <% lines.each do |line| %>
+                  <% s = line.suggestion %>
+                  <% where = s.location ? s.location.path_name : "All locations" %>
+                  <tr>
+                    <td class="pinned-lead"><%= check_box_tag "keys[]", s.key, vendor.present?, class: "checkbox", disabled: vendor.nil?, id: "order_#{s.key}", aria: { label: "Order #{s.item.name} for #{where}" } %></td>
+                    <td class="pinned">
+                      <%= link_to s.item.name, item_path(s.item), class: "inline-block py-1 font-medium hover:underline" %>
+                      <span class="block text-[13px] text-muted"><%= where %><% unless vendor %> · <%= link_to "Set a vendor", edit_item_path(s.item), class: "link" %><% end %></span>
+                    </td>
+                    <td class="num font-semibold">
+                      <%= table_qty(s.suggested, s.item) %>
+                      <% if (pack = s.item.order_pack) %><span class="block text-[13px] font-normal text-muted"><%= pluralize((s.suggested / pack.quantity).ceil, pack.name.downcase) %></span><% end %>
+                      <% if s.moving.positive? %><span class="block text-[13px] font-normal text-muted">after moving <%= qty(s.moving, s.item, unit: false) %></span><% end %>
+                    </td>
+                    <td class="num"><%= qty(line.counted, s.item, unit: false) %></td>
+                    <td class="num"><%= s.minimum ? qty(s.minimum, s.item, unit: false) : "—" %></td>
+                    <td class="num text-muted"><%= qty(s.on_order, s.item, unit: false) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          <% end %>
+        </section>
+      <% end %>
+      <% if groups.any? { |vendor, _| vendor } %>
+        <p class="text-[13px] text-muted">One draft order per vendor and delivery location. Orders for a location's minimum ship there. You can change quantities on the draft before submitting it.</p>
+        <div class="flex justify-end"><%= submit_tag "Create draft orders", class: "btn-primary" %></div>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <p class="mt-4 text-[13px] text-muted">
+    <% if @use_moves %>
+      <% if moves.any? %>Rather buy than move? <%= link_to "Show everything as a purchase", stock_count_order_path(@count, moves: "off"), class: "link", data: in_place_visit %>.<% end %>
+    <% else %>
+      Showing everything as a purchase. <%= link_to "Move spare stock first", stock_count_order_path(@count), class: "link", data: in_place_visit %>.
+    <% end %>
+  </p>
+</div>

@@ -1,0 +1,32 @@
+<% line = row.line; item = line.item %>
+<%# The checkbox column only when there's something to select. %>
+<% selectable = approver && !count.final? %>
+<div id="<%= dom_id(line, :review) %>" class="grid <%= selectable ? 'grid-cols-[2rem_minmax(0,1fr)_auto] md:grid-cols-[2rem_minmax(0,1fr)_6rem_6rem_6rem_7rem_13rem]' : 'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_6rem_6rem_6rem_7rem_13rem]' %> gap-x-3 gap-y-1 items-center px-4 py-3 text-[14px] <%= 'bg-warning-soft/40' if row.unresolved? %>">
+  <% if selectable %><span><input type="checkbox" name="line_ids[]" value="<%= line.id %>" form="recount-form" class="checkbox" data-bulk-select-target="checkbox" data-action="bulk-select#update" aria-label="Select <%= item.name %>"></span><% end %>
+  <div class="min-w-0">
+    <%= link_to item.name, item_path(item), class: "font-medium hover:underline block line-clamp-2 break-words" %>
+    <p class="text-[13px] text-muted break-words"><%= location_label(line.location) %><%= " · lot #{line.lot.number}" if line.lot %><%= " · counted by #{line.last_counted_by.first_name}" if line.last_counted_by %></p>
+    <% if row.moved_while_counting && show_expected %><p class="text-[12px] text-warning font-medium">Stock moved while this was being counted</p><% end %>
+    <% if show_expected && row.moved_before_count.nonzero? %><p class="text-[12px] text-muted">Moved after the count started: <%= row.moved_before_count.positive? ? "+" : "" %><%= qty(row.moved_before_count, item, unit: false) %></p><% end %>
+    <% if line.resolution_note.present? %><p class="text-[12px] text-muted italic">“<%= line.resolution_note %>”</p><% end %>
+  </div>
+  <span class="text-right tabular-nums text-muted hidden md:block"><%= show_expected ? qty(row.book_at_count, item, unit: false) : "" %></span>
+  <span class="text-right tabular-nums font-semibold md:block"><% if line.counted_quantity %><span class="md:hidden text-muted font-normal text-[13px]">Counted </span><%= qty(line.counted_quantity, item, unit: false) %><% else %><%= tag.span("not counted", class: "text-faint font-normal text-[13px]") %><% end %></span>
+  <span class="text-right tabular-nums font-semibold hidden md:block <%= row.variance.negative? ? 'text-danger' : row.variance.positive? ? 'text-success' : 'text-muted' %>"><%= show_expected && row.counted? ? "#{row.variance.positive? ? '+' : ''}#{qty(row.variance, item, unit: false)}" : "" %></span>
+  <span class="text-right tabular-nums text-muted hidden md:block"><%= show_expected && row.variance? && item.cost ? number_to_currency(row.variance * item.cost, unit: Money.symbol(count.organization.currency)) : "" %></span>
+  <div class="<%= selectable ? 'col-span-3' : 'col-span-2' %> md:col-span-1 flex md:justify-end items-center gap-1.5 flex-wrap">
+    <% if show_expected && row.counted? %>
+      <span class="md:hidden text-[13px] <%= row.variance.negative? ? 'text-danger' : row.variance.positive? ? 'text-success' : 'text-muted' %>">Expected <%= qty(row.book_at_count, item, unit: false) %> · <%= row.variance.positive? ? "+" : "" %><%= qty(row.variance, item, unit: false) %></span>
+    <% end %>
+    <% if approver && count.in_review? && row.needs_attention? %>
+      <% %w[adjust keep].each do |resolution| %>
+        <%# "Keep 40", not "Keep book": the number says what keeping means. %>
+        <%= button_to (resolution == "adjust" ? "Use count" : "Keep #{qty(row.book_at_count, item, unit: false)}"), resolve_stock_count_line_path(count, line), method: :patch,
+              params: { resolution: }, form: { class: "inline" },
+              class: "btn-sm #{line.resolution == resolution ? 'btn-primary' : 'btn-outline'}", aria: { pressed: line.resolution == resolution } %>
+      <% end %>
+    <% elsif line.resolution %>
+      <span class="badge-neutral"><%= line.resolution == "adjust" ? "Count used" : "Expected kept" %></span>
+    <% end %>
+  </div>
+</div>

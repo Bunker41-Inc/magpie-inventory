@@ -1,0 +1,649 @@
+# Architecture decision records
+
+Short ADRs. Each records context, decision, and consequences. Reversible
+product assumptions are listed at the end.
+
+## ADR-001 Ruby 3.4 (3.4.13) + Rails 8.1.4.1
+* Context: latest Rails is 8.1.4.1 (verified 2026-11-11). Ruby 4.0.1 exists locally but its build is broken (missing libgmp) and Ruby 4.0 gem compatibility is still settling. Ruby 3.4.8 is the latest 3.4 security release.
+* Decision: Ruby 3.4.8 (.ruby-version, Dockerfile), Rails 8.1.4.1.
+* 2026-11-23: Ruby 3.4.13 (released 2026-11-18) for CVE-2026-132825 and six other memory-safety fixes in the regexp
+  engine and string case conversion; Brakeman 8.1.1 flags 3.4.0–3.4.12. Stay on the latest 3.4 patch release.
+* Consequence: plan a Ruby 4.0 upgrade once the ecosystem (pg, nokogiri, bootsnap) is verified.
+
+## ADR-002 Modular monolith, conventional directories
+One Rails app, one Postgres. Domains are namespaces under app/models (Inventory::, Counts::, Purchasing::…) only where they own several operations. No service-object base class.
+
+## ADR-003 Path-scoped tenancy (`/o/:org/...`)
+* Context: tenant context could live in the session, a subdomain, or the path.
+* Decision: the path. Every tenant request carries `/o/<slug>`; membership is re-verified each request. How the prefix is handled: see ADR-015.
+* Why: deep links (emails, notifications, QR codes, native deep links) always identify their tenant; multiple tabs in different orgs work; no wildcard DNS/TLS needed.
+* Consequence: org switching = navigating to another org's root. Slugs are unique and validated against reserved words.
+
+## ADR-004 No PostgreSQL RLS (yet); composite FKs instead
+* Context: RLS needs `SET app.org_id` on every connection checkout (web, Solid Queue, Action Cable). A missed SET silently returns zero rows or, with permissive policies, everything.
+* Decision: defer RLS. Defense in depth via (1) scoped lookups through `current_organization`, (2) composite foreign keys `(organization_id, x_id) → parent(organization_id, id)` so the DB rejects cross-tenant references, (3) tenant-scoped unique indexes, (4) adversarial request tests.
+* Revisit when: a dedicated read-replica/reporting path or external DB access appears.
+
+## ADR-005 Append-only ledger with projections
+* Decision: `stock_transactions` + `stock_movements` (append-only, enforced by trigger) and `stock_levels` / `items.quantity_on_hand` projections updated in the same DB transaction by `Inventory::Ledger` only.
+* Concurrency: rows locked `FOR UPDATE` in deterministic order (stock_levels by item/location/lot → item_units by id → items by id). Proven by multi-connection tests (no oversell, no lost update, no deadlock).
+* Idempotency: unique `(organization_id, idempotency_key)`; the transaction row is inserted first so duplicates serialize on the index; same key + different payload = conflict.
+* Not event sourcing: other domains are ordinary CRUD.
+
+## ADR-006 Devise for authentication
+* Purpose: registration, confirmation, recovery, lockout, remember-me, timeouts. Alternative: Rails 8 authentication generator (no confirm/lockable/registration; more code to own). Devise 5.0.4 is actively maintained, widely audited.
+* Hardening: paranoid mode, 12-char minimum passwords, lockable (10 attempts), 2h reset window, 12h idle timeout, server-side `user_sessions` for listing/revoking sessions, Rails `rate_limit` on auth endpoints.
+
+## ADR-007 Hand-rolled permission policy instead of Pundit/CanCanCan
+* Decision: `Permissions` vocabulary + `Role#permissions` (string array) + `Membership#can?(permission, location:)`. Controllers call `authorize!`; domain operations re-check.
+* Why: permissions are data (custom roles), plus location restrictions — a policy gem would be wrapped anyway. ~100 lines we fully control.
+
+## ADR-008 Dependencies
+| Gem | Purpose | Alternatives | Why not Rails alone | Notes |
+|---|---|---|---|---|
+| devise 5.0 | auth | Rails auth generator | see ADR-006 | maintained (heartcombo) |
+| rqrcode 3.2 | QR generation | chunky_png-based libs | Rails has no QR encoder | pure Ruby |
+| prawn 2.5 + prawn-table | PDFs (labels, POs, pick lists, reports) | wicked_pdf/grover (headless browser) | no PDF in Rails; Prawn needs no browser binary | maintained |
+| caxlsx 4.5 | XLSX export | CSV only | customers expect Excel | maintained (caxlsx org) |
+| roo 4.0 | XLSX import | creek | read XLSX for imports | maintained |
+| rotp 6 | TOTP MFA | devise-two-factor | small, audited primitive; we own the flow | maintained |
+| aws-sdk-s3 | Active Storage S3 service | — | required by Active Storage S3 | require: false |
+| image_processing | variants (libvips) | — | Rails default | — |
+Code 128 barcodes are encoded in-house (`Barcodes::Code128`, ~100 lines, tested by round-trip decoding) instead of adding barby.
+
+JS (importmap, vendored): `@zxing/browser` (+ `@zxing/library`) for camera decoding. Chosen over html5-qrcode (self-described maintenance-only). The native `BarcodeDetector` API is used as a fast path when available.
+
+## ADR-009 structure.sql
+Triggers and NULLS NOT DISTINCT indexes require `schema_format = :sql`. Solid Queue/Cache/Cable databases keep `schema_format: ruby` (configured per database).
+
+## ADR-010 Search: PostgreSQL only
+`tsvector` generated column + `pg_trgm` + exact normalized barcode/serial lookups. No Elasticsearch until benchmarks require it.
+
+## ADR-011 Quantities and money
+`numeric(18,4)` quantities, `numeric(15,4)` money, BigDecimal in Ruby; floats are rejected by the ledger. Unit precision (`units.decimal_places`) is enforced per item; items without a unit count in whole numbers.
+
+## ADR-012 Users are anonymized, not deleted
+Ledger/audit rows reference users without ON DELETE; account deletion scrubs personal data and keeps a "Deleted user" stub so history stays attributable.
+
+## ADR-013 Delta-based count reconciliation
+Expected quantity snapshotted at count start; at review, `book_at_count = snapshot + movements between snapshot and the line's count time`; adjustment = counted − book_at_count, posted as a delta (never "set to counted"). Movements during a line's counting window flag it for a decision. Rationale: preserves legitimate concurrent transactions.
+
+## ADR-014 Background jobs carry the tenant explicitly
+Jobs take `organization` (GlobalID) as an argument and verify membership/permissions of the acting user at execution time. They never read `Current` from the request.
+
+## ADR-015 Tenant prefix handled by Rack middleware (amends ADR-003)
+* Context: a `scope "/o/:org"` route block forces every URL helper call to pass the slug and makes shared partials (used inside and outside tenants) awkward.
+* Decision: `TenantPath` middleware moves `/o/<slug>` from `PATH_INFO` into `SCRIPT_NAME`. Tenant routes are written without the segment (constraint `TenantPath::Required`); Rails URL helpers automatically keep the prefix during a request. `TenantContext` still verifies an active membership on every request.
+* Consequence: code outside a request (mailers, jobs) builds tenant URLs explicitly with `TenantPath.prefix(org)`. Tests pass `script_name: "/o/<slug>"`.
+
+## ADR-016 Billing via Stripe Checkout + Customer Portal, plans as configuration
+* Decision: plans, limits and features live in `config/plans.yml`; Stripe Price ids come from the environment. Subscription signup uses Checkout Sessions (mode `subscription`), changes/cancellation use the Customer Portal, state changes arrive only through signed webhooks (deduplicated in `processed_webhook_events`). `Stripe::StripeClient` instances, restricted API key recommended. Billing is hidden until configured.
+* Not done: Stripe Tax (needs registrations first), usage-based pricing, invoices UI beyond the portal.
+* Limits apply on create only; existing data is never blocked or deleted when a plan shrinks.
+
+## ADR-017 Vendored DejaVu fonts for PDFs
+Prawn's built-in fonts are Latin-1 only; item names in Polish, Greek, Cyrillic or with symbols (°, ×, ½) failed. DejaVu Sans (permissive license, `vendor/fonts`) is embedded by `PdfDocument`. CJK still needs a CJK font if customers require it.
+
+## ADR-018 Integrations through signed outgoing webhooks first
+* Decision: instead of building QuickBooks/Shopify/Slack connectors now, publish domain events (stock changes, low stock, PO and checkout events) as HMAC-SHA256 signed webhooks with timestamp, exponential retries (8 attempts) and auto-disable. URLs must resolve to public addresses (checked on save and at delivery) to prevent SSRF.
+* Consequence: Zapier/Make/custom code can integrate today; first-party connectors remain future work.
+
+## ADR-019 Offline writes are deltas with client ids
+* Decision: offline operations (count entries, adjustments, moves) carry a client UUID, the device time and — for "set quantity" — the last quantity the device saw. The server applies them through the same domain operations, stores each outcome in `offline_mutations`, and returns `applied | conflict | rejected`. No last-write-wins on quantities.
+* The service worker caches only responses the server marks `X-Offline-Cacheable` (count screens, scan) plus `/offline`; IndexedDB data is namespaced per user + organization and cleared on sign-out.
+
+## ADR-020 Push notifications deferred
+The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/FCM transport is wired: it needs per-environment credentials and device testing that could not be done here. In-app and email notifications cover every alert meanwhile.
+
+## ADR-021 Adjustment approvals: requests that apply a recorded difference
+* Who waits: members without `stock.approve_adjustments` at the location, when `require_adjustment_approval` is on and the change is larger than the optional threshold. The threshold is in **units** (like `count_variance_tolerance`), because many organizations don't record costs. Approvers' own changes post directly, so a one-owner organization never deadlocks.
+* What's covered: add/remove/set via the form, API, offline sync, and new-item starting stock. Counts (own review), receiving, picking, check-outs and moves are unaffected.
+* Approval applies the **difference recorded at request time**, posted by the approver as a normal adjustment (`source` = the request, note names the requester). "Set to 8" requested at 10 removes 2 even if a delivery arrived meanwhile (same principle as ADR-013). A stale "set" (number moved on before submitting) is refused at submission, like the ledger does.
+* Submission re-checks what the ledger would (permission, available stock, lot, serial units), so problems surface immediately; approval can still fail (e.g. stock used meanwhile) and leaves the request pending with the reason.
+* Self-approval follows the existing `allow_self_approval` setting (shared with purchase orders).
+* Offline sync reports a pending request as `applied` with `data.approval_status = "pending"`: the iOS/Android queues retry unknown statuses forever, so a new status would wedge them.
+* Bulk approval (Waiting list → Approve selected, up to 100): each request is approved in its **own** transaction, oldest first, rather than all-or-nothing. One request failing (stock used meanwhile, the approver's own) shouldn't block a reviewer's other decisions, and oldest-first matches the order people asked. Failures stay pending and are listed. Requesters get one notification per batch, not one per request; webhooks and audit events stay per request. There is no bulk reject: a rejection needs a reason specific to the request.
+* Rejected alternative: storing "set" literally and re-checking the expected quantity at approval. It would fail on every busy item and push approvers into rejecting good corrections.
+
+## ADR-022 Accessibility with Turbo: announcer, focus on page change, aria-invalid
+* Turbo swaps `<body>` instead of loading pages, which hides two things from assistive technology: live regions
+  arrive already filled (so toasts weren't read), and nothing signals a new page. `lib/accessibility.js` adds a
+  permanent `#announcer` (polite + assertive) used by toasts and anything else that changes without a page load, and
+  after each Turbo render moves focus to `<main>` (or the page's autofocus field) and announces the title.
+* A form returned with errors (Turbo renders it by morphing, because it is the same URL) focuses its error summary.
+  Morph renders not caused by a form submission are live refreshes and never move focus.
+* Invalid fields get `aria-invalid="true"` through `field_error_proc` instead of Rails' wrapper `div`, which had no
+  meaning and broke flex layouts.
+* Error toasts stay until dismissed (WCAG 2.2.1); notices pause while hovered or focused.
+* Audit runs in CI by crawling links rather than listing URLs, so new screens are covered by default
+  (`test/system/accessibility_test.rb`, ACCESSIBILITY.md).
+* Rejected: a client-side router-style focus library (more JS than the problem needs); announcing every Turbo Stream
+  update (too noisy; screens that need it already have their own live regions).
+
+## ADR-023 Counting-first product
+* Positioning: the product leads with counting (the clearest gap versus Sortly: 250-line counts, flag-only handling
+  of stock moving during a count, manual offline mode). Navigation, the dashboard, first run, landing page and help
+  put counting first; everything else stays available.
+* **First count without a catalog.** Unknown codes keep quantity, place and counter. Naming one (new item or link)
+  counts every saved scan, credited to whoever scanned, at the time they scanned — no rescans. Works while counting
+  and in review. A new item's line starts at zero and is pre-resolved "adjust" (a person just confirmed it exists);
+  links to existing items keep the normal difference review. Linking to serial- or lot-tracked items is refused
+  (they need serials / a lot). Rejected: auto-creating items from unknown codes (unnamed junk in the catalog).
+* **New organizations start lean**: only lots/serials where the use case needs them. Stored at creation; older
+  organizations without stored features keep the old use-case defaults, so nobody loses a module.
+* **Accuracy** = counted lines whose records were right ÷ counted lines; "right" = difference within the
+  organization's tolerance, or the reviewer kept the book quantity (the count was wrong, not the record). Recorded
+  at completion with lines adjusted and net/gross value at item cost, because recomputing later drifts as stock
+  moves. Gross value is shown because a near-zero net can hide large offsetting errors.
+* Hardware and native scans are never de-duplicated on the web (each trigger pull is a deliberate scan); the 1.5 s
+  window applies to the web camera only, which sees one barcode many times a second.
+
+## ADR-024 Multi-site trust, not feature count
+* Context: Magpie's customers are operations teams that count stock across several sites: vans, buildings, stores.
+* Decision: the promise is "know what you have at every site, and trust the number". Work that serves it (every site
+  at once, accuracy over time, count → order → PO → receive) comes before breadth for its own sake.
+* Never copy competitors' text, UI or artwork; match outcomes.
+
+## ADR-025 Minimum by location
+* Context: multi-site teams (ADR-024) need a minimum per van, building or store; one `min_quantity` per item covered
+  only the organization's total.
+* Decision: `reorder_levels` holds a minimum and optional reorder quantity for one item at one location. The location's
+  stock includes everything inside it (`ReorderLevel::ON_HAND_SQL`: stock levels whose location is it or a descendant),
+  so a minimum on a van covers its bins and one on a warehouse covers its shelves. The item's `min_quantity` stays the
+  organization-wide minimum; both are checked, independently.
+* Low means on hand ≤ minimum and out means ≤ 0, as for items. Alerts are keyed `low_stock:<item>:at:<location>` /
+  `out_of_stock:…`, carry `data.location_id`, go only to members who can manage stock *at that location*, and are hidden
+  from restricted members who can't see it. `item.low_stock` webhooks add `location_id` and `location`. Saving a level
+  re-checks straight away; removing it or archiving its location closes its alert.
+* Reorder suggestions: each low location gets its own line (its reorder quantity or the shortfall, never the item's
+  organization-wide reorder quantity, which is sized for every location together), net of open PO lines shipping to
+  it or inside it, and drafts ship there. The organization-wide line counts those planned quantities as incoming, so the
+  same shortage isn't ordered twice.
+* Shown on the item page only when the organization has more than one active location (or a level exists). Also in the
+  dashboard, the low-stock filter and report (with a location filter), the API (`GET /items/:id` → `minimums`,
+  `PUT/DELETE /items/:id/minimums/:location_id`), import ("Minimum at this location") and the full export.
+
+## ADR-026 Counting and ordering in packs
+* Context: stock arrives and sits in cases; counting "3 cases of 12" as 36 by hand is slow and error-prone (Trakr counts
+  by "Each or Case").
+* Decision: `item_packs` (name, units per pack, one marked for ordering). Stock, counts and the ledger stay in the item's
+  own unit; a pack only multiplies what's entered or scanned. A pack's size is more than 0, not 1, and fits the unit's
+  decimal places.
+* A barcode can belong to a pack (`item_barcodes.item_pack_id`): scanning it counts one pack × "each scan adds". The
+  server finds the pack from the scanned code whether it resolves the code or the device already matched it to a line,
+  so web, offline replay, API and native scans agree; the offline snapshot carries pack barcodes so the device shows the
+  same number.
+* "Count in packs" sends `packs: { "<pack id>" => n, "each" => loose }` with mode set; the server computes the total and
+  ignores any client quantity. The breakdown is kept on the entry (`stock_count_entries.packs`). Not for serialized items.
+* Purchase orders: a line defaults to the item's ordering pack (units per package); reorder drafts order whole packs,
+  priced per pack (unit cost × pack size). Removing a pack makes its barcodes count one at a time; past entries keep their
+  breakdown.
+
+## ADR-027 Every site at once, and move before you buy
+* Context: multi-site teams (ADR-024) need to see every site together and should move spare stock before buying more.
+  Trakr shows one location at a time.
+* Every site (`/sites`, `Locations::Overview`): the columns are the top-level locations the member can see (for a
+  restricted member, their permitted locations that aren't inside another permitted one), or the locations inside the
+  one being looked at. With a single top-level location, its insides are the columns. A column includes everything
+  inside it. Each site shows items stocked, their value (with cost permission), and minimums inside it that are low or
+  out. Rows are items stocked or with a minimum in these sites; a cell shows the quantity, the minimum set exactly at
+  that site, and Low/Out when any minimum inside the site is at or below it.
+* Move before you buy (`Inventory::Rebalance`): for each location below its minimum (net of what's on order), stock is
+  planned to move from elsewhere. Stock can leave a place when every minimum around that place, apart from ones that
+  also cover the destination, stays above its minimum (one step above it, so the source doesn't become low), and it
+  isn't actively reserved. Stock with no minimum around it can all move; stock inside the destination can't. The biggest
+  piles go first and deeper destinations are planned first, so a move into a room also counts for its building. Only
+  locations the member can see are used. The organization-wide minimum is unaffected, since moves don't change totals.
+* Reorder suggestions treat planned moves as incoming, so only what moves can't cover is bought. `?moves=off` buys
+  everything. Nothing is stored: the plan is recomputed, and "Make selected moves" recomputes before moving (one
+  transfer per move, idempotent), so a second submit moves nothing. Serialized items link to the move page to choose
+  units.
+* A location filled exactly to its minimum is still "low" (≤), as before. Reorder suggestions no longer re-order what's
+  on order when it fills a location exactly to its minimum.
+
+## ADR-028 From a finished count to an order
+* Context: a count tells you what's low. Trakr exports a spreadsheet to order from. Magpie should go from the count to
+  draft orders to receiving in the app, and remember deliveries that came up short.
+* A completed count's page offers *What to order* (`/counts/:id/order`, `Counts::OrderPlan`, purchasing permission and
+  feature). It shows the reorder suggestions (`Purchasing::ReorderSuggestions`, including moves before buying,
+  ADR-027) for what the count covered: a location minimum when the count counted the item there or inside it, the
+  organization-wide minimum when it counted the item at all. Lines are grouped by vendor, with the minimum, what was
+  counted (in that place), on order and to order. Only completed counts, because stock changes at completion.
+* "Create draft orders" makes one draft per vendor and ship-to (as *What to reorder* does), only for this count's lines,
+  and the drafts remember it (`purchase_orders.stock_count_id`). The count and the order link to each other.
+* Short deliveries: closing an order records each line's outstanding quantity as `quantity_short` (in packages, like
+  `quantity_ordered`) and in the audit event, so the order shows what didn't arrive, and the purchase-order report
+  counts lines short. Closed orders don't count as on order, so a still-needed shortfall comes back in the
+  suggestions. Receiving can close the order in the same step ("Nothing more is coming"), for people who can manage
+  purchasing.
+
+## ADR-029 Support access with the owner's consent
+* Context: helping pilot teams means seeing their data, without asking for anyone's password and without standing
+  access to every customer.
+* Owners only, in *Settings › Support access*, grant access for 1, 3 or 7 days (`support_grants`), *view only*
+  (`stock.view_cost reports.view audit.view` on top of what every member sees) or *view and make changes* (every
+  permission except `members.manage billing.manage api.manage data.export`). One open grant at a time; granting again
+  replaces it; *End access now* revokes it and ends open sessions. Granted, revoked, started and ended are audit
+  events.
+* Staff are users with `users.staff`, set only from the console (`support:staff` / `support:unstaff`). `/support`
+  lists organizations with an active grant (404 for everyone else). Opening one requires a reason and, in production
+  (`config.x.support_requires_two_factor`), two-factor sign-in; it records a `support_sessions` row, emails every owner
+  (whatever their notification settings) and leaves each an in-app notice.
+* Inside, `User#membership_for` returns a stand-in membership (never saved, read-only) with a "Magpie support" role,
+  only while the session is open and the grant active, so permission checks, the ledger and background jobs work
+  unchanged and access ends the moment the grant expires or is revoked. Changes are recorded under the staff
+  member's own user, audit events carry `support_session_id`, and nothing is written to their account for the
+  organization (no last-used organization, no membership). A banner shows the session and a *Leave* button. Owners see
+  the latest visits, with reasons, on the settings page.
+
+## ADR-030 Lots and serial numbers through receiving and picking; what a job used
+* Context: building a large demo account showed three gaps. Receiving never asked for serial numbers, so a purchase
+  order for serialized items couldn't be received (the ledger refused the units). Pick lists never recorded a lot or
+  serial number, so a list with lot-tracked or serialized items couldn't be completed. And job cost counted a tool's
+  check-in as stock handed back while ignoring its check-out, so jobs that borrowed tools showed negative cost.
+* Receiving: each serialized line needs one serial number per unit arriving (typed, or scanned: scan mode `receive`
+  adds to the line whose Scan button was pressed; a keyboard scanner types into the box). New serials become units;
+  one that exists and is retired or lost comes back into stock (a rebuilt core returning); one in stock or checked out
+  is refused. The units are kept on the receipt line (`receipt_lines.item_unit_ids`) and shown on the order. Lot
+  lines take an expiry date (for items that track expiry), which a new lot gets and a lot without one is given; a lot
+  with a different date is refused rather than changed. Lot numbers match whatever their case.
+* Picking lots: when a list is made ready, a lot-tracked line without a lot is split into one line per lot, first to
+  expire first (FEFO): expired lots are skipped and so is what other ready or picking lists will take. A shortfall
+  stays on the last lot and shows as short when picked; with no lot in stock the line keeps none and the picker
+  chooses one. The picker can switch a line to another unexpired lot (the one actually on the shelf); what's picked
+  from a lot across the list can't be more than it holds. Lot labels can be scanned. The printed sheet shows each
+  line's lot. Splitting at ready (rather than keeping allocations under one line) keeps picking, reservations, the
+  sheet and completion one lot per line.
+* Picking serial numbers: serialized lines are picked unit by unit (`pick_list_line_units`), scanned or chosen from
+  the units in stock where the line picks from; a unit can't be on two open lists. Typed quantities are refused for
+  these lines. Completion moves or removes exactly the picked units.
+* Job cost (`Job#consumption`): parts used on the job and pick lists that took stock out for it, less unused parts
+  handed back with a stock update. Tools checked out to the job are lent, not used: check-outs and check-ins are left
+  out (open ones show as tools out), and so are moves to the job's site or bay (the later use counts). Reversed
+  changes don't count. Cost is the unit cost the ledger recorded at the time, so a later price change doesn't rewrite
+  finished jobs.
+* Rejected alternatives: asking for serial numbers only after receiving (stock would arrive without units, breaking
+  the ledger's serial invariant); choosing lots only at completion (the picker would find out at the end, which is
+  what this replaces).
+
+## ADR-031 Long dropdowns are searchable lists
+* Any `select.input` with more than 10 options becomes a button that opens a searchable list
+  (`searchable_select_controller`, attached by `lib/long_selects.js`, which also watches for selects added later). A
+  popover under the field on wider screens; a full-screen sheet on phones, so the list has room above the keyboard.
+  Search ignores case and accents and matches every word, optgroup names included. Location paths that don't fit the
+  field drop their start ("… › Aisle 08 › Shelf B"), the part that tells shelves apart.
+* The native select stays in the form, hidden and out of the accessibility tree, as the source of truth: choosing sets
+  it and fires `input` and `change`, so autosubmit, `navigate` and the counting and picking controllers work unchanged,
+  and a value set from code shows on the button. A required one that's left empty shows "Choose one from the list."
+  and takes the focus (a hidden select can't show the browser's bubble).
+* Opt out with `data-search="off"`, opt in below the threshold with `data-search="on"`. Browsers without the popover
+  API keep the native select. Items stay on the server-backed item picker (`shared/_item_picker`): 30,000 parts are
+  searched, not listed.
+* Rejected alternatives: a JS select library (a dependency for one pattern, and most restyle the field); replacing
+  each select in its view (hundreds of call sites, and every new form would have to remember).
+
+## ADR-032 What a simulated usability test changed
+* **Context.** Five simulated first-time users (a low-tech plumber on a small phone, a kitchen manager on a phone in
+  dark mode, a careful office manager on a desktop, an HVAC operations lead who lives in spreadsheets, and a facilities
+  supervisor on a tablet at 125% text) signed up and did the same five tasks: set up, add places, add three things,
+  count a place, move stock, plus one goal of their own. All 30 tasks were finished, 6 with a struggle; SUS 50–75,
+  60.5 on average. Every one of them was told "N lines not counted yet" after counting every line.
+* **Counting.** "Done counting" sends anything still on the device first and words its warning from the live
+  progress; the tabs follow it too. People who approve counts aren't told to wait for "a reviewer": they finish,
+  then see the differences with the next step at the top (what's left to decide, **Use all counts**, or **Finish and
+  update stock**). Plain words throughout: Expected, not Book; **Keep 40**, not Keep book; typing first, scanning
+  folded under "Have barcodes?". Nobody is notified about a count they started or submitted.
+* **Moved stock keeps its count date** (`Inventory::Ledger#carry_count_dates!`): stock moved into a place that held
+  none was counted where it came from. Before, moving freshly counted stock made the item "never counted".
+* **Import.** A place named on its own ("Shelf A1") is the one already built anywhere in the tree when exactly one
+  matches; two matches make the row a problem instead of a guess (`Imports::LocationResolver`). Headers are matched by
+  their words when no synonym fits ("Qty On Hand", "Reorder At", "Part No."), and with no Name column the description
+  names items. A preview checked before items or places changed is checked again.
+* **Places and items.** A place's type is guessed from its name (`Location::KIND_HINTS`, shared with the form), several
+  can be added at once, and adding one inside another goes back to the parent. New items can come in cases on the add
+  form, remember the last place used, and default elsewhere to the main place (`Organization#main_location`, the
+  first top-level one) instead of the first bin by name. Example places at setup are opt-in. "Restaurant or kitchen"
+  and "Facilities & maintenance" are business types of their own.
+* **Rejected.** A separate one-tap "count and apply" for owners: the differences are worth one look, and the top panel
+  already makes it one more tap. Box/case units by default: a case is a pack (ADR-026), and the add form now says so.
+
+## ADR-033 Crew screens for store staff
+* **Context.** Cafés, restaurants and other multi-store food businesses have hourly shift staff who count, throw things
+  out and take in deliveries, often on a shared back-room tablet, with little training and high turnover. The full
+  app shows them numbers, reports and settings they don't need.
+* **Decision: a role setting, not a separate product.** `roles.crew_screens` changes what people *see*; permissions
+  still decide what they can do or open (`Membership#crew_screens?`, the `crew_screens?` helper). Owners always get the
+  full app. A built-in **Crew** role (counts.perform, stock.adjust, stock.move, purchasing.receive) has it on and was
+  added to every existing organization; any other role, built-in or custom, can switch it on in Settings › Roles.
+  Cafés (a new business type) and restaurants invite people as Crew by default.
+* **What crew see.** Home is *Today* (`Crew::Today`): counts they can do now, counts they've sent for review, big
+  buttons for Log waste, Delivery arrived, Move stock and Find an item, lots expiring within 3 days (an expired one can
+  be thrown out from there), and today's waste. The menu (sidebar, More sheet, native More page) is those jobs plus
+  Items. The tab bars stay Home · Items · Scan · Counts · More on every platform, because the native tabs are fixed
+  in the apps; the native tabs reach the crew screens through `/go/...` with no app update.
+* **Waste** (`WasteController`) is a removal through `Inventory::Adjustment` with one of four new reasons (expired,
+  spoiled "went bad", spilled, made_wrong), so approvals, lots (first to expire chosen), negative-stock rules and
+  idempotency all apply. Distinct reasons rather than one "waste" reason plus a note, so the **Waste** report and
+  approval requests carry why without parsing text; they're valid removals anywhere but only offered on the waste
+  screen. The report values waste at the cost it left stock at (`unit_cost`, else the item's cost).
+* **Deliveries** reuse what exists: orders shipping to the person's places open the receiving screen; anything
+  without an order goes through Update stock ("Add what came in"), which comes back to Delivery arrived for the next
+  item (`return_to=deliveries`, a fixed token rather than a URL).
+* **One screen in the native apps.** Choosing an item and a scan's result on the same page update it in place
+  (`lib/native_in_place.js`, `visitFromScript`); saving waste is a `replace` visit, so entries never stack screens.
+* **Blind counts by default** while anyone uses crew screens (new counts and schedules); still a checkbox.
+* **Not yet.** A shared tablet with quick PIN switching between crew (needs device enrollment, lockouts, short
+  sessions); logging waste offline; undoing your own waste entry (a manager reverses it today); renaming the native
+  tabs for crew (needs an app release).
+
+## ADR-034 Industry presets, and what each industry needed
+* **Context.** Crew screens (ADR-033) were built for cafés. Warehouses, trades, construction, auto repair, salons and
+  spas, and clothing and shoe stores have the same split between a manager and frontline staff, but different everyday
+  jobs, words and gaps: variants for clothing, back-bar usage for salons, parts on jobs and vehicles for auto repair.
+* **Presets are data** (`Organizations::Presets`): per business type, the setup tile and icon, starting places and
+  folders, starter and legacy modules, the frontline role's name (Technician, Store staff, Floor staff, Service staff,
+  Field crew, Crew), its default buttons, what writing stock off is called and why it happens (food waste, salon waste,
+  shop damage and loss, general), what using stock is called (on a job, for a service), and whether jobs carry
+  vehicles. `Organization::USE_CASES`, `STARTER_FEATURES`, `FEATURE_DEFAULTS` and `CREW_USE_CASES` derive from it.
+  New types: Clothing & shoes, Salon & spa, Plumbing/HVAC/electrical, Construction, Auto repair & body.
+* **Starter modules (amends ADR-023).** Trades and construction start with jobs and check-outs, auto repair with jobs:
+  their frontline work runs through them. Everyone else still starts counting-first.
+* **Buttons per role** (`roles.crew_jobs`, `Crew::Jobs`): write off, use stock, pick an order, delivery arrived, move,
+  restock my van, check out and return a tool, find. Empty means the business type's set; "none" is stored for none.
+  A button shows only when the person can do the job there (module on, permission held). The built-in Crew role also
+  picks and checks tools out (permissions widened by migration; it was new and unreleased).
+* **Use stock** (`UsageController`): job first (kept in the session while several parts are logged), then the item or
+  a **kit**; "Brought back unused" puts stock back with the job. Through `Inventory::Adjustment` ("Used or sold" /
+  "Returned"), so job costs, approvals and lots apply. **Kits** (`kits`, `kit_lines`) are service recipes and job kits:
+  one removal per line, all or nothing, lot lines from the first lot to expire, editable amounts per use. Serial-
+  numbered items can't be in a kit.
+* **Restock my van** (`RestockController`): places with their own minimums (ADR-025), vans first; per line the
+  shortfall or reorder quantity, from the place this person can move from with the most spare, through
+  `Inventory::Transfer`. "None spare" is said, not hidden.
+* **Sizes and colours** (`item_groups`, `items.item_group_id`, `items.variant_options`, `Items::Variants`): each
+  variant stays an ordinary item, so counting, scanning, minimums, POs, reports and the API need no change. Made in one
+  go (up to 200), shown as a grid by place, starting stock typed into the grid (a "set" adjustment each, with a note),
+  new values added later, renaming renames the variants. Import groups variants by Handle/Style or name with Option
+  or Size/Colour columns, carries Shopify's blank titles and option names from a product's first row, and skips its
+  image-only rows. Rejected: a separate variant table under one item (every stock path would need it).
+* **Sales import** (`sales_imports`, `Sales::Parse`, `Sales::Apply`): a till's items-sold export, matched by SKU, then
+  barcode, then exact name with variation; rows added up per item and place; negative quantities are returns. Preview
+  first; applying is one adjustment per line, so a line that can't apply (usually not enough on hand) is recorded and
+  retried alone later. A live connector to one till system needs its developer account and a choice of which first.
+* **Auto repair:** jobs carry a vehicle and VIN (shown when the business type works on vehicles, or once filled);
+  items carry other part numbers (OEM, aftermarket, superseded) and search matches them and the vendor's number.
+* **Also fixed:** an organization name with an underscore failed setup (its web address kept the underscore).
+* **Not yet:** live till connectors (Square, Shopify, Lightspeed); core charges and returns; variants in the API and on
+  labels; service time or client records for salons; special-order parts tied to a job's PO.
+
+## ADR-035 The public demo site
+* **Context.** Prospects should try the product as their kind of business: the example businesses (café, plumbing,
+  salon, clothing) and Kestrel Steel. Shared logins on the real site would let any visitor change the password, see
+  everyone's edits and send invitation email to real addresses.
+* **Decision: a separate deployment** (`config/deploy.demo.yml`, `demo.magpieinventory.com`) with `DEMO_SITE=1`
+  (`Demo.enabled?`), its own databases, and no Stripe or SMTP settings.
+* **Sign-in is a business picker** (`Demo::BUSINESSES`): one tap per login (`DemoSessionsController`, a route that
+  only exists in demo mode, signing in only those logins and opening that business). The home page opens it; sign-up,
+  the sign-up link and password resets are gone. Every login shares `Demo::PASSWORD`, shown on the page.
+* **Turned off** (`DemoSite#not_in_demo`, a message instead of an error): invitations, billing, API tokens and
+  webhooks, member and ownership changes and deletion, support access, logos, profile photos, profile, password and
+  email changes, two-step setup, account deletion, signing out other sessions. No email is sent
+  (`perform_deliveries`). The support staff login isn't created. Everyday work and settings like roles, features and
+  crew buttons stay on: trying them is the point.
+* **Nightly rebuild** (`DemoResetJob`, 3am Eastern via `config/recurring.yml`; `bin/rails demo:reset`): delete stored
+  files, truncate every table in one statement, run `db/seeds.rb`, build Kestrel Steel (`DEMO_KESTREL_ITEMS`, default
+  30,000). It refuses without `DEMO_SITE=1`, and outside development on a database without "demo" in its name, so a
+  misplaced switch can't empty the real site. A banner on every page says the logins are shared and reset nightly.
+* **Rejected:** a private copy per visitor (offered; the owner chose shared logins); hiding the password behind the
+  buttons only (people also sign in from the native apps, which need email and password).
+
+## ADR-036 The public site, by kind of business
+* **Context.** The signed-out site was one short page about counting; the product now also covers multi-site stock,
+  ordering, frontline crew screens and six industries with demo businesses.
+* **Pages:** a home page (what it does, the industries, everything else, bringing your data, a closing call) and one
+  page per demo business (`/for/maintenance-stores`, `cafes-restaurants`, `plumbing-hvac-electrical`, `salons-spas`,
+  `clothing-shoe-stores`, `tools-equipment`), on a `marketing` layout with an Industries menu, a mobile menu and a
+  footer. The words live in one place (`Marketing`); the brand, colours and type are the app's own.
+* **Screenshots are real.** `script/marketing_screenshots.rb` signs in as the demo logins on a running app and
+  captures each screen at phone or desktop size into `app/assets/images/marketing` (WebP, about 1.6 MB for all 22);
+  re-run it after UI changes. A test fails if a page names a screenshot that isn't there. Phone shots sit beside the
+  words; desktop shots run full width so they can be read.
+* **Only what exists.** Every claim describes a shipped feature. Left out until true: app store badges, pricing,
+  hosting location, connectors that aren't built.
+* **Signing up from a business's page** carries its business type into setup (`session[:signup_use_case]`).
+  "Try the demo" links appear only when `DEMO_SITE_URL` is set, and open that business on the demo site's picker.
+* **Search engines:** titles, descriptions, Open Graph images and canonical links on every public page,
+  `/sitemap.xml`, and a `robots.txt` from the app that points at it, or says `Disallow: /` on the demo site.
+* **Every feature** (`/features`, `Marketing::FEATURE_GROUPS`): the home page stays a short pitch; the full list, by
+  area, is its own page, built from the shipped features and ADR-033 to ADR-036. Partial or
+  planned work isn't listed.
+* **Compared with Sortly and Trakr** (`/compare`, `Marketing::COMPARISON`): from dated research of their
+  public websites and help centres, paraphrased. Each answer is yes, no, partly (with what's
+  partial) or "not in their public documentation"; nothing is inferred. Rows where they're ahead are shown (app store
+  apps, QuickBooks Online, label printing, RFID, scheduled reports, Slack and Teams, social sign-in). No pricing. The
+  page says when each was checked, how to report a mistake, and that neither is affiliated. Re-check both before big
+  launches and update the dates.
+* **The footer** says "A product of Bunker41 Inc.", linked to bunker41.ca (`Brand.maker`, `BRAND_MAKER`; empty for a
+  white-labelled deployment).
+
+## ADR-037 A free beta, feedback, real legal pages and our own error tracking
+* **Context.** To get users and testers, the app is free for a while. It already was in practice (one unlimited plan,
+  billing off until Stripe keys exist); what was missing was saying so, hearing back, and terms that aren't placeholders.
+* **The beta switch** (`BETA=1`, `Beta`): a strip across the top of every page ("Magpie is in beta. It's free for now,
+  with at least 30 days' notice…", one short line on a phone, hideable for the browser session, not on `/beta` or the
+  demo site), a "Beta" label beside the logo on the public site, sign-in pages and the app's sidebar ("About the beta"
+  in More on phones), "Free during the beta" where people sign up, and `/beta` (what it
+  means: free with every feature, at least `BETA_NOTICE_DAYS` (30) days' notice before anything costs money, data
+  stays yours and exportable, expect changes, how to send feedback). `Billing.configured?` is false during the beta
+  even if Stripe keys are set. Sign-up stays open.
+* **Who joined during the beta:** each organization created with the switch on gets `beta_joined_at`, shown on Plan &
+  billing; `bin/rails beta:organizations` prints them with their owners as CSV. Nothing is promised publicly for them
+  until pricing is decided.
+* **Send feedback** (`FeedbacksController`, `FeedbackMailer`): in the sidebar and More for everyone signed in (not only
+  during the beta), emailed to `Brand.support_email` with the page, browser or app, device, organization and role;
+  reply-to is the sender. Not stored. Only on-site return paths (`url_from`); 5 an hour per person; off on the demo
+  site, which sends no email.
+* **Terms and Privacy** replace the placeholders, written for a Canadian company (PIPEDA, the Privacy Commissioner,
+  30-day responses) and checked against what the code does: what's collected (no analytics, no third-party requests,
+  camera decoding on the device), retention (account anonymized at once, 14-day organization grace, 7-day exports,
+  error reports, backups), support access, offline queueing, and a beta clause (free, notice before fees, no automatic
+  charges, data kept, as-is). The company is `Brand.legal_entity`, now defaulting to the maker (Bunker41 Inc.); the
+  footers still read "© Magpie · A product of Bunker41 Inc.". Facts that depend on the deployment are in
+  `config/legal.yml` (`LEGAL_*`): jurisdiction (default Ontario), data location, backup retention (30 days) and the
+  names of the hosting, storage and email providers. A lawyer should still review both before relying on them.
+* **Error tracking:** `solid_errors` in the primary database (simpler than a fifth database), read at `/support/errors`
+  by staff with two-factor sign-in (`StaffController`, like support access). Reports carry user and organization ids,
+  never params; resolved reports over 90 days old are cleared daily (`ErrorReportCleanupJob`), as the policy says.
+  Optional email per error with `SOLIDERRORS_SEND_EMAILS` and `SOLIDERRORS_EMAIL_TO`. Kept through the demo site's
+  nightly reset.
+
+## ADR-038 The public site, second pass
+* **Context.** The first public site (ADR-036) said the right things but read as one long column of text and
+  screenshots. The goal was a site that sells the product as well as the product deserves, without changing the
+  brand or saying anything that isn't true.
+* **Same brand.** Magpie black, box teal and cream, the logo and the system font, as before. What's new is in
+  `application.css` under "The public site": display type sizes, an eyebrow label, a hero backdrop (a dot grid and a
+  soft teal light), window frames with three dots, and `band`, which redefines the app's own colour tokens so cards,
+  links and muted text work on a magpie-black section (deep teal in dark mode, with its own focus ring colour).
+* **Home page:** a centred hero over the real dashboard and a count on a phone; plain facts under it (counts offline,
+  14 business types, imports, an append-only record, WCAG 2.2 AA), never customer numbers; where stock goes wrong;
+  a product tour in tabs (`tabs_controller`, the ARIA tabs pattern; without the script every panel shows); four
+  steps to the first order; a dark band of frontline staff Homes from three demo businesses; the industries; the
+  rest of the toolkit; security and data; switching; the beta (only while `BETA=1`); questions and answers; and a
+  closing call on a dark band. No testimonials, logos, user counts or results: there aren't any yet.
+* **Industry pages** open with their own real screens and show what that business type starts with, read from
+  `Organizations::Presets`: its places, folders and the buttons on its frontline staff's Home, so the page can't
+  drift from what sign-up actually creates.
+* **Dark screenshots.** Signed-out visitors get the theme of their device, so every screenshot has a dark capture
+  (`THEME=dark ruby script/marketing_screenshots.rb`, `name-dark.webp`) swapped in with `<picture>` and
+  `prefers-color-scheme`; a signed-in visitor's chosen theme picks one directly. Both sets were captured from a
+  server without `BETA=1`, so the beta label isn't in them. A test fails if a screenshot has no dark capture.
+  44 files, about 3.5 MB.
+* **Also:** `/features` gets a sticky menu of areas and cards per area, `/compare` a summary per competitor and
+  jump links, sign-in and sign-up a panel beside the form on wide screens (not on the demo site or in the native
+  apps), a fuller footer, and structured data for search engines (`SoftwareApplication` and `FAQPage`). No new
+  external requests: no web fonts, scripts or trackers.
+
+## ADR-039 Help becomes the guides
+* **Context.** The help centre was 29 short articles (about 6,500 words) in a narrow column on the sign-in
+  layout, with no pictures. People learning the product, and people choosing it, need documentation that covers
+  every screen, in the spirit of the Ruby on Rails Guides: read in order or dip in, always know where you are.
+* **Content.** One Markdown file per guide in `app/content/help`, as before, so support can edit without code.
+  Front matter adds `chapter` (eleven chapters, `HelpArticle::CHAPTERS`, in reading order), `position` and `learn`
+  (what a reader will know afterwards, shown at the top like the Rails Guides). Every guide was checked against the
+  code, the thin ones were expanded, and new guides cover what had none (custom fields, units and packs, lots and
+  serials, activity, count schedules, reordering, vendors, comments, organizations and your data, the API, devices).
+  "Magpie" in a guide is replaced with `Brand.name` when it's read.
+* **Renderer.** `SimpleMarkdown` stays deliberately small and escapes everything first. It now numbers `##` and
+  `###` sections (1, 1.1) with ids built from the heading text and returns them as the table of contents. It also
+  handles lists that follow their sentence, numbered steps, pipe tables, `> Tip:` / `> Note:` / `> Warning:`
+  callouts and screenshots (`![alt](name "caption")`, names limited to lower-case words and hyphens). Links that start
+  with `/` get the organization's prefix, so a guide read inside the app stays inside it.
+* **Pages.** Signed out, help uses the public site's layout; inside an organization, the app's. A guide page has
+  the guides by chapter in a sticky sidebar, the guide, and "On this page" with the section being read marked
+  (`toc_controller`). The columns come and go with container queries (`@container`), so the same page fits beside
+  the app's own sidebar and on a phone, where both lists fold into disclosures. Then previous and next, and a way to
+  email support. The front page has search (every word must match; the title counts most; results show the
+  matching sentence with the words marked), the first three guides as a path, and every chapter.
+* **Screenshots** are real, captured by `script/help_screenshots.rb` from the demo businesses and Kestrel Steel,
+  cropped to the part a guide is about, light and dark (`name-dark.webp`, swapped with `<picture>` like the public
+  site's), from a server without `BETA=1`. Steps only open screens; nothing is saved. They open larger in a
+  `<dialog>` (`lightbox_controller`), or as the image itself without JavaScript. Width and height are read from the
+  WebP header so pages don't jump. Tests fail when a guide shows a screenshot that hasn't been captured in both
+  themes, when one isn't used, or when a link points to a guide or section that doesn't exist. 43 guides (about
+  58,000 words) and 106 screenshots: 212 files, about 12 MB. Three planned shots of the import screens were left out
+  because capturing them means uploading a file, and the script never saves anything.
+
+## ADR-040 What writing the guides turned up
+* **Context.** Checking every guide against the code (ADR-039) found places where the product didn't do what its
+  own screens, the public site or the privacy policy said. Each was fixed in the product rather than documented as a
+  limitation, and the guides now describe the fixed behaviour.
+* **Audit log.** The public site, the privacy policy, the permission "View the audit log and user activity" and the
+  support access screen all promised one, but there was no screen. `Reports::AuditLog` lists every `AuditEvent`
+  (who, when, what, the record, what changed, IP address and device), filtered by dates, person and kind of record,
+  with the report framework's downloads and saved views. Changes made during a support session say "(support)". Ids
+  and nested values are left out of Details because they mean nothing to a reader.
+* **Export everything follows the role.** No Cost column without "See costs and inventory value" (price shows in the
+  app to everyone, so it stays), and someone kept to certain places gets only those places' stock, minimums,
+  serials, places and history.
+* **Labels need permission.** Item labels need the item permission and place labels the location one, as the
+  permission names now say ("…and label items, and organize folders"; "Create, edit and label locations"; folders
+  were always the item permission).
+* **Same till file twice.** Sales imports keep a SHA-256 of the file. Lines an earlier applied import of the same
+  file took off stock show "Already taken off" and are skipped, so fixing unmatched rows and uploading the file again
+  (as the screen suggests) never counts a sale twice. A different file is a different sale.
+* **Lot-tracked check-outs** were refused by the ledger. A check-out now records its lot (`checkouts.lot_id`),
+  chosen first to expire first, and returns go back to it.
+* **Menus.** Settings appears for anyone whose role has a settings section (importing, vendors, API, billing),
+  opening on the first one; it was only for owners and admins, so managers couldn't reach Import. The use screen
+  (with its kits) and Restock appear in the full app wherever the business type or one of its roles uses them.
+* **Smaller ones.** Import numbers read "1,200" as twelve hundred (one comma before three digits is thousands; a
+  decimal comma still works). A job's Return unused starts on the reason Returned, the one that comes off the job.
+  Hints that named the wrong thing were corrected. The Kestrel seed no longer fails when its history starts on a
+  Monday, or when parts drawn after a line was counted would leave a cycle count below zero.
+
+## ADR-041 Loose ends from the guides
+* **Context.** Smaller gaps the same check found, left out of ADR-040 and fixed afterwards.
+* **Draft pick lists** had no way out: the delete action existed but nothing reached it. A draft shows **Delete
+  draft** (nothing is reserved, so there's nothing to cancel), audited as `pick_list.deleted`; lists that are ready
+  or being picked are still cancelled.
+* **Archived vendors** can be restored. Settings › Vendors lists them under Archived vendors, and their page says so;
+  archiving and restoring are audited. The name stays taken while archived, so restoring is the way back.
+* **Push alone** never notified: the notifier skipped anyone without In app or Email before reaching push. Push now
+  creates the notification too (push sends it, and a tap opens it), once push is set up. Digests only include the
+  kinds ticked for Email, so an In app or Push tick never turns into an email (the security notice to owners, already
+  emailed by `SupportMailer`, no longer comes a second time in a digest).
+* **Label size** is saved in `users.preferences["label_template"]` when labels are printed; the form already read it.
+* **Refused count entries** stayed on the device until sign-out, behind a status pointing at a message the next scan
+  replaced. The status now has **See why**, listing each refused entry (what, when, which count if another, and the
+  reason) with **Clear these**. The review page lists them too, since after counting finishes a reload lands there.
+  Entries refused for one count show on any count's screen: they're that person's, on that device.
+* **Then eight more** from the same check:
+  * **Time zone.** The zone in Your account now sets the clock for times on that person's screens in every
+    organization (blank: the organization's, as the select always said). Business days stay on the organization's
+    clock: crew "today", report exports, count PDFs and digests already read `organization.zone` directly.
+    Times on screen carry no zone name, so the organization's clock is the default and a personal zone is a choice:
+    sign-up no longer saves the device's zone as the person's (a migration clears those, none of them chosen), and
+    the new-organization and sample forms send it instead, behind a zone picked in Your account.
+  * **Scan shortcut.** The manifest pointed at `/?action=scan`, which nothing read. It now opens `/go/scan`, which
+    goes to Scan in the last organization, through sign-in if needed (the location is stored).
+  * **Hand scanners** do what the screen's own scan button does on **Scan an item** steps, Log waste, Use stock
+    and receiving (`data-scan-mode`), instead of opening the item page. On receiving, a scan goes into the serial
+    number box chosen last (clicked in, or its Scan button), or the only one, and otherwise says so: it never leaves
+    the form. Hand scans carry no camera context, since the box chosen since then wins.
+  * **New lots while counting.** A lot-tracked item without a single line to count on raises `Counts::LotNeeded`
+    (web: 422 `lot_needed` with the item's lots; API: `error.code` `lot_needed`). The counting screen asks which
+    lot it is, and lines have **Another lot here**. `lot_number` matches an existing lot in any case or makes a
+    new one with `lot_expires_on`, expected 0. The lot record exists from then on; stock arrives at completion.
+    The device no longer guesses the first of several lots at a place.
+  * **Archived places** are listed under Archived places on Locations with Restore (managers); restoring is audited.
+  * **Required checkboxes.** A checkbox always has an answer, so `required` is cleared for checkbox fields and the
+    form doesn't offer it. The form also only shows Dropdown choices for a dropdown.
+  * **Serial status.** `retired` covers every unit that isn't here, including one registered before it arrives, so
+    it reads **Not in stock** (the stored value is unchanged, so the API and data don't move).
+  * **Type hint** says what Type does (the icon and the item list filter); any item can be checked out.
+
+## ADR-042 Production on the shared droplet
+* **Context.** Production was written for managed services: PostgreSQL with point-in-time recovery, a private S3
+  bucket, and separate web and job hosts. Three other apps already run on one DigitalOcean droplet in Toronto
+  (2 CPUs, 4 GB) behind a shared kamal-proxy, each with its own database as a Kamal accessory.
+* **Decision.** Magpie deploys there with Kamal (`config/deploy.yml` and a `production` destination, `docs/DEPLOYMENT.md` §3):
+  * One container: Solid Queue inside Puma, one Puma process, capped at 1200 MB so Magpie can't take the other apps'
+    memory. A 2 GB swap file covers the moment during a deploy when the old and new containers both run.
+  * PostgreSQL 18 as the `magpie-db` accessory on Magpie's own Docker network, with no published port; all four
+    databases on it. Files on disk (`ACTIVE_STORAGE_SERVICE=local`), still served only through
+    `AttachmentsController`.
+  * The database, files and backups on an encrypted DigitalOcean volume, `magpie-data`. Nightly dumps and file
+    snapshots stay 14 days on the droplet; the Mac pulls an age-encrypted copy each morning and keeps 30.
+  * Secrets passed as environment variables from 1Password, never from the repository or whoever deploys'
+    environment (ADR-043). Deploys come from `main` only.
+  * Staging and the demo site refuse to run until they have their own service name, hosts and storage: a Kamal
+    destination inherits production's accessories, whose names don't change with the destination.
+* **Consequences.** No managed database or bucket to pay for, and one setup to look after for all four apps. Losing
+  the droplet or its volume loses up to a day of changes, where point-in-time recovery would lose minutes; moving to
+  a managed PostgreSQL and a bucket is a change to `config/deploy.yml` and the environment, which §2 still supports.
+  Memory is the limit: the next app, or a busy Magpie, means a bigger droplet. The Terms and Privacy Policy state
+  where data is (`LEGAL_*` in the production destination: Canada, DigitalOcean, Postmark).
+
+## ADR-043 Source-available under the O'Saasy License
+* **Context.** The code is to be published. Magpie's business is the hosted service, which a permissive license would
+  let anyone resell.
+* **Decision.** The O'Saasy License (`LICENSE.md`): MIT's terms, except that no one else may offer Magpie as a
+  competing hosted service. The name, logo and app icon aren't licensed (`TRADEMARKS.md`). Before publishing:
+  * Secrets the standard Rails way: each deployment's own production credentials
+    (`bin/rails credentials:edit --environment production`), opened by `RAILS_MASTER_KEY`, with environment
+    variables of the same names winning. The repository ships none. magpieinventory.com passes its secrets as
+    environment variables instead, since its credentials would otherwise have to be committed to the public
+    repository, and uses new values, so the encrypted credentials in the earlier, unpublished history are never live.
+  * `config/deploy.yml` is what any deployment shares. The server, domain, registry, SSH key and mail settings are a
+    Kamal destination (`-d production`) kept out of the repository, with examples beside it.
+  * Progress notes, the remaining-work list, competitor research and the reasoning behind ADR-024 stay private, as
+    does the video studio, which also serves another product.
+  * Pull requests aren't accepted for now, so the copyright stays with one holder and the license can still change.
+* **Consequences.** Anyone can read how the hosted service works, tenancy and sign-in included, so its security rests
+  on the code being right rather than unseen (`docs/SECURITY.md`; reports as `SECURITY.md` says). O'Saasy isn't an
+  OSI-approved open-source license, so the project is described as source-available. Self-hosters get
+  `docs/DEPLOYMENT.md`, written for any server. Every Kamal command names its destination (`-d production`).
+
+---
+
+## Reversible product assumptions
+| Assumption | Default | Where to change |
+|---|---|---|
+| Negative stock | Not allowed | Org setting `allow_negative_stock` |
+| Adjustment approvals | Off | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units) |
+| PO approvals | Off; when on, threshold optional | Org settings |
+| Self-approval | Not allowed | `allow_self_approval` |
+| Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / jobs and check-outs (trades, construction) / jobs (auto repair) | `Organization::STARTER_FEATURES`; Settings › Features |
+| Example places at setup | Off unless ticked | `organizations/new`, `Organizations::Presets` |
+| Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
+| Crew Home buttons | The business type's set until a role picks its own | Settings › Roles; `Organizations::Presets` (`crew_jobs`) |
+| Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
+| Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
+| "Use these first" on crew Home | Lots expiring within 3 days | `Crew::Today::USE_FIRST_DAYS` |
+| "Not counted lately" / count freshness on the dashboard | 90 days (buckets 7 / 30 / 90 / over 90 / never) | `Counts::Freshness::STALE_DAYS` and `BUCKETS`; any number of days on the new-count form |
+| Over-receiving POs | Not allowed | `allow_over_receipt` |
+| Unitless items | Whole numbers | Assign a unit with decimals |
+| Location-restricted members | See whole catalog, but stock & actions only at permitted locations | `Membership#can?` |
+| Pricing/plans | No prices invented; plans are config (`config/plans.yml`) | Billing owner |
+| Brand | Magpie Inventory: supplied logo and app icon, traced to SVG; palette from the icon | `app/assets/images/brand`, `config/brand.yml` / `BRAND_*` env |

@@ -1,0 +1,33 @@
+<% content_for :title, "History · #{@item.name}" %>
+<%= page_header("History", subtitle: @item.name, back: { path: item_path(@item), label: @item.name }) %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-2 card overflow-hidden">
+    <h2 class="font-semibold px-4 sm:px-5 pt-4 pb-2">Stock changes</h2>
+    <% if @page.empty? %>
+      <p class="px-4 sm:px-5 pb-5 text-[14px] text-muted">No stock changes yet.</p>
+    <% else %>
+      <div class="divide-line"><%= render partial: "items/movement", collection: @page.records, as: :movement, locals: { item: @item } %></div>
+    <% end %>
+  </section>
+  <section class="card overflow-hidden">
+    <h2 class="font-semibold px-4 sm:px-5 pt-4 pb-2">Edits</h2>
+    <% if @audit.any? %>
+      <ol class="divide-line">
+        <% @audit.each do |event| %>
+          <li class="px-4 sm:px-5 py-3 text-[14px]">
+            <p class="font-medium"><%= event.action.split(".").last.humanize %> by <%= event.user&.name || "System" %></p>
+            <p class="text-[13px] text-muted"><%= relative_time(event.created_at) %></p>
+            <% if (changes = event.data["changes"]).present? %>
+              <ul class="mt-1 text-[13px] text-muted space-y-0.5">
+                <% changes.first(6).each do |attr, (from, to)| %><li><%= attr.humanize %>: <span class="line-through"><%= from.presence || "blank" %></span> → <%= to.presence || "blank" %></li><% end %>
+              </ul>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="px-4 sm:px-5 pb-5 text-[14px] text-muted">No edits recorded.</p>
+    <% end %>
+  </section>
+</div>
+<%= render "shared/pagination", page: @page %>

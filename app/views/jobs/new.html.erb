@@ -1,0 +1,2 @@
+<% content_for :title, "New job" %>
+<div class="max-w-2xl mx-auto"><%= page_header("New job", back: { path: jobs_path, label: "Jobs" }) %><%= render "jobs/form", job: @job %></div>

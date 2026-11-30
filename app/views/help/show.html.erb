@@ -1,0 +1,101 @@
+<% guide = @article %>
+<% content_for :title, guide.title %>
+<% content_for :description, guide.summary %>
+<% content_for :og_image, "count-phone" %>
+<% toc = @document.toc %>
+
+<div class="@container w-full <%= help_in_app? ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12' %>" data-controller="lightbox">
+  <div class="grid gap-8 @4xl:grid-cols-[14rem_minmax(0,1fr)] @4xl:gap-12 @6xl:grid-cols-[14rem_minmax(0,1fr)_13rem]">
+    <div class="hidden @4xl:block sticky top-24 self-start max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain pb-8 pr-2" data-help-sidebar>
+      <%= render "help/search", query: nil, size: :sm %>
+      <div class="mt-5"><%= render "help/nav", current: guide, prefix: "side" %></div>
+    </div>
+
+    <article aria-labelledby="guide-title" class="min-w-0 max-w-3xl">
+      <details class="@4xl:hidden card mb-6 group">
+        <summary class="list-none cursor-pointer flex items-center justify-between gap-3 px-4 min-h-12 font-medium">
+          <span class="flex items-center gap-2"><%= icon("list", class: "size-4 text-accent-ink") %>All guides</span>
+          <%= icon("chevron-down", class: "size-4 text-faint transition-transform group-open:rotate-180") %>
+        </summary>
+        <div class="border-t border-line p-4">
+          <%= render "help/search", query: nil, size: :sm %>
+          <div class="mt-4"><%= render "help/nav", current: guide, prefix: "top" %></div>
+        </div>
+      </details>
+
+      <header>
+        <nav aria-label="Breadcrumb">
+          <ol class="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+            <li><%= link_to "Guides", help_path, class: "hover:text-ink" %></li>
+            <li aria-hidden="true"><%= icon("chevron-right", class: "size-3.5 text-faint") %></li>
+            <li><%= link_to guide.chapter.title, help_path(anchor: "chapter-#{guide.chapter.key}"), class: "hover:text-ink" %></li>
+          </ol>
+        </nav>
+        <h1 id="guide-title" class="display-lg mt-3"><%= guide.title %></h1>
+        <% if guide.summary.present? %><p class="lede mt-4"><%= guide.summary %></p><% end %>
+      </header>
+
+      <% if guide.learn.any? %>
+        <section aria-labelledby="learn-heading" class="mt-8 rounded-2xl border border-accent/20 bg-accent-soft/60 p-5 sm:p-6">
+          <h2 id="learn-heading" class="font-semibold">After reading this guide, you'll know:</h2>
+          <ul class="mt-3 space-y-2 text-[15px] leading-relaxed">
+            <% guide.learn.each do |point| %>
+              <li class="flex gap-2.5"><%= icon("check-circle", class: "size-5 shrink-0 text-accent-ink mt-0.5") %><span><%= point %></span></li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+
+      <% if toc.size > 1 %>
+        <details class="@6xl:hidden mt-6 card group">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-3 px-4 min-h-12 font-medium">
+            <span>On this page</span><%= icon("chevron-down", class: "size-4 text-faint transition-transform group-open:rotate-180") %>
+          </summary>
+          <nav aria-label="On this page" class="border-t border-line px-3 py-3 text-[14px]"><%= render "help/toc", toc: %></nav>
+        </details>
+      <% end %>
+
+      <div class="guide mt-10"><%= @document.html %></div>
+
+      <% previous, following = guide.previous, guide.next %>
+      <% if previous || following %>
+        <nav aria-label="Previous and next guides" class="mt-16 grid gap-4 sm:grid-cols-2">
+          <% if previous %>
+            <%= link_to help_article_path(previous.slug), rel: "prev", class: "card p-5 lift group" do %>
+              <span class="flex items-center gap-1 text-[13px] text-muted"><%= icon("chevron-left", class: "size-4") %>Previous</span>
+              <span class="mt-1 block font-semibold group-hover:text-accent-ink"><%= previous.title %></span>
+            <% end %>
+          <% end %>
+          <% if following %>
+            <%= link_to help_article_path(following.slug), rel: "next", class: "card p-5 lift group sm:text-right sm:col-start-2" do %>
+              <span class="flex items-center gap-1 text-[13px] text-muted sm:justify-end">Next<%= icon("chevron-right", class: "size-4") %></span>
+              <span class="mt-1 block font-semibold group-hover:text-accent-ink"><%= following.title %></span>
+            <% end %>
+          <% end %>
+        </nav>
+      <% end %>
+
+      <section aria-labelledby="stuck-heading" class="mt-10 rounded-2xl bg-fill p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 id="stuck-heading" class="font-semibold">Still stuck?</h2>
+          <p class="mt-0.5 text-[14px] text-muted">Email support with what you were trying to do and any message you saw.</p>
+        </div>
+        <%= mail_to Brand.support_email, "Contact support", class: "btn-outline", subject: "Help with #{Brand.name}: #{guide.title}" %>
+      </section>
+    </article>
+
+    <% if toc.size > 1 %>
+      <nav aria-label="On this page" class="hidden @6xl:block sticky top-24 self-start max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain text-[14px]">
+        <p class="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-faint">On this page</p>
+        <%= render "help/toc", toc:, spy: true %>
+      </nav>
+    <% end %>
+  </div>
+
+  <dialog class="lightbox" aria-label="Screenshot" data-lightbox-target="dialog" data-action="click->lightbox#backdrop close->lightbox#closed">
+    <form method="dialog" class="absolute top-3 right-3 z-10">
+      <button class="btn-icon bg-surface/90 shadow-card" aria-label="Close"><%= icon("x") %></button>
+    </form>
+    <div data-lightbox-target="body"></div>
+  </dialog>
+</div>

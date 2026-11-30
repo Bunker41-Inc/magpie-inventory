@@ -1,0 +1,33 @@
+<% content_for :title, "Check-out · #{@checkout.item.name}" %>
+<% c = @checkout %>
+<%= page_header(c.item.name, subtitle: "With #{c.holder_name}", back: { path: checkouts_path, label: "Check-outs" }) do %>
+  <span class="<%= c.overdue? ? 'badge-danger' : c.open? ? 'badge-info' : 'badge-neutral' %>"><%= c.status_label %></span>
+  <% if c.open? && can?("checkouts.manage") %><%= link_to new_checkout_return_path(c), class: "btn-primary" do %><%= icon("undo", class: "size-4") %> Check in<% end %><% end %>
+<% end %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-2 card card-pad">
+    <dl class="grid sm:grid-cols-2 gap-4 text-[14px]">
+      <div><dt class="text-muted">Item</dt><dd><%= link_to c.item.name, item_path(c.item), class: "link" %><%= " · serial #{c.item_unit.serial_number}" if c.item_unit %><%= " · lot #{c.lot.number}" if c.lot %></dd></div>
+      <div><dt class="text-muted">With</dt><dd><%= c.person ? link_to(c.person.name, person_path(c.person), class: "link") : "—" %><%= " · " if c.person && c.job %><%= link_to(c.job.name, job_path(c.job), class: "link") if c.job %></dd></div>
+      <div><dt class="text-muted">Checked out</dt><dd><%= l(c.checked_out_at, format: :long) %> by <%= c.checked_out_by&.name %></dd></div>
+      <div><dt class="text-muted">From</dt><dd><%= c.location.path_name %></dd></div>
+      <div><dt class="text-muted">Quantity</dt><dd class="tabular-nums"><%= qty(c.quantity, c.item) %><% if c.returned_quantity.positive? || c.lost_quantity.positive? %> (<%= qty(c.returned_quantity, c.item, unit: false) %> returned<%= ", #{qty(c.lost_quantity, c.item, unit: false)} lost" if c.lost_quantity.positive? %>)<% end %></dd></div>
+      <div><dt class="text-muted">Due back</dt><dd class="<%= 'text-danger font-medium' if c.overdue? %>"><%= c.due_at ? l(c.due_at, format: :long) : "No due date" %></dd></div>
+      <% if c.condition_out %><div><dt class="text-muted">Condition when it left</dt><dd><%= c.condition_out.humanize %></dd></div><% end %>
+      <% if c.notes.present? %><div class="sm:col-span-2"><dt class="text-muted">Notes</dt><dd><%= c.notes %></dd></div><% end %>
+    </dl>
+  </section>
+  <section class="card overflow-hidden">
+    <h2 class="font-semibold px-4 pt-4 pb-2">Returns</h2>
+    <% if @returns.any? %>
+      <ol class="divide-line">
+        <% @returns.each do |r| %>
+          <li class="px-4 py-3 text-[14px]"><p class="font-medium"><%= r.outcome == "lost" ? "Lost" : "Returned" %> <%= qty(r.quantity, c.item) %><%= " to #{r.location.name}" unless r.outcome == "lost" %></p>
+            <p class="text-[13px] text-muted"><%= r.returned_by&.name %> · <%= l(r.created_at, format: :short) %><%= " · #{r.condition.humanize}" if r.condition %></p></li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="px-4 pb-4 text-[14px] text-muted">Not returned yet.</p>
+    <% end %>
+  </section>
+</div>

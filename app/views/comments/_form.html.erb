@@ -1,0 +1,7 @@
+<% key = "#{commentable.class.name.underscore}_#{commentable.id}" %>
+<%= form_with model: Comment.new, url: comments_path, id: "comment_form_#{key}", class: "flex gap-2 px-4 sm:px-5 py-3 border-t border-line" do |f| %>
+  <%= f.hidden_field :commentable_type, value: commentable.class.name %>
+  <%= f.hidden_field :commentable_id, value: commentable.id %>
+  <%= f.text_area :body, rows: 1, required: true, maxlength: 5000, placeholder: "Add a comment, @ to mention", class: "input min-h-10 py-2", aria: { label: "Comment" } %>
+  <%= f.submit "Post", class: "btn-secondary self-end" %>
+<% end %>

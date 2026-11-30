@@ -1,0 +1,44 @@
+<% content_for :title, "Security" %>
+<div class="w-full max-w-lg space-y-6">
+  <div class="flex items-center justify-between"><h1 class="text-[28px] font-bold tracking-tight native-sr-only">Security</h1><%= link_to "Account", account_path, class: "btn-ghost btn-sm" unless native_app? %></div>
+  <%= form_with model: current_user, url: password_account_path, method: :patch, scope: :user, class: "card card-pad space-y-4" do |f| %>
+    <h2 class="font-semibold">Change password</h2>
+    <% if current_user.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= current_user.errors.full_messages.to_sentence %></div><% end %>
+    <div class="field"><%= f.label :current_password, class: "label" %><%= f.password_field :current_password, required: true, autocomplete: "current-password", class: "input" %></div>
+    <div class="field"><%= f.label :password, "New password", class: "label" %><%= f.password_field :password, required: true, autocomplete: "new-password", class: "input" %></div>
+    <div class="field"><%= f.label :password_confirmation, "Confirm new password", class: "label" %><%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input" %></div>
+    <p class="hint">Changing your password signs you out on every other device.</p>
+    <div class="flex justify-end"><%= f.submit "Change password", class: "btn-primary" %></div>
+  <% end %>
+  <section class="card card-pad">
+    <h2 class="font-semibold">Two-step verification</h2>
+    <% if current_user.otp_enabled? %>
+      <p class="mt-1 text-[14px] text-success">On since <%= l(current_user.otp_enabled_at.to_date, format: :long) %> · <%= current_user.otp_backup_code_digests.size %> backup codes left</p>
+      <%= form_with url: two_factor_settings_path, method: :delete, class: "mt-3 flex flex-wrap gap-2" do %>
+        <%= password_field_tag :password, nil, placeholder: "Password", required: true, class: "input w-40", autocomplete: "current-password", aria: { label: "Password" } %>
+        <%= text_field_tag :code, nil, placeholder: "Code", required: true, inputmode: "numeric", autocomplete: "one-time-code", class: "input w-28", aria: { label: "Code" } %>
+        <%= submit_tag "Turn off", class: "btn-danger-ghost btn-sm" %>
+      <% end %>
+    <% else %>
+      <p class="mt-1 text-[14px] text-muted">Add a code from an authenticator app when you sign in.</p>
+      <%= link_to "Turn on", new_two_factor_settings_path, class: "btn-primary mt-3" %>
+    <% end %>
+  </section>
+
+  <section class="card overflow-hidden">
+    <div class="flex items-center justify-between px-4 sm:px-5 pt-4 pb-2">
+      <h2 class="font-semibold">Signed-in devices</h2>
+      <% if @sessions.size + @older_sessions > 1 %><%= button_to "Sign out all other devices", others_devices_path, method: :delete, class: "btn-ghost btn-sm text-danger" %><% end %>
+    </div>
+    <div class="divide-line">
+      <% @sessions.each do |s| %>
+        <div class="row text-[14px]">
+          <%= icon(s.user_agent.to_s.match?(/iPhone|Android/) ? "scan" : "keyboard", class: "size-5 text-muted") %>
+          <span class="flex-1 min-w-0"><span class="block font-medium"><%= s.device_description %><%= " · This device" if s.id == Current.user_session&.id %></span><span class="block text-[13px] text-muted">Last active <%= relative_time(s.last_seen_at) %><%= " · #{s.ip_address}" if s.ip_address %></span></span>
+          <% unless s.id == Current.user_session&.id %><%= button_to "Sign out", device_path(s), method: :delete, class: "btn-ghost btn-sm" %><% end %>
+        </div>
+      <% end %>
+    </div>
+    <% if @older_sessions.positive? %><p class="px-4 sm:px-5 py-3 text-[13px] text-muted border-t border-line">And <%= pluralize(number_with_delimiter(@older_sessions), "session") %> not used in the last 30 days or beyond the latest 20. “Sign out all other devices” ends them too.</p><% end %>
+  </section>
+</div>

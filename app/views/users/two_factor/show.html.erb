@@ -1,0 +1,10 @@
+<% content_for :title, "Verification code" %>
+<div class="w-full max-w-sm">
+  <h1 class="text-[26px] font-bold tracking-tight text-center">Enter your code</h1>
+  <p class="mt-2 text-center text-muted">Open your authenticator app, or use a backup code.</p>
+  <%= form_with url: users_two_factor_path, class: "card card-pad mt-6 space-y-4" do %>
+    <%= text_field_tag :code, nil, required: true, autofocus: true, autocomplete: "one-time-code", inputmode: "text", maxlength: 11, class: "input text-center text-xl tracking-widest font-mono", aria: { label: "Verification code" } %>
+    <%= submit_tag "Verify", class: "btn-primary w-full h-11" %>
+  <% end %>
+  <p class="mt-4 text-center"><%= link_to "Start over", new_user_session_path, class: "link text-[14px]" %></p>
+</div>

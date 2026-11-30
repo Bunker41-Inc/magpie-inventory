@@ -1,0 +1,284 @@
+Rails.application.routes.draw do
+  # Mounted explicitly (config.action_cable.mount_path = nil): routes are loaded
+  # at boot (see load_routes_at_boot.rb), before Action Cable's automatic mount.
+  mount ActionCable.server => "/cable"
+
+  devise_for :users, controllers: {
+    sessions: "users/sessions",
+    registrations: "users/registrations",
+    passwords: "users/passwords",
+    confirmations: "users/confirmations",
+    unlocks: "users/unlocks"
+  }
+
+  get "up" => "rails/health#show", as: :rails_health_check
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  # Inside a tenant (/o/<slug>/) the root is that organization's dashboard.
+  constraints(TenantPath::Required) { root "dashboards#show", as: :dashboard }
+  root "home#show"
+  # The public site (ADR-036): a page for each kind of business, and a sitemap.
+  get "for/:industry" => "home#industry", as: :industry_page, constraints: { industry: Regexp.union(Marketing::INDUSTRIES.map(&:slug)) }
+  get "features" => "home#features", as: :features
+  get "compare" => "home#compare", as: :compare
+  # The free beta (ADR-037); only exists with BETA=1.
+  constraints(->(_) { Beta.enabled? }) { get "beta" => "home#beta", as: :beta }
+  get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
+  get "robots.txt" => "home#robots", defaults: { format: :text }
+  get "users/two_factor" => "users/two_factor#show", as: :users_two_factor
+  post "users/two_factor" => "users/two_factor#create"
+  resource :two_factor_settings, only: %i[new create destroy], path: "account/two_factor"
+  get "offline" => "home#offline", as: :offline
+  # Entry points for native tabs: open a screen in the last-used organization.
+  # The demo site's one-tap sign-in (ADR-035); only exists with DEMO_SITE=1.
+  constraints(->(_) { Demo.enabled? }) { post "demo/sign_in/:business/:login" => "demo_sessions#create", as: :demo_sign_in }
+  get "go/:destination" => "home#go", as: :go, constraints: { destination: /home|items|counts|locations|scan|activity|search|more|waste|deliveries|use|restock/ }
+
+  # Account-level (not tenant-scoped)
+  resource :account, only: %i[show update destroy] do
+    get :security
+    patch :password, action: :update_password
+    patch :preferences
+    resource :photo, only: %i[update destroy], controller: "account_photos"
+  end
+  # Files are checked against the organization in the path; outside one, only
+  # your own profile photo is served (AttachmentsController).
+  resources :files, only: :show, param: :signed_id, controller: "attachments"
+  # Signed-in devices (named "devices" so Devise's session_path helper isn't shadowed).
+  resources :devices, only: :destroy, controller: "user_sessions" do
+    delete :others, on: :collection, action: :destroy_others
+  end
+  resources :organizations, only: %i[index new create]
+  # "Send feedback" (ADR-037); inside an organization it says which one.
+  resource :feedback, only: %i[new create]
+  get "invitations/:token" => "invitation_acceptances#show", as: :invitation_acceptance
+  post "invitations/:token" => "invitation_acceptances#create"
+
+  # Short scan URLs printed in QR labels: /s/<code>. Resolved only within orgs
+  # the signed-in user belongs to.
+  get "s/:code" => "label_links#show", as: :label_link
+
+  get ".well-known/apple-app-site-association" => "app_associations#apple", defaults: { format: :json }
+  get ".well-known/assetlinks.json" => "app_associations#android", defaults: { format: :json }
+
+  post "webhooks/stripe" => "webhooks/stripe#create"
+
+  # Hotwire Native path configuration
+  get "configurations/:platform_v1" => "native_configurations#show", as: :native_configuration,
+      constraints: { platform_v1: /(ios|android)_v1(\.json)?/ }, defaults: { format: :json }
+
+  # JSON API (token auth). Tenant comes from the token, not the URL.
+  namespace :api do
+    namespace :v1 do
+      resource :me, only: :show, controller: "me"
+      resources :items, only: %i[index show create update] do
+        put "minimums/:location_id" => "reorder_levels#upsert", as: :minimum
+        delete "minimums/:location_id" => "reorder_levels#destroy"
+      end
+      resources :locations, only: :index
+      resources :stock_levels, only: :index
+      post "adjustments" => "stock_operations#adjust"
+      post "transfers" => "stock_operations#transfer"
+      post "scans" => "scans#create"
+      resources :stock_counts, only: %i[index show] do
+        post :entries, on: :member
+      end
+      get "sync/snapshot" => "sync#snapshot"
+      get "sync/changes" => "sync#changes"
+      post "sync/mutations" => "sync#mutations"
+    end
+  end
+
+  # Help center (public)
+  get "help" => "help#index", as: :help
+  get "help/:slug" => "help#show", as: :help_article
+  get "legal/:page" => "legal#show", as: :legal, constraints: { page: /terms|privacy/ }
+  get "docs/api" => "api_docs#show", as: :api_docs
+
+  # Magpie staff: organizations that have granted support access (ADR-029).
+  get "support" => "support_sessions#index", as: :support_sessions
+  post "support/sessions" => "support_sessions#create", as: :start_support_session
+  delete "support/sessions/:id" => "support_sessions#destroy", as: :end_support_session
+  # Error reports (solid_errors, ADR-037): staff with two-factor sign-in only (StaffController).
+  mount SolidErrors::Engine, at: "/support/errors"
+
+  # Everything below only exists inside a tenant (/o/<slug>/...). See
+  # TenantPath: the prefix lives in SCRIPT_NAME, so helpers include it.
+  constraints TenantPath::Required do
+    get "search" => "searches#show", as: :search
+    get "more" => "more#show", as: :more
+
+    resources :items do
+      member do
+        post :duplicate
+        patch :archive
+        patch :restore
+        post :favorite
+        delete :favorite, action: :unfavorite
+        get :history
+      end
+      collection do
+        get :archived
+        patch :bulk
+      end
+      resources :barcodes, only: %i[create destroy], controller: "item_barcodes"
+      resources :serials, only: %i[index new create edit update], controller: "item_units"
+      resources :lots, only: %i[index new create edit update]
+      resources :photos, only: %i[create destroy], controller: "item_photos"
+      resources :minimums, only: %i[create update destroy], controller: "reorder_levels"
+      resources :packs, only: %i[create update destroy], controller: "item_packs"
+    end
+
+    resources :locations do
+      member do
+        patch :archive
+        patch :restore
+      end
+    end
+    resources :folders, except: :index
+
+    resources :adjustments, only: %i[new create]
+    resources :adjustment_requests, only: %i[index show] do
+      post :approve_selected, on: :collection
+      member do
+        post :approve
+        post :reject
+        post :cancel
+      end
+    end
+    resources :transfers, only: %i[new create]
+    # Crew screens (ADR-033): what was thrown out, and deliveries to check in.
+    resource :waste, only: %i[show create], controller: "waste"
+    resource :deliveries, only: :show
+    # ADR-034: stock used on a job or for a service (one item or a kit), and topping up a van.
+    resource :usage, only: %i[show create], controller: "usage", path: "use"
+    resources :kits, except: :show
+    resources :sales_imports, only: %i[index new create show] do
+      post :apply, on: :member
+    end
+    resources :item_groups, only: %i[new create show edit update], path: "products" do
+      member do
+        patch :stock
+        post :values
+      end
+    end
+    resource :restock, only: %i[show create], controller: "restock"
+    post "transfers/suggested" => "suggested_transfers#create", as: :suggested_transfers
+    get "sites" => "sites#index", as: :sites
+    resources :stock_transactions, only: %i[index show], path: "activity" do
+      post :reverse, on: :member
+    end
+
+    resource :scan, only: %i[show create]
+    resource :labels, only: %i[new create]
+
+    resources :people
+    resources :checkouts, only: %i[index new create show] do
+      resources :returns, only: %i[new create], controller: "checkout_returns"
+    end
+    resources :jobs do
+      resources :reservations, only: %i[create destroy], controller: "job_reservations"
+    end
+    get "purchase_orders/reorder" => "reorder_suggestions#index", as: :reorder_suggestions
+    post "purchase_orders/reorder" => "reorder_suggestions#create"
+    resources :purchase_orders do
+      member do
+        post :submit
+        post :approve
+        post :reject
+        post :mark_ordered
+        post :close
+        post :cancel
+        get :pdf
+      end
+      resources :receipts, only: %i[new create], controller: "purchase_order_receipts"
+    end
+    resources :pick_lists do
+      member do
+        post :ready
+        post :complete
+        post :cancel
+        get :sheet
+      end
+      resources :picks, only: :create, controller: "pick_list_picks"
+    end
+    resources :reports, only: %i[index show]
+    resources :saved_reports, only: %i[create destroy]
+    resources :exports, only: %i[index create show]
+    get "imports/template" => "imports#template", as: :import_template
+    resources :imports, only: %i[index new create show update] do
+      member do
+        post :start
+        get :errors
+      end
+    end
+    resources :comments, only: %i[create destroy]
+    resource :notification_settings, only: %i[show update]
+    resources :notifications, only: %i[index update] do
+      post :read_all, on: :collection
+    end
+    resources :alerts, only: [] do
+      patch :dismiss, on: :member
+    end
+
+    resources :count_templates, path: "counts/schedules", except: :show
+    resources :stock_counts, path: "counts" do
+      member do
+        post :start
+        post :submit
+        post :void
+        get :review
+        post :complete
+        get :report
+        get :snapshot
+      end
+      resources :entries, only: :create, controller: "stock_count_entries"
+      resource :order, only: %i[show create], controller: "stock_count_orders"
+      resources :lines, only: [], controller: "stock_count_lines" do
+        post :recount, on: :collection
+        post :resolve_all, on: :collection
+        patch :resolve, on: :member
+      end
+      resource :found_codes, only: :show, controller: "stock_count_found_codes" do
+        post :create_item
+        post :link
+        post :dismiss
+      end
+    end
+
+
+    post "native/device_token" => "native_devices#create", as: :native_device_token
+
+    namespace :settings do
+      root "organizations#show"
+      resource :organization, only: %i[show update]
+      resource :logo, only: %i[update destroy]
+      resources :members, only: %i[index edit update destroy]
+      resources :invitations, only: %i[new create destroy]
+      resources :roles
+      resources :custom_fields, except: :show do
+        patch :restore, on: :member
+      end
+      resources :units, except: :show
+      resources :categories, except: :show
+      resources :tags, only: %i[index update destroy]
+      resources :vendors do
+        patch :restore, on: :member
+      end
+      resource :billing, only: :show, controller: "billing" do
+        post :checkout
+        post :portal
+      end
+      resource :developers, only: :show
+      post "developers/tokens" => "developers#create_token", as: :developer_tokens
+      delete "developers/tokens/:id" => "developers#revoke_token", as: :developer_token
+      post "developers/webhooks" => "developers#create_endpoint", as: :developer_webhooks
+      delete "developers/webhooks/:id" => "developers#destroy_endpoint", as: :developer_webhook
+      resource :support_access, only: %i[show create destroy], controller: "support_access"
+      post "ownership/transfer" => "ownership#transfer", as: :transfer_ownership
+      post "ownership/delete" => "ownership#schedule_deletion", as: :schedule_deletion
+      delete "ownership/delete" => "ownership#cancel_deletion", as: :cancel_deletion
+    end
+  end
+end

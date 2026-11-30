@@ -1,0 +1,20 @@
+<% content_for :title, "Activity" %>
+<%= page_header("Activity", subtitle: "Every stock change, who made it and why.") %>
+<%= form_with url: stock_transactions_path, method: :get, class: "card card-pad mb-5 grid grid-cols-2 lg:grid-cols-5 gap-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+  <div class="field"><%= label_tag :kind, "Type", class: "label" %><%= select_tag :kind, options_for_select([["All", ""]] + StockTransaction::KIND_LABELS.invert.to_a, @filters[:kind]), class: "input", data: { action: "autosubmit#submit" } %></div>
+  <div class="field"><%= label_tag :user_id, "Person", class: "label" %><%= select_tag :user_id, options_for_select([["Anyone", ""]] + current_organization.users.order(:name).pluck(:name, :id), @filters[:user_id]), class: "input", data: { action: "autosubmit#submit" } %></div>
+  <div class="field"><%= label_tag :location_id, "Location", class: "label" %><%= select_tag :location_id, options_for_select([["Anywhere", ""]] + current_membership.visible_locations.ordered.map { |l| [l.path_name, l.id] }, @filters[:location_id]), class: "input", data: { action: "autosubmit#submit" } %></div>
+  <div class="field"><%= label_tag :from, "From", class: "label" %><%= date_field_tag :from, @filters[:from], class: "input", data: { action: "autosubmit#submit" } %></div>
+  <div class="field"><%= label_tag :to, "To", class: "label" %><%= date_field_tag :to, @filters[:to], class: "input", data: { action: "autosubmit#submit" } %></div>
+  <%= hidden_field_tag :item_id, @filters[:item_id] if @filters[:item_id].present? %>
+<% end %>
+<% if @page.empty? %>
+  <% if @filters.compact_blank.except("item_id", :item_id).any? %>
+    <%= empty_state(title: "Nothing matches", body: "Try other filters or dates.", icon: "history") do %><%= link_to "Clear filters", stock_transactions_path(item_id: @filters[:item_id].presence), class: "btn-secondary" %><% end %>
+  <% else %>
+    <%= empty_state(title: "No activity yet", body: "Adding, removing, moving and counting stock all appear here.", icon: "history") %>
+  <% end %>
+<% else %>
+  <div class="card overflow-hidden divide-line"><%= render partial: "stock_transactions/row", collection: @page.records, as: :stock_transaction %></div>
+  <%= render "shared/pagination", page: @page %>
+<% end %>

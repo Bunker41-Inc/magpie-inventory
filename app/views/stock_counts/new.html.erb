@@ -1,0 +1,100 @@
+<% content_for :title, "New count" %>
+<div class="max-w-2xl mx-auto">
+  <%= page_header("New count", back: { path: stock_counts_path, label: "Counts" }) %>
+  <%# How big "Everything" is: a large store's full count is tens of thousands of lines. %>
+  <% everything = @everything_lines || 0 %>
+  <%# "Lines" is our word: to people it's each item in each place it's kept. %>
+  <% big = everything > 1_000 ? "Count everything? That's #{number_with_delimiter(everything)} things to count (each item in each place it's kept), and stock can't change until they're all checked." : nil %>
+  <%= form_with model: @form, scope: :stock_count, url: stock_counts_path, class: "space-y-5", data: { controller: "count-form", count_form_everything_confirm_value: big } do |f| %>
+    <% if @form.errors.any? %><div class="rounded-xl bg-danger-soft text-danger px-4 py-3 text-sm" role="alert"><%= @form.errors.full_messages.to_sentence %></div><% end %>
+
+    <section class="card card-pad space-y-5">
+      <fieldset>
+        <legend class="label mb-2">What do you want to count?</legend>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <% [["everything", "Everything", "box"], ["locations", "A location", "map-pin"], ["folders", "A folder", "folder"], ["categories", "A category", "tag"], ["items", "Chosen items", "list-checks"], ["not_counted", "Not counted lately", "history"]].each do |value, label, ico| %>
+            <label class="flex flex-col items-start gap-2 rounded-xl border border-line p-3 cursor-pointer hover:bg-fill has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+              <%= f.radio_button :scope_kind, value, class: "sr-only", data: { action: "count-form#toggle" } %>
+              <span class="text-accent-ink"><%= icon(ico) %></span><span class="text-[14px] font-medium"><%= label %><% if value == "everything" %><span class="block text-[12px] font-normal text-muted"><%= number_with_delimiter(everything) %> to count</span><% end %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <div class="field" data-count-form-target="panel" data-kind="locations items" <%= "hidden" unless %w[locations items].include?(@form.scope_kind) %>>
+        <%= render "shared/location_checklist", name: "stock_count[location_ids][]", locations: current_membership.visible_locations.active.ordered.to_a,
+                   selected_ids: @form.location_ids, id_prefix: "count_loc_", legend: safe_join([ "Locations ", tag.span("(includes everything inside)", class: "text-muted font-normal") ]) %>
+      </div>
+      <div class="field" data-count-form-target="panel" data-kind="not_counted" <%= "hidden" unless @form.scope_kind == "not_counted" %>>
+        <%= f.label :not_counted_days, "Not counted in the last", class: "label" %>
+        <div class="flex items-center gap-2">
+          <%= f.number_field :not_counted_days, min: 1, max: 3650, class: "input w-28 tabular-nums", inputmode: "numeric" %><span class="text-[14px] text-muted">days</span>
+        </div>
+        <p class="hint">Lists stock that hasn't been counted in that time, including stock that has never been counted.</p>
+      </div>
+      <div class="field" data-count-form-target="panel" data-kind="folders" <%= "hidden" unless @form.scope_kind == "folders" %>>
+        <span class="label">Folders</span>
+        <div class="grid md:grid-cols-2 gap-x-3 max-h-60 overflow-y-auto rounded-xl border border-line px-3 py-1">
+          <% current_organization.folders.active.sort_by(&:path_name).each do |folder| %>
+            <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "stock_count[folder_ids][]", folder.id, false, class: "checkbox", id: "count_folder_#{folder.id}" %><%= folder.path_name %></label>
+          <% end %>
+        </div>
+      </div>
+      <div class="field" data-count-form-target="panel" data-kind="categories" <%= "hidden" unless @form.scope_kind == "categories" %>>
+        <span class="label">Categories</span>
+        <div class="grid md:grid-cols-2 gap-x-3 rounded-xl border border-line px-3 py-1">
+          <% current_organization.categories.ordered.each do |category| %>
+            <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "stock_count[category_ids][]", category.id, false, class: "checkbox", id: "count_cat_#{category.id}" %><%= category.name %></label>
+          <% end %>
+          <% if current_organization.categories.none? %><p class="hint">No categories yet.</p><% end %>
+        </div>
+      </div>
+      <div class="field" data-count-form-target="panel" data-kind="items" <%= "hidden" unless @form.scope_kind == "items" %>>
+        <span class="label">Items</span>
+        <% chosen = current_organization.items.active.where(id: Array(@form.item_ids).compact_blank).includes(:unit).ordered %>
+        <div class="space-y-2" data-controller="chosen-items" data-chosen-items-name-value="stock_count[item_ids][]">
+          <%= render "shared/item_picker", mode: "add", label: "Add an item to count", placeholder: "Search for an item to add", actions: "item-picker:change->chosen-items#add" %>
+          <div class="max-h-72 overflow-y-auto rounded-xl border border-line px-3 py-1" data-chosen-items-target="list">
+            <p class="hint py-2" data-chosen-items-target="empty" <%= "hidden" if chosen.any? %>>No items chosen yet. Search above to add them.</p>
+            <% chosen.each do |item| %>
+              <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "stock_count[item_ids][]", item.id, true, class: "checkbox", id: "count_item_#{item.id}" %><span class="flex-1 min-w-0 break-words"><%= item.name %></span><span class="text-muted tabular-nums whitespace-nowrap"><%= qty(item.quantity_on_hand, item) %></span></label>
+            <% end %>
+          </div>
+        </div>
+        <p class="hint">Tip: add locations above to count chosen items in specific places only.</p>
+      </div>
+    </section>
+
+    <details class="card group">
+      <summary class="list-none flex items-center justify-between px-4 sm:px-5 py-4 cursor-pointer">
+        <span><span class="font-semibold">Options</span> <span class="text-[14px] text-muted">— name, who counts, blind count, due date</span></span>
+        <span class="text-faint group-open:rotate-180 transition-transform"><%= icon("chevron-down") %></span>
+      </summary>
+      <div class="px-4 sm:px-5 pb-5 pt-4 border-t border-line space-y-5">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="field"><%= f.label :name, class: "label" %><%= f.text_field :name, class: "input" %></div>
+          <div class="field"><%= f.label :due_on, "Due date", class: "label" %><%= f.date_field :due_on, class: "input" %></div>
+        </div>
+        <label class="flex items-start gap-3 rounded-xl bg-fill p-3 cursor-pointer">
+          <%= f.check_box :blind, class: "checkbox mt-0.5" %>
+          <span><span class="block font-medium text-[14px]">Blind count</span><span class="block text-[13px] text-muted">Counters don't see the expected quantity, so they count what's really there. Reviewers still see it.</span></span>
+        </label>
+        <fieldset>
+          <legend class="label mb-1">Who's counting?</legend>
+          <p class="hint mb-2">Leave empty so anyone who can count can help.</p>
+          <div class="grid md:grid-cols-2 gap-x-3">
+            <% current_organization.memberships.active.includes(:user, :role).sort_by { |m| m.user.name }.select { |m| m.can?("counts.perform") }.each do |m| %>
+              <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "stock_count[assignee_ids][]", m.user_id, false, class: "checkbox", id: "assignee_#{m.user_id}" %><%= m.user.name %><span class="text-faint"><%= m.role.name %></span></label>
+            <% end %>
+          </div>
+        </fieldset>
+        <div class="field"><%= f.label :notes, "Instructions for counters", class: "label" %><%= f.text_area :notes, rows: 2, class: "input" %></div>
+      </div>
+    </details>
+
+    <div class="flex flex-col-reverse sm:flex-row gap-2 justify-end">
+      <button type="submit" name="stock_count[start_now]" value="0" class="btn-secondary">Save as draft</button>
+      <button type="submit" name="stock_count[start_now]" value="1" class="btn-primary btn-lg" data-count-form-target="start" <% if big && @form.scope_kind == "everything" %>data-turbo-confirm="<%= big %>"<% end %>><%= icon("play", class: "size-4") %> Start counting</button>
+    </div>
+  <% end %>
+</div>

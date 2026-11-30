@@ -1,0 +1,24 @@
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/85 backdrop-blur-xl border-t border-line safe-bottom no-print" aria-label="Primary">
+  <div class="flex items-stretch h-16 max-w-xl mx-auto px-2">
+    <%= tab_link_to "Home", dashboard_path, icon: "home", match: /\A#{Regexp.escape(dashboard_path)}\z/ %>
+    <%= tab_link_to "Items", items_path, icon: "package", match: %r{/items} %>
+    <div class="flex-1 flex items-center justify-center">
+      <button type="button" class="-mt-6 size-16 rounded-full bg-accent text-on-accent shadow-pop flex items-center justify-center active:scale-95 transition-transform"
+              data-action="scanner#open" aria-label="Scan a barcode">
+        <%= icon("scan", class: "size-7") %>
+      </button>
+    </div>
+    <%= tab_link_to "Counts", stock_counts_path, icon: "clipboard-check", match: %r{/counts} %>
+    <%= tab_link_to "More", "#more", icon: "menu", data: { action: "app#openMore" } %>
+  </div>
+</nav>
+
+<dialog id="more-menu" class="sheet lg:hidden" data-controller="dialog" data-action="click->dialog#backdropClick">
+  <div class="flex min-h-full items-end justify-center">
+    <%# Never taller than the screen, so there's always backdrop to tap and nothing lost below. %>
+    <div class="sheet-panel w-full bg-surface rounded-t-2xl shadow-pop p-2 safe-bottom max-h-[90dvh] overflow-y-auto">
+      <div class="flex justify-end -mb-2"><button type="button" class="btn-icon btn-ghost" data-action="dialog#close" aria-label="Close"><%= icon("x") %></button></div>
+      <%= render "shared/more_navigation", skip_tabs: true %>
+    </div>
+  </div>
+</dialog>

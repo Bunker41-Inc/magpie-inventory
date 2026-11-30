@@ -1,0 +1,158 @@
+---
+title: "Setting up your organization"
+summary: "Sign up, choose your kind of business, set your organization's rules, add your places and invite your team."
+chapter: start
+position: 3
+learn:
+  - What each kind of business sets up for you, and what you can change later.
+  - What every organization setting does, from currency and time zone to approvals.
+  - How to add your sites and the places inside them.
+  - How to invite your team, and what to do once you're set up.
+keywords: [setup, set up, sign up, signup, register, create account, new organization, business type, industry, template, preset, settings, organization settings, general, currency, time zone, logo, features, modules, approvals, tolerance, negative stock, expiry, sites, locations, invite]
+---
+Setting up takes two steps: create your account, then your organization. Everything you choose here can be changed later in settings, except the kind of business.
+
+## Create your account
+On the sign-up page, enter **Your name**, **Work email** and a **Password** of at least 12 characters (a short phrase works well), confirm it, and tap **Create account**.
+
+You can start straight away. Magpie emails you a link to confirm your address; confirm it within three days to keep signing in. Until you do, a banner reminds you, with **Resend** if the email didn't arrive.
+
+## Set up your organization
+Next comes **Set up your organization**:
+
+1. Type the **Organization name**, usually your business's name.
+2. Under **What will you track?**, choose the kind of business closest to yours. If you came from one of Magpie's pages for a kind of business, it's already chosen.
+3. Choose your **Currency**.
+4. Tick **Add example places to rename** if you'd like a starting set of places and folders to rename. Leave it off to add your own.
+5. Tap **Create organization**.
+
+The organization starts on your device's time zone (change it in **Settings › General**). You become its owner, and Home opens with your next step: your first count. See [Your first count](/help/getting-started).
+
+![Set up your organization: the organization name, What will you track? with a tile for each kind of business, Currency, and Add example places to rename](setup-organization "Set up your organization")
+
+### Why the kind of business matters
+The kind of business decides which features start switched on, what your frontline staff are called and which buttons they see, the words used for writing stock off and using it, and the role new people are invited with. Choose the closest match, or **General inventory** if none fits. It can't be changed in settings afterwards, but everything it sets up can: places and folders can be renamed or archived, features turned on or off, and each role's buttons changed.
+
+Every organization starts with six units of measure: Each, Kilogram, Pound, Liter, Meter and Foot. No business type ever adds stock or items.
+
+### What each business type sets up
+The example places and folders are only added when you tick **Add example places to rename**. The features are switched on either way. In the table, › means the places after it are inside the one before, and a semicolon separates places of their own.
+
+| Business type | Example places | Example folders | Features on |
+|---|---|---|---|
+| Small business | Main location | Products, Supplies | None |
+| Retail | Store › Sales floor, Back room | Products | None |
+| Clothing & shoes | Store › Sales floor, Stockroom | Tops, Bottoms, Dresses, Outerwear, Shoes, Accessories | None |
+| Café or coffee shop | Café › Back room, Fridge, Freezer, Front counter | Milk & dairy, Coffee & tea, Syrups & sauces, Food, Cups & lids, Cleaning | Lots & expiry dates |
+| Restaurant or kitchen | Kitchen › Walk-in cooler, Freezer, Dry storage; Bar | Food, Drinks, Supplies | Lots & expiry dates |
+| Salon & spa | Salon › Back bar, Retail shelf, Storage | Retail products, Colour, Back bar, Treatment supplies, Disposables, Linens | Lots & expiry dates |
+| Warehouse | Warehouse › Receiving, Aisle 1 (› Shelf A, Shelf B), Shipping | None | Lots & expiry dates |
+| Plumbing, HVAC & electrical | Shop › Shelves; Van 1; Van 2 | Fittings, Pipe & wire, Valves & controls, Consumables, Tools | Jobs & projects, Check-in & check-out |
+| Construction | Yard; Truck 1; Job site | Lumber, Fasteners, Concrete & masonry, Electrical, Tools, Safety gear | Jobs & projects, Check-in & check-out |
+| Auto repair & body | Shop › Parts room, Bays, Paint booth | Brakes, Filters, Fluids, Body & paint, Electrical, Tires | Jobs & projects |
+| Tools & equipment | Shop; Truck 1 | Power tools, Hand tools, Safety gear | Serial numbers |
+| Facilities & maintenance | Maintenance shop; Truck 1 | Filters, Electrical, Plumbing, Cleaning | None |
+| Office supplies | Office › Supply closet | Paper, Printer supplies, Kitchen | None |
+| General inventory | Main location | None | None |
+
+For Auto repair & body, jobs also record a vehicle and its VIN.
+
+### Frontline staff for each type
+Each organization has a built-in frontline role that uses the simple crew screens. Its name and the buttons on its Home come from the business type:
+
+| Business type | Frontline role | Buttons on their Home |
+|---|---|---|
+| Small business | Crew | Delivery arrived, Move stock, Damaged or lost, Find an item |
+| Retail | Store staff | Delivery arrived, Move stock, Damaged or missing, Find an item |
+| Clothing & shoes | Store staff | Delivery arrived, Move stock, Damaged or missing, Find an item |
+| Café or coffee shop | Crew | Log waste, Delivery arrived, Move stock, Find an item |
+| Restaurant or kitchen | Crew | Log waste, Delivery arrived, Move stock, Find an item |
+| Salon & spa | Service staff | Use for a service, Log waste, Delivery arrived, Find an item |
+| Warehouse | Floor staff | Pick an order, Delivery arrived, Move stock, Find an item |
+| Plumbing, HVAC & electrical | Technician | Use on a job, Restock my van, Check out a tool, Find an item |
+| Construction | Field crew | Use on a job, Check out a tool, Return a tool, Find an item |
+| Auto repair & body | Technician | Use on a job, Delivery arrived, Check out a tool, Find an item |
+| Tools & equipment | Crew | Check out a tool, Return a tool, Move stock, Find an item |
+| Facilities & maintenance | Technician | Use on a job, Restock my van, Move stock, Find an item |
+| Office supplies | Crew | Use stock, Delivery arrived, Find an item |
+| General inventory | Crew | Delivery arrived, Move stock, Find an item |
+
+A button only shows when the feature it needs is on: **Pick an order** needs **Pick lists**, and **Check out a tool** and **Return a tool** need **Check-in & check-out**. Owners and admins can choose other buttons for any role in **Settings › Roles**. See [Crew screens](/help/crew-screens).
+
+Retail, Clothing & shoes, Café, Restaurant, Salon & spa, Warehouse, Plumbing, Construction, Auto repair and Facilities invite new people with the frontline role unless you choose another. The other types invite them as members. In those same ten types, people on the full app who can update stock also get a menu entry for writing stock off, under its own name.
+
+## Try the sample workspace
+If you'd like to look around first, tap **Explore a sample workspace** under the setup form instead. It creates a separate organization called *Sample workspace*, set up as Tools & equipment, with example items, a finished count and a count under way with a new barcode to name. It's marked **Sample data** in the organization menu, and nothing in it touches your real organizations. When you're ready, choose **New organization** from the organization menu to set up the real one.
+
+## Change your organization's settings
+Owners and admins change the organization's settings in **Settings › General**. **Settings** is near the bottom of the sidebar, or under **More** on a phone. Tap **Save settings** at the bottom when you're done; the logo is the exception and saves as soon as you choose it.
+
+![Settings › General: the logo, the organization's name, currency and time zone, and the Features switches](setup-settings "Settings › General")
+
+### Logo
+**Upload logo** adds a picture that's shown in the organization menu and on purchase orders you send to vendors. Use a PNG, JPEG or WebP under 5 MB; a square image works best. **Replace logo** swaps it, and **Remove** takes it off.
+
+### Name, currency and time zone
+- **Name**: shown in the organization menu, on Home and on documents.
+- **Currency**: the symbol used for costs, prices and values. Changing it doesn't convert any amounts.
+- **Time zone**: the organization's clock. Dates in reports and exports, "today" on the crew screens, and the days in summary emails all use it. Times on screen use it too, except for anyone who has picked their own time zone in **Your account**.
+
+### Features
+Turn on only what you need: **Check-in & check-out**, **Jobs & projects**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. Each one adds its own screens and menu entries. Turning one off hides them but deletes nothing, so you can turn it back on later.
+
+### Stock rules
+- **Allow negative stock**: lets people remove more than Magpie thinks is there. It's off unless you turn it on; off is safer, because a removal that would go below zero is refused.
+- **Warn about expiring lots (days ahead)**: how early lots count as expiring soon, from 1 to 365 days. It starts at 30.
+- **Count differences to ignore (units)**: when a count's difference is this size or smaller, it doesn't need a decision. Stock still changes to the count when the count is finished, and the line counts as accurate. It starts at 0, so every difference needs a decision.
+
+### Approvals
+- **Stock changes need approval**: adding, removing or correcting stock by people who can't approve waits until someone approves it. This applies in the app, through the API and from offline devices. Counts, receiving, picking, check-outs and moves have their own controls. See [Approving stock changes](/help/approving-stock-changes).
+- **Only changes larger than (units)**: leave it empty to need approval for any size; smaller changes apply straight away.
+- **Purchase orders need approval**: someone with approval permission approves each order before it's ordered. See [Purchase orders](/help/purchase-orders).
+- **Only at or above this total**: leave it empty to need approval for any amount.
+- **Allow people to approve their own requests**: applies to purchase orders and stock change requests. It's off unless you turn it on.
+
+### Ownership and deletion
+Owners also see **Transfer ownership**, which makes someone else the owner and you an admin, and **Delete organization**, which deletes everything after 14 days unless an owner cancels. See [Organizations](/help/organizations).
+
+## Add your sites and places
+People whose role lets them manage locations (owners, admins and managers) can add places. Go to **Locations › Add location**:
+
+1. Type a **Name**, like *Main warehouse*, *Van 2* or *Shelf B*. To add several at once, open **Adding several? Put one name per line**.
+2. Check the **Type**. Magpie picks it from the name (a name with "van" becomes a vehicle) and it only sets the icon.
+3. Under **Inside another place?**, choose the place it belongs in, or **No, it's a place of its own** for a new site.
+4. Add an **Address** and **Notes** if they help, and tap **Add location**.
+
+![The Add location form: Name with Adding several? Put one name per line, Type, Inside another place?, Address and Notes](setup-add-location "Locations › Add location")
+
+Start with your sites (each store, warehouse, van or job site), then add the rooms, aisles, shelves and bins inside them as deep as is useful. A good rule: go as deep as people need to find things and count them one section at a time.
+
+> Tip: Importing a spreadsheet creates the places named in it, so you can skip this step if your list says where things are. See [Importing from a spreadsheet](/help/importing).
+
+See [Locations, folders and categories](/help/locations-folders-categories) for moving, archiving and organizing places.
+
+## Invite your team
+Owners and admins invite people from **Settings › People › Invite people**. Enter their **Email**, choose a **Role** (each one lists what it can and can't do), optionally open **Limit to certain locations** to keep them to the places they work, add a **Personal note (optional)** and tap **Send invitation**. The invitation expires in 7 days, and pending ones can be cancelled from **Settings › People**.
+
+Nobody can invite someone with more access than they have, and only owners can make other owners. See [Team and roles](/help/team-roles).
+
+![Invite people: Email, a Role list where each role says what it can and can't do, Limit to certain locations, and Personal note](setup-invite "Settings › People › Invite people")
+
+## Other settings
+The rest of **Settings** is covered in its own guides:
+
+- **People** and **Roles**: [Team and roles](/help/team-roles).
+- **Custom fields**: [Custom fields](/help/custom-fields).
+- **Units of measure**: [Units and packs](/help/units-and-packs).
+- **Categories** and **Tags**: [Locations, folders and categories](/help/locations-folders-categories).
+- **Vendors**: [Vendors](/help/vendors).
+- **API & webhooks**: [The API](/help/api).
+- **Import**: [Importing from a spreadsheet](/help/importing).
+- **Support access**: [Support access](/help/support-access).
+
+## What to do next
+1. Get your stock in: [count what's on the shelves](/help/getting-started), or [import your list](/help/importing) and count against it.
+2. Invite the people who count and move stock.
+3. Set minimums so Home shows what's low. See [Reordering](/help/reordering).
+4. Print labels for your shelves and items. See [Printing labels](/help/printing-labels).
+5. Schedule regular counts. See [Count schedules](/help/count-schedules).

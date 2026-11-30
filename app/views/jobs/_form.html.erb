@@ -1,0 +1,23 @@
+<%= form_with model: job, class: "card card-pad space-y-4" do |f| %>
+  <% if job.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= job.errors.full_messages.to_sentence %></div><% end %>
+  <div class="field"><%= f.label :name, "Job name", class: "label" %><%= f.text_field :name, required: true, autofocus: job.new_record?, class: "input", placeholder: "e.g. Kitchen remodel — 14 Elm St" %></div>
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div class="field"><%= f.label :client_name, "Client", class: "label" %><%= f.text_field :client_name, class: "input" %></div>
+    <div class="field"><%= f.label :status, class: "label" %><%= f.select :status, Job::STATUSES.invert, {}, class: "input" %></div>
+    <div class="field"><%= f.label :starts_on, "Starts", class: "label" %><%= f.date_field :starts_on, class: "input" %></div>
+    <div class="field"><%= f.label :ends_on, "Ends", class: "label" %><%= f.date_field :ends_on, class: "input" %></div>
+  </div>
+  <% if current_organization.preset.vehicles || job.vehicle.present? || job.vin.present? %>
+    <%# Auto repair (ADR-034): the vehicle the job is for. %>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="field"><%= f.label :vehicle, "Vehicle", class: "label" %><%= f.text_field :vehicle, maxlength: 120, class: input_class(job, :vehicle), placeholder: "e.g. 2019 Honda Civic, grey" %></div>
+      <div class="field"><%= f.label :vin, "VIN", class: "label" %><%= f.text_field :vin, maxlength: 20, class: input_class(job, :vin, "font-mono uppercase"), autocapitalize: "characters", spellcheck: false %><%= field_error(job, :vin) %></div>
+    </div>
+  <% end %>
+  <div class="field"><%= f.label :location_id, "Job site location (optional)", class: "label" %><%= f.select :location_id, current_organization.locations.active.ordered.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, { include_blank: "None" }, class: "input" %><p class="hint">Stock moved to this location counts as "at the job".</p></div>
+  <div class="field"><%= f.label :notes, class: "label" %><%= f.text_area :notes, rows: 2, class: "input" %></div>
+  <div class="flex justify-between">
+    <% if job.persisted? %><%= link_to "Delete", job_path(job), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Delete this job?" } %><% else %><span></span><% end %>
+    <div class="flex gap-2"><%= cancel_link_to "Cancel", (job.persisted? ? job_path(job) : jobs_path), class: "btn-secondary" %><%= f.submit "Save job", class: "btn-primary" %></div>
+  </div>
+<% end %>

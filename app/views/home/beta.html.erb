@@ -1,0 +1,41 @@
+<% content_for :title, "The beta" %>
+<% content_for :description, "#{Brand.name} is free during its beta: every feature, no credit card, at least #{pluralize(Beta.notice_days, 'day')}' notice before anything costs money, and your data stays yours." %>
+<% points = [
+     [ "sparkles", "Free, with every feature", "No credit card and no limits on items, places or people. Sign up and use all of it, on the web or your phone." ],
+     [ "calendar", "Notice before anything costs money", "When paid plans arrive, every owner gets at least #{pluralize(Beta.notice_days, 'day')}' notice by email first. Nothing is charged automatically: you only pay if you choose a plan and enter payment details." ],
+     [ "download", "Your data stays yours", "Export everything to a spreadsheet whenever you like. Not choosing a paid plan never deletes anything, and an owner can delete the organization at any time." ],
+     [ "refresh", "Expect changes", "Features will be added and improved often, and sometimes changed or removed. There will be bugs and the odd interruption, so keep your own export of anything you can't do without." ],
+     [ "message", "Tell us what you think", "Use “Send feedback” in the app's menu, or email #{Brand.support_email}. It goes to the people building #{Brand.name}." ]
+   ] %>
+
+<div class="relative isolate">
+<div class="hero-backdrop" aria-hidden="true"></div>
+<div class="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20">
+  <span class="badge-accent">Beta</span>
+  <h1 class="display-xl mt-4">What the beta means</h1>
+  <p class="lede mt-5"><%= Brand.name %> is free while it's in beta. Use it for real, tell us what works and what doesn't, and help decide what comes next.</p>
+
+  <ul class="mt-10 card p-6 sm:p-8 space-y-7">
+    <% points.each do |ico, title, body| %>
+      <li class="flex items-start gap-4">
+        <span class="size-11 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico) %></span>
+        <div class="min-w-0">
+          <h2 class="text-lg font-semibold"><%= title %></h2>
+          <p class="mt-1 text-muted"><%= body %></p>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+
+  <p class="mt-10 text-[15px] text-muted">The <%= link_to "beta section of the Terms", legal_path("terms", anchor: "beta"), class: "link" %> says this formally, and the <%= link_to "Privacy Policy", legal_path("privacy"), class: "link" %> covers how your information is handled.</p>
+
+  <div class="mt-8 mb-4 flex flex-wrap gap-3">
+    <% if user_signed_in? %>
+      <%= link_to "Open the app", root_path, class: "btn-primary btn-lg" %>
+    <% else %>
+      <%= link_to "Start free", new_user_registration_path, class: "btn-primary btn-lg" %>
+      <%= link_to "Sign in", new_user_session_path, class: "btn-outline btn-lg" %>
+    <% end %>
+  </div>
+</div>
+</div>
