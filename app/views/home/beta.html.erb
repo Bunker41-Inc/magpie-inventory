@@ -33,7 +33,7 @@
     <% if user_signed_in? %>
       <%= link_to "Open the app", root_path, class: "btn-primary btn-lg" %>
     <% else %>
-      <%= link_to "Start free", new_user_registration_path, class: "btn-primary btn-lg" %>
+      <%= link_to "Start free", new_user_registration_path, class: "btn-primary btn-lg" if PublicSite.open_signup? %>
       <%= link_to "Sign in", new_user_session_path, class: "btn-outline btn-lg" %>
     <% end %>
   </div>

@@ -71,9 +71,13 @@ devices or submitted to app stores.
 
 ## License
 
-Magpie is source-available under the [O'Saasy License](LICENSE.md): you may use, copy, change and share the code,
-and run it for yourself or your own organization, but not offer it to others as a hosted service that competes with
-Magpie's own. LICENSE.md has the exact terms. The Magpie name, logo and app icon aren't covered by it
-([TRADEMARKS.md](TRADEMARKS.md)).
+Copyright © 2026 Bunker41 Inc.
 
-Report security problems privately ([SECURITY.md](SECURITY.md)). Pull requests aren't accepted at the moment.
+Magpie is open source under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). You may use,
+copy, change and share it. If you change it and let other people use your copy over a network, the license asks you
+to offer them its source code under the same license: point `SOURCE_CODE_URL` at your repository, and the
+"Source code" links in the footers and Help will follow. The Magpie name, logo and app icon aren't covered by the
+license ([TRADEMARKS.md](TRADEMARKS.md)).
+
+Report security problems privately ([SECURITY.md](SECURITY.md)). Pull requests aren't accepted at the moment; when they
+are, contributors will be asked to sign a contributor agreement first.

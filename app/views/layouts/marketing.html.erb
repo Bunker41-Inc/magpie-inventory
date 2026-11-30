@@ -116,7 +116,7 @@
       </div>
       <div class="border-t border-line">
         <p class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-[13px] text-faint safe-bottom">
-          © <%= Date.current.year %> <%= Brand.maker ? Brand.name : Brand.legal_entity %><%= render "shared/maker" %> · <%= link_to "Terms", legal_path("terms"), class: "underline underline-offset-2" %> · <%= link_to "Privacy", legal_path("privacy"), class: "underline underline-offset-2" %>
+          © <%= Date.current.year %> <%= Brand.maker ? Brand.name : Brand.legal_entity %><%= render "shared/maker" %> · <%= link_to "Terms", legal_path("terms"), class: "underline underline-offset-2" %> · <%= link_to "Privacy", legal_path("privacy"), class: "underline underline-offset-2" %> · <%= link_to "Source code", Brand.source_url, class: "underline underline-offset-2" %>
         </p>
       </div>
     </footer>

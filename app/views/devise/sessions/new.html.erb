@@ -1,8 +1,8 @@
 <% content_for :title, Demo.enabled? ? "Try the demo" : "Sign in" %>
 <% if Demo.enabled? %><%= render "demo_sessions/picker" %><% end %>
-<% content_for :auth_aside, render("devise/shared/aside") unless Demo.enabled? %>
+<% content_for :auth_aside, render("devise/shared/aside") if PublicSite.enabled? && !Demo.enabled? %>
 <%= render layout: "devise/shared/card", locals: { heading: (Demo.enabled? ? :h2 : :h1), title: (Demo.enabled? ? "Or sign in" : "Welcome back"), subtitle: (Demo.enabled? ? "Every demo login uses the password “#{Demo::PASSWORD}”." : "Sign in to #{Brand.name}"),
-      footer: (Demo.enabled? ? nil : safe_join(["New here? ", link_to("Create an account", new_user_registration_path, class: "link font-medium")])) } do %>
+      footer: (Demo.enabled? || !PublicSite.open_signup? ? nil : safe_join(["New here? ", link_to("Create an account", new_user_registration_path, class: "link font-medium")])) } do %>
   <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-4" }) do |f| %>
     <div class="field">
       <%= f.label :email, class: "label" %>

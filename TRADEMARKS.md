@@ -1,6 +1,7 @@
 # Trademarks
 
-The code in this repository is under the O'Saasy License ([LICENSE.md](LICENSE.md)). That license covers the code.
+The code in this repository is under the GNU Affero General Public License, version 3 ([LICENSE](LICENSE)). That
+license covers the code.
 It doesn't grant any right to the Magpie name, the magpie logo or the app icon, which identify the hosted service
 Bunker41 Inc. runs at magpieinventory.com.
 

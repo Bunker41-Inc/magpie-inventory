@@ -18,13 +18,16 @@ Rails.application.routes.draw do
   # Inside a tenant (/o/<slug>/) the root is that organization's dashboard.
   constraints(TenantPath::Required) { root "dashboards#show", as: :dashboard }
   root "home#show"
-  # The public site (ADR-036): a page for each kind of business, and a sitemap.
-  get "for/:industry" => "home#industry", as: :industry_page, constraints: { industry: Regexp.union(Marketing::INDUSTRIES.map(&:slug)) }
-  get "features" => "home#features", as: :features
-  get "compare" => "home#compare", as: :compare
+  # The public site (ADR-036): a page for each kind of business, and a sitemap. Only magpieinventory.com has it
+  # (PUBLIC_SITE=1, PublicSite); elsewhere these aren't found.
+  constraints(->(_) { PublicSite.enabled? }) do
+    get "for/:industry" => "home#industry", as: :industry_page, constraints: { industry: Regexp.union(Marketing::INDUSTRIES.map(&:slug)) }
+    get "features" => "home#features", as: :features
+    get "compare" => "home#compare", as: :compare
+    get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
+  end
   # The free beta (ADR-037); only exists with BETA=1.
   constraints(->(_) { Beta.enabled? }) { get "beta" => "home#beta", as: :beta }
-  get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
   get "robots.txt" => "home#robots", defaults: { format: :text }
   get "users/two_factor" => "users/two_factor#show", as: :users_two_factor
   post "users/two_factor" => "users/two_factor#create"

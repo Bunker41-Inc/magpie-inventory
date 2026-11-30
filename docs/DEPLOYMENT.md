@@ -2,7 +2,7 @@
 
 > Status: living document. How to run Magpie on a server of your own with Kamal: one host running the app, its
 > database and a nightly backup. If you run a copy for other people, read [TRADEMARKS.md](../TRADEMARKS.md) and
-> [LICENSE.md](../LICENSE.md) first.
+> [LICENSE](../LICENSE) (AGPL-3.0) first.
 
 ## 1. What runs in production
 
@@ -79,6 +79,8 @@ Each can come from the environment variable beside it instead, which wins over t
 | `LABEL_BASE_URL` | request URL | Host printed into label QR codes. Printed labels outlive any host change, so pick the host you'll keep. Staging should point at staging (`config/deploy.staging.yml`), so its labels never resolve to production records. |
 | `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_SUPPORT_EMAIL`, `BRAND_LEGAL_ENTITY` | Magpie; `support@magpieinventory.com`; `BRAND_MAKER`, then the brand name | Brand (see `config/brand.yml`). `BRAND_LEGAL_ENTITY` is the company named in the Terms, Privacy Policy and emails. The support address receives "Send feedback" and privacy requests. The defaults are the hosted service's: set your own (TRADEMARKS.md). |
 | `BRAND_MAKER`, `BRAND_MAKER_URL` | `Bunker41 Inc.`, `https://bunker41.ca` | "A product of …" in the signed-out footers; an empty `BRAND_MAKER` leaves it out. |
+| `SOURCE_CODE_URL` | this repository on GitHub | The "Source code" link in the footers and Help. If you change the code and others use your copy, point it at your changed source: the AGPL (`LICENSE`, section 13) asks you to offer it to them. |
+| `PUBLIC_SITE`, `OPEN_SIGNUP` | unset (off in production) | `PUBLIC_SITE=1` publishes magpieinventory.com's own site (ADR-036): the home page, `/features`, `/compare`, the pages for each kind of business and the sitemap, with anyone free to sign up. Leave it unset for your copy: the address opens on sign-in, search engines are asked to stay away, and once the first account exists (yours) people join by invitation. `OPEN_SIGNUP=1` lets anyone create an account without the public site. Development and test have the public site on unless `PUBLIC_SITE=0`. |
 | `BETA`, `BETA_NOTICE_DAYS` | unset; 30 | `BETA=1` runs a free beta (ADR-037): the "Beta" label, "Free during the beta", `/beta`, organizations stamped with `beta_joined_at`, and billing kept off even with Stripe keys. `BETA_NOTICE_DAYS` is the notice owners get before fees, quoted by `/beta` and the Terms. `bin/rails beta:organizations` lists who joined. |
 | `LEGAL_JURISDICTION`, `LEGAL_DATA_LOCATION`, `LEGAL_BACKUP_RETENTION_DAYS`, `LEGAL_PROVIDER_HOSTING`, `LEGAL_PROVIDER_STORAGE`, `LEGAL_PROVIDER_EMAIL` | Ontario; unset; 30; unset | Facts the Terms and Privacy Policy state (`config/legal.yml`). **Check each before inviting anyone:** the province whose law governs, where data is stored (e.g. `Canada`), how long backups are kept (match §4), and the providers' names (e.g. `Amazon Web Services`). Unset providers are described without a name. Set them in your destination file. The Terms and Privacy Policy themselves (`app/views/legal`) are the hosted service's; have your own reviewed. |
 | `SOLIDERRORS_SEND_EMAILS`, `SOLIDERRORS_EMAIL_TO` | unset → no email | Email each new error to that address. Errors are always recorded in the database and shown to staff at `/support/errors`. |

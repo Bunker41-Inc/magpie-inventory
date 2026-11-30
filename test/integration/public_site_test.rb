@@ -64,12 +64,25 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the signed-out footers say whose product it is, linked" do
+  test "the signed-out footers say whose product it is, linked, and where the source code is" do
     [ root_path, new_user_session_path ].each do |path|
       get path
       assert_select "footer a[href='https://bunker41.ca']", text: "Bunker41 Inc."
       assert_select "footer", text: /A product of Bunker41 Inc\./
+      assert_select "footer a[href='https://github.com/Bunker41-Inc/magpie-inventory']", text: "Source code"
     end
+    get help_path
+    assert_select "main a[href='https://github.com/Bunker41-Inc/magpie-inventory']", text: "Source code"
+  end
+
+  test "a changed copy points the source code links at its own repository" do
+    ENV["SOURCE_CODE_URL"] = "https://git.example.com/inventory"
+    [ new_user_session_path, help_path ].each do |path|
+      get path
+      assert_select "a[href='https://git.example.com/inventory']", { text: "Source code" }, path
+    end
+  ensure
+    ENV.delete("SOURCE_CODE_URL")
   end
 
   test "every screenshot the site uses exists, with a dark capture for visitors in dark mode" do

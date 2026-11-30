@@ -19,3 +19,6 @@ shared:
   # Set BRAND_MAKER to an empty string to leave the line out (a white-labelled deployment).
   maker: <%= ENV.fetch("BRAND_MAKER", "Bunker41 Inc.") %>
   maker_url: <%= ENV.fetch("BRAND_MAKER_URL", "https://bunker41.ca") %>
+  # Where this copy's source code is, linked as "Source code" in the footers and Help. The AGPL (LICENSE) asks anyone
+  # who runs a changed copy for others to offer them its source: point this at your own repository if you change it.
+  source_url: <%= ENV.fetch("SOURCE_CODE_URL", "https://github.com/Bunker41-Inc/magpie-inventory") %>

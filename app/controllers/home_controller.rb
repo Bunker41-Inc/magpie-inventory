@@ -1,11 +1,14 @@
 class HomeController < ApplicationController
   skip_before_action :authenticate_user!
-  # The native apps show /beta in their plainer layout: the public site's header is for browsers.
-  layout -> { action_name.in?(%w[show industry features compare]) || action_name == "beta" && !native_app? ? "marketing" : "auth" }
+  # The native apps show /beta in their plainer layout: the public site's header is for browsers. Without the public
+  # site (PublicSite) there's no header to link to, so /beta keeps the plain layout too.
+  layout -> { action_name.in?(%w[show industry features compare]) || action_name == "beta" && !native_app? && PublicSite.enabled? ? "marketing" : "auth" }
 
   def show
     return redirect_to(home_path_for(current_user)) if user_signed_in?
-    redirect_to new_user_session_path if Demo.enabled? # the demo site starts at its business picker (ADR-035)
+    return redirect_to(new_user_session_path) if Demo.enabled? # the demo site starts at its business picker (ADR-035)
+    # A copy without the public site opens on sign-in, or on sign-up until its first account exists.
+    redirect_to(User.exists? ? new_user_session_path : new_user_registration_path) unless PublicSite.enabled?
   end
 
   # A page for one kind of business (Marketing::INDUSTRIES, ADR-036).
@@ -24,10 +27,11 @@ class HomeController < ApplicationController
     expires_in 1.hour, public: true
   end
 
-  # The demo site (ADR-035) asks not to be indexed; the real site points at its sitemap.
+  # The public site points search engines at its sitemap. The demo site (ADR-035) and copies without the public site
+  # ask not to be indexed.
   def robots
     expires_in 1.hour, public: true
-    body = Demo.enabled? ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\nSitemap: #{sitemap_url}\n"
+    body = PublicSite.enabled? && !Demo.enabled? ? "User-agent: *\nAllow: /\nSitemap: #{sitemap_url}\n" : "User-agent: *\nDisallow: /\n"
     render plain: body
   end
 

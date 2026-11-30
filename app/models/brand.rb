@@ -14,4 +14,5 @@ module Brand
   def legal_entity = config[:legal_entity]
   def maker = config[:maker].presence
   def maker_url = config[:maker_url].presence
+  def source_url = config[:source_url]
 end

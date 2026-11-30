@@ -1,5 +1,7 @@
 class Users::RegistrationsController < Devise::RegistrationsController
   not_in_demo :new, :create # ADR-035: shared logins
+  # Without the public site, people join by invitation once the first account exists (PublicSite).
+  before_action :refuse_closed_signup, only: %i[new create]
   layout "auth"
   rate_limit to: 5, within: 10.minutes, only: :create, with: -> { redirect_to new_user_registration_path, alert: "Too many sign-ups from this device. Please try again later." }
   before_action :configure_permitted_parameters
@@ -19,6 +21,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
     # No time zone: people see their organization's clock until they pick one in
     # Your account. The device's zone goes to a new organization instead.
     devise_parameter_sanitizer.permit(:sign_up, keys: %i[name])
+  end
+
+  def refuse_closed_signup
+    return if PublicSite.open_signup?
+    redirect_to new_user_session_path, alert: "New accounts here are by invitation. Ask someone in your organization to invite you."
   end
 
   def after_sign_up_path_for(_user) = new_organization_path

@@ -48,6 +48,12 @@ env:
     # LEGAL_PROVIDER_STORAGE: DigitalOcean
     # LEGAL_PROVIDER_EMAIL: Postmark
 
+    # The "Source code" link. If you change the code, point it at your copy's source (the AGPL asks you to offer it).
+    # SOURCE_CODE_URL: https://github.com/your-github-name/magpie
+
+    # Your copy opens on sign-in, and after your account people join by invitation. Uncomment to let anyone sign up.
+    # OPEN_SIGNUP: 1
+
     # Email each new error to staff (they're always listed at /support/errors).
     # SOLIDERRORS_SEND_EMAILS: true
     # SOLIDERRORS_EMAIL_TO: support@example.com

@@ -605,11 +605,18 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   Memory is the limit: the next app, or a busy Magpie, means a bigger droplet. The Terms and Privacy Policy state
   where data is (`LEGAL_*` in the production destination: Canada, DigitalOcean, Postmark).
 
-## ADR-043 Source-available under the O'Saasy License
-* **Context.** The code is to be published. Magpie's business is the hosted service, which a permissive license would
-  let anyone resell.
-* **Decision.** The O'Saasy License (`LICENSE.md`): MIT's terms, except that no one else may offer Magpie as a
-  competing hosted service. The name, logo and app icon aren't licensed (`TRADEMARKS.md`). Before publishing:
+## ADR-043 Open source under the AGPL
+* **Context.** The code is to be published. Magpie's business is the hosted service: the people it's for want an app
+  that works on their phones with backups and updates taken care of, not a server to run. Publishing is mostly about
+  being found and trusted ("an open-source alternative to Sortly"), and costs the same under any license: competitors
+  can read the code, its security has to hold up in public, and self-hosters will ask for help.
+* **Options.** MIT; the O'Saasy License (MIT, except that no one else may offer it as a competing hosted service);
+  the GPL; the AGPL.
+* **Decision.** The GNU Affero General Public License, version 3 (`LICENSE`). Under the GPL a modified copy run as a
+  hosted service never has to share its changes; the AGPL makes anyone who offers a changed copy over a network offer
+  its source too. O'Saasy would also stop others from selling hosting, but it isn't open source, which loses the
+  directories and the description that publishing is for; a reseller would still have to rename it (`TRADEMARKS.md`)
+  and run it. Every version released under the AGPL stays under it, so this can't be taken back. Before publishing:
   * Secrets the standard Rails way: each deployment's own production credentials
     (`bin/rails credentials:edit --environment production`), opened by `RAILS_MASTER_KEY`, with environment
     variables of the same names winning. The repository ships none. magpieinventory.com passes its secrets as
@@ -619,11 +626,19 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
     Kamal destination (`-d production`) kept out of the repository, with examples beside it.
   * Progress notes, the remaining-work list, competitor research and the reasoning behind ADR-024 stay private, as
     does the video studio, which also serves another product.
-  * Pull requests aren't accepted for now, so the copyright stays with one holder and the license can still change.
-* **Consequences.** Anyone can read how the hosted service works, tenancy and sign-in included, so its security rests
-  on the code being right rather than unseen (`docs/SECURITY.md`; reports as `SECURITY.md` says). O'Saasy isn't an
-  OSI-approved open-source license, so the project is described as source-available. Self-hosters get
-  `docs/DEPLOYMENT.md`, written for any server. Every Kamal command names its destination (`-d production`).
+  * Every page with a footer, and Help, links to the source (`SOURCE_CODE_URL`, this repository by default), so a
+    changed copy can meet section 13 by pointing it at its own.
+  * Pull requests aren't accepted for now. When they are, contributors sign an agreement first, so the copyright stays
+    with one holder: that keeps the native apps publishable in the app stores, whose terms conflict with the AGPL for
+    code we don't own, and leaves room to offer a commercial license.
+  * Other copies start without the public site (ADR-036) and open sign-up (`PublicSite`): a copy opens on sign-in,
+    sign-up only until its first account, then invitations. magpieinventory.com sets `PUBLIC_SITE=1`. Leaving it
+    out by default means a new copy doesn't present itself as Magpie's sales site or let strangers create accounts.
+* **Consequences.** Anyone may run Magpie, including as a paid hosted service under another name, as long as they
+  share their changes; the hosted service has to stay the easiest way to use it. Anyone can read how it works,
+  tenancy and sign-in included, so its security rests on the code being right rather than unseen
+  (`docs/SECURITY.md`; reports as `SECURITY.md` says). Self-hosters get `docs/DEPLOYMENT.md`, written for any server.
+  Every Kamal command names its destination (`-d production`).
 
 ---
 

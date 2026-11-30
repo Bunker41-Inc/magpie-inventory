@@ -1,6 +1,9 @@
 <% content_for :title, "Create your account" %>
-<% content_for :auth_aside, render("devise/shared/aside") %>
-<%= render layout: "devise/shared/card", locals: { title: "Create your account", subtitle: Beta.enabled? ? "Free during the beta. No credit card." : "Free to start. No credit card.",
+<% content_for :auth_aside, render("devise/shared/aside") if PublicSite.enabled? %>
+<%# Pricing is the public site's to promise. A copy without it (PublicSite) says what the first account does. %>
+<% subtitle = if PublicSite.enabled? then Beta.enabled? ? "Free during the beta. No credit card." : "Free to start. No credit card."
+              elsif !User.exists? then "The first account sets up #{Brand.name} here. Invite everyone else from inside." end %>
+<%= render layout: "devise/shared/card", locals: { title: "Create your account", subtitle:,
       footer: safe_join(["Already have an account? ", link_to("Sign in", new_user_session_path, class: "link font-medium")]) } do %>
   <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-4" }) do |f| %>
     <%= render "devise/shared/error_messages", resource: resource %>
