@@ -28,7 +28,7 @@
       <div class="field"><%= label_tag :expires_in, "Expires", class: "label" %><%= select_tag :expires_in, options_for_select([["In 90 days", "90"], ["In 30 days", "30"], ["In a year", "365"], ["Never", ""]]), class: "input" %></div>
     </div>
     <fieldset><legend class="label mb-1">Scopes</legend><div class="grid sm:grid-cols-2 gap-1.5">
-      <% ApiToken::SCOPES.each do |key, label| %><label class="flex items-start gap-2 text-[14px]"><%= check_box_tag "scopes[]", key, key == "read", class: "checkbox mt-0.5", id: "scope_#{key}" %><span><span class="font-mono text-[13px]"><%= key %></span> — <%= label %></span></label><% end %>
+      <% ApiToken::SCOPES.each do |key, label| %><label class="flex items-start gap-2 text-[14px]"><%= check_box_tag "scopes[]", key, key == "read", class: "checkbox mt-0.5", id: "scope_#{key}" %><span class="min-w-0 [overflow-wrap:anywhere]"><span class="font-mono text-[13px]"><%= key %></span> — <%= label %></span></label><% end %>
     </div></fieldset>
     <%= submit_tag "Create token", class: "btn-primary btn-sm" %>
   <% end %>
@@ -48,14 +48,14 @@
   <%= form_with url: settings_developer_webhooks_path, class: "space-y-3" do %>
     <div class="field"><%= label_tag :url, "Endpoint URL", class: "label" %><%= url_field_tag :url, nil, required: true, placeholder: "https://example.com/hooks/inventory", class: "input" %></div>
     <fieldset><legend class="label mb-1">Events</legend><div class="space-y-1.5">
-      <% WebhookEndpoint::EVENTS.each do |key, label| %><label class="flex items-start gap-2 text-[14px]"><%= check_box_tag "events[]", key, false, class: "checkbox mt-0.5", id: "event_#{key.tr('.', '_')}" %><span><span class="font-mono text-[13px]"><%= key %></span> — <%= label %></span></label><% end %>
+      <% WebhookEndpoint::EVENTS.each do |key, label| %><label class="flex items-start gap-2 text-[14px]"><%= check_box_tag "events[]", key, false, class: "checkbox mt-0.5", id: "event_#{key.tr('.', '_')}" %><span class="min-w-0 [overflow-wrap:anywhere]"><span class="font-mono text-[13px]"><%= key %></span> — <%= label %></span></label><% end %>
     </div></fieldset>
     <%= submit_tag "Add webhook", class: "btn-primary btn-sm" %>
   <% end %>
   <% if @deliveries.any? %>
     <h3 class="font-medium mt-5 mb-2 text-[14px]">Recent deliveries</h3>
     <ul class="text-[13px] space-y-1">
-      <% @deliveries.each do |d| %><li class="flex gap-2"><span class="<%= d.status == 'delivered' ? 'text-success' : d.status == 'failed' ? 'text-danger' : 'text-muted' %>"><%= d.status %></span><span class="font-mono"><%= d.event %></span><span class="text-muted"><%= relative_time(d.created_at) %> · <%= d.attempts %> attempt(s)<%= " · HTTP #{d.response_code}" if d.response_code %></span></li><% end %>
+      <% @deliveries.each do |d| %><li class="flex gap-2"><span class="<%= d.status == 'delivered' ? 'text-success' : d.status == 'failed' ? 'text-danger' : 'text-muted' %>"><%= d.status %></span><span class="font-mono min-w-0 [overflow-wrap:anywhere]"><%= d.event %></span><span class="text-muted"><%= relative_time(d.created_at) %> · <%= d.attempts %> attempt(s)<%= " · HTTP #{d.response_code}" if d.response_code %></span></li><% end %>
     </ul>
   <% end %>
 <% end %>

@@ -40,7 +40,7 @@ class HelpGuidesTest < ApplicationSystemTestCase
   end
 
   test "on a phone, every guide and the guide's sections fold into lists that open" do
-    page.current_window.resize_to(390, 844)
+    viewport(390, 844)
     visit "/help/counting"
     assert_no_selector "[data-help-sidebar]", visible: true
     find("summary", text: "All guides").click
@@ -48,6 +48,6 @@ class HelpGuidesTest < ApplicationSystemTestCase
     find("summary", text: "On this page").click
     assert_selector "nav[aria-label='On this page'] a", text: HelpArticle.find("counting").document.toc.first.text, visible: true
   ensure
-    page.current_window.resize_to(1400, 1000)
+    reset_viewport
   end
 end

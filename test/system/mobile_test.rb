@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class MobileLayoutTest < ApplicationSystemTestCase
   setup do
-    page.current_window.resize_to(390, 844)
+    viewport(390, 844)
     @org, @user, @owner = setup_org
     loc = create_location(@org, name: "Store")
     item = create_item(@org, name: "A very long item name that should wrap nicely on small phone screens without overflow")
@@ -19,7 +19,7 @@ class MobileLayoutTest < ApplicationSystemTestCase
     sign_in_as @user
   end
 
-  teardown { page.current_window.resize_to(1400, 1000) }
+  teardown { reset_viewport }
 
   test "phone layout: tab bar, no horizontal overflow, more menu" do
     visit in_org(@org, "/")

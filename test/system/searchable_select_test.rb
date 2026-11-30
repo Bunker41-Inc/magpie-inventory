@@ -65,7 +65,7 @@ class SearchableSelectTest < ApplicationSystemTestCase
   end
 
   test "a phone gets a full-screen list" do
-    page.current_window.resize_to(390, 844)
+    viewport(390, 844)
     visit in_org(@org, "/transfers/new?item_id=#{@gloves.id}&from_location_id=#{@from.id}")
     find("#to_location_id + .select-trigger").click
     assert_selector ".select-pop:popover-open"
@@ -74,7 +74,7 @@ class SearchableSelectTest < ApplicationSystemTestCase
     find(".select-pop:popover-open button[aria-label=Close]").click
     assert_no_selector ".select-pop:popover-open"
   ensure
-    page.current_window.resize_to(1400, 1000) # the browser is shared with the tests that follow
+    reset_viewport # the browser is shared with the tests that follow
   end
 
   test "the organization's time zone is chosen by searching" do

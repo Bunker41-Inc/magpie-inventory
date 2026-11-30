@@ -59,4 +59,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   def in_org(org, path = "/") = "/o/#{org.slug}#{path}"
+
+  # A phone-sized viewport. Resizing the window isn't enough: headless Chrome on macOS won't make a window narrower
+  # than 500px, so resize_to(320, …) quietly tested 500px on a Mac and the real width only in CI (Linux). Emulating
+  # the viewport gives the same width everywhere, scrollbar included. The browser is shared with the tests that
+  # follow, so pair it with reset_viewport in an ensure or teardown.
+  def viewport(width, height)
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: false)
+  end
+
+  def reset_viewport
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
 end

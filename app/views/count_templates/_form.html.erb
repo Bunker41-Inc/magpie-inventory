@@ -19,8 +19,8 @@
   </div>
   <label class="flex items-start gap-3 text-[14px]"><%= f.check_box :blind, class: "checkbox mt-0.5" %><span><span class="block font-medium">Blind counts</span><span class="block text-[13px] text-muted">Counters don't see the expected quantity, so they count what's really there.</span></span></label>
   <label class="flex items-start gap-3 text-[14px]"><%= f.check_box :active, class: "checkbox mt-0.5" %><span><span class="block font-medium">Active</span><span class="block text-[13px] text-muted">Untick to pause the schedule.</span></span></label>
-  <div class="flex justify-between">
+  <div class="flex flex-wrap items-center justify-between gap-2">
     <% if template.persisted? %><%= link_to "Delete", count_template_path(template), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Delete this schedule?" } %><% else %><span></span><% end %>
-    <div class="flex gap-2"><%= cancel_link_to "Cancel", count_templates_path, class: "btn-secondary" %><%= f.submit "Save schedule", class: "btn-primary" %></div>
+    <div class="ml-auto flex gap-2"><%= cancel_link_to "Cancel", count_templates_path, class: "btn-secondary" %><%= f.submit "Save schedule", class: "btn-primary" %></div>
   </div>
 <% end %>

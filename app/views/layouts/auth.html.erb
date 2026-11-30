@@ -17,7 +17,7 @@
     <%= render "shared/beta_banner" %>
     <%# In the native apps the title bar names the page: no logo row, Help moves to the footer. %>
     <% if !native_app? || user_signed_in? %>
-    <header class="px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-2 flex items-center justify-between max-w-6xl w-full mx-auto">
+    <header class="px-4 sm:px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 max-w-6xl w-full mx-auto">
       <% if native_app? %>
         <span></span>
       <% else %>
@@ -26,7 +26,7 @@
           <%= render "shared/beta_badge" %>
         </span>
       <% end %>
-      <nav class="flex items-center gap-1 text-[14px]">
+      <nav class="ml-auto flex flex-wrap items-center justify-end gap-1 text-[14px]">
         <%= link_to "Back to app", root_path, class: "btn-ghost btn-sm" if user_signed_in? && !native_app? %>
         <%= link_to "Help", help_path, class: "btn-ghost btn-sm" unless native_app? %>
         <% if !user_signed_in? && !native_app? && !Demo.enabled? && !current_page?(new_user_registration_path) %><%= link_to "Create account", new_user_registration_path, class: "btn-ghost btn-sm" %><% end %>

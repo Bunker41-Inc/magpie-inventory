@@ -14,10 +14,10 @@ class CrewScreensTest < ApplicationSystemTestCase
     sign_in_as @crew_user
   end
 
-  teardown { page.current_window.resize_to(1400, 1000) }
+  teardown { reset_viewport }
 
   test "on a phone: Today, log waste, see it listed, and the menu in More" do
-    page.current_window.resize_to(390, 844)
+    viewport(390, 844)
     visit in_org(@org, "/")
     assert_selector "h1", text: "Today"
     click_on "Log waste"

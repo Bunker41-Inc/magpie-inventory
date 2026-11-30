@@ -3,7 +3,7 @@
 <div class="max-w-5xl mx-auto">
   <%= page_header(i.filename, subtitle: "#{pluralize(i.row_count, 'row')}#{" · looks like a #{i.source.capitalize} export" if %w[sortly trakr].include?(i.source)}", back: { path: imports_path, label: "Imports" }) %>
 
-  <ol class="flex items-center gap-2 text-[13px] mb-6" aria-label="Steps">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] mb-6" aria-label="Steps">
     <% [["uploaded", "Match columns"], ["validated", "Review"], ["importing", "Import"], ["completed", "Done"]].each_with_index do |(state, label), idx| %>
       <% order = %w[uploaded validated importing completed] %>
       <% reached = order.index(i.status == "failed" ? "importing" : i.status).to_i >= idx %>

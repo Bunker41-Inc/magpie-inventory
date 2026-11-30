@@ -35,7 +35,7 @@ class AccessibilityTest < ApplicationSystemTestCase
 
   test "phone width in dark mode: every screen passes axe and reflows at 320px" do
     @user.update!(preferences: @user.preferences.merge("theme" => "dark"))
-    page.current_window.resize_to(320, 800)
+    viewport(320, 800)
     overflowing = []
     findings, visited = crawl(in_org(@org, "/"), extra: [ "/account", in_org(@org, "/counts/#{@review_count.id}/review?filter=all") ]) do |key|
       overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
@@ -46,7 +46,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
     assert overflowing.empty?, "Horizontal scrolling at 320px (WCAG 1.4.10): #{overflowing.join(', ')}"
   ensure
-    page.current_window.resize_to(1400, 1000)
+    reset_viewport
   end
 
   # Crew screens (ADR-033) at the smallest phone width: everything a crew
@@ -57,7 +57,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     plain = @org.items.active.where(serialized: false, track_lots: false).first
     logout(:user)
     sign_in_as crew
-    page.current_window.resize_to(320, 800)
+    viewport(320, 800)
     overflowing = []
     findings, visited = crawl(in_org(@org, "/"), extra: [ in_org(@org, "/waste?item_id=#{plain.id}"), in_org(@org, "/deliveries") ]) do |key|
       overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
@@ -69,7 +69,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
     assert overflowing.empty?, "Horizontal scrolling at 320px (WCAG 1.4.10): #{overflowing.join(', ')}"
   ensure
-    page.current_window.resize_to(1400, 1000)
+    reset_viewport
   end
 
   # The demo site's sign-in (ADR-035): the business picker, at desktop and the smallest phone width.
@@ -79,19 +79,19 @@ class AccessibilityTest < ApplicationSystemTestCase
     visit "/users/sign_in"
     assert_selector "h1", text: "as your kind of business"
     assert_empty axe_violations
-    page.current_window.resize_to(320, 800)
+    viewport(320, 800)
     visit "/users/sign_in"
     assert_empty axe_violations
     assert_equal 0, page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
   ensure
     ENV.delete("DEMO_SITE")
-    page.current_window.resize_to(1400, 1000)
+    reset_viewport
   end
 
   # The public site (ADR-036) at the smallest phone width, in dark mode: axe and no sideways scrolling.
   test "the public site passes axe and reflows at 320px in dark mode" do
     logout(:user)
-    page.current_window.resize_to(320, 800)
+    viewport(320, 800)
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
     findings = {}
     [ "/", "/features", "/compare", *Marketing::INDUSTRIES.map { |i| "/for/#{i.slug}" } ].each do |path|
@@ -103,7 +103,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     assert findings.empty?, format_violations(findings)
   ensure
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
-    page.current_window.resize_to(1400, 1000)
+    reset_viewport
   end
 
   # The beta (ADR-037): its label and page, the Terms and Privacy Policy, and
@@ -122,7 +122,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     check.("feedback with an error")
 
     logout(:user)
-    page.current_window.resize_to(320, 800)
+    viewport(320, 800)
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
     [ "/", "/beta", "/legal/terms", "/legal/privacy", "/users/sign_up" ].each do |path|
       visit path
@@ -133,7 +133,7 @@ class AccessibilityTest < ApplicationSystemTestCase
   ensure
     ENV.delete("BETA")
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
-    page.current_window.resize_to(1400, 1000)
+    reset_viewport
   end
 
   test "signed-out pages pass axe" do
@@ -211,7 +211,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     check "Select all"
     check.("approvals with selection bar")
 
-    page.current_window.resize_to(390, 844)
+    viewport(390, 844)
     visit in_org(@org, "/")
     find("a.tab-item", text: "More").click
     assert_selector "dialog#more-menu[open]"
@@ -219,7 +219,7 @@ class AccessibilityTest < ApplicationSystemTestCase
 
     assert findings.empty?, "Accessibility violations:\n#{format_violations(findings)}"
   ensure
-    page.current_window.resize_to(1400, 1000)
+    reset_viewport
   end
 
   test "keyboard: skip link, focus after page changes and form errors, dialogs close with Escape" do
