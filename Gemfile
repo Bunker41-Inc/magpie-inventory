@@ -88,4 +88,4 @@ end
 
 # Stripe Billing (checkout, customer portal, signed webhooks). Inactive until
 # STRIPE_SECRET_KEY / price ids are configured; see docs/DEPLOYMENT.md.
-gem "stripe", "~> 20.1"
+gem "stripe", "~> 21.1"
