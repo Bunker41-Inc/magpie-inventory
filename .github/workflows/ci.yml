@@ -65,6 +65,22 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+  # The Docker Compose install (docs/SELF_HOSTING.md): the script passes ShellCheck and the compose files are valid.
+  self-hosting:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Check the install script
+        run: shellcheck self-hosting/install.sh
+
+      - name: Check the compose files
+        working-directory: self-hosting
+        run: |
+          printf 'POSTGRES_PASSWORD=check\n' > .env
+          docker compose -f compose.yaml -f compose.https.yaml config --quiet
+
   test:
     runs-on: ubuntu-latest
 

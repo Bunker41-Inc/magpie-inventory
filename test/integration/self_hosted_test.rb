@@ -4,7 +4,7 @@ require "test_helper"
 # the sales pages and sitemap aren't there, search engines are asked to stay away, and people join by invitation.
 class SelfHostedTest < ActionDispatch::IntegrationTest
   setup { ENV["PUBLIC_SITE"] = "0" }
-  teardown { ENV.delete("PUBLIC_SITE"); ENV.delete("OPEN_SIGNUP") }
+  teardown { ENV.delete("PUBLIC_SITE"); ENV.delete("OPEN_SIGNUP"); ENV.delete("LEGAL_PAGES") }
 
   def sign_up(email)
     post user_registration_path, params: { user: { name: "Sam", email:, password: "a long enough password", password_confirmation: "a long enough password" } }
@@ -19,6 +19,7 @@ class SelfHostedTest < ActionDispatch::IntegrationTest
     assert_difference -> { User.count }, 1 do
       sign_up("first@example.com")
     end
+    assert User.find_by!(email: "first@example.com").confirmed?, "the first account needs no email to confirm it"
     delete destroy_user_session_path
     get root_path
     assert_redirected_to new_user_session_path
@@ -33,14 +34,32 @@ class SelfHostedTest < ActionDispatch::IntegrationTest
     assert_equal "User-agent: *\nDisallow: /\n", response.body
   end
 
-  test "sign-in, sign-up, help and the Terms keep the plain layout, without the sales pages or the pitch beside the form" do
-    [ new_user_registration_path, new_user_session_path, help_path, help_article_path("getting-started"), legal_path("terms") ].each do |path|
+  test "sign-in, sign-up and help keep the plain layout, without the sales pages or the pitch beside the form" do
+    [ new_user_registration_path, new_user_session_path, help_path, help_article_path("getting-started") ].each do |path|
       get path
       assert_response :success, path
       assert_select "a[href='/features'], a[href='/compare'], a[href^='/for/']", 0, path
       assert_select "nav[aria-label=Main]", 0, path
       assert_select "aside[aria-label='About #{Brand.name}']", 0, path
     end
+  end
+
+  test "the hosted service's Terms and Privacy Policy aren't shown or agreed to, unless the copy turns them on" do
+    [ "/legal/terms", "/legal/privacy" ].each do |path|
+      get path
+      assert_response :not_found, path
+    end
+    get new_user_registration_path
+    assert_select "a[href='/legal/terms'], a[href='/legal/privacy']", 0
+    assert_no_match "By continuing you agree", response.body
+
+    ENV["LEGAL_PAGES"] = "1"
+    get "/legal/terms"
+    assert_response :success
+    assert_select "nav[aria-label=Main]", 0
+    get new_user_registration_path
+    assert_select "footer a[href='/legal/privacy']", text: "Privacy"
+    assert_match "By continuing you agree", response.body
   end
 
   test "after the first account, new accounts are by invitation" do
@@ -71,6 +90,7 @@ class SelfHostedTest < ActionDispatch::IntegrationTest
     assert_difference -> { User.count }, 1 do
       sign_up("colleague@example.com")
     end
+    assert_not User.find_by!(email: "colleague@example.com").confirmed?, "only the first account skips confirming its email"
   end
 
   test "production has the public site only with PUBLIC_SITE=1; development and test have it unless told otherwise" do

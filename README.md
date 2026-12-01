@@ -9,6 +9,19 @@ Why counting first: docs/DECISIONS.md ADR-023.
 Brand: logo, colours and icons are in `app/assets/images/brand` (design/brand/README.md); names and addresses in
 `config/brand.yml` or the `BRAND_*` environment variables.
 
+## Run your own copy
+
+On a computer or server with Docker:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/Bunker41-Inc/magpie-inventory/main/self-hosting/install.sh
+bash install.sh
+```
+
+It asks how people will reach it, who runs it and your mail settings, then starts Magpie with its database and nightly
+backups. [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) has the details; [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+covers building from source and deploying with Kamal.
+
 ## Stack
 
 Ruby 3.4.13 · Rails 8.1 · PostgreSQL 15+ (developed on 18) · Hotwire (Turbo + Stimulus) · Tailwind CSS 4 ·

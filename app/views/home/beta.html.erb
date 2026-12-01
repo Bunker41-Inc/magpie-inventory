@@ -27,7 +27,7 @@
     <% end %>
   </ul>
 
-  <p class="mt-10 text-[15px] text-muted">The <%= link_to "beta section of the Terms", legal_path("terms", anchor: "beta"), class: "link" %> says this formally, and the <%= link_to "Privacy Policy", legal_path("privacy"), class: "link" %> covers how your information is handled.</p>
+  <% if Legal.pages? %><p class="mt-10 text-[15px] text-muted">The <%= link_to "beta section of the Terms", legal_path("terms", anchor: "beta"), class: "link" %> says this formally, and the <%= link_to "Privacy Policy", legal_path("privacy"), class: "link" %> covers how your information is handled.</p><% end %>
 
   <div class="mt-8 mb-4 flex flex-wrap gap-3">
     <% if user_signed_in? %>
