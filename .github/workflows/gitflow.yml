@@ -1,0 +1,20 @@
+# Gitflow (docs/RELEASING.md, ADR-045): main only takes pull requests from release/* and hotfix/* branches. The
+# ruleset on main requires this check, alongside CI.
+name: Gitflow
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  gitflow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only release/* and hotfix/* branches go into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            release/* | hotfix/*) echo "$HEAD_REF can go into main." ;;
+            *) echo "::error::main only takes release/* and hotfix/* branches (docs/RELEASING.md), not $HEAD_REF."; exit 1 ;;
+          esac
