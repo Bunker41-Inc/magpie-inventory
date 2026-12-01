@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     get "for/:industry" => "home#industry", as: :industry_page, constraints: { industry: Regexp.union(Marketing::INDUSTRIES.map(&:slug)) }
     get "features" => "home#features", as: :features
     get "compare" => "home#compare", as: :compare
+    get "open-source" => "home#open_source", as: :open_source
     get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
   end
   # The free beta (ADR-037); only exists with BETA=1.

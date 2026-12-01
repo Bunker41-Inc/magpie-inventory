@@ -89,6 +89,25 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     assert_no_match(/reverse engineer|build a competing product/, response.body)
   end
 
+  test "the open source page says what it means, both ways to use it and the licence, linked from everywhere" do
+    get open_source_path
+    assert_response :success
+    assert_select "h1", "Inventory software you can read, run and keep"
+    assert_select "a[href=?]", Brand.source_url, minimum: 1
+    assert_select "#your-own pre", text: /self-hosting\/install\.sh/
+    assert_select "a[href=?]", "#{Brand.source_url}/blob/main/docs/SELF_HOSTING.md"
+    assert_select "a[href=?]", "#{Brand.source_url}/blob/main/LICENSE", text: /Read the licence/
+    assert_match '"@type":"SoftwareSourceCode"', response.body
+    get root_path
+    assert_select "header a.badge-neutral[href=?][aria-label=?]", open_source_path, "Open source: what it means", text: /Open source/
+    assert_select "main a[href=?]", open_source_path, text: /Free to run on your own server/
+    assert_select "header nav a[href=?]", open_source_path, text: "Open source"
+    assert_select "footer a[href=?]", open_source_path
+    assert_select "section[aria-labelledby=open-source-heading] a[href=?]", open_source_path
+    get sitemap_path
+    assert_includes response.body, open_source_url
+  end
+
   test "a changed copy points the source code links at its own repository" do
     ENV["SOURCE_CODE_URL"] = "https://git.example.com/inventory"
     [ new_user_session_path, help_path ].each do |path|

@@ -1,0 +1,91 @@
+<% content_for :title, "Open source inventory software" %>
+<% content_for :description, "#{Brand.name} is open source under the AGPL: inventory counting for teams with stock in more than one place. Use it here and we run it for you, or install it on your own server with Docker, free." %>
+<% content_for :og_image, "dashboard" %>
+<% repo = Brand.source_url %>
+<%= marketing_json_ld({
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode", name: Brand.name, codeRepository: repo, license: "https://www.gnu.org/licenses/agpl-3.0.html",
+      programmingLanguage: "Ruby", runtimePlatform: "Ruby on Rails", description: content_for(:description), url: open_source_url
+    }) %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16">
+    <p class="eyebrow">Open source</p>
+    <h1 class="display-xl mt-3 max-w-4xl">Inventory software you can read, run and keep</h1>
+    <p class="lede mt-5 max-w-2xl"><%= Brand.name %> is open source under the AGPL. Use it here and we'll run it for you, or install it on your own server for free. It's the same code either way, and none of it is hidden.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-lg" %>
+      <%= link_to repo, class: "btn-outline btn-lg group" do %>See the code <%= icon("external", class: "size-4") %><% end %>
+    </div>
+    <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-muted">
+      <% [ "GNU AGPL, version 3", "The code this site runs", "Installs with Docker" ].each do |point| %>
+        <li class="inline-flex items-center gap-1.5"><%= icon("check", class: "size-4 text-accent-ink") %><%= point %></li>
+      <% end %>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="why-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-12 sm:mt-16">
+  <h2 id="why-heading" class="sr-only">Why it matters</h2>
+  <div class="grid md:grid-cols-3 gap-4">
+    <% [ [ "download", "No lock-in", "Export everything whenever you like. The software stays yours to run too: if we ever stopped running this site, you could run it yourself." ],
+         [ "eye-off", "Nothing hidden", "How organizations are kept apart, how sign-in works and what happens to your data are in the code, for anyone to check. There are no trackers in it." ],
+         [ "code", "Free to run yourself", "Install it on your own server or a computer in the office, for your own organization, with every feature, at no cost beyond the machine." ] ].each do |ico, title, body| %>
+      <div class="card p-6">
+        <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico, class: "size-5") %></span>
+        <h3 class="mt-4 font-semibold"><%= title %></h3>
+        <p class="mt-1 text-[14px] text-muted leading-relaxed"><%= body %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section aria-labelledby="ways-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28">
+  <%= marketing_heading(id: "ways-heading", eyebrow: "Two ways to use it", title: "Let us run it, or run it yourself") %>
+  <div class="mt-10 grid lg:grid-cols-2 gap-4">
+    <div class="card p-6 sm:p-8 flex flex-col">
+      <h3 class="text-xl font-semibold">Hosted by us</h3>
+      <p class="mt-2 text-muted">We run it for you. Sign up and start counting today.</p>
+      <ul class="mt-5 space-y-2 text-[15px]">
+        <% [ "New features and fixes as they ship", "Nightly backups, kept off the server too", "Email delivered for you: invitations, alerts, password resets", "Help by email from the people who build it" ].each do |point| %>
+          <li class="flex items-start gap-2"><%= icon("check", class: "size-5 text-success shrink-0") %><%= point %></li>
+        <% end %>
+      </ul>
+      <div class="mt-auto pt-7">
+        <%= link_to "Start free", marketing_signup_path, class: "btn-primary" %>
+        <p class="mt-3 text-[13px] text-muted"><%= Beta.enabled? ? "Hosting is free during the beta. No credit card." : "No credit card." %></p>
+      </div>
+    </div>
+    <div id="your-own" class="card p-6 sm:p-8 flex flex-col scroll-mt-24">
+      <h3 class="text-xl font-semibold">On your own server</h3>
+      <p class="mt-2 text-muted">One script sets it up with Docker: the app, its database and nightly backups, with HTTPS on your own domain.</p>
+      <pre class="mt-5 rounded-xl bg-fill p-4 text-[13px] font-mono whitespace-pre-wrap break-all"><code>curl -fsSLO https://raw.githubusercontent.com/Bunker41-Inc/magpie-inventory/main/self-hosting/install.sh
+bash install.sh</code></pre>
+      <p class="mt-4 text-[14px] text-muted">You look after the server, its backups and updates. Any computer or server with Docker and 2 GB of memory will do.</p>
+      <div class="mt-auto pt-7 flex flex-wrap gap-3">
+        <%= link_to "#{repo}/blob/main/docs/SELF_HOSTING.md", class: "btn-secondary group" do %>Read the install guide <%= icon("external", class: "size-4") %><% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="licence-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28">
+  <div class="rounded-3xl bg-surface shadow-card p-6 sm:p-10 lg:p-12 grid lg:grid-cols-[1fr_1.3fr] gap-8 lg:gap-14">
+    <%= marketing_heading(id: "licence-heading", eyebrow: "The licence", title: "The AGPL, in plain words") %>
+    <div>
+      <ul class="space-y-4 text-[15px]">
+        <li class="flex items-start gap-3"><%= icon("check", class: "size-5 text-success shrink-0 mt-0.5") %><span>Use it for anything, your business included, and change it however you like.</span></li>
+        <li class="flex items-start gap-3"><%= icon("check", class: "size-5 text-success shrink-0 mt-0.5") %><span>If you share a changed version, or let other people use one over the internet, share your changes under the same licence.</span></li>
+        <li class="flex items-start gap-3"><%= icon("check", class: "size-5 text-success shrink-0 mt-0.5") %><span>The <%= Brand.name %> name and logo aren't part of it: a version you publish needs a name of its own.</span></li>
+      </ul>
+      <p class="mt-6 text-[14px] text-muted">This summary isn't the licence; the licence is what applies. Pull requests aren't accepted yet, and security problems are reported privately, as the repository's SECURITY.md describes.</p>
+      <div class="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+        <%= link_to "#{repo}/blob/main/LICENSE", class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Read the licence <%= icon("chevron-right", class: "size-4") %><% end %>
+        <%= link_to repo, class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>See the code <%= icon("chevron-right", class: "size-4") %><% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>
