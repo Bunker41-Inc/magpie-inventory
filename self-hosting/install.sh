@@ -22,6 +22,19 @@ DIR="${MAGPIE_DIR:-magpie}"
 IMAGE="${MAGPIE_IMAGE:-ghcr.io/bunker41-inc/magpie-inventory:latest}"
 YES="${MAGPIE_YES:-0}"
 
+# The answers: whatever the environment gives, and ask fills in the rest.
+MAGPIE_MODE="${MAGPIE_MODE:-}"
+MAGPIE_ADDRESS="${MAGPIE_ADDRESS:-}"
+MAGPIE_PORT="${MAGPIE_PORT:-}"
+MAGPIE_ORG="${MAGPIE_ORG:-}"
+MAGPIE_SUPPORT_EMAIL="${MAGPIE_SUPPORT_EMAIL:-}"
+MAGPIE_SMTP_ADDRESS="${MAGPIE_SMTP_ADDRESS:-}"
+MAGPIE_SMTP_PORT="${MAGPIE_SMTP_PORT:-}"
+MAGPIE_SMTP_USERNAME="${MAGPIE_SMTP_USERNAME:-}"
+MAGPIE_SMTP_PASSWORD="${MAGPIE_SMTP_PASSWORD:-}"
+MAGPIE_MAIL_FROM="${MAGPIE_MAIL_FROM:-}"
+MAGPIE_START="${MAGPIE_START:-}"
+
 say() { printf '%s\n' "$*"; }
 fail() { printf '\nStopped: %s\n' "$*" >&2; exit 1; }
 
@@ -162,9 +175,11 @@ mkdir -p "$DIR/backups"
 # compose.yaml and backup.sh come from the image, so they match the release it runs.
 cid="$(docker create "$IMAGE")"
 trap 'docker rm -f "$cid" > /dev/null 2>&1 || true' EXIT
-docker cp "$cid:/rails/self-hosting/compose.yaml" "$DIR/compose.yaml"
-docker cp "$cid:/rails/self-hosting/compose.https.yaml" "$DIR/compose.https.yaml"
-docker cp "$cid:/rails/config/backup/pg-backup.sh" "$DIR/backup.sh"
+for file in self-hosting/compose.yaml:compose.yaml self-hosting/compose.https.yaml:compose.https.yaml \
+  config/backup/pg-backup.sh:backup.sh; do
+  docker cp "$cid:/rails/${file%%:*}" "$DIR/${file#*:}" > /dev/null 2>&1 ||
+    fail "$IMAGE has no ${file%%:*}: is it a Magpie image from release 1.0.0 or later?"
+done
 docker rm "$cid" > /dev/null
 trap - EXIT
 
@@ -198,8 +213,8 @@ umask 077
   if [ -n "$MAGPIE_SMTP_ADDRESS" ]; then
     say "SMTP_ADDRESS=$(quote "SMTP server" "$MAGPIE_SMTP_ADDRESS")"
     say "SMTP_PORT=$(quote "SMTP port" "$MAGPIE_SMTP_PORT")"
-    [ -n "${MAGPIE_SMTP_USERNAME:-}" ] && say "SMTP_USERNAME=$(quote "SMTP username" "$MAGPIE_SMTP_USERNAME")"
-    [ -n "${MAGPIE_SMTP_PASSWORD:-}" ] && say "SMTP_PASSWORD=$(quote "SMTP password" "$MAGPIE_SMTP_PASSWORD")"
+    [ -n "$MAGPIE_SMTP_USERNAME" ] && say "SMTP_USERNAME=$(quote "SMTP username" "$MAGPIE_SMTP_USERNAME")"
+    [ -n "$MAGPIE_SMTP_PASSWORD" ] && say "SMTP_PASSWORD=$(quote "SMTP password" "$MAGPIE_SMTP_PASSWORD")"
     say "BRAND_MAILER_FROM=$(quote "from address" "$MAGPIE_MAIL_FROM")"
   else
     say "# SMTP_ADDRESS=smtp.example.com"
