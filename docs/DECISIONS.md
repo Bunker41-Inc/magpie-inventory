@@ -658,6 +658,18 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   script says to do it straight away. The compose setup is a second deployment path to keep working: the system has
   no test for it yet beyond running the script.
 
+## ADR-045 Gitflow
+* **Context.** With the code public and an image people install, what's released has to be distinguishable from
+  work in progress: self-hosters update to `latest`, and magpieinventory.com deploys whatever is on `main`.
+* **Decision.** Gitflow (`docs/RELEASING.md`). `develop` collects finished work from `feature/*` branches; a
+  `release/x.y.z` branch from `develop` gets its changelog entry and is merged into `main`, tagged `vx.y.z` and merged
+  back; `hotfix/x.y.z` branches from `main` fix a release. `main` only changes by those merges, so it is always the
+  latest release: the tag publishes the image (ADR-044), and production deploys from `main` (the pre-build hook
+  refuses anything else). Versions are SemVer. CI runs on `main`, `develop` and every pull request; Dependabot targets
+  `develop`.
+* **Consequences.** A fix reaches production through a release or a hotfix, never by committing to `main`. Releases
+  are small and frequent rather than batched, so `develop` doesn't drift far from what's running.
+
 ---
 
 ## Reversible product assumptions

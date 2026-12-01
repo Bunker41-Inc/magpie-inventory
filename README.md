@@ -72,7 +72,10 @@ bin/rails inventory:verify     # rebuild every balance from the ledger and compa
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and controls |
 | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | WCAG 2.2 AA audit, automated checks, known gaps |
 | [docs/TESTING.md](docs/TESTING.md) | Test strategy, latest results, benchmark |
+| [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) | Running your own copy with Docker: the install script, settings, backups, updates |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Running your own copy: environment variables, Kamal, database, backups, storage, Stripe |
+| [docs/RELEASING.md](docs/RELEASING.md) | Branches (gitflow), releases, hotfixes, the published image |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each release |
 | [docs/NATIVE.md](docs/NATIVE.md) | iOS/Android bridge contract (+ `native/*/README.md`) |
 | `/docs/api` (in the app) | API reference |
 | `/help` (in the app) | End-user help center |
