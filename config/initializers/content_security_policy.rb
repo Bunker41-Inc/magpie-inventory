@@ -17,7 +17,9 @@ Rails.application.configure do
     policy.connect_src :self, :ws, :wss
     policy.worker_src  :self
     policy.manifest_src :self
-    policy.upgrade_insecure_requests true if Rails.env.production?
+    # Only where HTTPS is required (FORCE_SSL, production's default). A copy tried over plain HTTP has no HTTPS to
+    # upgrade to: browsers would send every redirect after a form there, and the form would seem to do nothing.
+    policy.upgrade_insecure_requests true if config.force_ssl
   end
 
   # Nonce only on scripts: adding one to style-src would disable 'unsafe-inline' for styles.

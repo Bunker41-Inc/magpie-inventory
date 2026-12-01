@@ -5,6 +5,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.0.1 (2026-12-01)
+
+* A copy tried over plain HTTP (`FORCE_SSL=false`) works again: signing up created the account but the page never
+  moved on, and the same went for every form. The browser was told to switch to HTTPS, which that copy doesn't have.
+  "Remember me" now works there too.
+
 ## 1.0.0 (2026-11-30)
 
 The first public release, open source under the AGPL-3.0.
