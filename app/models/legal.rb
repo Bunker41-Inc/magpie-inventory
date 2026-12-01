@@ -8,4 +8,8 @@ module Legal
   def data_location = config[:data_location].presence
   def backup_retention_days = Integer(config[:backup_retention_days])
   def provider(kind) = config.dig(:providers, kind.to_sym).presence
+
+  # The Terms and Privacy Policy are the hosted service's: its beta, its fees, its staff. A copy without the public
+  # site (PublicSite) shows them only with LEGAL_PAGES=1, once it has its own reviewed.
+  def pages? = PublicSite.enabled? || ENV["LEGAL_PAGES"] == "1"
 end

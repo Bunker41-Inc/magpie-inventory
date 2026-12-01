@@ -36,8 +36,9 @@ Rails.application.configure do
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = ENV.fetch("ASSUME_SSL", "true") == "true"
 
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  config.force_ssl = true
+  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies. FORCE_SSL=false is only
+  # for trying a copy over plain HTTP on your own computer or network (docs/SELF_HOSTING.md).
+  config.force_ssl = ENV.fetch("FORCE_SSL", "true") == "true"
   config.ssl_options = { hsts: { expires: 1.year, subdomains: true }, redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Skip http-to-https redirect for the default health check endpoint.
@@ -68,9 +69,10 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "magpieinventory.com"), protocol: "https" }
+  protocol = config.force_ssl ? "https" : "http"
+  config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "magpieinventory.com"), protocol: }
   # Absolute URLs for images in emails (the logo).
-  config.action_mailer.asset_host = "https://#{ENV.fetch("APP_HOST", "magpieinventory.com")}"
+  config.action_mailer.asset_host = "#{protocol}://#{ENV.fetch("APP_HOST", "magpieinventory.com")}"
   config.action_mailer.delivery_method = :smtp
   # The demo site (ADR-035) sends no email: its logins are shared and public.
   config.action_mailer.perform_deliveries = ENV["DEMO_SITE"] != "1"

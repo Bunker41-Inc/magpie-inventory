@@ -1,0 +1,8 @@
+# Automatic HTTPS, added to compose.yaml when .env says COMPOSE_FILE=compose.yaml:compose.https.yaml.
+# Thruster, the web server in the app's image, gets a Let's Encrypt certificate for TLS_DOMAIN (in .env) on the first
+# request and renews it, keeping it in the storage volume. The domain's DNS must point at this server, and ports 80 and
+# 443 must reach it.
+services:
+  app:
+    ports:
+      - "443:443"
