@@ -17,6 +17,13 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   protected
 
+  # The first account on a copy without the public site is whoever set the copy up, which may not have mail settings
+  # yet to confirm it with, so it's confirmed straight away.
+  def build_resource(hash = {})
+    super
+    resource.skip_confirmation! if !PublicSite.enabled? && !User.exists?
+  end
+
   def configure_permitted_parameters
     # No time zone: people see their organization's clock until they pick one in
     # Your account. The device's zone goes to a new organization instead.

@@ -1,7 +1,8 @@
 # Deployment
 
 > Status: living document. How to run Magpie on a server of your own with Kamal: one host running the app, its
-> database and a nightly backup. If you run a copy for other people, read [TRADEMARKS.md](../TRADEMARKS.md) and
+> database and a nightly backup. For the quicker way, a prebuilt image and an install script with Docker Compose, see
+> [SELF_HOSTING.md](SELF_HOSTING.md); the settings below apply to both. If you run a copy for other people, read [TRADEMARKS.md](../TRADEMARKS.md) and
 > [LICENSE](../LICENSE) (AGPL-3.0) first.
 
 ## 1. What runs in production
@@ -80,6 +81,8 @@ Each can come from the environment variable beside it instead, which wins over t
 | `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_SUPPORT_EMAIL`, `BRAND_LEGAL_ENTITY` | Magpie; `support@magpieinventory.com`; `BRAND_MAKER`, then the brand name | Brand (see `config/brand.yml`). `BRAND_LEGAL_ENTITY` is the company named in the Terms, Privacy Policy and emails. The support address receives "Send feedback" and privacy requests. The defaults are the hosted service's: set your own (TRADEMARKS.md). |
 | `BRAND_MAKER`, `BRAND_MAKER_URL` | `Bunker41 Inc.`, `https://bunker41.ca` | "A product of …" in the signed-out footers; an empty `BRAND_MAKER` leaves it out. |
 | `SOURCE_CODE_URL` | this repository on GitHub | The "Source code" link in the footers and Help. If you change the code and others use your copy, point it at your changed source: the AGPL (`LICENSE`, section 13) asks you to offer it to them. |
+| `LEGAL_PAGES` | unset | Without the public site, the Terms of Service and Privacy Policy aren't shown, linked or agreed to at sign-up: they're the hosted service's. `LEGAL_PAGES=1` shows them, once you've had your own reviewed (`app/views/legal`, `LEGAL_*` below). |
+| `FORCE_SSL` | `true` | `false` serves plain HTTP, for trying a copy on your own computer or network (`docs/SELF_HOSTING.md`). Set `ASSUME_SSL=false` with it. |
 | `PUBLIC_SITE`, `OPEN_SIGNUP` | unset (off in production) | `PUBLIC_SITE=1` publishes magpieinventory.com's own site (ADR-036): the home page, `/features`, `/compare`, the pages for each kind of business and the sitemap, with anyone free to sign up. Leave it unset for your copy: the address opens on sign-in, search engines are asked to stay away, and once the first account exists (yours) people join by invitation. `OPEN_SIGNUP=1` lets anyone create an account without the public site. Development and test have the public site on unless `PUBLIC_SITE=0`. |
 | `BETA`, `BETA_NOTICE_DAYS` | unset; 30 | `BETA=1` runs a free beta (ADR-037): the "Beta" label, "Free during the beta", `/beta`, organizations stamped with `beta_joined_at`, and billing kept off even with Stripe keys. `BETA_NOTICE_DAYS` is the notice owners get before fees, quoted by `/beta` and the Terms. `bin/rails beta:organizations` lists who joined. |
 | `LEGAL_JURISDICTION`, `LEGAL_DATA_LOCATION`, `LEGAL_BACKUP_RETENTION_DAYS`, `LEGAL_PROVIDER_HOSTING`, `LEGAL_PROVIDER_STORAGE`, `LEGAL_PROVIDER_EMAIL` | Ontario; unset; 30; unset | Facts the Terms and Privacy Policy state (`config/legal.yml`). **Check each before inviting anyone:** the province whose law governs, where data is stored (e.g. `Canada`), how long backups are kept (match §4), and the providers' names (e.g. `Amazon Web Services`). Unset providers are described without a name. Set them in your destination file. The Terms and Privacy Policy themselves (`app/views/legal`) are the hosted service's; have your own reviewed. |

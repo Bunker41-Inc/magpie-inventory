@@ -9,6 +9,19 @@ Why counting first: docs/DECISIONS.md ADR-023.
 Brand: logo, colours and icons are in `app/assets/images/brand` (design/brand/README.md); names and addresses in
 `config/brand.yml` or the `BRAND_*` environment variables.
 
+## Run your own copy
+
+On a computer or server with Docker:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/Bunker41-Inc/magpie-inventory/main/self-hosting/install.sh
+bash install.sh
+```
+
+It asks how people will reach it, who runs it and your mail settings, then starts Magpie with its database and nightly
+backups. [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) has the details; [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+covers building from source and deploying with Kamal.
+
 ## Stack
 
 Ruby 3.4.13 · Rails 8.1 · PostgreSQL 15+ (developed on 18) · Hotwire (Turbo + Stimulus) · Tailwind CSS 4 ·
@@ -59,7 +72,10 @@ bin/rails inventory:verify     # rebuild every balance from the ledger and compa
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and controls |
 | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | WCAG 2.2 AA audit, automated checks, known gaps |
 | [docs/TESTING.md](docs/TESTING.md) | Test strategy, latest results, benchmark |
+| [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) | Running your own copy with Docker: the install script, settings, backups, updates |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Running your own copy: environment variables, Kamal, database, backups, storage, Stripe |
+| [docs/RELEASING.md](docs/RELEASING.md) | Branches (gitflow), releases, hotfixes, the published image |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each release |
 | [docs/NATIVE.md](docs/NATIVE.md) | iOS/Android bridge contract (+ `native/*/README.md`) |
 | `/docs/api` (in the app) | API reference |
 | `/help` (in the app) | End-user help center |

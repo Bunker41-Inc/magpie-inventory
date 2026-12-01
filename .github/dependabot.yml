@@ -2,11 +2,14 @@ version: 2
 updates:
 - package-ecosystem: bundler
   directory: "/"
+  # Work lands on develop and reaches main in a release (docs/RELEASING.md).
+  target-branch: develop
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
 - package-ecosystem: github-actions
   directory: "/"
+  target-branch: develop
   schedule:
     interval: weekly
   open-pull-requests-limit: 10

@@ -57,3 +57,6 @@
 
 # Brand source artwork (the app uses app/assets/images/brand).
 /design
+
+# Local Claude Code settings and skills (not in the repository).
+/.claude

@@ -1,0 +1,81 @@
+# Magpie with Docker Compose: the app, its PostgreSQL database and a nightly backup, on one computer or server.
+# self-hosting/install.sh copies this file next to a .env it writes (your settings and this copy's secrets);
+# docs/SELF_HOSTING.md explains both. From that folder:
+#
+#   docker compose up -d                          start it, or apply a change to .env
+#   docker compose pull && docker compose up -d   update to the newest release
+#   docker compose logs -f app                    see what it's doing
+#   docker compose exec backup bash /backup.sh now   back up straight away
+#
+# With automatic HTTPS, .env also loads compose.https.yaml (COMPOSE_FILE).
+name: magpie
+
+services:
+  app:
+    image: ${MAGPIE_IMAGE:-ghcr.io/bunker41-inc/magpie-inventory:latest}
+    restart: unless-stopped
+    # Everything in .env: where it's reached, who runs it, mail and the secrets.
+    env_file: .env
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USERNAME: magpie
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Uploaded files in the storage volume, served only through the app, unless .env picks S3-compatible storage.
+      ACTIVE_STORAGE_SERVICE: ${ACTIVE_STORAGE_SERVICE:-local}
+      # Background jobs run inside the web server: one container.
+      SOLID_QUEUE_IN_PUMA: "true"
+      JOB_CONCURRENCY: "1"
+    ports:
+      - "${HTTP_BIND:-80}:80"
+    volumes:
+      - storage:/rails/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    # Puma itself, behind Thruster (the image's web server on port 80).
+    healthcheck:
+      test: [ "CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3000/up" ]
+      interval: 10s
+      timeout: 5s
+      start_period: 2m
+      retries: 6
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: magpie
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: magpie_inventory_production
+    # Postgres 18's image wants the parent of its data directory.
+    volumes:
+      - db:/var/lib/postgresql
+    command: postgres -c shared_buffers=128MB -c max_connections=60
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U magpie -d magpie_inventory_production" ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Every night at 08:30 UTC: a dump of the database and a snapshot of the uploaded files in ./backups, 14 days of
+  # each (backup.sh). Copy them somewhere other than this machine too.
+  backup:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: magpie
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      PGDATABASE: magpie_inventory_production
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - ./backups:/backups
+      - storage:/storage:ro
+    command: bash /backup.sh
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db:
+  storage:

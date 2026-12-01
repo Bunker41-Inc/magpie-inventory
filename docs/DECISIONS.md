@@ -634,11 +634,41 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   * Other copies start without the public site (ADR-036) and open sign-up (`PublicSite`): a copy opens on sign-in,
     sign-up only until its first account, then invitations. magpieinventory.com sets `PUBLIC_SITE=1`. Leaving it
     out by default means a new copy doesn't present itself as Magpie's sales site or let strangers create accounts.
+    Its Terms and Privacy Policy, which describe the hosted service, appear only with `LEGAL_PAGES=1`.
 * **Consequences.** Anyone may run Magpie, including as a paid hosted service under another name, as long as they
   share their changes; the hosted service has to stay the easiest way to use it. Anyone can read how it works,
   tenancy and sign-in included, so its security rests on the code being right rather than unseen
   (`docs/SECURITY.md`; reports as `SECURITY.md` says). Self-hosters get `docs/DEPLOYMENT.md`, written for any server.
   Every Kamal command names its destination (`-d production`).
+
+## ADR-044 Self-hosting with a prebuilt image and Docker Compose
+* **Context.** Building from source and deploying with Kamal (`docs/DEPLOYMENT.md`) suits developers. Most people who
+  want their own copy have a server or a spare computer and Docker, and want to answer a few questions.
+* **Decision.** A version tag (`v1.2.3`) publishes the image to `ghcr.io/bunker41-inc/magpie-inventory` for Intel/AMD
+  and ARM (`.github/workflows/release.yml`). `self-hosting/install.sh` asks how it's reached, who runs it and the mail
+  settings, generates the secrets into `.env` (environment variables, so no credentials file or master key), takes
+  `compose.yaml` and the backup script out of the image so they match its release, and starts three containers: the
+  app, PostgreSQL 18 and the nightly backup from ADR-042. HTTPS comes from Thruster in the app's image
+  (`TLS_DOMAIN`), so there's no proxy to run; a copy behind its own proxy, or on plain HTTP for a trial
+  (`FORCE_SSL=false`), is the same files with different settings. The first account on a copy without the public
+  site is confirmed without an email, since the copy may not have mail settings yet.
+* **Consequences.** Updating is `docker compose pull && docker compose up -d`; the entrypoint migrates. The image is
+  public once the repository is, so anything in the repository's tree is in it (`.dockerignore` keeps out docs,
+  design files, native apps and deploy settings). Whoever reaches a new copy first creates its first account, so the
+  script says to do it straight away. The compose setup is a second deployment path to keep working: the system has
+  no test for it yet beyond running the script.
+
+## ADR-045 Gitflow
+* **Context.** With the code public and an image people install, what's released has to be distinguishable from
+  work in progress: self-hosters update to `latest`, and magpieinventory.com deploys whatever is on `main`.
+* **Decision.** Gitflow (`docs/RELEASING.md`). `develop` collects finished work from `feature/*` branches; a
+  `release/x.y.z` branch from `develop` gets its changelog entry and is merged into `main`, tagged `vx.y.z` and merged
+  back; `hotfix/x.y.z` branches from `main` fix a release. `main` only changes by those merges, so it is always the
+  latest release: the tag publishes the image (ADR-044), and production deploys from `main` (the pre-build hook
+  refuses anything else). Versions are SemVer. CI runs on `main`, `develop` and every pull request; Dependabot targets
+  `develop`.
+* **Consequences.** A fix reaches production through a release or a hotfix, never by committing to `main`. Releases
+  are small and frequent rather than batched, so `develop` doesn't drift far from what's running.
 
 ---
 
