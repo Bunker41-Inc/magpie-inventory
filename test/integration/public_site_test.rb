@@ -81,7 +81,8 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", Brand.source_url, text: /Read the source code/
     assert_select "summary", text: /Can I run it on my own server\?/
     get compare_path
-    assert_select "tbody th", text: "Open source, and runs on your own server"
+    assert_select "tbody th", text: "Open source"
+    assert_select "section[aria-labelledby=sources-heading]", text: /open source row is from their terms of service, read on November 30, 2026/
     get legal_path("terms")
     assert_match "GNU Affero General Public License, version 3", response.body
     assert_select "#ownership ~ p a[href=?]", Brand.source_url, text: "source code"

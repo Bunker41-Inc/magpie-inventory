@@ -379,6 +379,8 @@ module Marketing
   # their public documentation"; a note qualifies the answer. Rows where they
   # are ahead are included.
   COMPARED_ON = { "Sortly" => "November 11, 2026", "Trakr" => "November 23, 2026" }.freeze
+  # The "Open source" row comes from each company's terms of service, read on this date.
+  TERMS_READ_ON = "November 30, 2026"
   COMPARISON = [
     [ "Counting", [
       [ "Start a count on the web and on a phone", [ :yes ], [ :unknown ], [ :partial, "Phone only" ] ],
@@ -420,7 +422,7 @@ module Marketing
       [ "Custom fields", [ :yes, "9 types" ], [ :yes, "12 types" ], [ :partial, "Two" ] ],
       [ "Alert summaries by email", [ :yes, "Daily, weekly or monthly" ], [ :unknown ], [ :yes ] ],
       [ "Data after you stop paying", [ :yes, "Kept, and exported before closing" ], [ :unknown ], [ :partial, "On request, for 14 days" ] ],
-      [ "Open source, and runs on your own server", [ :yes, "AGPL-3.0" ], [ :no ], [ :no ] ]
+      [ "Open source", [ :yes, "AGPL-3.0, code published" ], [ :no, "Its terms forbid copying or changing it" ], [ :no, "Its terms forbid reverse engineering it" ] ]
     ] ],
     [ "Where they're ahead", [
       [ "Apps in the App Store and Google Play", [ :no, "Not yet: runs in the phone's browser and installs to the home screen" ], [ :yes ], [ :yes ] ],
