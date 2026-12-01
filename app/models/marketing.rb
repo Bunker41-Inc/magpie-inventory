@@ -228,7 +228,8 @@ module Marketing
     [ "shield", "Two-step sign-in", "With every signed-in device listed, and any of them signed out from your account." ],
     [ "key", "Support only with your consent", "Our staff can only look into an organization when an owner allows it, for up to 7 days." ],
     [ "eye-off", "No trackers", "No analytics or advertising scripts, on this site or in the app." ],
-    [ "download", "Your data stays yours", "Export everything as an Excel workbook whenever you like." ]
+    [ "download", "Your data stays yours", "Export everything as an Excel workbook whenever you like." ],
+    [ "code", "Open source", "The code is public under the AGPL: see exactly how it works, or run your own copy." ]
   ].freeze
 
   # Questions people ask before signing up. Every answer is true of the
@@ -247,6 +248,8 @@ module Marketing
         "Yes. Upload a spreadsheet, or the export from Sortly, Trakr or Shopify as it is. Columns are matched for you, and you check the totals before anything is added. No list yet? Your first count builds it." ],
       [ "Can I keep staff to their own site?",
         "Yes. People can be limited to the places they work, roles decide what they can do, and costs are hidden from roles that don't need them." ],
+      [ "Can I run it on my own server?",
+        "Yes. #{Brand.name} is open source under the AGPL, and its GitHub repository has a guide to installing it on your own server with Docker. Or use it here, and we'll run it for you." ],
       [ "What happens to my data if I leave?",
         "Export everything as an Excel workbook whenever you like. If an owner deletes the organization, it's kept for 14 days in case that was a mistake, and owners are emailed a link to export everything first." ],
       [ "Is it accessible?",
@@ -416,7 +419,8 @@ module Marketing
       [ "Two-step sign-in", [ :yes ], [ :unknown ], [ :no ] ],
       [ "Custom fields", [ :yes, "9 types" ], [ :yes, "12 types" ], [ :partial, "Two" ] ],
       [ "Alert summaries by email", [ :yes, "Daily, weekly or monthly" ], [ :unknown ], [ :yes ] ],
-      [ "Data after you stop paying", [ :yes, "Kept, and exported before closing" ], [ :unknown ], [ :partial, "On request, for 14 days" ] ]
+      [ "Data after you stop paying", [ :yes, "Kept, and exported before closing" ], [ :unknown ], [ :partial, "On request, for 14 days" ] ],
+      [ "Open source, and runs on your own server", [ :yes, "AGPL-3.0" ], [ :no ], [ :no ] ]
     ] ],
     [ "Where they're ahead", [
       [ "Apps in the App Store and Google Play", [ :no, "Not yet: runs in the phone's browser and installs to the home screen" ], [ :yes ], [ :yes ] ],
