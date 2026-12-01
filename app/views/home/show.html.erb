@@ -204,9 +204,10 @@
           <p class="mt-1 text-[14px] text-muted leading-relaxed"><%= body %></p>
         </div>
       <% end %>
-      <div class="flex flex-col justify-end">
-        <%= link_to legal_path("privacy"), class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Read the Privacy Policy <%= icon("chevron-right", class: "size-4") %><% end %>
-      </div>
+    </div>
+    <div class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+      <%= link_to legal_path("privacy"), class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Read the Privacy Policy <%= icon("chevron-right", class: "size-4") %><% end %>
+      <%= link_to Brand.source_url, class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Read the source code <%= icon("chevron-right", class: "size-4") %><% end %>
     </div>
   </div>
 </section>

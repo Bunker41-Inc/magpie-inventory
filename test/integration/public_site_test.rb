@@ -75,6 +75,20 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     assert_select "main a[href='https://github.com/Bunker41-Inc/magpie-inventory']", text: "Source code"
   end
 
+  test "the site says it's open source: a security point, a question, a comparison row and the Terms" do
+    get root_path
+    assert_select "section[aria-labelledby=trust-heading] h3", text: "Open source"
+    assert_select "a[href=?]", Brand.source_url, text: /Read the source code/
+    assert_select "summary", text: /Can I run it on my own server\?/
+    get compare_path
+    assert_select "tbody th", text: "Open source"
+    assert_select "section[aria-labelledby=sources-heading]", text: /open source row is from their terms of service, read on November 30, 2026/
+    get legal_path("terms")
+    assert_match "GNU Affero General Public License, version 3", response.body
+    assert_select "#ownership ~ p a[href=?]", Brand.source_url, text: "source code"
+    assert_no_match(/reverse engineer|build a competing product/, response.body)
+  end
+
   test "a changed copy points the source code links at its own repository" do
     ENV["SOURCE_CODE_URL"] = "https://git.example.com/inventory"
     [ new_user_session_path, help_path ].each do |path|
