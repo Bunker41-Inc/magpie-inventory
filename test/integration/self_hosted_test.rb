@@ -26,7 +26,7 @@ class SelfHostedTest < ActionDispatch::IntegrationTest
   end
 
   test "the sales pages and the sitemap aren't there, and search engines are asked to stay away" do
-    [ "/features", "/compare", "/for/plumbing-hvac-electrical", "/sitemap.xml" ].each do |path|
+    [ "/features", "/compare", "/open-source", "/for/plumbing-hvac-electrical", "/sitemap.xml" ].each do |path|
       get path
       assert_response :not_found, path
     end
@@ -41,6 +41,7 @@ class SelfHostedTest < ActionDispatch::IntegrationTest
       assert_select "a[href='/features'], a[href='/compare'], a[href^='/for/']", 0, path
       assert_select "nav[aria-label=Main]", 0, path
       assert_select "aside[aria-label='About #{Brand.name}']", 0, path
+      assert_select "a[aria-label='Open source: what it means']", 0, path
     end
   end
 
