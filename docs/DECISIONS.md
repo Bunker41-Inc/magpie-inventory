@@ -666,7 +666,9 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   back; `hotfix/x.y.z` branches from `main` fix a release. `main` only changes by those merges, so it is always the
   latest release: the tag publishes the image (ADR-044), and production deploys from `main` (the pre-build hook
   refuses anything else). Versions are SemVer. CI runs on `main`, `develop` and every pull request; Dependabot targets
-  `develop`.
+  `develop`. Repository rulesets enforce it for everyone, maintainers included: `main` and `develop` change only
+  through pull requests that pass CI (`main` only from `release/*` and `hotfix/*`, checked by `gitflow.yml`), and only
+  admins create version tags.
 * **Consequences.** A fix reaches production through a release or a hotfix, never by committing to `main`. Releases
   are small and frequent rather than batched, so `develop` doesn't drift far from what's running.
 
