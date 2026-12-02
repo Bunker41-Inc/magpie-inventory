@@ -58,9 +58,9 @@ When you sign in, **Keep me signed in on this device** keeps you signed in. With
 Phones signed in to the Magpie apps for offline counting also hold a sign-in for syncing. People who manage API tokens can end those under **Settings › API & webhooks**; see [Sign out mobile devices](/help/api#sign-out-mobile-devices).
 
 ## Delete your account
-Under **Delete account** on **Your account**, type your password and choose **Delete**. Your name, email and photo are removed, and you're signed out everywhere. Stock changes and other work you did stay with each organization, shown as made by *Deleted user*.
+Under **Delete account** on **Your account**, type your password and choose **Delete**. Your name, email, password, two-step sign-in, photo and the list of your signed-in devices (with their IP addresses and browsers) are removed straight away, and you're signed out everywhere. Stock changes and other work you did stay with each organization, shown as made by *Deleted user*.
 
-If you're the only owner of an organization that has other people in it, transfer ownership first; see [Organizations, ownership and your data](/help/organizations). Deleting your account doesn't delete an organization; to close one, see the same guide.
+If you're the only owner of an organization, make someone else an owner or schedule the organization's deletion first, even if nobody else is in it, so it isn't left with nobody who can manage or close it. See [Organizations, ownership and your data](/help/organizations). Deleting your account doesn't delete an organization on its own.
 
 ## What Magpie records
 Magpie keeps a record of who did what, which nobody can edit:

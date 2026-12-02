@@ -52,7 +52,7 @@ class SelfHostedTest < ActionDispatch::IntegrationTest
     end
     get new_user_registration_path
     assert_select "a[href='/legal/terms'], a[href='/legal/privacy']", 0
-    assert_no_match "By continuing you agree", response.body
+    assert_no_match "By creating an account, you agree", response.body
 
     ENV["LEGAL_PAGES"] = "1"
     get "/legal/terms"
@@ -60,7 +60,7 @@ class SelfHostedTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label=Main]", 0
     get new_user_registration_path
     assert_select "footer a[href='/legal/privacy']", text: "Privacy"
-    assert_match "By continuing you agree", response.body
+    assert_match "By creating an account, you agree", response.body
   end
 
   test "after the first account, new accounts are by invitation" do

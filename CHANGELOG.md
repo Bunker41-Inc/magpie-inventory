@@ -5,6 +5,22 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.3.0 (2026-12-02)
+
+* Export everything means everything: one ZIP file with the inventory workbook, a CSV file for every kind of
+  record (counts, purchase orders, receipts, pick lists, jobs, check-outs, comments, the audit log and the rest) and
+  every photo and file uploaded, with a README. It's for people who can see every place and costs; anyone else who can
+  export gets the workbook of what they can see, as before. Before, it was only the workbook.
+* Deleting your account removes your signed-in devices, with their IP addresses and browsers, instead of only signing
+  them out, and the photo straight away. The only owner of an organization makes someone else an owner or deletes it
+  first, even when nobody else is in it; before, such an organization was left with nobody who could manage or delete
+  it. Signed-out devices are forgotten after 30 days.
+* Where there are Terms and a Privacy Policy (`PUBLIC_SITE=1` or `LEGAL_PAGES=1`), the notice that you agree to them
+  sits just above **Create account**, and now also above **Accept invitation**. Each account records which version of
+  the Terms it accepted and when (`users.terms_version`, `users.terms_accepted_at`).
+* "Source code" links to the source of the exact version a copy runs (its release tag), as the AGPL asks, and What's
+  new links each release to its own. A copy that sets `SOURCE_CODE_URL` to its own repository links there as before.
+
 ## 1.2.0 (2026-12-02)
 
 * What's new, at `/releases`, lists each release's notes, and the version a copy runs is shown there and at the foot

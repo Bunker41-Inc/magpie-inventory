@@ -15,6 +15,7 @@
           <time datetime="<%= release.date.iso8601 %>" class="text-[15px] font-normal text-muted"><%= l(release.date, format: :long) %></time>
           <% if release.version == @version %><span class="badge-accent self-center">Current</span><% end %>
         </h2>
+        <% if (source = Brand.source_url_for(release.version)) %><p class="mt-1 text-[13px]"><%= link_to "Source code for #{release.version}", source, class: "link" %></p><% end %>
         <div class="prose-help mt-3"><%= SimpleMarkdown.render(release.markdown) %></div>
       </section>
     <% end %>

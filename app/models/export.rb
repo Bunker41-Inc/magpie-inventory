@@ -15,6 +15,10 @@ class Export < ApplicationRecord
   def expired? = expires_at.present? && expires_at.past?
 
   def title
-    kind == "full_inventory" ? "All inventory data" : Reports.find(kind)&.title || kind.humanize
+    case kind
+    when "full_archive" then "Everything"
+    when "full_inventory" then "All inventory data"
+    else Reports.find(kind)&.title || kind.humanize
+    end
   end
 end
