@@ -8,6 +8,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * The Terms of Service set two ages: 18, or the age of majority, to sign up on your own or create an organization,
   and 16 to be invited to work in one, such as a café's weekend staff. Accepting an invitation says so above the button.
   Approved by a lawyer.
+* The public site's menu has What's new, and the footers show the version a copy runs, linked to it. The full menu
+  now starts at 1024px wide, with the menu button below that: between 768px and about 950px it used to run off the
+  screen.
 ## 1.3.0 (2026-12-02)
 
 * Export everything means everything: one ZIP file with the inventory workbook, a CSV file for every kind of

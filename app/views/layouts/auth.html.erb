@@ -48,7 +48,7 @@
       </main>
     <% end %>
     <footer class="px-6 py-6 text-center text-[13px] text-faint safe-bottom">
-      © <%= Date.current.year %> <%= Brand.maker ? Brand.name : Brand.legal_entity %><%= render "shared/maker" %><% if Legal.pages? %> · <%= link_to "Terms", legal_path("terms"), class: "underline underline-offset-2" %> · <%= link_to "Privacy", legal_path("privacy"), class: "underline underline-offset-2" %><% end %> · <%= link_to "Source code", Brand.running_source_url, class: "underline underline-offset-2" %> · <%= link_to "What's new", releases_path, class: "underline underline-offset-2" %><% if native_app? %> · <%= link_to "Help", help_path, class: "underline underline-offset-2" %><% end %>
+      © <%= Date.current.year %> <%= Brand.maker ? Brand.name : Brand.legal_entity %><%= render "shared/maker" %><% if Legal.pages? %> · <%= link_to "Terms", legal_path("terms"), class: "underline underline-offset-2" %> · <%= link_to "Privacy", legal_path("privacy"), class: "underline underline-offset-2" %><% end %> · <%= link_to "Source code", Brand.running_source_url, class: "underline underline-offset-2" %> · <%= link_to "Version #{Changelog.version}", releases_path, class: "underline underline-offset-2" %><% if native_app? %> · <%= link_to "Help", help_path, class: "underline underline-offset-2" %><% end %>
     </footer>
     <%= render "shared/flash" %>
     <%= render "shared/announcer" %>
