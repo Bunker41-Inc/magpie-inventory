@@ -69,10 +69,10 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
       get path
       assert_select "footer a[href='https://bunker41.ca']", text: "Bunker41 Inc."
       assert_select "footer", text: /A product of Bunker41 Inc\./
-      assert_select "footer a[href='https://github.com/Bunker41-Inc/magpie-inventory']", text: "Source code"
+      assert_select "footer a[href=?]", "https://github.com/Bunker41-Inc/magpie-inventory/tree/v#{Changelog.version}", text: "Source code"
     end
     get help_path
-    assert_select "main a[href='https://github.com/Bunker41-Inc/magpie-inventory']", text: "Source code"
+    assert_select "main a[href=?]", "https://github.com/Bunker41-Inc/magpie-inventory/tree/v#{Changelog.version}", text: "Source code"
   end
 
   test "the site says it's open source: a security point, a question, a comparison row and the Terms" do

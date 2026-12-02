@@ -16,6 +16,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * Where there are Terms and a Privacy Policy (`PUBLIC_SITE=1` or `LEGAL_PAGES=1`), the notice that you agree to them
   sits just above **Create account**, and now also above **Accept invitation**. Each account records which version of
   the Terms it accepted and when (`users.terms_version`, `users.terms_accepted_at`).
+* "Source code" links to the source of the exact version a copy runs (its release tag), as the AGPL asks, and What's
+  new links each release to its own. A copy that sets `SOURCE_CODE_URL` to its own repository links there as before.
 
 ## 1.2.0 (2026-12-02)
 
