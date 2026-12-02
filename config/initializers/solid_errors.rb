@@ -10,7 +10,10 @@ SolidErrors.base_controller_class = "StaffController"
 SolidErrors.destroy_after = 90.days
 
 # Optional email for each new error: SOLIDERRORS_SEND_EMAILS=true and
-# SOLIDERRORS_EMAIL_TO=<address>. Off by default.
+# SOLIDERRORS_EMAIL_TO=<address>. Off by default. Only when an error is new, or
+# back after being marked fixed: the gem's default emails every occurrence, so
+# one broken page hit in a loop would flood the inbox and the mail allowance.
+SolidErrors.email_every_occurrence = false
 Rails.application.config.after_initialize do
   SolidErrors.email_from = Brand.mailer_from if ENV["SOLIDERRORS_EMAIL_FROM"].blank?
   SolidErrors.email_subject_prefix = "[#{Brand.name}]" if ENV["SOLIDERRORS_EMAIL_SUBJECT_PREFIX"].blank?

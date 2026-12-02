@@ -50,9 +50,11 @@
 /.dockerignore
 /Dockerfile*
 
-# Native app projects and docs are not part of the server image.
+# Native app projects and docs are not part of the server image, except the API description the app serves at
+# /docs/api/openapi.yaml (ApiDocsController).
 /native
 /docs
+!/docs/openapi.yaml
 /script/benchmark.rb
 
 # Brand source artwork (the app uses app/assets/images/brand).

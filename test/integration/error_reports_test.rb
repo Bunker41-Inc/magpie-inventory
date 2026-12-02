@@ -45,6 +45,18 @@ class ErrorReportsTest < ActionDispatch::IntegrationTest
     assert org # an ordinary owner was refused above
   end
 
+  test "with emails on, an error emails once when it's new and again when it comes back after a fix, not each time" do
+    SolidErrors.send_emails = true
+    SolidErrors.email_to = "support@example.com"
+    assert_enqueued_emails(1) { 3.times { report("Same problem") } }
+
+    SolidErrors::Error.last.update!(resolved_at: Time.current)
+    assert_enqueued_emails(1) { 2.times { report("Same problem") } }
+  ensure
+    SolidErrors.send_emails = nil
+    SolidErrors.email_to = nil
+  end
+
   test "reports for fixed problems are cleared once they're more than 90 days old" do
     old_fixed = travel_to(100.days.ago) { report("Old and fixed"); SolidErrors::Error.last }
     old_fixed.update!(resolved_at: 95.days.ago)

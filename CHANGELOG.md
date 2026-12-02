@@ -5,6 +5,13 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.1.1 (2026-12-02)
+
+* `/docs/api/openapi.yaml` and `.json` work: 1.1.0's image left out the file they're made from, so both gave a server
+  error.
+* With error emails on (`SOLIDERRORS_SEND_EMAILS`), an error emails once when it's new and again only if it comes
+  back after being marked fixed. Before, every occurrence sent an email.
+
 ## 1.1.0 (2026-12-02)
 
 * The API has an OpenAPI 3.1 description: every endpoint, field, error and webhook, at `/docs/api/openapi.yaml`
