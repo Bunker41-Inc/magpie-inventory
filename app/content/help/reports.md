@@ -7,7 +7,7 @@ learn:
   - What each report answers, and which filters it has.
   - How to filter a report and save the view for yourself or your team.
   - How CSV, Excel and PDF downloads work, including big ones.
-  - How to export everything as one Excel workbook.
+  - How to export everything: every record, photo and file, in one ZIP file.
   - What decides who can see reports, costs and exports.
 keywords: [report, reports, export, csv, excel, xlsx, pdf, valuation, inventory value, stock value, history, usage, consumption, dead stock, slow moving, waste, shrinkage, write-off, accuracy, variance, analytics, download, backup, saved view, filter]
 ---
@@ -94,7 +94,15 @@ Choose **CSV**, **Excel** or **PDF** at the top of a report. The download uses t
 Reports with more than 2,000 rows are prepared in the background. Magpie takes you to **Exports** and sends you a notification when the file is ready. Find your files any time under **Reports › Past exports**: each shows **Download** when it's ready, *Preparing…* while it's being made, and *Expired* after 7 days, when the link stops working. You only see your own exports.
 
 ## Export everything
-**Reports › Export everything** (or **Export all inventory** on the Exports page) puts your inventory data into one Excel workbook, with these sheets:
+**Reports › Export everything** (or **Export everything** on the Exports page) makes one ZIP file with all of your organization's data:
+
+- **inventory.xlsx**, an Excel workbook to read (its sheets are listed below).
+- A **data** folder with a spreadsheet file (CSV) for every other kind of record: counts and their lines, purchase orders, receipts, pick lists, jobs, check-outs, kits, vendors, people, comments, roles, settings, the audit log and the rest. **members.csv** says who each person in the other files is.
+- A **files** folder with every photo and file uploaded: item photos and attachments, your logo and the spreadsheets you imported.
+
+It leaves out only sign-in details, API tokens and webhook signing secrets. A **README.txt** inside explains how the files fit together.
+
+The workbook has these sheets:
 
 - **Items**: every item, including archived ones, with codes, barcodes, folder, category, tags, unit, quantity, minimum, cost (for people who can see costs), price, vendor and your custom fields.
 - **Stock**: the quantity in each location and lot, with expiry dates and when it was last counted.
@@ -103,12 +111,12 @@ Reports with more than 2,000 rows are prepared in the background. Magpie takes y
 
 It's prepared in the background; you get a notification, and it stays under **Reports › Past exports** for 7 days. Use it as a backup, to move to another system, or before closing an organization (see [Organizations, ownership and your data](/help/organizations)).
 
-The workbook follows the role of the person exporting. Without **See costs and inventory value** it has no **Cost** column. Someone kept to certain places gets only those places: their stock, minimums, serial numbers, places and history, and each item's quantity at those places.
+Exporting everything needs a role that can see every place and costs, because it includes whole records. Anyone else who can export gets **Export inventory** instead: the workbook alone, following their role. Without **See costs and inventory value** it has no **Cost** column. Someone kept to certain places gets only those places: their stock, minimums, serial numbers, places and history, and each item's quantity at those places. People who can export everything can also choose **Inventory workbook only** on the Exports page.
 
 ## Who can see what
 - **Reports**: people whose role lets them view reports. That's every built-in role except Crew.
 - **User activity** and **Audit log**: people whose role lets them view the audit log and user activity (owners, admins and managers).
-- **Downloads and Export everything**: people whose role lets them export data (owners, admins and managers).
+- **Downloads and Export everything**: people whose role lets them export data (owners, admins and managers). Export everything also needs every place and costs; otherwise it's the workbook of what they can see.
 - **Costs and values**: people whose role lets them see costs and inventory value (owners, admins and managers). For everyone else, cost and value columns are left out, on screen and in downloads.
 
 You can change any of this with your own roles. See [People, roles and permissions](/help/team-roles).

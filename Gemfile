@@ -29,6 +29,8 @@ gem "prawn-table", "~> 0.2"
 
 # XLSX export (write) and import (read)
 gem "caxlsx", "~> 4.5"
+# Export everything as one ZIP (Reports::Archive); caxlsx brings it too, but the app uses it directly.
+gem "rubyzip", "~> 3.7", require: false
 gem "roo", "~> 4.0"
 
 # TOTP for optional multi-factor authentication

@@ -35,6 +35,22 @@ class ReleasesTest < ActionDispatch::IntegrationTest
     assert_select "footer a[href=?]", releases_path, text: "What's new"
   end
 
+  test "Source code links to the version this copy runs, and each release to its own; a copy with its own repository links there" do
+    tag = "https://github.com/Bunker41-Inc/magpie-inventory/tree/v#{Changelog.version}"
+    get help_path
+    assert_select "a[href=?]", tag, text: "Source code", minimum: 2 # Help's foot and the footer
+    get releases_path
+    Changelog.releases.each { |r| assert_select "section[id='#{r.anchor}'] a[href=?]", "https://github.com/Bunker41-Inc/magpie-inventory/tree/v#{r.version}" }
+
+    ENV["SOURCE_CODE_URL"] = "https://git.example.com/our-magpie"
+    get help_path
+    assert_select "a[href=?]", "https://git.example.com/our-magpie", text: "Source code", minimum: 2
+    get releases_path
+    assert_select "a", text: /Source code for/, count: 0
+  ensure
+    ENV.delete("SOURCE_CODE_URL")
+  end
+
   test "inside an organization it keeps the app around it" do
     org, user, = setup_org
     sign_in user

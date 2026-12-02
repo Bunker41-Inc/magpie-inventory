@@ -15,4 +15,11 @@ module Brand
   def maker = config[:maker].presence
   def maker_url = config[:maker_url].presence
   def source_url = config[:source_url]
+
+  # The source of the version this copy runs (Changelog), which the AGPL asks a copy to offer the people using it.
+  def running_source_url = source_url_for(Changelog.version) || source_url
+
+  # A release's tag in the official repository. Nil for a copy that set SOURCE_CODE_URL to its own repository, since
+  # its changes and tags are its own: it links there as given.
+  def source_url_for(version) = ENV["SOURCE_CODE_URL"].present? ? nil : "#{source_url}/tree/v#{version}"
 end

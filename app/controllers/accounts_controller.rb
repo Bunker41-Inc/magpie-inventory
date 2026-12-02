@@ -43,17 +43,15 @@ class AccountsController < ApplicationController
     end
   end
 
-  # Account deletion: blocked while the user is the only owner of an
-  # organization with other members (ownership must be transferred first).
+  # Account deletion: blocked while the user is the only owner of an organization that isn't being deleted, even one
+  # with nobody else in it, which would otherwise be left with nobody who can manage or delete it (User#sole_owner_organizations).
   def destroy
     unless current_user.valid_password?(params[:password].to_s)
       redirect_to account_path, alert: "That password isn't right.", status: :see_other and return
     end
-    blocking = current_user.memberships.active.joins(:role).where(roles: { key: "owner" }).includes(:organization).select do |m|
-      m.organization.memberships.active.joins(:role).where(roles: { key: "owner" }).count == 1 && m.organization.memberships.active.count > 1
-    end
+    blocking = current_user.sole_owner_organizations
     if blocking.any?
-      redirect_to account_path, alert: "Transfer ownership of #{blocking.map { |m| m.organization.name }.to_sentence} before deleting your account.", status: :see_other
+      redirect_to account_path, alert: "You're the only owner of #{blocking.map(&:name).to_sentence}. Make someone else an owner, or delete #{blocking.one? ? "it" : "them"} in Settings, before deleting your account.", status: :see_other
     else
       user = current_user
       sign_out(user)

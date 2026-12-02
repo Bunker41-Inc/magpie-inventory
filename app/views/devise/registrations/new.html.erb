@@ -24,8 +24,8 @@
       <%= f.label :password_confirmation, "Confirm password", class: "label" %>
       <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true, class: "input" %>
     </div>
+    <% if Legal.pages? %><p class="text-[13px] text-muted text-center">By creating an account, you agree to the <%= link_to "Terms of Service", legal_path("terms"), class: "underline" %> and confirm you've read the <%= link_to "Privacy Policy", legal_path("privacy"), class: "underline" %>.</p><% end %>
     <%= f.submit "Create account", class: "btn-primary w-full h-11" %>
-    <% if Legal.pages? %><p class="text-[12px] text-faint text-center">By continuing you agree to the <%= link_to "Terms", legal_path("terms"), class: "underline" %> and <%= link_to "Privacy Policy", legal_path("privacy"), class: "underline" %>.</p><% end %>
     <% if Beta.enabled? %><p class="text-[12px] text-faint text-center"><%= Brand.name %> is in beta: free for now, with at least <%= pluralize(Beta.notice_days, "day") %>' notice before anything costs money. <%= link_to "What the beta means", beta_path, class: "underline" %></p><% end %>
   <% end %>
 <% end %>

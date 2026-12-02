@@ -502,6 +502,7 @@ DEPENDENCIES
   rqrcode (~> 3.2)
   rubocop-rails-omakase
   ruby-vips (~> 2.2)
+  rubyzip (~> 3.7)
   selenium-webdriver
   solid_cable
   solid_cache
