@@ -130,6 +130,20 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_equal 5, line.reload.counted_quantity
   end
 
+  test "an offline mutation without a usable id is rejected on its own; the rest of the batch still applies" do
+    mutations = [
+      { type: "adjustment.create", payload: { item_id: @item.id, location_id: @loc.id, change: "remove", quantity: "1", reason: "usage" } },
+      { id: "x" * 101, type: "adjustment.create", payload: { item_id: @item.id, location_id: @loc.id, change: "remove", quantity: "1", reason: "usage" } },
+      { id: "ok-1", type: "adjustment.create", payload: { item_id: @item.id, location_id: @loc.id, change: "remove", quantity: "2", reason: "usage" } }
+    ]
+    post "/api/v1/sync/mutations", params: { mutations:, sent_at: Time.current.iso8601 }, headers: auth, as: :json
+    assert_response :success
+    results = response.parsed_body["results"]
+    assert_equal %w[rejected rejected applied], results.pluck("status")
+    assert_equal %w[invalid invalid], results.first(2).pluck("code")
+    assert_equal 18, level(@item, @loc), "only the operation with an id changed stock"
+  end
+
   test "sync snapshot and changes feed" do
     count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
     get "/api/v1/sync/snapshot", params: { count_id: count.id }, headers: auth

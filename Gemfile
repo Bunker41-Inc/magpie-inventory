@@ -87,6 +87,8 @@ group :test do
   gem "selenium-webdriver"
   # axe-core accessibility engine (Deque); test/support/accessibility.rb runs it in system tests.
   gem "axe-core-api", "~> 4.14", require: false
+  # Checks API responses in tests against docs/openapi.yaml (test/support/openapi_contract.rb).
+  gem "json_schemer", "~> 2.4", require: false
 end
 
 # Stripe Billing (checkout, customer portal, signed webhooks). Inactive until

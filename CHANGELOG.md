@@ -5,6 +5,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* The API has an OpenAPI 3.1 description: every endpoint, field, error and webhook, at `/docs/api/openapi.yaml`
+  (and `.json`) on each copy, with that copy's address filled in. Load it into an API tool or a client generator.
+  The tests check every API response against it, so it stays true.
+* Offline sync: an operation without an id (or with one over 100 characters) is rejected on its own. Before, it
+  failed the whole batch with a server error.
+
 ## 1.0.1 (2026-12-01)
 
 * A copy tried over plain HTTP (`FORCE_SSL=false`) works again: signing up created the account but the page never

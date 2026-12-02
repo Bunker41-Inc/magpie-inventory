@@ -3,6 +3,7 @@
 <article class="w-full max-w-3xl prose-help">
   <h1 class="text-[30px] font-bold tracking-tight">API reference (v1)</h1>
   <p>A small, stable JSON API for integrations, the mobile apps and offline sync. It uses the same rules as the app — permissions, location limits and stock integrity are enforced identically.</p>
+  <p>The full contract, every endpoint, field and webhook, is described in OpenAPI 3.1: <%= link_to "openapi.yaml", api_openapi_path(format: "yaml") %> or <%= link_to "openapi.json", api_openapi_path(format: "json") %>. Load it into an API tool or a client generator to get typed code in your language.</p>
 
   <h2>Authentication</h2>
   <p>Create a token in <strong>Settings › API &amp; webhooks</strong>. Send it as a bearer token. Tokens belong to one organization and one person, carry scopes, can expire, and can be revoked at any time. A token stops working if its owner is removed or suspended.</p>
