@@ -5,6 +5,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.3.0 (2026-12-02)
+
 * Export everything means everything: one ZIP file with the inventory workbook, a CSV file for every kind of
   record (counts, purchase orders, receipts, pick lists, jobs, check-outs, comments, the audit log and the rest) and
   every photo and file uploaded, with a README. It's for people who can see every place and costs; anyone else who can
