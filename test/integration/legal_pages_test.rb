@@ -26,6 +26,14 @@ class LegalPagesTest < ActionDispatch::IntegrationTest
     assert_match "the laws of Ontario, Canada", response.body
   end
 
+  test "the terms set two ages: the age of majority to sign up or create an organization, 16 to be invited to work in one" do
+    get legal_path("terms")
+    assert_select "#accounts + ul li", text: /To sign up on your own or create an organization, you must be at least 18, or the age of majority where you live/
+    assert_select "#accounts + ul li", text: /If an organization invites you to work in it, you must be at least 16/
+    get legal_path("privacy")
+    assert_select "#children + p", text: /anyone under 16/
+  end
+
   test "the privacy policy names the company, its privacy officer, the regulator, and the deployment's facts" do
     get legal_path("privacy")
     assert_response :success

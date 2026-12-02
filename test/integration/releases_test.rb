@@ -26,13 +26,20 @@ class ReleasesTest < ActionDispatch::IntegrationTest
     assert_select "p code", "docker compose pull && docker compose up -d"
   end
 
-  test "Help shows the version and links to What's new, as do the public site's and sign-in pages' footers" do
+  test "What's new is in the public site's top menu, and the version, linked to it, in the footers and at the foot of Help" do
+    get root_path
+    assert_select "header nav a[href=?]", releases_path, text: "What's new" # the menu on wider screens
+    assert_select "header details a[href=?]", releases_path, text: "What's new" # and on phones
+    assert_select "footer a[href=?]", releases_path, text: "Version #{Changelog.version}"
+
+    get releases_path
+    assert_select "header nav a[href=?][aria-current=page]", releases_path, text: "What's new"
+
     get help_path
     assert_select "p", text: /#{Regexp.escape(Brand.name)} #{Regexp.escape(Changelog.version)} · What's new/
-    assert_select "a[href=?]", releases_path, text: "What's new", minimum: 2 # Help's foot and the footer
 
     get new_user_session_path
-    assert_select "footer a[href=?]", releases_path, text: "What's new"
+    assert_select "footer a[href=?]", releases_path, text: "Version #{Changelog.version}"
   end
 
   test "Source code links to the version this copy runs, and each release to its own; a copy with its own repository links there" do
