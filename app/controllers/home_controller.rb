@@ -2,7 +2,7 @@ class HomeController < ApplicationController
   skip_before_action :authenticate_user!
   # The native apps show /beta in their plainer layout: the public site's header is for browsers. Without the public
   # site (PublicSite) there's no header to link to, so /beta keeps the plain layout too.
-  layout -> { action_name.in?(%w[show industry features compare]) || action_name == "beta" && !native_app? && PublicSite.enabled? ? "marketing" : "auth" }
+  layout -> { action_name.in?(%w[show industry features compare open_source]) || action_name == "beta" && !native_app? && PublicSite.enabled? ? "marketing" : "auth" }
 
   def show
     return redirect_to(home_path_for(current_user)) if user_signed_in?
@@ -19,6 +19,9 @@ class HomeController < ApplicationController
   # Every feature (Marketing::FEATURE_GROUPS) and the comparison with Sortly and Trakr (ADR-036).
   def features; end
   def compare; end
+
+  # Open source (ADR-043): what it means, here or on your own server, and the licence in plain words.
+  def open_source; end
 
   # What the free beta means (ADR-037); routed only with BETA=1.
   def beta; end

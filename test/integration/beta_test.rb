@@ -24,7 +24,7 @@ class BetaTest < ActionDispatch::IntegrationTest
     beta!
     get root_path
     assert_select "header a[href='/beta'][aria-label='Beta: what it means']", text: "Beta"
-    assert_select "main a[href='/beta']", text: /Free during the beta, with every feature/
+    assert_select "main a[href='/beta']", text: /Hosted free during the beta, with every feature/m
     assert_select "section[aria-labelledby=closing-heading]", text: /Free during the beta\. No credit card\./
     get new_user_session_path
     assert_select "header a[href='/beta']", text: "Beta"
@@ -39,7 +39,7 @@ class BetaTest < ActionDispatch::IntegrationTest
     beta!
     strip = "body > aside[aria-label='About the beta'][data-controller=dismissible]"
     get root_path
-    assert_select strip, text: /Magpie is in beta\..*at least 30 days' notice/m
+    assert_select strip, text: /Magpie is in beta\..*Hosting is free for now, with at least 30 days' notice/m
     assert_select "#{strip} a[href='/beta']", text: "What the beta means"
     assert_select "#{strip} button[aria-label='Hide the beta notice'][data-action='dismissible#dismiss']"
     get new_user_session_path
@@ -64,6 +64,7 @@ class BetaTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "What the beta means"
     assert_select "main li", text: /at least 45 days' notice/
+    assert_select "main li", text: /It's for the hosted service.*free under the AGPL, beta or not/m
     assert_select "a[href=?]", legal_path("terms", anchor: "beta")
     get legal_path("terms")
     assert_select "#beta + p + ul", text: /at least 45 days' notice/

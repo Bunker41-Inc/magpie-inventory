@@ -2,6 +2,7 @@
 <% content_for :description, "#{Brand.name} is free during its beta: every feature, no credit card, at least #{pluralize(Beta.notice_days, 'day')}' notice before anything costs money, and your data stays yours." %>
 <% points = [
      [ "sparkles", "Free, with every feature", "No credit card and no limits on items, places or people. Sign up and use all of it, on the web or your phone." ],
+     [ "cloud-check", "It's for the hosted service", "The beta covers #{Brand.name} as we run it for you here. The software itself is open source: running it on your own server is free under the AGPL, beta or not." ],
      [ "calendar", "Notice before anything costs money", "When paid plans arrive, every owner gets at least #{pluralize(Beta.notice_days, 'day')}' notice by email first. Nothing is charged automatically: you only pay if you choose a plan and enter payment details." ],
      [ "download", "Your data stays yours", "Export everything to a spreadsheet whenever you like. Not choosing a paid plan never deletes anything, and an owner can delete the organization at any time." ],
      [ "refresh", "Expect changes", "Features will be added and improved often, and sometimes changed or removed. There will be bugs and the odd interruption, so keep your own export of anything you can't do without." ],
@@ -13,7 +14,7 @@
 <div class="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20">
   <span class="badge-accent">Beta</span>
   <h1 class="display-xl mt-4">What the beta means</h1>
-  <p class="lede mt-5"><%= Brand.name %> is free while it's in beta. Use it for real, tell us what works and what doesn't, and help decide what comes next.</p>
+  <p class="lede mt-5"><%= Brand.name %>'s hosted service is free while it's in beta. Use it for real, tell us what works and what doesn't, and help decide what comes next.</p>
 
   <ul class="mt-10 card p-6 sm:p-8 space-y-7">
     <% points.each do |ico, title, body| %>

@@ -5,6 +5,21 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.1.0 (2026-12-02)
+
+* The API has an OpenAPI 3.1 description: every endpoint, field, error and webhook, at `/docs/api/openapi.yaml`
+  (and `.json`) on each copy, with that copy's address filled in. Load it into an API tool or a client generator.
+  The tests check every API response against it, so it stays true.
+* Offline sync: an operation without an id (or with one over 100 characters) is rejected on its own. Before, it
+  failed the whole batch with a server error.
+* Photos and other image variants keep working with image_processing 2, which no longer brings in ruby-vips: the app
+  now depends on ruby-vips itself. Updated gems include puma 8.1.3, stripe 21.1.0 and aws-sdk-s3 1.246.0.
+* The public site (`PUBLIC_SITE=1`) says it's open source: an `/open-source` page, a badge beside the logo, a FAQ
+  answer about running your own copy, and an open source row in the comparison. The beta is for the hosted service;
+  a copy on your own server is free under the AGPL, beta or not.
+* The Terms of Service no longer forbid copying or changing the software, which the AGPL allows: they cover the
+  service, and section 11 says the software is open source. Dated 2026-12-02.
+
 ## 1.0.1 (2026-12-01)
 
 * A copy tried over plain HTTP (`FORCE_SSL=false`) works again: signing up created the account but the page never

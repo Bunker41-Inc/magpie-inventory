@@ -1,0 +1,7 @@
+<%# "Open source" beside the logo, opening what it means (ADR-043). Only on the public site: a copy without it has no
+    /open-source page. Locals: css, extra classes (e.g. to hide it on a phone, where the header is short of room). %>
+<% if PublicSite.enabled? %>
+  <%= link_to open_source_path(script_name: ""), class: class_names("badge-neutral hover:underline underline-offset-2", local_assigns[:css]), aria: { label: "Open source: what it means" } do %>
+    <%= icon("code", class: "size-3.5") %>Open source
+  <% end %>
+<% end %>

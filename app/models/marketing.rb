@@ -228,7 +228,8 @@ module Marketing
     [ "shield", "Two-step sign-in", "With every signed-in device listed, and any of them signed out from your account." ],
     [ "key", "Support only with your consent", "Our staff can only look into an organization when an owner allows it, for up to 7 days." ],
     [ "eye-off", "No trackers", "No analytics or advertising scripts, on this site or in the app." ],
-    [ "download", "Your data stays yours", "Export everything as an Excel workbook whenever you like." ]
+    [ "download", "Your data stays yours", "Export everything as an Excel workbook whenever you like." ],
+    [ "code", "Open source", "The code is public under the AGPL: see exactly how it works, or run your own copy." ]
   ].freeze
 
   # Questions people ask before signing up. Every answer is true of the
@@ -236,7 +237,7 @@ module Marketing
   def self.faq
     [
       ([ "How much does it cost?",
-         "Nothing during the beta, with every feature and no limits on items, places or people. When paid plans arrive, every owner gets at least #{Beta.notice_days} days' notice by email, and nothing is charged unless you choose a plan." ] if Beta.enabled?),
+         "Nothing during the beta, with every feature and no limits on items, places or people. When paid plans arrive for the hosted service, every owner gets at least #{Beta.notice_days} days' notice by email, and nothing is charged unless you choose a plan. Running it on your own server is free under the AGPL." ] if Beta.enabled?),
       [ "Do I need a barcode scanner?",
         "No. Any phone's camera scans barcodes and QR codes in the browser. A hand scanner that types what it scans works too." ],
       [ "Is there an app to download?",
@@ -247,6 +248,8 @@ module Marketing
         "Yes. Upload a spreadsheet, or the export from Sortly, Trakr or Shopify as it is. Columns are matched for you, and you check the totals before anything is added. No list yet? Your first count builds it." ],
       [ "Can I keep staff to their own site?",
         "Yes. People can be limited to the places they work, roles decide what they can do, and costs are hidden from roles that don't need them." ],
+      [ "Can I run it on my own server?",
+        "Yes. #{Brand.name} is open source under the AGPL, and its GitHub repository has a guide to installing it on your own server with Docker. Or use it here, and we'll run it for you." ],
       [ "What happens to my data if I leave?",
         "Export everything as an Excel workbook whenever you like. If an owner deletes the organization, it's kept for 14 days in case that was a mistake, and owners are emailed a link to export everything first." ],
       [ "Is it accessible?",
@@ -361,7 +364,8 @@ module Marketing
       [ "Several organizations", "Switch between them with one login." ],
       [ "Two-step sign-in and an audit log", "Sign-in sessions you can see and end, and a record of who did what." ],
       [ "Support only with your consent", "Support staff can only look in when the owner allows it." ],
-      [ "Your data stays yours", "Kept if a plan lapses, and exported before an organization closes." ]
+      [ "Your data stays yours", "Kept if a plan lapses, and exported before an organization closes." ],
+      [ "Open source", "AGPL-3.0: read the code, or run your own copy on your own server." ]
     ] ],
     [ "Any device", "layout-grid", [
       [ "Phones, tablets and computers", "In the browser, and installs to the home screen like an app." ],
@@ -376,6 +380,8 @@ module Marketing
   # their public documentation"; a note qualifies the answer. Rows where they
   # are ahead are included.
   COMPARED_ON = { "Sortly" => "November 11, 2026", "Trakr" => "November 23, 2026" }.freeze
+  # The "Open source" row comes from each company's terms of service, read on this date.
+  TERMS_READ_ON = "November 30, 2026"
   COMPARISON = [
     [ "Counting", [
       [ "Start a count on the web and on a phone", [ :yes ], [ :unknown ], [ :partial, "Phone only" ] ],
@@ -416,7 +422,8 @@ module Marketing
       [ "Two-step sign-in", [ :yes ], [ :unknown ], [ :no ] ],
       [ "Custom fields", [ :yes, "9 types" ], [ :yes, "12 types" ], [ :partial, "Two" ] ],
       [ "Alert summaries by email", [ :yes, "Daily, weekly or monthly" ], [ :unknown ], [ :yes ] ],
-      [ "Data after you stop paying", [ :yes, "Kept, and exported before closing" ], [ :unknown ], [ :partial, "On request, for 14 days" ] ]
+      [ "Data after you stop paying", [ :yes, "Kept, and exported before closing" ], [ :unknown ], [ :partial, "On request, for 14 days" ] ],
+      [ "Open source", [ :yes, "AGPL-3.0, code published" ], [ :no, "Its terms forbid copying or changing it" ], [ :no, "Its terms forbid reverse engineering it" ] ]
     ] ],
     [ "Where they're ahead", [
       [ "Apps in the App Store and Google Play", [ :no, "Not yet: runs in the phone's browser and installs to the home screen" ], [ :yes ], [ :yes ] ],

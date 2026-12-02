@@ -1,5 +1,5 @@
-<% content_for :title, "Inventory for teams with stock in more than one place" %>
-<% content_for :description, "Count together with a phone or scanner, move stock between sites before you buy, and give frontline staff simple screens. For cafés, trades, salons, clothing stores, parts rooms and tool cribs." %>
+<% content_for :title, "Open source inventory for teams with stock in more than one place" %>
+<% content_for :description, "Count together with a phone or scanner, move stock between sites before you buy, and give frontline staff simple screens. Open source. For cafés, trades, salons, clothing stores, parts rooms and tool cribs." %>
 <% demo = marketing_demo_url %>
 <% faq = Marketing.faq %>
 <%= marketing_json_ld({
@@ -7,6 +7,7 @@
       "@graph": [
         { "@type": "SoftwareApplication", name: Brand.name, applicationCategory: "BusinessApplication", operatingSystem: "Web browser",
           url: root_url, image: image_url("marketing/dashboard.webp"), description: content_for(:description),
+          license: "https://www.gnu.org/licenses/agpl-3.0.html",
           publisher: { "@type": "Organization", name: Brand.legal_entity, url: Brand.maker_url.presence || root_url } },
         { "@type": "FAQPage", mainEntity: faq.map { |q, a| { "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } } } }
       ]
@@ -17,11 +18,17 @@
   <div class="hero-backdrop" aria-hidden="true"></div>
   <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 sm:pb-24">
     <div class="max-w-4xl mx-auto text-center">
-      <% if Beta.enabled? %>
-        <%= link_to beta_path, class: "group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 pl-1.5 pr-3 py-1 text-[13px] font-medium shadow-card hover:border-line-strong" do %>
-          <span class="badge-accent">Beta</span> Free during the beta, with every feature <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
+      <% pill = "group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 pl-1.5 pr-3 py-1 text-[13px] font-medium shadow-card hover:border-line-strong" %>
+      <div class="flex flex-wrap justify-center gap-2">
+        <% if Beta.enabled? %>
+          <%= link_to beta_path, class: pill do %>
+            <span class="badge-accent">Beta</span> Hosted free during the beta<span class="hidden sm:inline">, with every feature</span> <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
+          <% end %>
         <% end %>
-      <% end %>
+        <%= link_to open_source_path, class: pill do %>
+          <span class="badge-neutral"><%= icon("code", class: "size-3.5") %>Open source</span> <span class="sm:hidden">Free to run yourself</span><span class="hidden sm:inline">Free to run on your own server</span> <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
+        <% end %>
+      </div>
       <h1 class="display-xl mt-6">Know what you have at every site, and <span class="text-accent-ink">trust the number.</span></h1>
       <p class="lede mt-6 max-w-2xl mx-auto">Count together with a phone or a hand scanner, move stock between sites before you buy more, and give frontline staff simple screens for their everyday jobs.</p>
       <div class="mt-9 flex flex-wrap justify-center gap-3">
@@ -204,9 +211,10 @@
           <p class="mt-1 text-[14px] text-muted leading-relaxed"><%= body %></p>
         </div>
       <% end %>
-      <div class="flex flex-col justify-end">
-        <%= link_to legal_path("privacy"), class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Read the Privacy Policy <%= icon("chevron-right", class: "size-4") %><% end %>
-      </div>
+    </div>
+    <div class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+      <%= link_to legal_path("privacy"), class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Read the Privacy Policy <%= icon("chevron-right", class: "size-4") %><% end %>
+      <%= link_to Brand.source_url, class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Read the source code <%= icon("chevron-right", class: "size-4") %><% end %>
     </div>
   </div>
 </section>
@@ -236,6 +244,31 @@
   </div>
 </section>
 
+<%# Open source (ADR-043) %>
+<section aria-labelledby="open-source-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <div class="grid lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-16 items-center">
+    <div>
+      <%= marketing_heading(id: "open-source-heading", eyebrow: "Open source", title: "Use it here, or run it yourself",
+                            lede: "The code behind #{Brand.name} is public under the AGPL. Let us run it for you, or install it on your own server for free. No lock-in either way.") %>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <%= link_to "Why it's open source", open_source_path, class: "btn-secondary" %>
+        <%= link_to Brand.source_url, class: "btn-secondary group" do %>See the code <%= icon("external", class: "size-4") %><% end %>
+      </div>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <% [ [ "cloud-check", "Hosted by us", "We run it: updates, nightly backups, email and help. Sign up and count today.", "Start free", marketing_signup_path ],
+           [ "code", "On your own server", "One script installs it with Docker, with its database, backups and HTTPS.", "How to install it", "#{open_source_path}#your-own" ] ].each do |ico, title, body, cta, path| %>
+        <div class="card p-5 flex flex-col">
+          <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico, class: "size-5") %></span>
+          <h3 class="mt-4 font-semibold"><%= title %></h3>
+          <p class="mt-1 text-[14px] text-muted leading-relaxed"><%= body %></p>
+          <%= link_to path, class: "mt-4 group inline-flex items-center gap-1 link font-medium text-[15px]" do %><%= cta %> <%= icon("chevron-right", class: "size-4") %><% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
+
 <% if Beta.enabled? %>
   <%# The beta %>
   <section aria-labelledby="beta-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
@@ -252,7 +285,8 @@
       <ul class="grid gap-4 text-[15px]">
         <% [ [ "sparkles", "Every feature, no credit card", "No limits on items, places or people." ],
              [ "calendar", "Notice before anything costs money", "At least #{pluralize(Beta.notice_days, 'day')}' notice by email, and nothing is charged unless you choose a plan." ],
-             [ "download", "Your data stays yours", "Export everything whenever you like." ] ].each do |ico, title, body| %>
+             [ "download", "Your data stays yours", "Export everything whenever you like." ],
+             [ "cloud-check", "The beta is for hosting", "It covers #{Brand.name} as we host it here. Running it on your own server is free under the AGPL, beta or not." ] ].each do |ico, title, body| %>
           <li class="flex items-start gap-3">
             <span class="size-10 shrink-0 rounded-xl bg-surface text-accent-ink flex items-center justify-center shadow-card" aria-hidden="true"><%= icon(ico, class: "size-5") %></span>
             <span class="min-w-0"><span class="block font-semibold"><%= title %></span><span class="block text-muted"><%= body %></span></span>

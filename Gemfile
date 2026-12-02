@@ -57,7 +57,10 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.2"
+# image_processing 2 no longer brings in libvips' Ruby bindings; Active Storage's vips transformer needs them, and
+# loads them itself. Not required at boot, so tools that don't touch images run without libvips installed.
+gem "ruby-vips", "~> 2.2", require: false
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -84,8 +87,10 @@ group :test do
   gem "selenium-webdriver"
   # axe-core accessibility engine (Deque); test/support/accessibility.rb runs it in system tests.
   gem "axe-core-api", "~> 4.14", require: false
+  # Checks API responses in tests against docs/openapi.yaml (test/support/openapi_contract.rb).
+  gem "json_schemer", "~> 2.4", require: false
 end
 
 # Stripe Billing (checkout, customer portal, signed webhooks). Inactive until
 # STRIPE_SECRET_KEY / price ids are configured; see docs/DEPLOYMENT.md.
-gem "stripe", "~> 20.1"
+gem "stripe", "~> 21.1"

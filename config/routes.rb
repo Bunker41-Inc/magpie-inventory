@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     get "for/:industry" => "home#industry", as: :industry_page, constraints: { industry: Regexp.union(Marketing::INDUSTRIES.map(&:slug)) }
     get "features" => "home#features", as: :features
     get "compare" => "home#compare", as: :compare
+    get "open-source" => "home#open_source", as: :open_source
     get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
   end
   # The free beta (ADR-037); only exists with BETA=1.
@@ -98,6 +99,7 @@ Rails.application.routes.draw do
   get "help/:slug" => "help#show", as: :help_article
   constraints(->(_) { Legal.pages? }) { get "legal/:page" => "legal#show", as: :legal, constraints: { page: /terms|privacy/ } }
   get "docs/api" => "api_docs#show", as: :api_docs
+  get "docs/api/openapi.:format" => "api_docs#openapi", as: :api_openapi, constraints: { format: /yaml|json/ }
 
   # Magpie staff: organizations that have granted support access (ADR-029).
   get "support" => "support_sessions#index", as: :support_sessions
