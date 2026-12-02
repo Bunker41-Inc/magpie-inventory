@@ -31,7 +31,9 @@ module Sync
 
     def process(m)
       id = m["id"].to_s
-      return outcome(id, "rejected", "Missing operation id") if id.blank? || id.length > 100
+      if id.blank? || id.length > 100
+        return { "id" => id, "status" => "rejected", "code" => "invalid", "message" => "Each operation needs an id of at most 100 characters" }
+      end
       if (existing = OfflineMutation.find_by(organization_id: @org.id, client_operation_id: id))
         return existing.result.merge("id" => id, "status" => existing.status, "replayed" => true)
       end

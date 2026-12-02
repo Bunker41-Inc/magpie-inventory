@@ -162,6 +162,7 @@ GEM
       raabro (~> 1.4)
     globalid (1.4.0)
       activesupport (>= 6.1)
+    hana (1.3.7)
     htmlentities (4.4.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
@@ -178,6 +179,11 @@ GEM
       reline (>= 0.4.2)
     jmespath (1.6.2)
     json (3.1.0)
+    json_schemer (2.5.0)
+      bigdecimal
+      hana (~> 1.3)
+      regexp_parser (~> 2.0)
+      simpleidn (~> 0.2)
     kamal (2.12.0)
       activesupport (>= 7.0)
       base64 (~> 0.2)
@@ -382,6 +388,7 @@ GEM
       logger (~> 1.4)
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
+    simpleidn (0.3.0)
     solid_cable (4.1.0)
       actioncable (>= 7.2)
       activejob (>= 7.2)
@@ -482,6 +489,7 @@ DEPENDENCIES
   devise (~> 5.0)
   image_processing (~> 2.2)
   importmap-rails
+  json_schemer (~> 2.4)
   kamal
   pg (~> 1.1)
   prawn (~> 2.5)
