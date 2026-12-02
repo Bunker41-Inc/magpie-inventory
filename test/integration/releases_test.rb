@@ -1,0 +1,46 @@
+require "test_helper"
+
+# What's new (/releases): every release's notes from CHANGELOG.md and the version this copy runs, linked from Help and
+# the signed-out footers.
+class ReleasesTest < ActionDispatch::IntegrationTest
+  teardown { ENV.delete("PUBLIC_SITE") }
+
+  test "lists every release newest first, marks the version in use, and leaves out Unreleased" do
+    get releases_path
+    assert_response :success
+    assert_select "h1", "What's new"
+    assert_select "p", text: /You're using version #{Regexp.escape(Changelog.version)}/
+    versions = css_select("section[id^=v] h2 > span:first-child").map(&:text)
+    assert_equal Changelog.releases.map { |r| "Version #{r.version}" }, versions
+    assert_select "section[id=?] .badge-accent", "v#{Changelog.version}", text: "Current"
+    assert_select "section[id='v1.0.0'] time[datetime=?]", "2026-11-30"
+    assert_select "section[id='v1.0.0'] .prose-help li", minimum: 2
+    assert_no_match(/Unreleased/, response.body)
+    assert_no_match(/docker compose pull/, response.body) # the public site isn't a self-hosted copy
+  end
+
+  test "a self-hosted copy also says how to update it" do
+    ENV["PUBLIC_SITE"] = "0"
+    get releases_path
+    assert_response :success
+    assert_select "p code", "docker compose pull && docker compose up -d"
+  end
+
+  test "Help shows the version and links to What's new, as do the public site's and sign-in pages' footers" do
+    get help_path
+    assert_select "p", text: /#{Regexp.escape(Brand.name)} #{Regexp.escape(Changelog.version)} · What's new/
+    assert_select "a[href=?]", releases_path, text: "What's new", minimum: 2 # Help's foot and the footer
+
+    get new_user_session_path
+    assert_select "footer a[href=?]", releases_path, text: "What's new"
+  end
+
+  test "inside an organization it keeps the app around it" do
+    org, user, = setup_org
+    sign_in user
+    get releases_path(script_name: "/o/#{org.slug}")
+    assert_response :success
+    assert_select "h1", "What's new"
+    assert_select "nav a[href=?]", help_path(script_name: "/o/#{org.slug}")
+  end
+end

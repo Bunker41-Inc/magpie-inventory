@@ -101,6 +101,7 @@
             <% if Beta.enabled? %><li><%= link_to "The beta", beta_path, class: "text-muted hover:text-ink" %></li><% end %>
             <% if (demo = marketing_demo_url) %><li><%= link_to "Try the demo", demo, class: "text-muted hover:text-ink" %></li><% end %>
             <li><%= link_to "Help", help_path, class: "text-muted hover:text-ink" %></li>
+            <li><%= link_to "What's new", releases_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Sign in", new_user_session_path, class: "text-muted hover:text-ink" %></li>
           </ul>
         </nav>

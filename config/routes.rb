@@ -97,6 +97,7 @@ Rails.application.routes.draw do
   # Help center (public)
   get "help" => "help#index", as: :help
   get "help/:slug" => "help#show", as: :help_article
+  get "releases" => "releases#index", as: :releases # What's new (Changelog)
   constraints(->(_) { Legal.pages? }) { get "legal/:page" => "legal#show", as: :legal, constraints: { page: /terms|privacy/ } }
   get "docs/api" => "api_docs#show", as: :api_docs
   get "docs/api/openapi.:format" => "api_docs#openapi", as: :api_openapi, constraints: { format: /yaml|json/ }
