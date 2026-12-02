@@ -35,7 +35,7 @@ class TermsAcceptanceTest < ActionDispatch::IntegrationTest
 
     invitation = org.invitations.create!(email: "nia@example.com", role:, invited_by: inviter)
     get invitation_acceptance_path(invitation.token)
-    assert_notice_above "Accept invitation", "By accepting, you agree to the Terms of Service"
+    assert_notice_above "Accept invitation", "By accepting, you confirm you're at least 16, agree to the Terms of Service"
     post invitation_acceptance_path(invitation.token), params: { user: { name: "Nia", password: PASSWORD, password_confirmation: PASSWORD } }
     assert_equal Legal.updated_on.iso8601, User.find_by!(email: "nia@example.com").terms_version
 
@@ -44,7 +44,7 @@ class TermsAcceptanceTest < ActionDispatch::IntegrationTest
     sign_in existing
     invitation = org.invitations.create!(email: "lee@example.com", role:, invited_by: inviter)
     get invitation_acceptance_path(invitation.token)
-    assert_notice_above "Accept invitation", "By accepting, you agree"
+    assert_notice_above "Accept invitation", "By accepting, you confirm you're at least 16"
     post invitation_acceptance_path(invitation.token)
     assert_equal Legal.updated_on.iso8601, existing.reload.terms_version
     assert existing.terms_accepted_at
