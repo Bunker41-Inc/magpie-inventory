@@ -13,6 +13,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   them out, and the photo straight away. The only owner of an organization makes someone else an owner or deletes it
   first, even when nobody else is in it; before, such an organization was left with nobody who could manage or delete
   it. Signed-out devices are forgotten after 30 days.
+* Where there are Terms and a Privacy Policy (`PUBLIC_SITE=1` or `LEGAL_PAGES=1`), the notice that you agree to them
+  sits just above **Create account**, and now also above **Accept invitation**. Each account records which version of
+  the Terms it accepted and when (`users.terms_version`, `users.terms_accepted_at`).
 
 ## 1.2.0 (2026-12-02)
 

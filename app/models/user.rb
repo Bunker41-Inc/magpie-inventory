@@ -45,6 +45,14 @@ class User < ApplicationRecord
   # The time zone picked in Your account; nil means "use the organization's".
   def zone = time_zone.presence && ActiveSupport::TimeZone[time_zone]
 
+  # Records that this person accepted the current Terms (Legal.updated_on), on signing up or accepting an invitation
+  # with the notice above the button. Copies without the Terms and Privacy pages (Legal.pages?) have nothing to accept.
+  def accept_current_terms
+    return unless Legal.pages?
+    self.terms_accepted_at = Time.current
+    self.terms_version = Legal.updated_on.iso8601
+  end
+
   # Accounts are anonymized rather than deleted so the inventory ledger and audit
   # trail keep a stable reference ("Deleted user"). Personal data is removed, as
   # the Privacy Policy says: name, email, password, two-step sign-in, photo and

@@ -22,6 +22,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
   def build_resource(hash = {})
     super
     resource.skip_confirmation! if !PublicSite.enabled? && !User.exists?
+    resource.accept_current_terms if action_name == "create"
   end
 
   def configure_permitted_parameters

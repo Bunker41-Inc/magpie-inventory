@@ -20,6 +20,8 @@ class InvitationAcceptancesController < ApplicationController
         redirect_to invitation_acceptance_path(params[:token]), alert: "This invitation was sent to #{@invitation.email}. Sign in with that email to accept it." and return
       end
       user = current_user
+      user.accept_current_terms
+      user.save! if user.changed?
     else
       user = User.find_by(email: @invitation.email)
       if user
@@ -27,6 +29,7 @@ class InvitationAcceptancesController < ApplicationController
       end
       user = User.new(params.expect(user: %i[name password password_confirmation]).merge(email: @invitation.email))
       user.skip_confirmation! # the invitation proved control of the email address
+      user.accept_current_terms
       unless user.save
         @user = user
         render :show, status: :unprocessable_content and return

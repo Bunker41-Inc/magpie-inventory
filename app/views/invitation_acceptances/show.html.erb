@@ -17,6 +17,7 @@
       <div class="field"><%= f.label :password_confirmation, "Confirm password", class: "label" %><%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input" %></div>
       <p class="text-[13px] text-muted">Already have an account? <%= link_to "Sign in", new_user_session_path, class: "link" %> first.</p>
     <% end %>
+    <% if Legal.pages? %><p class="text-[13px] text-muted text-center">By accepting, you agree to the <%= link_to "Terms of Service", legal_path("terms"), class: "underline" %> and confirm you've read the <%= link_to "Privacy Policy", legal_path("privacy"), class: "underline" %>.</p><% end %>
     <%= f.submit "Accept invitation", class: "btn-primary w-full h-11" %>
   <% end %>
 </div>
