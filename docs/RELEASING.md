@@ -46,7 +46,7 @@ With `develop` where you want it:
 ```sh
 git switch develop && git pull
 git switch -c release/1.1.0
-# CHANGELOG.md: move "Unreleased" under "## 1.1.0 (YYYY-MM-DD)", then commit
+# CHANGELOG.md: move "Unreleased" under "## 1.1.0 (YYYY-MM-DD)"; VERSION: 1.1.0; then commit
 git push -u origin release/1.1.0
 gh pr create --base main --title "Release 1.1.0" --fill
 gh pr merge --auto --merge             # keep the branch: it goes into develop next
@@ -57,6 +57,10 @@ git tag -a v1.1.0 -m "Magpie 1.1.0" && git push origin v1.1.0
 gh pr create --base develop --head release/1.1.0 --title "Merge release/1.1.0 into develop" --fill
 gh pr merge release/1.1.0 --auto --merge --delete-branch
 ```
+
+`VERSION` is the version the app shows (at the foot of Help, and on What's new at `/releases`, which lists
+CHANGELOG.md's releases). A test fails if it isn't CHANGELOG.md's newest release, and the release workflow refuses a
+tag that isn't `v` and `VERSION`.
 
 Pushing the tag runs `.github/workflows/release.yml`, which publishes `ghcr.io/bunker41-inc/magpie-inventory` tagged
 `1.1.0`, `1.1`, `1` and `latest` (about half an hour: the ARM image is built under emulation). Self-hosted copies get
@@ -70,7 +74,7 @@ The same as a release, starting from `main`:
 ```sh
 git switch main && git pull
 git switch -c hotfix/1.1.1
-# the fix, and its CHANGELOG.md entry
+# the fix, its CHANGELOG.md entry ("## 1.1.1 (YYYY-MM-DD)"), and VERSION: 1.1.1
 git push -u origin hotfix/1.1.1
 gh pr create --base main --title "Release 1.1.1" --fill
 gh pr merge --auto --merge
