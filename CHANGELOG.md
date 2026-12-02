@@ -9,6 +9,10 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   record (counts, purchase orders, receipts, pick lists, jobs, check-outs, comments, the audit log and the rest) and
   every photo and file uploaded, with a README. It's for people who can see every place and costs; anyone else who can
   export gets the workbook of what they can see, as before. Before, it was only the workbook.
+* Deleting your account removes your signed-in devices, with their IP addresses and browsers, instead of only signing
+  them out, and the photo straight away. The only owner of an organization makes someone else an owner or deletes it
+  first, even when nobody else is in it; before, such an organization was left with nobody who could manage or delete
+  it. Signed-out devices are forgotten after 30 days.
 
 ## 1.2.0 (2026-12-02)
 

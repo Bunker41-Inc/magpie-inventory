@@ -15,6 +15,9 @@ shared: &shared
   error_report_cleanup:
     class: ErrorReportCleanupJob
     schedule: every day at 4am
+  signed_out_device_cleanup:
+    class: UserSessionCleanupJob
+    schedule: every day at 4:30am
 
 development:
   <<: *shared

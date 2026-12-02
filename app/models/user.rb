@@ -46,19 +46,30 @@ class User < ApplicationRecord
   def zone = time_zone.presence && ActiveSupport::TimeZone[time_zone]
 
   # Accounts are anonymized rather than deleted so the inventory ledger and audit
-  # trail keep a stable reference ("Deleted user"). Personal data is removed.
+  # trail keep a stable reference ("Deleted user"). Personal data is removed, as
+  # the Privacy Policy says: name, email, password, two-step sign-in, photo and
+  # the signed-in devices (with their IP addresses and browsers), now. API tokens
+  # are revoked, not deleted: they're the organization's record of what had access.
   def anonymize!
     transaction do
-      user_sessions.update_all(revoked_at: Time.current)
+      user_sessions.delete_all
       api_tokens.update_all(revoked_at: Time.current)
       memberships.destroy_all
-      avatar.purge_later
       update_columns(
         email: "deleted-user-#{id}@invalid.example", name: "Deleted user", encrypted_password: "",
         unconfirmed_email: nil, otp_secret: nil, otp_enabled_at: nil, otp_backup_code_digests: [],
         current_sign_in_ip: nil, last_sign_in_ip: nil, preferences: {}, last_organization_id: nil,
         locked_at: Time.current, remember_created_at: nil, deletion_requested_at: Time.current
       )
+    end
+    avatar.purge if avatar.attached?
+  end
+
+  # Organizations this person is the only owner of that aren't already being deleted. Deleting the account would
+  # leave each one with nobody who can manage or delete it, so it's handed over or deleted first.
+  def sole_owner_organizations
+    memberships.active.joins(:role).where(roles: { key: "owner" }).includes(:organization).map(&:organization).select do |org|
+      org.deletion_scheduled_at.nil? && org.memberships.active.joins(:role).where(roles: { key: "owner" }).count == 1
     end
   end
 
