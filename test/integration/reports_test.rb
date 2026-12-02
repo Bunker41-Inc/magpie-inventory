@@ -98,6 +98,8 @@ class ReportsTest < ActionDispatch::IntegrationTest
     end
     export = @org.exports.sole
     assert export.completed?, export.error
+    assert_equal [ "full_archive", "zip", "application/zip" ], [ export.kind, export.format, export.file.content_type ]
+    assert_match(/-everything-.*\.zip\z/, export.file.filename.to_s)
     get export_path(export, **org)
     assert_response :success
 
@@ -106,6 +108,23 @@ class ReportsTest < ActionDispatch::IntegrationTest
     sign_in other
     get export_path(export, **org)
     assert_response :not_found, "exports are private to the person who made them"
+  end
+
+  test "the Exports page offers everything to people who see the whole organization, and the workbook to others" do
+    get exports_path(org)
+    assert_select "form[action=?] input[name=kind][value=full_archive]", exports_path(org)
+    assert_select "form input[name=kind][value=full_inventory]"
+    assert_match "every photo and file uploaded", response.body
+
+    kept = create_user
+    add_member(@org, kept, "manager", locations: [ @loc ])
+    sign_in kept
+    get exports_path(org)
+    assert_select "input[name=kind][value=full_archive]", count: 0
+    perform_enqueued_jobs { post exports_path(org), params: { kind: "full_archive" } }
+    export = @org.exports.where(user: kept).sole
+    assert_equal [ "full_inventory", "xlsx" ], [ export.kind, export.format ], "asking for everything without seeing everything gets the workbook"
+    assert export.completed?, export.error
   end
 
   test "CSV exports neutralize formula injection" do

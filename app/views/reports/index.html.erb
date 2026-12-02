@@ -2,7 +2,7 @@
 <%= page_header("Reports", subtitle: "Every report can be filtered, saved, and exported to CSV, Excel or PDF.") do %>
   <% if can?("data.export") %>
     <%= link_to exports_path, class: "btn-outline" do %><%= icon("download", class: "size-4") %> Past exports<% end %>
-    <%= button_to exports_path, class: "btn-outline" do %><%= icon("archive", class: "size-4") %> Export everything<% end %>
+    <%= button_to exports_path, class: "btn-outline" do %><%= icon("archive", class: "size-4") %> <%= Reports::Archive.available_to?(current_membership) ? "Export everything" : "Export inventory" %><% end %>
   <% end %>
 <% end %>
 <% if @saved.any? %>
