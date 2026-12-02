@@ -5,6 +5,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.2.0 (2026-12-02)
+
+* What's new, at `/releases`, lists each release's notes, and the version a copy runs is shown there and at the foot
+  of Help. It's linked from the footers of the public site and the sign-in pages. The version comes from a `VERSION`
+  file, which a release changes along with this changelog.
+
 ## 1.1.1 (2026-12-02)
 
 * `/docs/api/openapi.yaml` and `.json` work: 1.1.0's image left out the file they're made from, so both gave a server

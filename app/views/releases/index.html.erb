@@ -1,0 +1,22 @@
+<% content_for :title, "What's new" %>
+<% content_for :description, "What changed in each version of #{Brand.name}." %>
+<div class="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6">
+  <h1 class="text-[30px] sm:text-4xl font-bold tracking-tight">What's new</h1>
+  <p class="mt-2 text-muted">What changed in each version of <%= Brand.name %>. You're using version <strong class="font-semibold text-ink"><%= @version %></strong>.</p>
+  <% unless PublicSite.enabled? %>
+    <p class="mt-2 text-[14px] text-muted">Running this copy? Update it with <code>docker compose pull && docker compose up -d</code> (<%= link_to "self-hosting guide", "#{Brand.source_url}/blob/main/docs/SELF_HOSTING.md", class: "link" %>).</p>
+  <% end %>
+
+  <div class="mt-10 space-y-12">
+    <% @releases.each do |release| %>
+      <section id="<%= release.anchor %>" aria-labelledby="<%= release.anchor %>-heading" class="scroll-mt-20">
+        <h2 id="<%= release.anchor %>-heading" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xl font-semibold">
+          <span>Version <%= release.version %></span>
+          <time datetime="<%= release.date.iso8601 %>" class="text-[15px] font-normal text-muted"><%= l(release.date, format: :long) %></time>
+          <% if release.version == @version %><span class="badge-accent self-center">Current</span><% end %>
+        </h2>
+        <div class="prose-help mt-3"><%= SimpleMarkdown.render(release.markdown) %></div>
+      </section>
+    <% end %>
+  </div>
+</div>
