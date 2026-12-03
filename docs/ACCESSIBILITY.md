@@ -98,8 +98,8 @@ Most screens are the web app, so the results above apply. Native screens reviewe
 * **PDF exports** (labels, count sheets, purchase orders, pick sheets) are untagged Prawn PDFs, so screen readers
   can't read their structure. CSV/XLSX exports are the accessible alternatives for data.
 * HTML emails haven't been audited.
-* Consider publishing an accessibility statement once the screen-reader test is done (customers in regulated
-  sectors and the EU often ask for one).
+* The public accessibility statement is [ACCESSIBILITY.md](../ACCESSIBILITY.md). Update it after the screen-reader test,
+  and whenever a known limitation is fixed.
 
 ## 6. Working on it
 

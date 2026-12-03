@@ -70,6 +70,7 @@ bin/rails inventory:verify     # rebuild every balance from the ledger and compa
 | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Tables and invariants |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decision records and product assumptions |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and controls |
+| [ACCESSIBILITY.md](ACCESSIBILITY.md) | Accessibility statement: what it works with, known limitations, reporting a barrier |
 | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | WCAG 2.2 AA audit, automated checks, known gaps |
 | [docs/TESTING.md](docs/TESTING.md) | Test strategy, latest results, benchmark |
 | [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) | Running your own copy with Docker: the install script, settings, backups, updates |
@@ -96,4 +97,5 @@ to offer them its source code under the same license: point `SOURCE_CODE_URL` at
 license ([TRADEMARKS.md](TRADEMARKS.md)).
 
 Report security problems privately ([SECURITY.md](SECURITY.md)). Pull requests aren't accepted at the moment; when they
-are, contributors will be asked to sign a contributor agreement first.
+are, contributors will be asked to sign a contributor agreement first. Bugs, ideas and accessibility barriers are
+welcome as issues ([CONTRIBUTING.md](CONTRIBUTING.md)), and everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
