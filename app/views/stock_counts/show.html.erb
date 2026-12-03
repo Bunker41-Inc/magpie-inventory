@@ -1,4 +1,6 @@
 <% content_for :title, @count.name %>
+<%# How the offline page lists this count once the service worker has stored it (saved_counts_controller.js). %>
+<% content_for :head, tag.meta(name: "offline-label", content: [ @count.name, @location&.name, current_organization.name ].compact.join(" · ")) %>
 <%= turbo_stream_from @count, :counting, channel: TenantStreamsChannel %>
 <%# The page's scan mode: scans from the tab bar or a keyboard scanner count, while counting is open. %>
 <div data-controller="count-session" <%= 'data-scan-mode="count"'.html_safe if @count.in_progress? && @counter %>
@@ -9,7 +11,7 @@
      data-count-session-location-id-value="<%= @location&.id %>"
      data-count-session-org-value="<%= current_organization.slug %>"
      data-count-session-user-value="<%= current_user.id %>"
-     data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#flush">
+     data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#reconnected">
 
   <%= page_header(@count.name, subtitle: "#{@count.reference} · #{@count.scope_description}", back: { path: stock_counts_path, label: "Counts" }) do %>
     <%= render "stock_counts/status_badge", count: @count %>

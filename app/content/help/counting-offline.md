@@ -13,7 +13,7 @@ keywords: [offline, no signal, no internet, no wifi, no connection, dead zone, b
 Stockrooms, walk-in coolers, basements and vans often have no signal. The counting screen is built for that: every number you type and every scan is saved on your device first, then sent. If the connection drops, it keeps the entries and sends them when it's back.
 
 ## Before you lose signal
-1. Open the count while you still have a connection. Magpie saves the count's list and its barcodes on your device, so scans can be matched without a connection.
+1. Open the count while you still have a connection. Magpie saves the count on your device, with its list and barcodes, so it opens again and scans can be matched without a connection.
 2. Choose **Counting at**, the place you're about to count. Switching places needs a connection, and scanning needs a place chosen.
 3. If there's more than one page of lines, open the page you'll be working on. The filters, the search and moving between pages need a connection too.
 
@@ -37,14 +37,14 @@ The status at the top of the count shows where things stand:
 
 These need a connection, so wait until you're back online: changing **Counting at**, searching, changing tabs or pages, naming new codes, and **Done counting**.
 
-> Note: Leaving the count or reloading it while offline can show a *You're offline* page instead of the count. What you've counted stays saved on the device; open the count again once you're connected.
+> Note: If you leave the count while you're offline, or the app opens again without a connection, you see a *You're offline* page. It lists the counts saved on this device: tap yours to carry on. A count is listed once you've opened it on this device with a connection, until its counting finishes.
 
 ![The You're offline page on a phone, explaining that counts saved on the device sync when the connection is back](counts-offline-page-phone "You're offline")
 
 ![The counting toolbar on a phone, with the place being counted and the save status](counts-offline-toolbar-phone "Counts › The save status")
 
 ## Back online
-Entries are sent on their own when the connection comes back, and Magpie keeps trying while the count is open. You don't need to press anything. As they arrive, the lines get their ticks, the progress card catches up, and everyone else counting sees your numbers.
+Entries are sent on their own within a few seconds of the connection coming back, and Magpie keeps trying while the count is open. You don't need to press anything. As they arrive, the lines get their ticks, the progress card catches up, and everyone else counting sees your numbers.
 
 - **Nothing is counted twice.** Each entry carries its own code, and Magpie applies each one once, however many times the device sends it.
 - **Entries keep the time you counted them**, not the time they arrived. Magpie corrects for a device clock that's a little off. So stock that moved in the meantime is still sorted out correctly at review.
