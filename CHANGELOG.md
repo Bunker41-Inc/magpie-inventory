@@ -5,6 +5,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.5.0 (2026-12-03)
+
 * Counting offline in a browser or the installed web app: a count you tap into is saved on the device too, so it
   opens again with no connection. Before, only a count loaded in full was, so coming back to the app offline usually
   showed *You're offline*. That page now lists the counts saved on the device, to carry on with. Entries waiting on
