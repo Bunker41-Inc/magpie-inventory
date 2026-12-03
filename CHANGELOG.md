@@ -5,6 +5,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.4.1 (2026-12-03)
+
+* The repository has a code of conduct, a contributing guide, an accessibility statement (`ACCESSIBILITY.md`: what
+  Magpie works with, its known limitations and how to report a barrier), and issue and pull request templates. The
+  app itself is unchanged.
+
 ## 1.4.0 (2026-12-02)
 
 * The Terms of Service set two ages: 18, or the age of majority, to sign up on your own or create an organization,
