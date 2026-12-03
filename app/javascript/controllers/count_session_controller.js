@@ -22,7 +22,7 @@ export default class extends Controller {
     this.timer = setInterval(() => this.flush(), 15000)
   }
 
-  disconnect() { clearInterval(this.timer); clearTimeout(this.foundCodesTimer); clearTimeout(this.commitTimer) }
+  disconnect() { clearInterval(this.timer); clearTimeout(this.retryTimer); clearTimeout(this.foundCodesTimer); clearTimeout(this.commitTimer) }
 
   // The progress card is replaced by live updates from other counters too: keep the rest in step with it.
   progressTargetConnected(card) { this.syncCounts(Number(card.dataset.counted), Number(card.dataset.total)) }
@@ -247,6 +247,22 @@ export default class extends Controller {
       (op, state, data) => this.applyResult(op, state, data)
     )
     this.refreshSyncState()
+    this.retrySoon()
+  }
+
+  // Back online: send what's waiting now. The connection often isn't usable the
+  // moment the device says it is, so a failed send is retried after 1, 2, 4 and
+  // 8 seconds before falling back to the 15-second timer.
+  reconnected() {
+    this.retryDelay = 0
+    this.flush()
+  }
+
+  retrySoon() {
+    clearTimeout(this.retryTimer)
+    if (!this.networkFailed || !navigator.onLine) { this.retryDelay = 0; return }
+    this.retryDelay = this.retryDelay ? this.retryDelay * 2 : 1000
+    if (this.retryDelay <= 8000) this.retryTimer = setTimeout(() => this.flush(), this.retryDelay)
   }
 
   applyResult(op, state, data) {

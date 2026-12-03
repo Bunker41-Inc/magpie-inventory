@@ -34,7 +34,7 @@ On each line, a pulsing dot means that line is being saved, and a tick means it'
 ![The top of a count on a phone: the progress card, and the instructions with the status Saved beside a green dot](sync-saved-phone "The saving status on a count")
 
 ## Counting without a connection
-A count keeps working offline if you opened it on this device while you were online. Scans of codes already in the count are counted on the device straight away. A code it doesn't know yet is kept and matched once you're back online. Other pages show **You're offline** until the connection returns. See [Counting without a connection](/help/counting-offline).
+A count keeps working offline if you opened it on this device while you were online. Scans of codes already in the count are counted on the device straight away. A code it doesn't know yet is kept and matched once you're back online. Other pages show **You're offline** until the connection returns, with a list of the counts saved on this device to go back to. See [Counting without a connection](/help/counting-offline).
 
 ![A count on a phone with no connection: the bar at the top says You're offline and that counts are saved on this device](sync-offline-phone "Counting offline")
 
