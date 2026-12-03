@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Bunker41-Inc/magpie-inventory/security/policy
+    about: Report it privately by email, as the security policy says. Never in a public issue.
+  - name: Your magpieinventory.com account
+    url: https://magpieinventory.com/help
+    about: Help articles. For billing, your data or access, use Send feedback in the app or email support@magpieinventory.com.
