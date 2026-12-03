@@ -1,0 +1,59 @@
+name: Bug report
+description: Something in Magpie doesn't work the way it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public: leave out passwords, API keys and your organization's data. Security problems go by email
+        ([SECURITY.md](https://github.com/Bunker41-Inc/magpie-inventory/security/policy)). Questions about your account on
+        magpieinventory.com go to support@magpieinventory.com.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - magpieinventory.com
+        - My own copy (Docker or Kamal)
+        - Running from source
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The footer of the sign-in pages shows it, and so does /releases.
+      placeholder: "1.4.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+  - type: textarea
+    id: steps
+    attributes:
+      label: How do we make it happen?
+      placeholder: |
+        1. Open a count
+        2. Scan an item that isn't in the catalog
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: "iPhone 15, Safari 18 / Windows 11, Chrome 131 / the Android app"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      description: Leave out anything private.
+      render: text

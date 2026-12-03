@@ -1,0 +1,38 @@
+name: Accessibility barrier
+description: Something stops you, or makes it hard, to use Magpie with a keyboard, screen reader, zoom, voice control or other assistive technology.
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can also email support@magpieinventory.com with "Accessibility" in the subject
+        ([ACCESSIBILITY.md](https://github.com/Bunker41-Inc/magpie-inventory/blob/main/ACCESSIBILITY.md)). Issues are
+        public, so leave out anything private.
+  - type: input
+    id: where
+    attributes:
+      label: Which page or screen?
+      placeholder: "The count screen / Settings › Members / the iOS scanner"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What were you trying to do, and what got in the way?
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: How much does it get in the way?
+      options:
+        - I can't finish the task
+        - I can finish it, but it's hard
+        - It's annoying
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Device, browser and assistive technology
+      placeholder: "Windows 11, Firefox 133, NVDA 2024.4 / iPhone 15, VoiceOver"
