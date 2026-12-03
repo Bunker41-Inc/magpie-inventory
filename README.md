@@ -83,8 +83,9 @@ bin/rails inventory:verify     # rebuild every balance from the ledger and compa
 
 ## Status
 
-Not yet deployed. Native apps build and pass unit tests on simulator/emulator but have not been tested on physical
-devices or submitted to app stores.
+The web app is live at [magpieinventory.com](https://magpieinventory.com), in beta, since 2026-12-01. The iOS and
+Android apps aren't released yet: both build and pass their unit tests, and the iOS app has run on an iPhone against a
+development server, but neither has been submitted to the app stores.
 
 ## License
 
