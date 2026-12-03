@@ -152,7 +152,9 @@ BarcodeDetector), keyboard-wedge scanner capture, offline count queue
 ## 7. Offline & native
 
 * PWA: the service worker caches only pages the server marks with
-  `X-Offline-Cacheable` (count screens, scan) plus `/offline`; IndexedDB holds a
+  `X-Offline-Cacheable` (count screens), whether loaded or fetched by a Turbo
+  visit, drops them once the server stops marking them, and keeps at most 20;
+  plus `/offline`, which lists the stored counts; IndexedDB holds a
   count snapshot, a barcode lookup table and a queue of mutations, each with a
   UUID, namespaced per user + organization and wiped on sign-out.
 * Sync API (`/api/v1/sync/*`): snapshot, incremental changes, mutation batch.

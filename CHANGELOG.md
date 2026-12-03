@@ -5,6 +5,11 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Counting offline in a browser or the installed web app: a count you tap into is saved on the device too, so it
+  opens again with no connection. Before, only a count loaded in full was, so coming back to the app offline usually
+  showed *You're offline*. That page now lists the counts saved on the device, to carry on with. Entries waiting on
+  the device are sent within seconds of the connection coming back; before, a failed first try waited 15 seconds.
+
 ## 1.4.1 (2026-12-03)
 
 * The repository has a code of conduct, a contributing guide, an accessibility statement (`ACCESSIBILITY.md`: what
