@@ -1,4 +1,5 @@
 class ItemPhotosController < ApplicationController
+  not_in_demo # ADR-046: everyone signed in to the demo account would see them
   before_action -> { authorize!("items.manage") }
   before_action :set_item
 

@@ -1,6 +1,7 @@
 # Sales from a till system (ADR-034): upload its items-sold export, see what
 # matched, then take it off stock. Needs Import data and Change stock.
 class SalesImportsController < ApplicationController
+  not_in_demo :create, :apply # ADR-046: as imports
   before_action -> { authorize!("data.import") }
   before_action -> { authorize!("stock.adjust") }
   before_action :set_import, only: %i[show apply]

@@ -18,7 +18,7 @@
   <% end %>
   <%= link_to notifications_path, class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("bell") %></span><span class="flex-1">Notifications</span><% if unread_notifications_count.positive? %><span class="badge-accent"><%= unread_notifications_count %></span><% end %><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
   <%= link_to help_path, class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("help") %></span><span class="flex-1">Help</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
-  <% unless Demo.enabled? %>
+  <% unless shared_login? %>
     <%= link_to new_feedback_path(from: request.fullpath), class: "row-link rounded-lg" do %><span class="text-muted"><%= icon("message") %></span><span class="flex-1">Send feedback</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
   <% end %>
   <% if Beta.enabled? %>

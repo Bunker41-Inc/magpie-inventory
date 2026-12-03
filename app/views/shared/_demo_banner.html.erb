@@ -3,4 +3,9 @@
   <aside aria-label="About this demo" class="bg-warning-soft text-warning text-[13px] leading-snug text-center px-4 py-2 no-print">
     <strong class="font-semibold">Demo site.</strong> Everyone trying it shares these logins, and it's reset every night at <%= Demo::RESET_TIME %>. Don't enter real or personal information.
   </aside>
+<%# The demo account on the real site (ADR-046): one login everyone shares, rebuilt nightly. %>
+<% elsif demo_account? %>
+  <aside aria-label="About the demo account" class="bg-warning-soft text-warning text-[13px] leading-snug text-center px-4 py-2 no-print">
+    <strong class="font-semibold">Demo account.</strong> Everyone trying <%= Brand.name %> shares it, and it starts over every night at <%= Demo::RESET_TIME %>. Don't enter real or personal information.
+  </aside>
 <% end %>

@@ -24,7 +24,7 @@ development:
 
 production:
   <<: *shared
-  # The demo site rebuilds itself overnight (ADR-035); a no-op anywhere else.
+  # The demo site (ADR-035) or the demo account (ADR-046) is rebuilt overnight; a no-op anywhere else.
   demo_reset:
     class: DemoResetJob
     schedule: "0 3 * * * America/Toronto"

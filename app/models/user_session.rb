@@ -13,7 +13,7 @@ class UserSession < ApplicationRecord
     token = SecureToken.generate
     session = create!(
       user:, token_digest: SecureToken.digest(token), last_seen_at: Time.current,
-      ip_address: request&.remote_ip, user_agent: request&.user_agent.to_s.first(500), platform:
+      ip_address: (request&.remote_ip unless user.demo?), user_agent: request&.user_agent.to_s.first(500), platform:
     )
     session.instance_variable_set(:@token, token)
     session

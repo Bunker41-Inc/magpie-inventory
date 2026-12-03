@@ -104,12 +104,19 @@ class BillingTest < ActionDispatch::IntegrationTest
     end
     Inventory::AdjustmentApproval.approve!(request: @org.adjustment_requests.first, actor: @owner)
     @org.logo.attach(io: File.open(Rails.root.join("public/icon.png")), filename: "logo.png", content_type: "image/png")
+    export = @org.exports.create!(user: @user, kind: "full_inventory", format: "csv", status: "completed")
+    export.file.attach(io: StringIO.new("name\n"), filename: "export.csv", content_type: "text/csv")
+    import = @org.imports.create!(user: @user, filename: "items.csv")
+    import.file.attach(io: StringIO.new("name\n"), filename: "items.csv", content_type: "text/csv")
+    blob_ids = [ export.file.blob.id, import.file.blob.id ]
     @org.update_columns(deletion_scheduled_at: 1.minute.ago)
-    Organizations::Deletion.purge_due!
+    perform_enqueued_jobs { Organizations::Deletion.purge_due! }
     assert_not Organization.exists?(@org.id)
     assert_equal 0, StockMovement.where(organization_id: @org.id).count
     assert_equal 0, AdjustmentRequest.where(organization_id: @org.id).count
     assert_not ActiveStorage::Attachment.exists?(record_type: "Organization", record_id: @org.id), "the logo goes too"
+    assert_not ActiveStorage::Attachment.exists?(record_type: %w[Export Import], record_id: [ export.id, import.id ]), "and exports' and imports' files"
+    assert_not ActiveStorage::Blob.exists?(id: blob_ids)
     assert User.exists?(@user.id), "user accounts survive; only the organization is removed"
   end
 end

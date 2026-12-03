@@ -1,7 +1,7 @@
 module Settings
   # API tokens and outgoing webhooks.
   class DevelopersController < BaseController
-    not_in_demo :create_token, :create_endpoint # ADR-035: shared logins
+    not_in_demo :create_token, :create_endpoint, :revoke_token, :destroy_endpoint # ADR-035: shared logins; revoking would sign others' apps out
     before_action -> { authorize!("api.manage") }
 
     def show

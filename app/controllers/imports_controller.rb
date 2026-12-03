@@ -1,6 +1,7 @@
 require "csv"
 
 class ImportsController < ApplicationController
+  not_in_demo :create # ADR-046: everyone signed in to the demo account would see the file and what it adds
   before_action -> { authorize!("data.import") }
   before_action :set_import, only: %i[show update start errors]
 
