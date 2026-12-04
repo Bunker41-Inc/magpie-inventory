@@ -14,9 +14,17 @@ module Sync
   # * Sent by the native apps' queue (API token) and by the web app's offline
   #   queue (session, OfflineMutationsController; ADR-049). Lot-tracked stock
   #   names its lot (lot_id); use on a job names the job (job_id).
+  # * Items can be added and edited offline (ADR-050). An item added offline is
+  #   named "new:<the id of the operation that adds it>" by what follows it, so
+  #   it can be moved, counted or edited before it reaches the server. An edit
+  #   carries the values the device saw: a field someone else changed
+  #   meanwhile is left as they made it, and reported back as a clash.
   class Mutations
     MAX_BATCH = 200
-    TYPES = %w[count_entry.create adjustment.create transfer.create].freeze
+    TYPES = %w[count_entry.create adjustment.create transfer.create item.create item.update].freeze
+    # What an offline edit can change (ADR-050). Each field is applied unless someone else changed it meanwhile.
+    EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "folder_id" => "Folder",
+                 "min_quantity" => "Minimum", "reorder_quantity" => "Reorder quantity" }.freeze
 
     def self.call(**) = new(**).call
 
@@ -69,14 +77,14 @@ module Sync
         r = Counts::RecordEntry.call(
           count:, actor: @membership, client_uuid: id, quantity: p["quantity"] || 1, mode: p["mode"] || "add",
           line: (count.lines.find(p["line_id"]) if p["line_id"].present?),
-          item: (@org.items.find(p["item_id"]) if p["item_id"].present?),
+          item: (find_item(p["item_id"]) if p["item_id"].present?),
           location: (@membership.visible_locations.find(p["location_id"]) if p["location_id"].present?),
           code: p["code"], source: "offline", recorded_at:, sent_at: @sent_at, device_id: @token&.device_id,
           packs: (p["packs"] if p["packs"].is_a?(Hash)), lot_number: p["lot_number"], lot_expires_on: p["lot_expires_on"]
         )
         { "entry_status" => r.status.to_s, "line_id" => r.line&.id, "counted_quantity" => Quantity.to_api(r.line&.reload&.counted_quantity), "message" => r.message }
       when "adjustment.create"
-        item = @org.items.find(p.fetch("item_id"))
+        item = find_item(p.fetch("item_id"))
         op = Inventory::Adjustment.new(p.slice("change", "quantity", "reason", "note", "expected_quantity", "lot_number", "lot_expires_on"))
         op.organization, op.actor, op.item = @org, @membership, item
         op.location = @membership.visible_locations.find(p.fetch("location_id"))
@@ -97,7 +105,7 @@ module Sync
           { "transaction_id" => op.result.stock_transaction&.id, "changed" => false }
         end
       when "transfer.create"
-        item = @org.items.find(p.fetch("item_id"))
+        item = find_item(p.fetch("item_id"))
         op = Inventory::Transfer.new(p.slice("quantity", "note"))
         op.organization, op.actor, op.item = @org, @membership, item
         op.from_location = @membership.visible_locations.find(p.fetch("from_location_id"))
@@ -105,7 +113,74 @@ module Sync
         op.lot = item.lots.find(p["lot_id"]) if p["lot_id"].present?
         op.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
         save!(op)
+      when "item.create" then create_item(id, p)
+      when "item.update" then update_item(p)
       end
+    end
+
+    # An item by id, or one added offline by the operation that added it ("new:<operation id>").
+    def find_item(ref)
+      ref = ref.to_s
+      return @org.items.find(ref) unless ref.start_with?("new:")
+      added = OfflineMutation.find_by(organization_id: @org.id, client_operation_id: ref.delete_prefix("new:"), operation_type: "item.create", status: "applied")
+      raise ActiveRecord::RecordNotFound unless added
+      @org.items.find(added.result.dig("data", "item_id"))
+    end
+
+    # The same as adding an item online (Items::Create): starting stock follows the approval rules.
+    def create_item(id, p)
+      raise Authorization::NotAuthorized, "You can't add items" unless @membership.can?("items.manage")
+      attributes = p.slice("name", "sku", "description", "item_type", "unit_id", "min_quantity", "reorder_quantity")
+      attributes["folder_id"] = @org.folders.find(p["folder_id"]).id if p["folder_id"].present?
+      barcodes = Array(p["barcodes"]).map(&:to_s).map(&:strip).compact_blank.uniq
+      result = Items::Create.call(organization: @org, actor: @membership, attributes:, barcode: barcodes.first,
+                                  initial_quantity: p["initial_quantity"], idempotency_key: "sync:u#{@membership.user_id}:#{id}",
+                                  location: (@membership.visible_locations.find(p["location_id"]) if p["location_id"].present?))
+      raise ArgumentError, result.item.errors.full_messages.to_sentence unless result.success?
+      item = result.item
+      barcodes.drop(1).each { |value| item.item_barcodes.create!(organization: @org, value:) }
+      { "item_id" => item.id, "code" => item.code, "approval_status" => ("pending" if result.adjustment_request) }.compact
+    end
+
+    # Each field the device changed, unless someone else changed it since the device saw it (`base`): then it stays as
+    # they made it, and the result says so. Barcodes are added and removed one by one.
+    def update_item(p)
+      raise Authorization::NotAuthorized, "You can't edit items" unless @membership.can?("items.manage")
+      item = find_item(p.fetch("item_id"))
+      changes = (p["changes"] || {}).to_h.slice(*EDITABLE.keys)
+      base = (p["base"] || {}).to_h
+      clashes = []
+      changes.each do |field, value|
+        current = comparable(item, field, item.public_send(field))
+        next unless base.key?(field) && comparable(item, field, base[field]) != current && comparable(item, field, value) != current
+        clashes << { "field" => field, "label" => EDITABLE[field], "yours" => shown(item, field, value), "theirs" => shown(item, field, item.public_send(field)) }
+        changes.delete(field)
+      end
+      changes["folder_id"] = (@org.folders.find(changes["folder_id"]).id if changes["folder_id"].present?) if changes.key?("folder_id")
+      item.assign_attributes(changes)
+      item.save or raise ArgumentError, item.errors.full_messages.to_sentence
+      Array(p["barcodes_removed"]).each { |value| item.item_barcodes.find_by(value:)&.destroy! }
+      Array(p["barcodes_added"]).map(&:to_s).map(&:strip).compact_blank.each do |value|
+        next if item.item_barcodes.exists?(value:)
+        barcode = item.item_barcodes.build(organization: @org, value:)
+        clashes << { "field" => "barcode", "label" => "Barcode", "yours" => value, "theirs" => barcode.errors.full_messages.to_sentence } unless barcode.save
+      end
+      AuditEvent.record_changes("item.updated", item, organization: @org, user: @membership.user)
+      data = { "item_id" => item.id, "applied" => changes.keys }
+      return data if clashes.empty?
+      data.merge("clashes" => clashes, "message" => "Left as someone else changed it: " +
+        clashes.map { |c| c["field"] == "barcode" ? "barcode #{c["yours"]} (#{c["theirs"]})" : "#{c["label"]} (you entered “#{c["yours"]}”, it's “#{c["theirs"]}”)" }.join("; "))
+    end
+
+    def comparable(item, field, value)
+      return value.presence && Quantity.to_api(value) if %w[min_quantity reorder_quantity].include?(field)
+      value.to_s.strip
+    end
+
+    def shown(item, field, value)
+      return @org.folders.find_by(id: value)&.name || "no folder" if field == "folder_id"
+      return value.blank? ? "none" : Quantity.format(value, item) if %w[min_quantity reorder_quantity].include?(field)
+      value.to_s.strip.presence || "blank"
     end
 
     # Form objects collect ledger errors; re-raise conflicts so they're classified.

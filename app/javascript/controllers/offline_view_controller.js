@@ -2,7 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 import { OfflineStore } from "lib/offline_store"
 import { drawItems, drawItem } from "lib/offline_items"
 import { StockScreen, drawChanges } from "lib/offline_stock"
-import { changesOutbox } from "lib/offline_changes"
+import { ItemForm } from "lib/offline_item_form"
+import { changesOutbox, itemKey } from "lib/offline_changes"
 import { Outbox } from "lib/outbox"
 import { emptyState } from "lib/offline_count"
 
@@ -13,13 +14,14 @@ import { emptyState } from "lib/offline_count"
 // Offline, a search or filter on the same screen is drawn here instead of fetched. While a kind's copy
 // (data-offline-shell) waits to be drawn, it's hidden (application.css).
 const STOCK = ["move", "adjust", "waste", "use", "restock"]
+const FORMS = ["item-new", "item-edit"]
 
 export default class extends Controller {
   static targets = ["content", "icons"]
   static values = { kind: String, user: String, org: String, itemsUrl: String, mutationsUrl: String, changesUrl: String, config: Object }
 
   connect() {
-    this.wentOffline = () => { if (STOCK.includes(this.kindValue)) this.draw() }
+    this.wentOffline = () => { if (STOCK.includes(this.kindValue) || FORMS.includes(this.kindValue)) this.draw() }
     this.changed = () => { if (this.kindValue === "changes") this.draw() }
     window.addEventListener("offline", this.wentOffline)
     window.addEventListener("offline:changes-updated", this.changed)
@@ -33,7 +35,7 @@ export default class extends Controller {
     window.removeEventListener("offline:changes-sent", this.changed)
   }
 
-  offline() { return document.body.hasAttribute("data-offline-copy") || (!navigator.onLine && STOCK.includes(this.kindValue)) }
+  offline() { return document.body.hasAttribute("data-offline-copy") || (!navigator.onLine && (STOCK.includes(this.kindValue) || FORMS.includes(this.kindValue))) }
 
   icon = (name, size = "size-5") => {
     const svg = this.iconsTarget.content.querySelector(`[data-icon="${name}"] svg`)?.cloneNode(true)
@@ -53,9 +55,15 @@ export default class extends Controller {
       drawItems(this.contentTarget, data, options)
       this.syncSearch(options.params)
     } else if (this.kindValue === "item") {
-      drawItem(this.contentTarget, data, { ...options, id: window.location.pathname.match(/\/items\/(\d+)/)?.[1] })
+      drawItem(this.contentTarget, data, { ...options, id: window.location.pathname.match(/\/items\/(\d+)/)?.[1], manage: !!this.configValue.manage })
     } else if (STOCK.includes(this.kindValue)) {
       this.drawStock(data, options.params)
+    } else if (FORMS.includes(this.kindValue)) {
+      const form = new ItemForm(this.contentTarget, { kind: this.kindValue, data, config: this.configValue, user: this.userValue, org: this.orgValue,
+                                                      itemsUrl: this.itemsUrlValue, changesUrl: this.changesUrlValue, params: options.params })
+      form.onSaved = (message) => { this.message = message; this.draw() }
+      form.draw(this.message)
+      this.message = null
     }
     this.contentTarget.setAttribute("data-offline-drawn", "")
   }
@@ -66,7 +74,7 @@ export default class extends Controller {
     this.screen = new StockScreen(this.contentTarget, { kind: this.kindValue, data, config: this.configValue, user: this.userValue,
                                                          org: this.orgValue, icon: this.icon, changesUrl: this.changesUrlValue })
     if (previous) Object.assign(this.screen, { message: previous.message, placeId: previous.placeId })
-    else if (params.get("item_id")) this.screen.item = data.itemsById.get(Number(params.get("item_id"))) || null
+    else if (params.get("item_id")) this.screen.item = data.itemsById.get(itemKey(params.get("item_id"))) || null
     this.screen.onSaved = () => this.draw()
     this.screen.draw()
   }

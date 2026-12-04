@@ -31,7 +31,11 @@ export async function sendChanges(outbox, url) {
       return { sent, stopped: true }
     }
     const result = response.ok ? response.data?.results?.[0] : null
-    if (result?.status === "applied") {
+    if (result?.status === "applied" && result.data?.clashes?.length) {
+      // An edit applied except where someone else had changed the same field (ADR-050): listed with what was typed.
+      await outbox.update(op.id, { status: "conflict", lastError: result.data.message })
+      sent++
+    } else if (result?.status === "applied") {
       await outbox.remove(op.id)
       sent++
     } else if (result && ["conflict", "rejected"].includes(result.status)) {
@@ -50,6 +54,8 @@ export async function sendChanges(outbox, url) {
 // chosen (lot_id) or a new one being received (lot_number).
 function effects(op) {
   const p = op.payload || {}
+  // A new item's starting stock (ADR-050), under the id the device gave it.
+  if (op.type === "item.create") return p.location_id && Number(p.initial_quantity) > 0 ? [[`new:${op.id}`, p.location_id, { id: null, number: null }, "add", Number(p.initial_quantity)]] : []
   const q = Number(p.quantity)
   if (!Number.isFinite(q)) return []
   const lot = { id: p.lot_id ? Number(p.lot_id) : null, number: p.lot_id ? null : (p.lot_number || null) }
@@ -67,14 +73,14 @@ function effects(op) {
 // server last said. Levels: { id, item_id, location_id, lot_id, lot_number, quantity }.
 export function applyPending(levels, pending) {
   const rows = levels.map(level => ({ ...level }))
-  const key = (item, location, lot) => `${Number(item)}:${Number(location)}:${lot.id ? `id:${lot.id}` : lot.number ? `new:${lot.number}` : ""}`
+  const key = (item, location, lot) => `${itemKey(item)}:${Number(location)}:${lot.id ? `id:${lot.id}` : lot.number ? `new:${lot.number}` : ""}`
   const index = new Map(rows.map(row => [key(row.item_id, row.location_id, { id: row.lot_id, number: row.lot_number }), row]))
   for (const op of pending) {
     for (const [item, location, lot, change, quantity] of effects(op)) {
       const k = key(item, location, lot)
       let row = index.get(k)
       if (!row) {
-        row = { id: `pending:${k}`, item_id: Number(item), location_id: Number(location), lot_id: lot.id, lot_number: lot.number, quantity: "0" }
+        row = { id: `pending:${k}`, item_id: itemKey(item), location_id: Number(location), lot_id: lot.id, lot_number: lot.number, quantity: "0" }
         rows.push(row)
         index.set(k, row)
       }
@@ -82,4 +88,32 @@ export function applyPending(levels, pending) {
     }
   }
   return rows.filter(row => Number(row.quantity) !== 0)
+}
+
+// An item's id as the device keys it: a number, or "new:<operation id>" for one added here (ADR-050).
+export function itemKey(id) {
+  return String(id).startsWith("new:") ? String(id) : Number(id)
+}
+
+// Items with what's waiting on top: those added here (id "new:<operation id>") and edits not sent yet.
+export function applyPendingItems(items, pending, units = []) {
+  const byId = new Map(items.map(item => [item.id, { ...item }]))
+  for (const op of pending) {
+    const p = op.payload || {}
+    if (op.type === "item.create") {
+      const unit = units.find(u => String(u[0]) === String(p.unit_id))
+      byId.set(`new:${op.id}`, { id: `new:${op.id}`, name: p.name, sku: p.sku || null, description: p.description || null,
+        item_type: p.item_type || "consumable", folder_id: p.folder_id ? Number(p.folder_id) : null, unit: p.unit_label || unit?.[2] || "ea",
+        decimal_places: p.decimal_places ?? unit?.[3] ?? 0, min_quantity: p.min_quantity || null, reorder_quantity: p.reorder_quantity || null,
+        barcodes: p.barcodes || [], packs: [], serialized: false, track_lots: false, pending: true })
+    } else if (op.type === "item.update") {
+      const item = byId.get(itemKey(p.item_id))
+      if (!item) continue
+      Object.assign(item, p.changes || {})
+      if (item.folder_id !== null && item.folder_id !== undefined && item.folder_id !== "") item.folder_id = Number(item.folder_id)
+      item.barcodes = [...(item.barcodes || []).filter(b => !(p.barcodes_removed || []).includes(b)), ...(p.barcodes_added || [])]
+      item.edited = true
+    }
+  }
+  return [...byId.values()]
 }

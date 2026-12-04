@@ -3,6 +3,21 @@
 import { el, quantityText, emptyState } from "lib/offline_count"
 import { lookupCandidates } from "lib/barcode_lookup"
 import { onHand, stockState } from "lib/offline_store"
+import { itemKey } from "lib/offline_changes"
+
+// An item's page, or its edit page. One added on this device has no id yet: its page is drawn from the one kept for
+// every item (/items/0) with the device's id for it (ADR-050).
+export function itemPath(itemsUrl, item, suffix = "") {
+  return String(item.id).startsWith("new:") ? `${itemsUrl}/0${suffix}?pending=${encodeURIComponent(item.id)}` : `${itemsUrl}/${item.id}${suffix}`
+}
+
+export function itemFromAddress(data, id, params) {
+  return data.itemsById.get(id === "0" && params.get("pending") ? params.get("pending") : itemKey(id))
+}
+
+function waiting(item) {
+  return item.pending || item.edited ? el("span", { class: "badge-accent" }, "Waiting to send") : null
+}
 
 const PER_PAGE = 100
 const native = () => document.body.classList.contains("native")
@@ -77,11 +92,12 @@ export function drawItems(container, data, { params, itemsUrl, icon }) {
   const more = (from) => {
     for (const { item, quantity } of shown.slice(from, from + PER_PAGE)) {
       const folderName = data.folders.get(item.folder_id)?.name
-      list.append(el("a", { href: `${itemsUrl}/${item.id}`, class: "row-link" },
+      list.append(el("a", { href: itemPath(itemsUrl, item), class: "row-link" },
         el("span", { class: "size-12 rounded-lg bg-fill text-faint flex items-center justify-center shrink-0", "aria-hidden": "true" }, icon(item.item_type === "equipment" ? "wrench" : "package")),
         el("span", { class: "flex-1 min-w-0" },
           el("span", { class: "block font-medium line-clamp-2 break-words" }, item.name),
-          el("span", { class: "block text-[13px] text-muted truncate" }, [folderName, item.sku].filter(Boolean).join(" · ") || `Item #${item.number}`)),
+          el("span", { class: "block text-[13px] text-muted truncate" }, [folderName, item.sku].filter(Boolean).join(" · ") || (item.number ? `Item #${item.number}` : "")),
+          waiting(item)),
         el("span", { class: "text-right shrink-0" },
           el("span", { class: "block font-semibold tabular-nums" }, quantityText(quantity, item)),
           badge(stockState(item, quantity)))))
@@ -97,8 +113,8 @@ export function drawItems(container, data, { params, itemsUrl, icon }) {
 }
 
 // An item's page (ItemsController#show): on hand, where it is, and its details.
-export function drawItem(container, data, { id, itemsUrl, icon }) {
-  const item = data.itemsById.get(Number(id))
+export function drawItem(container, data, { id, itemsUrl, icon, params, manage }) {
+  const item = itemFromAddress(data, id, params)
   const back = native() ? null : el("a", { href: itemsUrl, class: "inline-flex items-center gap-1 text-[14px] text-accent-ink mb-2 -ml-1 hover:underline" }, icon("chevron-left", "size-4"), "Items")
   if (!item) {
     container.replaceChildren(el("header", { class: "mb-5 lg:mb-7" }, back),
@@ -112,7 +128,11 @@ export function drawItem(container, data, { id, itemsUrl, icon }) {
     .sort((a, b) => a.path.localeCompare(b.path) || String(a.level.lot_number || "").localeCompare(String(b.level.lot_number || "")))
 
   const header = el("header", { class: "mb-5 lg:mb-7" }, back,
-    el("h1", { class: `text-[26px] sm:text-[30px] font-bold leading-tight tracking-tight break-words${native() ? " native-sr-only" : ""}` }, item.name))
+    el("div", { class: "flex flex-wrap items-end justify-between gap-3" },
+      el("div", { class: "min-w-0" },
+        el("h1", { class: `text-[26px] sm:text-[30px] font-bold leading-tight tracking-tight break-words${native() ? " native-sr-only" : ""}` }, item.name),
+        waiting(item)),
+      manage ? el("a", { href: itemPath(itemsUrl, item, "/edit"), class: "btn-outline" }, "Edit") : null))
   const onHandCard = el("section", { class: "card card-pad" },
     el("p", { class: "text-[13px] font-medium text-muted" }, "On hand"),
     el("p", { class: "mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1" },

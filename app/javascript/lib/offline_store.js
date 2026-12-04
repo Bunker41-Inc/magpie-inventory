@@ -2,7 +2,7 @@
 // its person works with, from /o/<org>/offline/catalog (Offline::Catalog), a page at a time and then only what
 // changed. Namespaced per person and organization, like the outbox, and wiped on sign-out (lib/pwa.js). What it shows
 // as on hand includes the changes made here that are still waiting to be sent (lib/offline_changes.js).
-import { changesOutbox, applyPending } from "lib/offline_changes"
+import { changesOutbox, applyPending, applyPendingItems } from "lib/offline_changes"
 
 const STORES = ["items", "levels", "locations", "folders", "minimums", "meta"]
 
@@ -107,12 +107,13 @@ export class OfflineStore {
     if (!db) return null
     const transaction = db.transaction(STORES)
     const read = (name) => result(transaction.objectStore(name).getAll())
-    const [items, storedLevels, locations, folders, minimums, syncedAt] = await Promise.all([
+    const [storedItems, storedLevels, locations, folders, minimums, syncedAt] = await Promise.all([
       read("items"), read("levels"), read("locations"), read("folders"), read("minimums"), result(transaction.objectStore("meta").get("synced_at"))
     ])
     if (!syncedAt) return null // never synced: nothing to show
     const pending = this.user ? await changesOutbox(this.user, this.org).pending() : []
     const levels = applyPending(storedLevels, pending)
+    const items = applyPendingItems(storedItems, pending)
     const levelsByItem = new Map()
     for (const level of levels) (levelsByItem.get(level.item_id) || levelsByItem.set(level.item_id, []).get(level.item_id)).push(level)
     const locationsById = new Map(locations.map(l => [l.id, l]))

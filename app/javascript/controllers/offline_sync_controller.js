@@ -9,7 +9,7 @@ import { serverReached } from "lib/pwa"
 const EVERY = 60 * 1000
 
 export default class extends Controller {
-  static values = { user: String, org: String, url: String, itemsUrl: String, screens: Array, auto: { type: Boolean, default: true } }
+  static values = { user: String, org: String, url: String, itemsUrl: String, screens: Array, manage: Boolean, auto: { type: Boolean, default: true } }
 
   connect() {
     this.store = new OfflineStore({ user: this.userValue, org: this.orgValue, url: this.urlValue })
@@ -48,6 +48,7 @@ export default class extends Controller {
     if (!worker) return
     const data = await this.store.all()
     const first = data?.items[0]
-    worker.postMessage({ type: "warm", urls: [this.itemsUrlValue, first && `${this.itemsUrlValue}/${first.id}`, ...this.screensValue].filter(Boolean) })
+    const item = first && `${this.itemsUrlValue}/${first.id}`
+    worker.postMessage({ type: "warm", urls: [this.itemsUrlValue, item, this.manageValue && item && `${item}/edit`, ...this.screensValue].filter(Boolean) })
   }
 }

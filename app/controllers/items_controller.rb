@@ -57,6 +57,7 @@ class ItemsController < ApplicationController
                                                                          folder_id: params[:folder_id], name: params[:name])
     @barcode = params[:barcode]
     @location = default_location
+    offline_screen!("item-new", **offline_item_form)
   end
 
   def create
@@ -79,7 +80,9 @@ class ItemsController < ApplicationController
     end
   end
 
-  def edit; end
+  def edit
+    offline_screen!("item-edit", shell: true, **offline_item_form) if @item.active?
+  end
 
   # Photos and files are added/removed on the item page (ItemPhotosController)
   # so editing details never replaces existing attachments.
@@ -173,6 +176,15 @@ class ItemsController < ApplicationController
   end
 
   def browsing_folders? = @filters.except(:folder, :sort).values.all?(&:blank?)
+
+  # What the offline item forms need that the device doesn't keep (ADR-050): units, the places starting stock can go.
+  def offline_item_form
+    units = current_organization.units.ordered.to_a
+    { units: units.map { |u| [ u.id, "#{u.name} (#{u.abbreviation})", u.abbreviation, u.decimal_places ] },
+      unit_id: @item&.unit_id || units.find { |u| u.abbreviation == "ea" }&.id || units.first&.id,
+      item_type: @item&.item_type || "consumable",
+      places: current_membership.visible_locations.active.ordered.select { |l| can?("stock.adjust", location: l) }.map(&:id) }
+  end
 
   def filter_params
     params.permit(:q, :folder, :location, :category, :tag, :vendor, :stock, :counted, :type, :sort).to_h.symbolize_keys

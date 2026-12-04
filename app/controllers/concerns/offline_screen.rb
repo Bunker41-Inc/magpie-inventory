@@ -8,9 +8,10 @@ module OfflineScreen
 
   private
 
-  def offline_screen!(kind, **config)
+  # shell: one copy kept for every page of its kind (an item's edit page, /items/:id/edit), not one per address.
+  def offline_screen!(kind, shell: false, **config)
     @offline_screen = { kind:, config: }
-    response.headers["X-Offline-Cacheable"] = "1"
+    response.headers[shell ? "X-Offline-Shell" : "X-Offline-Cacheable"] = "1"
   end
 
   def offline_screen = @offline_screen
