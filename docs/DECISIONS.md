@@ -687,8 +687,9 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   changes, organization deletion, billing, support access, API tokens and webhooks, logos, profile photos, feedback),
   and also item photos and attachments, imports and sales imports (everyone would see the files and what they add),
   revoking tokens and webhooks (it would sign other visitors' apps out), new organizations, joining other people's
-  organizations, and renaming the organization (everyone sees the name). Everyday work, settings, roles and features
-  stay on: trying them is the point.
+  organizations, renaming the organization (everyone sees the name), and changing roles (`not_in_demo_account`, as
+  the demo site leaves them on): a custom role's name is text every visitor sees, and roles can be opened to see what
+  they allow. Everyday work, settings and features stay on: trying them is the point.
 * **What a shared login would otherwise break or expose:** wrong passwords never lock it (anyone could lock out the
   reviewers); nothing is emailed to it (`Demo::MailInterceptor`: example.com takes no mail, and bounces hurt the sending
   reputation); its visitors' IP addresses aren't kept on the account, its devices or the audit log, all of which every
