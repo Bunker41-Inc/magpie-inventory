@@ -90,7 +90,7 @@ Prawn's built-in fonts are Latin-1 only; item names in Polish, Greek, Cyrillic o
 
 ## ADR-019 Offline writes are deltas with client ids
 * Decision: offline operations (count entries, adjustments, moves) carry a client UUID, the device time and — for "set quantity" — the last quantity the device saw. The server applies them through the same domain operations, stores each outcome in `offline_mutations`, and returns `applied | conflict | rejected`. No last-write-wins on quantities.
-* The service worker caches only responses the server marks `X-Offline-Cacheable` (count screens, scan) plus `/offline`; IndexedDB data is namespaced per user + organization and cleared on sign-out.
+* The service worker caches only responses the server marks `X-Offline-Cacheable` (count screens, scan) plus `/offline`, one copy per page whatever its query string (ADR-047); IndexedDB data is namespaced per user + organization and cleared on sign-out.
 
 ## ADR-020 Push notifications deferred
 The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/FCM transport is wired: it needs per-environment credentials and device testing that could not be done here. In-app and email notifications cover every alert meanwhile.
@@ -705,6 +705,38 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   to try deleting one.
 * **Rejected:** the demo site for reviewers (the apps would need another host); a copy per visitor (more to clean up,
   and the stores want one fixed login); limits by plan (`config/plans.yml`), which would show "Upgrade" messages.
+
+## ADR-047 Counting offline in the apps, and in every view of a count
+* **Context.** Offline counting (1.5.0) didn't work at all in the iOS and Android apps, and only partly in a browser
+  or the installed web app:
+  * iOS turns service workers on in an app's web view only for the app's *app-bound domains*, which Magpie didn't
+    declare, so nothing was stored on an iPhone.
+  * In the apps every tap is a Turbo fetch. When it failed, the app showed its "You're offline" screen; a browser
+    instead loads the page in full, which the service worker answers.
+  * A count was stored only at the addresses opened online. Offline, its other tabs, places, searches and pages (past
+    100 lines) fell to the offline page, and reopening one showed quantities from when it was opened.
+* **Decision.**
+  * iOS declares `WKAppBoundDomains` (magpieinventory.com, www., localhost) and keeps its web views to them
+    (`limitsNavigationsToAppBoundDomains`), which turns service workers on. Links to other hosts already open in
+    Safari's view. Only when the server is one of them (`AppConfig.limitsToAppBoundDomains`), or a build pointed at a
+    Mac's address would load nothing. Android's web view already runs service workers over HTTPS.
+  * The service worker answers a Turbo fetch it can't send with the stored copy, or the offline page, just as it
+    answers a full page load (not for prefetches). It keeps one copy per page, whatever the query string, and marks a
+    copy it answers with as one (`data-offline-copy` on `<body>`).
+  * Offline, the counting screen is drawn on the device (`renderOffline`, `lib/offline_count.js`): the view the
+    address asks for, from the count's lines kept on the device (the snapshot, which now carries what each line
+    shows) with the entries waiting to be sent on top, a page of 100 at a time with a button for more. Offline,
+    tabs, places, searches and pages of the count are drawn in place instead of fetched (`turbo:before-visit`).
+  * The snapshot follows what's counted: each answer from the server (saved at once) and rows replaced by live
+    updates. A count reopened offline shows what was counted before the connection went.
+  * The camera's barcode reader (zxing), which loads only when the camera opens, is fetched once on a count screen in
+    browsers without a built-in reader, so a phone that never scanned online can scan offline.
+* **Rejected:** rendering every line into the stored page (megabytes for a large count, and still one copy per view);
+  storing each view's address as it's opened (only what was opened online works offline); Turbo's offline support
+  (not released in Turbo 8).
+* **Verified:** the system tests in a browser; the iOS app in the simulator with its server stopped (a service worker
+  in the web view; a count's tabs and the offline page instead of the error screen, on a tap and on a cold start; a
+  line counted offline sent once the server was back). Not yet on a phone or an Android device.
 
 ---
 

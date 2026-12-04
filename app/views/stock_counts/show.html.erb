@@ -1,6 +1,7 @@
 <% content_for :title, @count.name %>
-<%# How the offline page lists this count once the service worker has stored it (saved_counts_controller.js). %>
-<% content_for :head, tag.meta(name: "offline-label", content: [ @count.name, @location&.name, current_organization.name ].compact.join(" · ")) %>
+<%# How the offline page lists this count once the service worker has stored it (saved_counts_controller.js). One copy
+    covers every place in the count, so it's named without one. %>
+<% content_for :head, tag.meta(name: "offline-label", content: [ @count.name, current_organization.name ].join(" · ")) %>
 <%= turbo_stream_from @count, :counting, channel: TenantStreamsChannel %>
 <%# The page's scan mode: scans from the tab bar or a keyboard scanner count, while counting is open. %>
 <div data-controller="count-session" <%= 'data-scan-mode="count"'.html_safe if @count.in_progress? && @counter %>
@@ -11,7 +12,7 @@
      data-count-session-location-id-value="<%= @location&.id %>"
      data-count-session-org-value="<%= current_organization.slug %>"
      data-count-session-user-value="<%= current_user.id %>"
-     data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#reconnected">
+     data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#reconnected turbo:before-visit@document->count-session#beforeVisit turbo:render@document->count-session#pageRendered">
 
   <%= page_header(@count.name, subtitle: "#{@count.reference} · #{@count.scope_description}", back: { path: stock_counts_path, label: "Counts" }) do %>
     <%= render "stock_counts/status_badge", count: @count %>
@@ -107,28 +108,40 @@
       </div>
     <% end %>
 
-    <% if @page.empty? %>
-      <% if params[:filter] == "todo" && params[:q].blank? %>
-        <%= empty_state(title: "Everything here is counted", body: "Check the list, then press Done counting.", icon: "check") do %>
-          <% if @count.in_progress? && @counter %><%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver %><% end %>
+    <%# Offline, count-session#renderOffline draws this part again from the count's lines on the device. %>
+    <div data-count-session-target="lines">
+      <% if @page.empty? %>
+        <% if params[:filter] == "todo" && params[:q].blank? %>
+          <%= empty_state(title: "Everything here is counted", body: "Check the list, then press Done counting.", icon: "check") do %>
+            <% if @count.in_progress? && @counter %><%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver %><% end %>
+          <% end %>
+        <% elsif params[:q].present? || params[:filter].present? %>
+          <%= empty_state(title: "Nothing matches", body: "Try a different search or filter.", icon: "clipboard-check") %>
+        <% elsif @count.lines_count.zero? %>
+          <%# A count started before the catalog exists (Counts::FoundCodes). %>
+          <%= empty_state(title: "Start scanning", body: "Nothing is on the list yet, and that's fine. Scan each item where it sits: new codes are saved with what you count, and naming them adds them to your items.", icon: "scan") %>
+        <% else %>
+          <%= empty_state(title: "Nothing to count here", body: "Items you scan that belong in this count will appear here.", icon: "clipboard-check") %>
         <% end %>
-      <% elsif params[:q].present? || params[:filter].present? %>
-        <%= empty_state(title: "Nothing matches", body: "Try a different search or filter.", icon: "clipboard-check") %>
-      <% elsif @count.lines_count.zero? %>
-        <%# A count started before the catalog exists (Counts::FoundCodes). %>
-        <%= empty_state(title: "Start scanning", body: "Nothing is on the list yet, and that's fine. Scan each item where it sits: new codes are saved with what you count, and naming them adds them to your items.", icon: "scan") %>
       <% else %>
-        <%= empty_state(title: "Nothing to count here", body: "Items you scan that belong in this count will appear here.", icon: "clipboard-check") %>
+        <div class="card overflow-hidden divide-line" data-count-session-target="list">
+          <%= render partial: "stock_counts/line", collection: @page.records, as: :line, locals: { count: @count, live: @counter, paths: @paths } %>
+        </div>
+        <%= render "shared/pagination", page: @page %>
+        <%# The way out at the end of a long list, so nobody scrolls back up to finish. %>
+        <% if @count.in_progress? && @counter && !@page.next? && @page.records.size > 10 %>
+          <div class="mt-4 flex justify-end"><%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver, secondary: true %></div>
+        <% end %>
       <% end %>
-    <% else %>
-      <div class="card overflow-hidden divide-line" data-count-session-target="list">
-        <%= render partial: "stock_counts/line", collection: @page.records, as: :line, locals: { count: @count, live: @counter, paths: @paths } %>
-      </div>
-      <%= render "shared/pagination", page: @page %>
-      <%# The way out at the end of a long list, so nobody scrolls back up to finish. %>
-      <% if @count.in_progress? && @counter && !@page.next? && @page.records.size > 10 %>
-        <div class="mt-4 flex justify-end"><%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver, secondary: true %></div>
-      <% end %>
+    </div>
+    <% if @count.in_progress? && @counter %>
+      <%# The icons a line drawn offline uses (count-session#renderOffline), as stock_counts/_line draws them. %>
+      <template data-count-session-target="icons">
+        <span data-icon="package"><%= icon("package", class: "size-1/2") %></span>
+        <span data-icon="wrench"><%= icon("wrench", class: "size-1/2") %></span>
+        <span data-icon="minus"><%= icon("minus", class: "size-5") %></span>
+        <span data-icon="plus"><%= icon("plus", class: "size-5") %></span>
+      </template>
     <% end %>
   <% end %>
 </div>

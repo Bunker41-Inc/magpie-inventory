@@ -124,6 +124,24 @@ class StockCountsOfflineSupportTest < ActionDispatch::IntegrationTest
     assert_equal @item.code, line["item_code"]
   end
 
+  test "the snapshot carries what the counting screen shows of each line, to draw it offline" do
+    aisle = create_location(@org, name: "Aisle 4")
+    bin = create_location(@org, name: "Bin 2", parent: aisle)
+    bolts = create_item(@org, name: "Bolts", sku: "BLT-10")
+    bolts.item_packs.create!(organization: @org, name: "Box", quantity: 50)
+    stock!(bolts, bin, 120, actor: @owner)
+    count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+
+    get "/o/#{@org.slug}/counts/#{count.id}/snapshot.json"
+    lines = response.parsed_body["lines"].index_by { |l| l["item_name"] }
+    assert_equal "Aisle 4 › Bin 2", lines["Bolts"]["location_path"]
+    assert_equal [ aisle.id ], lines["Bolts"]["location_ancestor_ids"], "to count at the aisle, bins and all"
+    assert_equal [ "BLT-10", "ea", false, false ], lines["Bolts"].values_at("sku", "unit", "track_lots", "added")
+    assert_equal "120", lines["Bolts"]["expected_quantity"]
+    assert_equal "Box (50 ea)", lines["Bolts"]["packs"].sole["label"]
+    assert_equal "Shelf", lines["Gloves"]["location_path"]
+  end
+
   test "ordinary pages are never marked offline-cacheable" do
     get "/o/#{@org.slug}/items"
     assert_nil response.headers["X-Offline-Cacheable"]

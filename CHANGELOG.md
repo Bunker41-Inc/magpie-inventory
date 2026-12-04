@@ -5,6 +5,15 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Counting offline works in the iOS and Android apps. Before, the iPhone app kept nothing on the phone, and in both
+  apps any tap with no connection showed *You're offline*. Now a count opened online opens again offline, and a page
+  that isn't kept on the device shows the counts that are (ADR-047).
+* Offline, every tab, place, search and line of a count works, in a browser and the installed web app too. Before,
+  only the views opened online did, up to the first 100 lines, and a count reopened offline showed quantities from when
+  it was opened, not what had been counted since.
+* Camera scanning works offline in browsers without a built-in barcode reader (Safari on an iPhone, for one) even if
+  the camera was never opened online.
+
 ## 1.6.1 (2026-12-03)
 
 * Roles can't be changed in the demo account, only opened to see what they allow: a custom role's name is shown to

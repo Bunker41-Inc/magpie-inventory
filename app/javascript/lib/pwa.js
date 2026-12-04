@@ -22,3 +22,18 @@ export async function clearDeviceData() {
   try { await clearAll() } catch {}
   try { localStorage.removeItem(KEY) } catch {}
 }
+
+// The camera's barcode reader (zxing) loads only when the camera opens, so a phone that never scanned online had no
+// copy of it to scan with offline. Fetching it once, when the network is free, puts it in the worker's asset cache.
+// Browsers with a built-in barcode reader don't need it.
+let scannerWarmed = false
+export function warmScanner() {
+  if (scannerWarmed || "BarcodeDetector" in window || !navigator.onLine || !import.meta.resolve) return
+  scannerWarmed = true
+  const idle = window.requestIdleCallback || (callback => setTimeout(callback, 2000))
+  idle(() => {
+    for (const name of ["@zxing/browser", "@zxing/library", "ts-custom-error"]) {
+      try { fetch(import.meta.resolve(name), { credentials: "same-origin" }).catch(() => {}) } catch {}
+    }
+  })
+}
