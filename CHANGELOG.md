@@ -5,6 +5,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.8.1 (2026-12-04)
+
 * The installed web app on an iPhone: the first time camera access was allowed, the camera preview could stay black
   (scanning still worked) until the app was opened again. The preview now starts again once the permission prompt
   has gone.
