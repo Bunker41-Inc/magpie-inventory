@@ -39,6 +39,7 @@ bin/rails db:seed              # demo organization: demo@example.com / "demo pas
                                # cafe.owner / cafe.crew, plumbing.owner / plumbing.tech, salon.owner / salon.stylist,
                                # clothing.owner / clothing.staff (all @example.com)
 DEMO_SITE=1 bin/rails demo:reset    # the public demo site's data (wipes the database; docs/DEPLOYMENT.md §3b)
+DEMO_ACCOUNT=1 bin/rails demo:account # the shared demo account, demo@example.com / demo123 (ADR-046; not with the seeds' demo login)
 ruby script/marketing_screenshots.rb # refresh the public site's screenshots from the running app (ADR-036)
 bin/rails demo:large           # optional: adds a 30,000-part account with two months of history to the same login (about 3 minutes)
 bin/dev                        # http://localhost:3000 (web, Tailwind watcher, Solid Queue)

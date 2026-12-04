@@ -1,5 +1,6 @@
 class OrganizationsController < ApplicationController
   layout "auth", except: :index
+  before_action :refuse_new_organization_in_demo, only: %i[new create]
 
   def index
     @memberships = current_user.active_memberships.includes(organization: { logo_attachment: :blob }).sort_by { |m| m.organization.name.downcase }
@@ -37,6 +38,15 @@ class OrganizationsController < ApplicationController
 
   def organization_params
     params.expect(organization: %i[name use_case starter currency])
+  end
+
+  # The demo account has the one organization it's rebuilt with every night (ADR-046). Without it (a rebuild that
+  # failed) there's nothing to open, so it signs out instead of offering to make one.
+  def refuse_new_organization_in_demo
+    return unless current_user.demo?
+    return redirect_to(organizations_path, alert: DemoSite::ACCOUNT_MESSAGE) if current_user.active_memberships.exists?
+    sign_out(current_user)
+    redirect_to new_user_session_path, alert: "The demo account is being rebuilt. Try again in a few minutes."
   end
 
   # A user can't spin up unlimited tenants (abuse protection).

@@ -23,3 +23,15 @@
     <%= f.submit "Sign in", class: "btn-primary w-full h-11" %>
   <% end %>
 <% end %>
+<% if Demo::Account.enabled? %>
+  <%# The shared demo account (ADR-046): for anyone who wants a look first, and the app stores' reviewers. %>
+  <section class="w-full max-w-sm mt-6 rounded-xl bg-fill px-4 py-4 text-[14px]" aria-labelledby="demo-account-heading">
+    <h2 id="demo-account-heading" class="font-semibold">Just looking?</h2>
+    <p class="mt-1 text-muted">Try the demo account, with example stock to count, move and order: <strong class="text-ink font-medium"><%= Demo::Account::EMAIL %></strong>, password <strong class="text-ink font-medium"><%= Demo::Account::PASSWORD %></strong>. Everyone trying <%= Brand.name %> shares it, and it starts over every night.</p>
+    <%= form_with url: session_path(resource_name), scope: resource_name, class: "mt-3" do |f| %>
+      <%= f.hidden_field :email, value: Demo::Account::EMAIL, id: nil %>
+      <%= f.hidden_field :password, value: Demo::Account::PASSWORD, id: nil %>
+      <%= f.submit "Open the demo account", class: "btn-outline w-full" %>
+    <% end %>
+  </section>
+<% end %>

@@ -43,9 +43,10 @@ class ScansController < ApplicationController
 
   private
 
-  # Generous (hardware scanners are fast) but bounded per user.
+  # Generous (hardware scanners are fast) but bounded per user, or per address for the shared demo account (ADR-046).
   def rate_limit_scans!
-    key = "scan-rate:#{current_user.id}:#{Time.current.to_i / 60}"
+    who = current_user.demo? ? "demo:#{request.remote_ip}" : current_user.id
+    key = "scan-rate:#{who}:#{Time.current.to_i / 60}"
     count = Rails.cache.increment(key, 1, expires_in: 2.minutes) || 1
     raise Authorization::NotAuthorized, "Too many scans — slow down a little" if count > 600
   end

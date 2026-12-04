@@ -4,7 +4,8 @@
 # is listed (and revocable) under Account › Security.
 class NativeDevicesController < ApplicationController
   DEVICE_SCOPES = %w[read stock counts sync].freeze
-  rate_limit to: 20, within: 1.hour, by: -> { current_user.id }
+  # Per person, or per address for the demo account, which everyone shares (ADR-046).
+  rate_limit to: 20, within: 1.hour, by: -> { current_user.demo? ? "demo:#{request.remote_ip}" : current_user.id }
 
   def create
     device_id = params.require(:device_id).to_s.first(100)

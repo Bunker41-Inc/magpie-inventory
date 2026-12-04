@@ -326,6 +326,7 @@ offline "needs attention" notification).
 - [ ] Physical-device pass: sign-in, all tabs, back behaviour, modal forms, pull-to-refresh, offline error + Retry, deep links (cold and warm), scanner single-shot and continuous (several symbologies, torch, permission denied → Settings → back), haptics, offline queue (airplane mode → record → reconnect → server shows the ops once), app killed while offline → ops replayed by WorkManager, 401 path (revoke the device under Account › Security), sign-out clears the queue.
 - [ ] Verify dark mode and font scaling; TalkBack labels on the scanner controls.
 - [ ] Play Console: data safety form (camera for scanning on-device; photos the user uploads: item photos and the optional profile photo; device token; no ads/analytics), content rating, privacy policy URL, target audience.
+- [ ] Play Console › App access: give the demo account, `demo@example.com` / `demo123` (ADR-046), and say it's shared and starts over nightly.
 - [ ] Decide on push (above) before launch, or ship without.
 
 ## Verification status
