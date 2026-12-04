@@ -28,7 +28,8 @@ module OfflineDevice
     page.execute_script("localStorage.clear(); dispatchEvent(new CustomEvent('offline:sync'))")
     list = in_org(@org, "/items")
     paths = [ list, "#{list}/:id", *screens.map { |s| in_org(@org, s) } ]
-    Timeout.timeout(10) do
+    # The worker keeps a dozen screens one after another: a slow machine (CI) takes a while.
+    Timeout.timeout(30) do
       sleep 0.1 until device_names.sort == items.sort && page.evaluate_async_script(<<~JS, paths)
         const [paths, done] = arguments
         caches.open("pages-v1").then(c => c.keys()).then(keys => done(paths.every(path => keys.some(r => new URL(r.url).pathname === path))))

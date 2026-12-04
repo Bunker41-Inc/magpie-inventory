@@ -5,6 +5,10 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Picking works with no connection: open pick lists are kept on the device, picks (typed or scanned) and completing
+  the list wait there, and they're applied in order once the connection is back. Serial-numbered items still need a
+  connection (ADR-052).
+
 * Checking a delivery in works with no connection: *Delivery arrived* and the receiving screen of each order on its
   way open offline, and the receipt waits on the device until it can be received, with the same checks as online
   (ADR-051).

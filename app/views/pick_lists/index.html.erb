@@ -12,6 +12,10 @@
     <% if can?("picking.manage") %><%= link_to "New pick list", new_pick_list_path, class: "btn-primary" %><% end %>
   <% end %>
 <% else %>
+  <%# Each open list, kept on the device so it can be picked with no connection (ADR-051). %>
+  <% if can?("picking.perform") %>
+    <div hidden data-controller="offline-warm" data-offline-warm-urls-value="<%= @page.records.select { |l| l.ready? || l.picking? }.map { |l| pick_list_path(l) }.to_json %>"></div>
+  <% end %>
   <div class="card overflow-hidden divide-line">
     <% @page.records.each do |list| %>
       <%= link_to pick_list_path(list), class: "row-link" do %>

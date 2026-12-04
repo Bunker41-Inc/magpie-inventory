@@ -21,6 +21,8 @@ const PAYLOADS = {
   }
 }
 
+PAYLOADS["pick_list.complete"] = (form, record) => ({ pick_list_id: record, shortage_reason: String(new FormData(form).get("shortage_reason") || "").trim() || null })
+
 const CHECKS = {
   "purchase_order.receive": (payload) => Object.keys(payload.quantities).length ? null : "Enter how many arrived."
 }
@@ -34,6 +36,9 @@ export default class extends Controller {
     if (!this.offline()) return
     event.preventDefault()
     event.stopImmediatePropagation()
+    // Turbo asks before submitting online; offline, ask the same.
+    const question = event.submitter?.dataset.turboConfirm
+    if (question && !window.confirm(question)) return
     const payload = PAYLOADS[this.typeValue](this.element, this.recordValue)
     const problem = CHECKS[this.typeValue]?.(payload)
     if (problem) return this.say(problem, false)

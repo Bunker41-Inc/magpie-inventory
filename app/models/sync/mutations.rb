@@ -19,10 +19,12 @@ module Sync
   #   it can be moved, counted or edited before it reaches the server. An edit
   #   carries the values the device saw: a field someone else changed
   #   meanwhile is left as they made it, and reported back as a clash.
-  # * A delivery can be checked in offline against its purchase order (ADR-051).
+  # * A delivery can be checked in offline against its purchase order, and a
+  #   pick list picked and completed (ADR-051).
   class Mutations
     MAX_BATCH = 200
-    TYPES = %w[count_entry.create adjustment.create transfer.create item.create item.update purchase_order.receive].freeze
+    TYPES = %w[count_entry.create adjustment.create transfer.create item.create item.update purchase_order.receive
+               pick.record pick_list.complete].freeze
     # What an offline edit can change (ADR-050). Each field is applied unless someone else changed it meanwhile.
     EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "folder_id" => "Folder",
                  "min_quantity" => "Minimum", "reorder_quantity" => "Reorder quantity" }.freeze
@@ -64,6 +66,8 @@ module Sync
         { "status" => "conflict", "code" => "count_closed", "message" => e.message }
       rescue Purchasing::Error => e # over-receiving, an order closed meanwhile: a person decides
         { "status" => "conflict", "code" => "purchasing", "message" => e.message }
+      rescue Picking::Error => e # over-picking, a list completed or cancelled meanwhile
+        { "status" => "conflict", "code" => "picking", "message" => e.message }
       rescue ActiveRecord::RecordNotFound
         { "status" => "rejected", "code" => "not_found", "message" => "The item, location or count no longer exists or isn't available to you" }
       rescue Inventory::Ledger::Error, Counts::Error, ArgumentError, ActiveRecord::RecordInvalid => e
@@ -119,7 +123,30 @@ module Sync
       when "item.create" then create_item(id, p)
       when "item.update" then update_item(p)
       when "purchase_order.receive" then receive_order(id, p)
+      when "pick.record" then record_pick(p)
+      when "pick_list.complete" then complete_pick_list(p)
       end
+    end
+
+    # A pick made offline (ADR-051), as the picking screen records it: a quantity (set or added), or a lot chosen.
+    # Serial numbers are picked online, from the server's list.
+    def record_pick(p)
+      raise Authorization::NotAuthorized, "Pick lists are turned off" unless @org.feature?("pick_lists")
+      list = @org.pick_lists.find(p.fetch("pick_list_id"))
+      line = list.lines.find(p.fetch("line_id"))
+      if p["lot_id"].present?
+        Picking::Workflow.choose_lot!(list:, actor: @membership, line:, lot: Lot.where(organization_id: @org.id).find(p["lot_id"]))
+      else
+        Picking::Workflow.pick!(list:, actor: @membership, line:, quantity: p["quantity"].presence || 1, mode: p["mode"].presence_in(%w[add set]) || "add")
+      end
+      { "line_id" => line.id, "picked" => Quantity.to_api(line.reload.quantity_picked), "progress" => list.reload.progress_percent }
+    end
+
+    def complete_pick_list(p)
+      raise Authorization::NotAuthorized, "Pick lists are turned off" unless @org.feature?("pick_lists")
+      list = @org.pick_lists.find(p.fetch("pick_list_id"))
+      Picking::Workflow.complete!(list:, actor: @membership, shortage_reason: p["shortage_reason"].presence)
+      { "pick_list_id" => list.id, "status" => list.reload.status }
     end
 
     # A delivery checked in offline (ADR-051): the same as the receiving screen (Purchasing::Receive), with what was
