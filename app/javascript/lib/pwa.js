@@ -21,6 +21,7 @@ export async function clearDeviceData() {
   try { for (const key of await caches.keys()) await caches.delete(key) } catch {}
   try { await clearAll() } catch {}
   try { localStorage.removeItem(KEY) } catch {}
+  try { Object.keys(localStorage).filter(k => k.startsWith("magpie.offline-synced:")).forEach(k => localStorage.removeItem(k)) } catch {}
 }
 
 // The camera's barcode reader (zxing) loads only when the camera opens, so a phone that never scanned online had no

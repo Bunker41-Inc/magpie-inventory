@@ -142,9 +142,22 @@ class StockCountsOfflineSupportTest < ActionDispatch::IntegrationTest
     assert_equal "Shelf", lines["Gloves"]["location_path"]
   end
 
-  test "ordinary pages are never marked offline-cacheable" do
+  test "ordinary pages are never marked offline-cacheable; the items list is, and an item's page stands in for all of them" do
+    [ "/o/#{@org.slug}/locations", "/o/#{@org.slug}/settings/organization", "/o/#{@org.slug}/items/#{@item.id}/history" ].each do |path|
+      get path
+      assert_response :success, path
+      assert_nil response.headers["X-Offline-Cacheable"], path
+      assert_nil response.headers["X-Offline-Shell"], path
+    end
     get "/o/#{@org.slug}/items"
-    assert_nil response.headers["X-Offline-Cacheable"]
+    assert_equal "1", response.headers["X-Offline-Cacheable"]
+    assert_difference -> { RecentView.count }, 0, "the service worker fetching it ahead isn't a view" do
+      get "/o/#{@org.slug}/items/#{@item.id}", headers: { "X-Offline-Warm" => "1" }
+    end
+    assert_equal "1", response.headers["X-Offline-Shell"]
+    @item.archive!
+    get "/o/#{@org.slug}/items/#{@item.id}"
+    assert_nil response.headers["X-Offline-Shell"], "an archived item's page doesn't stand in for live ones"
     get "/offline"
     assert_response :success
     get "/service-worker.js"

@@ -1,4 +1,10 @@
 <% content_for :title, @folder ? @folder.name : "Items" %>
+<%# How the offline page links to this list once it's kept on the device (saved_counts_controller.js). %>
+<% content_for :head, tag.meta(name: "offline-items-label", content: "Items · #{current_organization.name}") %>
+<%# Offline, the list is drawn from what the device keeps, for any search or filter (offline_view_controller.js, ADR-048). %>
+<div data-controller="offline-view" data-offline-view-kind-value="items" data-offline-view-user-value="<%= current_user.id %>"
+     data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>"
+     data-action="turbo:before-visit@document->offline-view#beforeVisit turbo:render@document->offline-view#pageRendered">
 <% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => "Low or out of stock", "no_min" => "No minimum set" }[params[:stock]] %>
 <%= page_header(@folder ? @folder.name : "Items",
                 subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "page")), class: "link") ])),
@@ -11,6 +17,8 @@
 <% end %>
 
 <%= render "items/filters", filters: @filters, folder: @folder %>
+
+<div data-offline-view-target="content">
 
 <% if @folder_row&.any? %>
   <%# The folders at this level, the open one marked. At the top level the
@@ -96,7 +104,14 @@
   <%= render "shared/pagination", page: @page %>
 <% end %>
 
+</div>
+
 <%# At the start of the line: centred, it sat under the tab bar's round Scan button. %>
 <div class="mt-6">
   <%= link_to "Archived items", archived_items_path, class: "inline-flex items-center min-h-11 text-[14px] text-muted hover:text-ink" %>
+</div>
+<%# The icons a screen drawn offline uses (offline_view_controller.js). %>
+<template data-offline-view-target="icons">
+  <% %w[package wrench map-pin chevron-left].each do |name| %><span data-icon="<%= name %>"><%= icon(name) %></span><% end %>
+</template>
 </div>

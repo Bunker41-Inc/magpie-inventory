@@ -1,4 +1,9 @@
 <% content_for :title, @item.name %>
+<%# Kept once for every item: offline, the page asked for is drawn from what the device keeps (offline_view_controller.js, ADR-048). %>
+<div data-controller="offline-view" data-offline-view-kind-value="item" data-offline-view-user-value="<%= current_user.id %>"
+     data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>"
+     data-action="turbo:render@document->offline-view#pageRendered">
+<div data-offline-view-target="content">
 <%= page_header(@item.name, back: { path: (@item.folder ? items_path(folder: @item.folder_id) : items_path), label: @item.folder&.name || "Items" }) do %>
   <%= render "items/favorite", item: @item %>
   <% if can?("items.manage") && @item.active? %>
@@ -250,4 +255,10 @@
       </section>
     <% end %>
   </aside>
+</div>
+</div>
+<%# The icons a screen drawn offline uses (offline_view_controller.js). %>
+<template data-offline-view-target="icons">
+  <% %w[package wrench map-pin chevron-left].each do |name| %><span data-icon="<%= name %>"><%= icon(name) %></span><% end %>
+</template>
 </div>

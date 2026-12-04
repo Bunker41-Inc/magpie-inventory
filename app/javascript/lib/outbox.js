@@ -107,11 +107,13 @@ export class Outbox {
   }
 }
 
-// Removes every outbox database (sign-out / account switch).
+// Removes everything offline kept on this device (sign-out / account switch): the outbox, count snapshots
+// (magpie-kv) and the items, places and stock (magpie-store).
 export async function clearAll() {
   if (!indexedDB.databases) return
   const databases = await indexedDB.databases()
-  await Promise.all(databases.filter(d => d.name?.startsWith(DB_PREFIX)).map(d => new Promise(resolve => {
+  const kept = (name) => [DB_PREFIX, "magpie-kv", "magpie-store"].some(prefix => name?.startsWith(`${prefix}:`))
+  await Promise.all(databases.filter(d => kept(d.name)).map(d => new Promise(resolve => {
     const request = indexedDB.deleteDatabase(d.name)
     request.onsuccess = request.onerror = request.onblocked = () => resolve()
   })))

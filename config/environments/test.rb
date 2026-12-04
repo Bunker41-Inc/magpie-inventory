@@ -4,6 +4,10 @@
 # and recreated between test runs. Don't rely on the data there!
 
 Rails.application.configure do
+  # Devices keep their offline copy up to date on their own (offline_sync_controller.js, ADR-048). In tests that
+  # background work would compete with what each test does; the offline tests ask for a sync themselves.
+  config.x.offline_sync_on_load = false
+
   config.active_record.encryption.primary_key = "test-primary-key-not-secret-00000000"
   config.active_record.encryption.deterministic_key = "test-deterministic-key-not-secret-0"
   config.active_record.encryption.key_derivation_salt = "test-key-derivation-salt-not-secret"
