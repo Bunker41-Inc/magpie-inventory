@@ -9,6 +9,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   (scanning still worked) until the app was opened again. The preview now starts again once the permission prompt
   has gone.
 
+## 1.8.0 (2026-12-04)
+
 * Checking things out and back in works with no connection: lend to a team member, a contact, someone new or a job,
   and check in from the kept check-in page; both wait on the device until they can be sent. Serial-numbered items
   still need a connection (ADR-053).
