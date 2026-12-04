@@ -5,6 +5,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.6.0 (2026-12-03)
+
 * A demo account on magpieinventory.com, for anyone who wants a look before signing up and for the app stores'
   reviewers: `demo@example.com`, password `demo123`, shown on the sign-in page with a button that opens it. It's a
   small hardware business with example stock and counts. Everyone shares it, so a banner says so, and it starts over
