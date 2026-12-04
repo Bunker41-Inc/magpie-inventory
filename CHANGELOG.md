@@ -5,6 +5,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.7.0 (2026-12-04)
+
 * Counting offline works in the iOS and Android apps. Before, the iPhone app kept nothing on the phone, and in both
   apps any tap with no connection showed *You're offline*. Now a count opened online opens again offline, and a page
   that isn't kept on the device shows the counts that are (ADR-047).
