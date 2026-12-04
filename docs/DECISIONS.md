@@ -738,6 +738,33 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   in the web view; a count's tabs and the offline page instead of the error screen, on a tap and on a cold start; a
   line counted offline sent once the server was back). Not yet on a phone or an Android device.
 
+## ADR-048 Items and stock kept on the device
+* **Context.** The owner wants every critical part of Magpie to work with no connection, in a browser, the installed
+  web app and the native apps: a crew member in a walk-in freezer keeps counting, moving stock and adding or editing
+  items. Screens are drawn on the server (Hotwire), so offline needs the data on the device and screens drawn from it.
+  The owner chose the order: items on the device (this), then moves, restock, waste and use, then adding and editing
+  items, then deliveries, pick lists and check-outs. Billing, settings, invitations, reports, imports and approvals
+  stay online.
+* **Decision: each device keeps the items, places, folders and stock its person works with** (`Offline::Catalog`,
+  `GET /o/<org>/offline/catalog`, `lib/offline_store.js` in IndexedDB), a page of 1,000 at a time, then only what
+  changed. Which items: all of them up to 5,000 in the business (the owner's choice); past that, the ones stocked at
+  the places the person works (all places for someone not limited to some). Each kind of record has its own position,
+  (updated_at, id), so no page skips rows sharing a timestamp; once caught up, positions step back 5 seconds for rows
+  committed late. Archived and deleted records arrive as tombstones. When what someone keeps changes, the device starts
+  again. A barcode or pack change now touches its item, so devices and the API changes feed hear of it.
+* **When it syncs** (`offline_sync_controller.js`, in every organization page): on opening a page, at most once a
+  minute; on reconnecting; when asked after a change made here. Then the service worker is asked to keep the items list
+  and an item's page ("warm"), so they open offline even if nobody opened them online.
+* **Screens drawn offline** (`offline_view_controller.js`, `lib/offline_items.js`): the items list (search, including
+  by barcode, folder, place and stock filters, 100 at a time) and any item's page (on hand, where it is, details). The
+  item page is kept once for every item (`X-Offline-Shell`, stored as `/o/<org>/items/:id`) and hidden until drawn for
+  the item asked for. Photos, history and approvals need the connection, and say so. The offline page links to each
+  organization's items as well as to stored counts.
+* **Signing out wipes all of it**, the count snapshots too (before, only the outbox was wiped).
+* **Rejected:** keeping each item page as it's opened (only items opened online would work); the API's sync feed with
+  a device token (the web uses the session, and the native apps run this same web code); a separate offline app (two
+  versions of every screen to keep in step).
+
 ---
 
 ## Reversible product assumptions

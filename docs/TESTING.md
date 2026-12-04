@@ -43,9 +43,9 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 
 | Suite | Result |
 |---|---|
-| `bin/rails test` | **549 runs, 7204 assertions, 0 failures, 0 errors** |
-| `bin/rails test:system` | **60 runs, 427 assertions, 0 failures** (includes the accessibility audit, ~50 s). One browser at a time: `ApplicationSystemTestCase` sets `parallelize(workers: 1)`, since past 50 tests Rails would start ten Chromes at once. Chrome 158 + Capybara 3.40 need the storage-reset workaround in `test/application_system_test_case.rb` |
-| RuboCop | 520 files, no offenses |
+| `bin/rails test` | **555 runs, 7251 assertions, 0 failures, 0 errors** |
+| `bin/rails test:system` | **62 runs, 449 assertions, 0 failures** (includes the accessibility audit, ~50 s). One browser at a time: `ApplicationSystemTestCase` sets `parallelize(workers: 1)`, since past 50 tests Rails would start ten Chromes at once. Chrome 158 + Capybara 3.40 need the storage-reset workaround in `test/application_system_test_case.rb` |
+| RuboCop | 526 files, no offenses |
 | Brakeman 8.1.1 | 0 warnings (3 reviewed false positives in `config/brakeman.ignore`) on Ruby 3.4.13 |
 | bundler-audit | No vulnerabilities (Puma 8.0.4) |
 | `inventory:verify` (dev DB incl. 100k-item benchmark org) | All ledgers consistent |
@@ -58,6 +58,8 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | File | Focus |
 |---|---|
 | `models/inventory/ledger_test.rb` (25) | Ledger invariants: atomic transaction + movements + balances, insufficient stock, negative-stock opt-in, idempotency replay/conflict/per-org scope, set mode, stale expected quantity, transfers, rollback, cross-tenant items/locations/actors, permissions incl. location restrictions, decimals, floats refused, lots, serial units, archived items, append-only trigger, balances = Σ movements |
+| `models/offline_catalog_test.rb` (5) | What a device keeps offline: every item, place, folder and level of a small business a page at a time, then only what changed (a barcode counts as a change to its item; archived items as tombstones); rows sharing a timestamp across a page boundary; nothing repeats once caught up; someone limited to one store keeps its items and places, and an item stocked there later arrives; starting again when the scope changes |
+| `integration/offline_catalog_endpoint_test.rb` (1) | The endpoint: the member's own organization only, never cached |
 | `models/inventory/ledger_concurrency_test.rb` (3) | Real multi-connection threads: no oversell, no lost update, one idempotency key → one transaction |
 | `models/counts/found_codes_test.rb` (5) | First count with an empty catalog end to end, linking to existing items (difference left for review), codes without a place, once-only handling, naming during review, permissions, serial/lot refusal, dismiss, voided counts |
 | `models/counts/count_results_test.rb` (3) | Recorded accuracy (tolerance, kept book), lines adjusted and net/gross value incl. uncounted-zero policy, backfill agreement, "not counted lately" scope |
@@ -90,6 +92,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | `integration/sessions_test.rb`, `two_factor_test.rb`, `onboarding_flow_test.rb`, `security_headers_test.rb`, `comments_test.rb`, `labels_test.rb`, `workflow_pages_test.rb`, `html_structure_test.rb` | Sessions/devices, TOTP + backup codes, sign-up → org, CSP/permissions policy/log filtering/Action Cable, comments + mentions, labels (items need the item permission, places the location one; the last label size is remembered), workflow screens (lot-tracked check-outs from the first lot to expire and back to it; a job's Return unused starts on Returned; draft pick lists deleted, ready ones cancelled), no nested forms |
 | `channels/tenant_streams_channel_test.rb` (4) | Turbo Stream subscriptions require active membership; forged/stale stream names rejected |
 | `system/first_run_test.rb` | Scenario A in a real browser |
+| `system/offline_items_test.rb` (2) | With no connection: an item's page nobody opened, the items list, a search by barcode and an item from it, drawn from what the device keeps; the offline page's link to them; a rename online reaching the device on the next sync |
 | `system/offline_counting_test.rb` (7) | With the network and the server cut off: a count tapped into opens again offline and what's counted syncs within seconds of reconnecting; the offline page lists stored counts; a count reopened offline shows what was counted before; every tab, place, search and line past the first 100 drawn on the device, with entries still waiting; a tap answered from the device without loading the page again (as the native apps need); the camera's barcode reader kept for offline scanning; a finished count not kept |
 | `system/counting_test.rb` (5) | Counting by typing and by a keyboard-wedge scanner through completion; first stocktake with no items (repeated hardware scans, naming a code in the live panel, completion posts stock); counting in packs and a purchase order line taking the ordering pack; an entry refused after counting finished, listed with its reason on the count and its review until cleared from the device |
 | `integration/notification_digests_test.rb` (5) | Daily, weekly and monthly summaries on the organization's days, each notification emailed once, only the kinds ticked for Email |

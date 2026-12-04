@@ -5,7 +5,7 @@
 class ItemPack < ApplicationRecord
   include TenantScoped
 
-  belongs_to :item
+  belongs_to :item, touch: true # so offline devices and the API changes feed hear of it (ADR-048)
   has_many :item_barcodes, dependent: :nullify
 
   validates :name, presence: true, length: { maximum: 40 }, uniqueness: { scope: :item_id, case_sensitive: false }

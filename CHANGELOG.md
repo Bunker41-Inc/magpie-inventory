@@ -13,6 +13,11 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   it was opened, not what had been counted since.
 * Camera scanning works offline in browsers without a built-in barcode reader (Safari on an iPhone, for one) even if
   the camera was never opened online.
+* Items work offline: the list, searching it (by barcode too), its filters, and any item's page with what's on hand
+  and where. Each phone or browser keeps the items, places and stock its person works with (every item in a business
+  with up to 5,000, otherwise those stocked where they work) and keeps it up to date while there's a connection
+  (ADR-048). The offline page links to them.
+* Signing out also removes the counts kept on the device for offline use, as it already did entries waiting to be sent.
 
 ## 1.6.1 (2026-12-03)
 

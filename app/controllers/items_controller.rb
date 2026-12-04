@@ -25,6 +25,8 @@ class ItemsController < ApplicationController
     @page = Paginator.new(scope.includes(:unit, :folder, photos_attachments: :blob).order(SORTS.fetch(@filters[:sort], SORTS["name"])), page: params[:page])
     @view = %w[grid list].include?(params[:view]) ? params[:view] : (current_user.preferences["items_view"] || "list")
     current_user.update_column(:preferences, current_user.preferences.merge("items_view" => @view)) if params[:view].present?
+    # Kept for offline use: drawn there from what the device keeps, for any search or folder (ADR-048).
+    response.headers["X-Offline-Cacheable"] = "1"
   end
 
   def archived
@@ -32,7 +34,9 @@ class ItemsController < ApplicationController
   end
 
   def show
-    RecentView.track!(user: current_user, item: @item)
+    # Kept once for every item, to draw any of them offline (ADR-048). The service worker fetching it ahead isn't a view.
+    response.headers["X-Offline-Shell"] = "1" if @item.active?
+    RecentView.track!(user: current_user, item: @item) unless request.headers["X-Offline-Warm"]
     levels = @item.stock_levels.includes(:location, :lot).where.not(quantity: 0)
     levels = levels.where(location_id: current_membership.visible_locations.select(:id)) if current_membership.restricted_to_locations?
     @levels = levels.sort_by { |l| [ l.location.path_name, l.lot&.number.to_s ] }

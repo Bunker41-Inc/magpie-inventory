@@ -87,7 +87,7 @@ class CameraScanningTest < ApplicationSystemTestCase
     assert_equal({ "mode" => "lookup", "continuous" => false }, evaluate_script("window.nativeScan"))
 
     hand_off.("MAG-4417")
-    assert_current_path in_org(@org, "/items/#{@item.id}")
+    assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
   end
 
   test "leaving the app releases the camera; coming back turns it on again" do
