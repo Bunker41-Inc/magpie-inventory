@@ -103,6 +103,7 @@ export default class extends Controller {
       return
     }
     const video = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } }
+    const asked = await this.cameraPermission() !== "granted"
     let stream
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { ...video, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
@@ -124,6 +125,8 @@ export default class extends Controller {
     this.videoTarget.srcObject = stream
     await this.videoTarget.play().catch(() => {})
     if (session !== this.session) return
+    if (asked) await this.freshPreview(session)
+    if (session !== this.session) return
     this.setupTorch()
     this.populateCameras()
     this.setStatus("Point the camera at a barcode or QR code")
@@ -134,6 +137,24 @@ export default class extends Controller {
     } else if (await this.loadZXing()) {
       this.loop(session, () => this.detectWithZXing())
     }
+  }
+
+  // "granted", "prompt", "denied", or "unknown" where the browser can't say (then treated as just asked).
+  async cameraPermission() {
+    try { return (await navigator.permissions.query({ name: "camera" })).state } catch { return "unknown" }
+  }
+
+  // The installed web app on an iPhone: the first time camera access is allowed, the preview can stay black while the
+  // camera runs underneath (scanning still reads it) until the app is opened again. A new video element for the
+  // stream, once the permission sheet has gone, shows it. Only after asking, so it never flickers otherwise.
+  async freshPreview(session) {
+    await new Promise(resolve => setTimeout(resolve, 150))
+    if (session !== this.session || !this.stream) return
+    const fresh = this.videoTarget.cloneNode(false)
+    fresh.muted = true
+    this.videoTarget.replaceWith(fresh)
+    fresh.srcObject = this.stream
+    await fresh.play().catch(() => {})
   }
 
   stop() {
