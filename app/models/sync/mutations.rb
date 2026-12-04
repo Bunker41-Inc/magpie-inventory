@@ -19,9 +19,10 @@ module Sync
   #   it can be moved, counted or edited before it reaches the server. An edit
   #   carries the values the device saw: a field someone else changed
   #   meanwhile is left as they made it, and reported back as a clash.
+  # * A delivery can be checked in offline against its purchase order (ADR-051).
   class Mutations
     MAX_BATCH = 200
-    TYPES = %w[count_entry.create adjustment.create transfer.create item.create item.update].freeze
+    TYPES = %w[count_entry.create adjustment.create transfer.create item.create item.update purchase_order.receive].freeze
     # What an offline edit can change (ADR-050). Each field is applied unless someone else changed it meanwhile.
     EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "folder_id" => "Folder",
                  "min_quantity" => "Minimum", "reorder_quantity" => "Reorder quantity" }.freeze
@@ -61,6 +62,8 @@ module Sync
         { "status" => "conflict", "code" => "insufficient_stock", "message" => e.message, "available" => Quantity.to_api(e.available) }
       rescue Counts::Conflict => e
         { "status" => "conflict", "code" => "count_closed", "message" => e.message }
+      rescue Purchasing::Error => e # over-receiving, an order closed meanwhile: a person decides
+        { "status" => "conflict", "code" => "purchasing", "message" => e.message }
       rescue ActiveRecord::RecordNotFound
         { "status" => "rejected", "code" => "not_found", "message" => "The item, location or count no longer exists or isn't available to you" }
       rescue Inventory::Ledger::Error, Counts::Error, ArgumentError, ActiveRecord::RecordInvalid => e
@@ -115,7 +118,20 @@ module Sync
         save!(op)
       when "item.create" then create_item(id, p)
       when "item.update" then update_item(p)
+      when "purchase_order.receive" then receive_order(id, p)
       end
+    end
+
+    # A delivery checked in offline (ADR-051): the same as the receiving screen (Purchasing::Receive), with what was
+    # entered there.
+    def receive_order(id, p)
+      raise Authorization::NotAuthorized, "Purchasing is turned off" unless @org.feature?("purchasing")
+      po = @org.purchase_orders.find(p.fetch("purchase_order_id"))
+      result = Purchasing::Receive.call(po:, actor: @membership, location: @membership.visible_locations.find(p.fetch("location_id")),
+                                        quantities: (p["quantities"] || {}).to_h, lots: (p["lots"] || {}).to_h, lot_expiries: (p["lot_expiries"] || {}).to_h,
+                                        serials: (p["serials"] || {}).to_h, notes: p["notes"], idempotency_key: "sync:u#{@membership.user_id}:#{id}")
+      closed = p["close_short"].to_s == "1" && @membership.can?("purchasing.manage") && po.reload.partially_received? && Purchasing::Workflow.close!(po:, actor: @membership)
+      { "receipt_id" => result.receipt.id, "replayed" => result.replayed, "closed" => !!closed }
     end
 
     # An item by id, or one added offline by the operation that added it ("new:<operation id>").

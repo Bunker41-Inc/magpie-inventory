@@ -820,6 +820,23 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** last write wins (one person quietly undoes another's change); refusing a whole edit for one clashing
   field (loses what didn't clash); giving offline items server ids ahead of time (the server would hand out ranges).
 
+## ADR-051 Checking deliveries in offline
+* **Context.** Phase 5 of offline everywhere (ADR-048) covers deliveries, pick lists and check-outs, one at a time.
+  First deliveries: the crew's Delivery arrived screen and checking an order in, where the delivery is unloaded,
+  often a back door or a walk-in with no signal.
+* **Decision: the receiving screen itself works offline.** Unlike the stock screens (ADR-049), it already holds all it
+  needs, the order's lines and what's still expected, and each order has its own address, so the page is kept as it
+  is: Deliveries (`/deliveries`) and the receiving screen of each order on its way, which Deliveries asks the service
+  worker to keep (`offline_warm_controller.js`). Submitted with no connection, the form is queued instead
+  (`offline_form_controller.js`, a generic form-to-operation step: each operation type turns the form's fields into
+  its payload) and sent like any other change.
+* **`purchase_order.receive`** runs `Purchasing::Receive`, as the receiving screen does: quantities per line, lot
+  numbers and expiries, serial numbers, notes, and closing the order short for someone who may. Receiving more than
+  was ordered (where that's not allowed), or an order closed meanwhile, comes back as a conflict for a person, listed
+  on *Waiting to send*. The receipt counts in what the device shows until it's sent.
+* **Not yet:** the receiving screen of an order not on the Deliveries list (open it once with a connection), and the
+  quantities still expected aren't reduced on the device by a receipt waiting to be sent.
+
 ---
 
 ## Reversible product assumptions

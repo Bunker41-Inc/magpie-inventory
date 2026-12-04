@@ -52,6 +52,25 @@ class OfflineMutationsTest < ActionDispatch::IntegrationTest
     assert_equal 10, level(@shop, @soon)
   end
 
+  test "a delivery checked in offline is received once, and receiving more than was ordered comes back for a person" do
+    @org.update!(features: @org.features | %w[purchasing])
+    tape = create_item(@org, name: "Tape")
+    po = @org.purchase_orders.create!(vendor: @org.vendors.create!(name: "Supplier"), ship_to_location: @shop)
+    line = po.lines.create!(organization: @org, item: tape, quantity_ordered: 10, unit_cost: 2)
+    po.update_columns(status: "ordered", ordered_at: Time.current)
+    receive = { id: SecureRandom.uuid, type: "purchase_order.receive",
+                payload: { purchase_order_id: po.id, location_id: @shop.id, quantities: { line.id => "6" }, notes: "Slip 4471" } }
+
+    assert_equal "applied", send_changes(receive).sole["status"]
+    assert send_changes(receive).sole["replayed"]
+    assert_equal [ 6, "partially_received" ], [ StockLevel.where(item: tape, location: @shop).sum(:quantity).to_i, po.reload.status ]
+    assert_equal "Slip 4471", po.receipts.sole.notes
+
+    too_many = { id: SecureRandom.uuid, type: "purchase_order.receive", payload: { purchase_order_id: po.id, location_id: @shop.id, quantities: { line.id => "9" } } }
+    assert_equal [ "conflict", "purchasing" ], send_changes(too_many).sole.values_at("status", "code")
+    assert_equal 6, StockLevel.where(item: tape, location: @shop).sum(:quantity).to_i
+  end
+
   test "only the signed-in member's organization" do
     other = create_organization
     post "/o/#{other.slug}/offline/mutations", params: { mutations: [ { id: "x", type: "transfer.create", payload: {} } ] }, as: :json
