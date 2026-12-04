@@ -5,6 +5,33 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.8.0 (2026-12-04)
+
+* Checking things out and back in works with no connection: lend to a team member, a contact, someone new or a job,
+  and check in from the kept check-in page; both wait on the device until they can be sent. Serial-numbered items
+  still need a connection (ADR-053).
+
+* Picking works with no connection: open pick lists are kept on the device, picks (typed or scanned) and completing
+  the list wait there, and they're applied in order once the connection is back. Serial-numbered items still need a
+  connection (ADR-052).
+
+* Checking a delivery in works with no connection: *Delivery arrived* and the receiving screen of each order on its
+  way open offline, and the receipt waits on the device until it can be received, with the same checks as online
+  (ADR-051).
+
+* Adding and editing items work with no connection: name, SKU, barcodes (typed or scanned), folder, description,
+  minimum and reorder quantity, and for a new item its unit and starting stock. The item shows on the device straight
+  away and can be moved or used before there's signal. When someone else changed the same field meanwhile, theirs is
+  kept and *Waiting to send* says what you entered; everything else you changed is applied (ADR-050).
+
+* Moving stock, logging waste or damage, using stock (on a job too), updating a quantity and restocking a van work
+  with no connection, in a browser, the installed web app and the iOS and Android apps. Each change is saved on the
+  device, counts in what it shows straight away, and is sent once the connection is back. A line under the offline
+  banner says how many wait, and *Waiting to send* lists them, with anything Magpie couldn't apply and why (ADR-049).
+* Using stock on a job from the native apps' offline queue now records the job.
+* Help: a new guide, *Working without a connection*. *Counting without a connection* now says what works offline since
+  1.7.0 (switching places, searching, tabs and every line).
+
 ## 1.7.0 (2026-12-04)
 
 * Counting offline works in the iOS and Android apps. Before, the iPhone app kept nothing on the phone, and in both

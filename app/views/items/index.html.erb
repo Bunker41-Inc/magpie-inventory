@@ -3,7 +3,7 @@
 <% content_for :head, tag.meta(name: "offline-items-label", content: "Items · #{current_organization.name}") %>
 <%# Offline, the list is drawn from what the device keeps, for any search or filter (offline_view_controller.js, ADR-048). %>
 <div data-controller="offline-view" data-offline-view-kind-value="items" data-offline-view-user-value="<%= current_user.id %>"
-     data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>"
+     data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>" data-offline-view-config-value="<%= { manage: can?("items.manage") }.to_json %>"
      data-action="turbo:before-visit@document->offline-view#beforeVisit turbo:render@document->offline-view#pageRendered">
 <% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => "Low or out of stock", "no_min" => "No minimum set" }[params[:stock]] %>
 <%= page_header(@folder ? @folder.name : "Items",

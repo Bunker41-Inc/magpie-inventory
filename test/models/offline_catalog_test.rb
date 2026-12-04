@@ -58,6 +58,14 @@ class OfflineCatalogTest < ActiveSupport::TestCase
     assert_equal [ "Oat milk" ], sync(cursor: quiet[:cursor])[:items].map { |i| i[:name] }
   end
 
+  test "places' minimums, for restocking offline, and a removed one is forgotten" do
+    minimum = @org.reorder_levels.create!(item: @milk, location: @freezer, min_quantity: 20, reorder_quantity: 24)
+    first = sync
+    assert_equal [ [ @milk.id, @freezer.id, "20", "24" ] ], first[:pages].flat_map { |p| p[:minimums] }.map { |m| m.values_at(:item_id, :location_id, :min_quantity, :reorder_quantity) }
+    minimum.destroy!
+    assert_includes sync(cursor: first[:cursor])[:tombstones], { type: "ReorderLevel", id: minimum.id }
+  end
+
   test "rows sharing a timestamp across a page boundary all arrive" do
     Item.where(id: [ @milk.id, @cups.id, @lids.id ]).update_all(updated_at: Time.current.change(usec: 0))
     assert_equal 3, sync(page: 1)[:items].size

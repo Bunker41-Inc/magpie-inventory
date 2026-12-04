@@ -12,6 +12,8 @@ class DeliveriesController < ApplicationController
     @received_today = StockMovement.where(organization: current_organization, reason: "receipt", location_id: location_ids,
                                           created_at: current_organization.zone.now.all_day)
                                    .includes(:item, :location, stock_transaction: :user).recent.limit(TODAY_LIMIT).to_a
+    # Kept for offline use, with each order's receiving screen, to check deliveries in with no connection (ADR-051).
+    response.headers["X-Offline-Cacheable"] = "1"
   end
 
   private

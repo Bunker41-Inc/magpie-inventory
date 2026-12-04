@@ -1,6 +1,8 @@
 <% content_for :title, "#{@list.reference} · #{@list.name}" %>
 <% picking = (@list.ready? || @list.picking?) && can?("picking.perform") %>
 <div data-controller="pick-session" <%= 'data-scan-mode="pick"'.html_safe if picking %> data-pick-session-url-value="<%= pick_list_picks_path(@list, format: :json) %>"
+     data-pick-session-list-value="<%= @list.id %>" data-pick-session-reference-value="<%= @list.reference %>"
+     data-pick-session-user-value="<%= current_user.id %>" data-pick-session-org-value="<%= current_organization.slug %>"
      data-action="scanner:scanned@window->pick-session#scanned">
   <%= page_header(@list.name, subtitle: [@list.reference, @list.job && "Job: #{@list.job.name}", @list.destination.presence, @list.assigned_to && "Picker: #{@list.assigned_to.name}"].compact.join(" · "), back: { path: pick_lists_path, label: "Pick lists" }) do %>
     <span class="<%= @list.completed? ? 'badge-success' : @list.picking? ? 'badge-accent' : @list.ready? ? 'badge-info' : 'badge-neutral' %>"><%= @list.status_label %></span>
@@ -37,7 +39,11 @@
   </div>
 
   <% if picking %>
-    <%= form_with url: complete_pick_list_path(@list), class: "card card-pad space-y-3" do %>
+    <%# offline-form: completed with no connection, it waits on the device behind the picks (ADR-051). %>
+    <%= form_with url: complete_pick_list_path(@list), class: "card card-pad space-y-3",
+                  data: { controller: "offline-form", action: "submit->offline-form#submit", offline_form_type_value: "pick_list.complete",
+                          offline_form_user_value: current_user.id, offline_form_org_value: current_organization.slug, offline_form_record_value: @list.id,
+                          offline_form_label_value: "completed #{@list.reference}", offline_form_changes_url_value: offline_changes_path } do %>
       <h2 class="font-semibold">Finish picking</h2>
       <p class="text-[14px] text-muted"><%= @list.outcome == "move" ? "Picked items move to #{@list.destination_location&.name}." : "Picked items are removed from stock." %> Anything not picked is recorded as short.</p>
       <%= text_field_tag :shortage_reason, nil, placeholder: "Reason for anything short (optional)", class: "input", aria: { label: "Shortage reason" } %>

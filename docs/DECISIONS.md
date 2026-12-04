@@ -765,6 +765,111 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   a device token (the web uses the session, and the native apps run this same web code); a separate offline app (two
   versions of every screen to keep in step).
 
+## ADR-049 Moving, using and writing off stock offline
+* **Context.** Phase 3 of offline everywhere (ADR-048): a crew member with no signal moves stock, logs waste, uses
+  stock on a job, updates a quantity and restocks a van, and it all reaches Magpie once the connection is back.
+* **Decision: the stock screens are drawn from what the device keeps** (`lib/offline_stock.js`) when they open with no
+  connection or the connection goes: Move (`/transfers/new`), Update stock (`/adjustments/new`), the write-off screen
+  (`/waste`), Use (`/use`) and Restock (`/restock`). A controller marks a screen with `offline_screen!` (kind, plus
+  what the device doesn't have: the places this person may use, reasons, open jobs), the layout wraps its content for
+  `offline_view_controller.js`, and the service worker keeps each one ahead of time. An item is chosen by searching
+  what the device keeps or by scanning (the scanner's "choose" mode: one code, no server).
+* **Each change is queued on the device** (`lib/offline_changes.js`, an outbox of its own) and handed to the native
+  app's queue too, with one id, then sent to `POST /o/<org>/offline/mutations`, which runs the native apps'
+  `Sync::Mutations` with the session: same operations, idempotency, outcomes and replays. The sync now takes the lot
+  (`lot_id`, or a new `lot_number` with its expiry) and the job (`job_id`), and records the job on the transaction
+  (the native queue never had it). `offline_changes_controller.js`, in every page, sends what waits when a page opens,
+  when the device comes back online, right after a change, and every 15 seconds.
+* **What the device shows counts the changes still waiting** (`applyPending`, read with the device's stock), so after
+  a move both places show it. The device still checks what it can: enough stock there as far as it knows, a lot for
+  lot-tracked items, a note for "Set to", which also carries the quantity the device saw so the server refuses it if
+  stock moved meanwhile (ADR-019). Approvals, negative stock and the rest are checked by the server, as online.
+* **What the server refuses stays visible**: a line under the offline banner counts what's waiting and what couldn't
+  be applied, linking to "Waiting to send" (`/offline/changes`, drawn on the device), which lists both, with the
+  server's reason, until the person clears them. Count entries waiting are listed there too.
+* **Restock** works from places' minimums, now part of what the device keeps (a removed one arrives as a tombstone),
+  with the same arithmetic as online.
+* **Not offline:** serial-numbered items (which units is chosen from the server's list) and kits on Use.
+* **Rejected:** replaying each screen's own form when back online (each would need its own error handling, and a
+  failed replay would have no form to show it on); sending straight to the API with a device token (the web uses the
+  session; the native queue already does that).
+
+## ADR-050 Adding and editing items offline
+* **Context.** Phase 4 of offline everywhere (ADR-048): a crew member with no signal adds a product they've just
+  received, or fixes one's name, SKU, barcode or minimum. The owner chose how edits that clash are handled: changes to
+  different fields are all kept; a field someone else changed meanwhile keeps their value, and the offline edit is
+  listed as couldn't be applied, with what was typed, never lost silently.
+* **Decision: two more offline operations**, sent like the others (ADR-049) and by the native queue alike:
+  * `item.create` runs `Items::Create`, as adding an item online does: name, SKU, description, folder, unit, minimum
+    and reorder quantity, barcodes, and starting stock at a place (which follows the approval rules). Until it reaches
+    the server, the item is "new:<the operation's id>" on the device, and moves, uses or edits of it carry that, so a
+    product added in the freezer can be moved before there's signal. The server finds it from the stored outcome of
+    that operation.
+  * `item.update` carries the fields changed and the values the device saw before (`base`). Each field is applied
+    unless the server's value differs from what the device saw and from what was typed; those are left as they are
+    and returned as clashes (applied with `data.clashes` and a message, so the native queues need no new status).
+    Barcodes are added and removed one by one; one already on another item is a clash too. Both need `items.manage`.
+* **Screens:** Add item (`/items/new`) and Edit item (`/items/:id/edit`, kept once for every item) are drawn from what
+  the device keeps when there's no connection (`lib/offline_item_form.js`): the fields above, a barcode by typing or
+  scanning, and for a new item the unit and starting stock. An item added or edited here shows on the device straight
+  away, marked "Waiting to send"; one added here has its page at `/items/0?pending=<id>`.
+* **When an edit clashes**, the fields nobody else touched are applied, and the edit is listed under "Waiting to
+  send" as couldn't be applied: "Left as someone else changed it: Name (you entered …, it's …)", until cleared.
+* **Not offline:** photos and files, custom fields, packs, lots and serial settings, units of an existing item,
+  archiving.
+* **Rejected:** last write wins (one person quietly undoes another's change); refusing a whole edit for one clashing
+  field (loses what didn't clash); giving offline items server ids ahead of time (the server would hand out ranges).
+
+## ADR-051 Checking deliveries in offline
+* **Context.** Phase 5 of offline everywhere (ADR-048) covers deliveries, pick lists and check-outs, one at a time.
+  First deliveries: the crew's Delivery arrived screen and checking an order in, where the delivery is unloaded,
+  often a back door or a walk-in with no signal.
+* **Decision: the receiving screen itself works offline.** Unlike the stock screens (ADR-049), it already holds all it
+  needs, the order's lines and what's still expected, and each order has its own address, so the page is kept as it
+  is: Deliveries (`/deliveries`) and the receiving screen of each order on its way, which Deliveries asks the service
+  worker to keep (`offline_warm_controller.js`). Submitted with no connection, the form is queued instead
+  (`offline_form_controller.js`, a generic form-to-operation step: each operation type turns the form's fields into
+  its payload) and sent like any other change.
+* **`purchase_order.receive`** runs `Purchasing::Receive`, as the receiving screen does: quantities per line, lot
+  numbers and expiries, serial numbers, notes, and closing the order short for someone who may. Receiving more than
+  was ordered (where that's not allowed), or an order closed meanwhile, comes back as a conflict for a person, listed
+  on *Waiting to send*. The receipt counts in what the device shows until it's sent.
+* **Not yet:** the receiving screen of an order not on the Deliveries list (open it once with a connection), and the
+  quantities still expected aren't reduced on the device by a receipt waiting to be sent.
+
+## ADR-052 Picking offline
+* **Context.** Phase 5b of offline everywhere (ADR-048, after deliveries in ADR-051): picking a pick list in a
+  warehouse aisle or a van with no signal, and completing it.
+* **Decision: the pick list page works offline, as the receiving screen does.** Pick lists and each open list are
+  kept on the device (Pick lists asks the service worker to keep the open ones). With no connection, a pick (typed,
+  − and +, or "picked all") or a lot chosen is queued as `pick.record` and shown at once; a scan finds its line from
+  the items the device keeps (ADR-048). The picked quantities the server last confirmed are kept on the device too, so
+  the list opens offline as it was left, with what's waiting on top. Completing the list is queued behind the picks
+  (`pick_list.complete`, through `offline_form_controller.js`, asking first as online).
+* **The server applies them as the picking screen does** (`Picking::Workflow.pick!`, `choose_lot!`, `complete!`),
+  in the order they were made: picking more than was asked, or a list completed or cancelled meanwhile, comes back as a
+  conflict on *Waiting to send*.
+* **Not offline:** picking serial-numbered items (which units is chosen from the server's list), creating or editing
+  pick lists, cancelling one.
+
+## ADR-053 Checking things out and in offline
+* **Context.** The last of phase 5 (ADR-051, ADR-052): lending tools and equipment to people or jobs, and taking them
+  back, on a site or in a yard with no signal.
+* **Decision.** Checking out is drawn from what the device keeps, like the stock screens (ADR-049): the item by search
+  or scan, who it's going to (a team member, a contact, someone new by name) or which job, where from, the lot, how
+  many, when it's due, its condition. The screen's config carries the people, members, jobs and due date the device
+  doesn't keep. Checking in uses the kept check-in page with the generic offline form step (ADR-051): the check-outs
+  list keeps each open one and its check-in page on the device.
+* **`checkout.create`** runs `Checkouts::CheckOut` and **`checkout.return`** runs `Checkouts::CheckIn`, as the screens
+  do. Someone new is added only if the check-out goes through (one transaction). Both count in what the device shows
+  until they're sent: out of the place lent from, back into the place returned to (not when it's lost).
+* **Not offline:** serial-numbered items (which unit is chosen from the server's list), and adding contacts on their
+  own.
+* **That completes offline everywhere** (ADR-047 to ADR-053): counting, items (looking up, adding, editing), moves,
+  stock updates, waste, use, restocking, deliveries, picking and check-outs work with no connection, in a browser, the
+  installed web app and the native apps. Settings, billing, invitations, reports, imports and approvals stay online,
+  as the owner chose.
+
 ---
 
 ## Reversible product assumptions

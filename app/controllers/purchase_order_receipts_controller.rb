@@ -5,6 +5,8 @@ class PurchaseOrderReceiptsController < ApplicationController
   def new
     authorize!("purchasing.receive")
     @locations = current_membership.visible_locations.active.ordered
+    # Kept for offline use: saved with no connection, the receipt waits on the device (offline_form_controller.js, ADR-051).
+    response.headers["X-Offline-Cacheable"] = "1" if @po.receivable?
   end
 
   def create

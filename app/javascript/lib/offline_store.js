@@ -1,18 +1,25 @@
-// What this device keeps to work with no connection (ADR-048): the items, places, folders and stock its person works
-// with, from /o/<org>/offline/catalog (Offline::Catalog), a page at a time and then only what changed. Namespaced per
-// person and organization, like the outbox, and wiped on sign-out (lib/pwa.js).
-const STORES = ["items", "levels", "locations", "folders", "meta"]
+// What this device keeps to work with no connection (ADR-048): the items, places, folders, stock and places' minimums
+// its person works with, from /o/<org>/offline/catalog (Offline::Catalog), a page at a time and then only what
+// changed. Namespaced per person and organization, like the outbox, and wiped on sign-out (lib/pwa.js). What it shows
+// as on hand includes the changes made here that are still waiting to be sent (lib/offline_changes.js).
+import { changesOutbox, applyPending, applyPendingItems } from "lib/offline_changes"
+
+const STORES = ["items", "levels", "locations", "folders", "minimums", "meta"]
 
 function open(namespace) {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(`magpie-store:${namespace}`, 1)
-    request.onupgradeneeded = () => {
+    const request = indexedDB.open(`magpie-store:${namespace}`, 2)
+    request.onupgradeneeded = (event) => {
       const db = request.result
-      for (const name of ["items", "locations", "folders"]) db.createObjectStore(name, { keyPath: "id" })
-      const levels = db.createObjectStore("levels", { keyPath: "id" })
-      levels.createIndex("item_id", "item_id")
-      levels.createIndex("location_id", "location_id")
-      db.createObjectStore("meta")
+      if (event.oldVersion < 1) {
+        for (const name of ["items", "locations", "folders"]) db.createObjectStore(name, { keyPath: "id" })
+        const levels = db.createObjectStore("levels", { keyPath: "id" })
+        levels.createIndex("item_id", "item_id")
+        levels.createIndex("location_id", "location_id")
+        db.createObjectStore("meta")
+      }
+      // Version 2: places' minimums, for restocking offline (ADR-049). Synced from the start of that kind.
+      if (event.oldVersion < 2) db.createObjectStore("minimums", { keyPath: "id" })
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
@@ -32,6 +39,8 @@ const syncing = new Map() // one sync at a time per namespace in this tab
 
 export class OfflineStore {
   constructor({ user, org, url }) {
+    this.user = user
+    this.org = org
     this.namespace = `${user}:${org}`
     this.url = url
     this.ready = ("indexedDB" in window) ? open(this.namespace).catch(() => null) : Promise.resolve(null)
@@ -70,10 +79,12 @@ export class OfflineStore {
     for (const item of data.items) store("items").put(item)
     for (const location of data.locations) store("locations").put(location)
     for (const folder of data.folders) store("folders").put(folder)
+    for (const minimum of data.minimums || []) store("minimums").put(minimum)
     // Nothing left at a place: forget it rather than keep a zero.
     for (const level of data.levels) Number(level.quantity) === 0 ? store("levels").delete(level.id) : store("levels").put(level)
     for (const { type, id } of data.tombstones) {
       if (type === "Folder") { store("folders").delete(id); continue }
+      if (type === "ReorderLevel") { store("minimums").delete(id); continue }
       const [name, index] = type === "Item" ? ["items", "item_id"] : ["locations", "location_id"]
       store(name).delete(id)
       const keys = await result(store("levels").index(index).getAllKeys(id))
@@ -94,12 +105,15 @@ export class OfflineStore {
     if (this.cache) return this.cache
     const db = await this.ready
     if (!db) return null
-    const transaction = db.transaction(["items", "levels", "locations", "folders", "meta"])
+    const transaction = db.transaction(STORES)
     const read = (name) => result(transaction.objectStore(name).getAll())
-    const [items, levels, locations, folders, syncedAt] = await Promise.all([
-      read("items"), read("levels"), read("locations"), read("folders"), result(transaction.objectStore("meta").get("synced_at"))
+    const [storedItems, storedLevels, locations, folders, minimums, syncedAt] = await Promise.all([
+      read("items"), read("levels"), read("locations"), read("folders"), read("minimums"), result(transaction.objectStore("meta").get("synced_at"))
     ])
     if (!syncedAt) return null // never synced: nothing to show
+    const pending = this.user ? await changesOutbox(this.user, this.org).pending() : []
+    const levels = applyPending(storedLevels, pending)
+    const items = applyPendingItems(storedItems, pending)
     const levelsByItem = new Map()
     for (const level of levels) (levelsByItem.get(level.item_id) || levelsByItem.set(level.item_id, []).get(level.item_id)).push(level)
     const locationsById = new Map(locations.map(l => [l.id, l]))
@@ -109,6 +123,7 @@ export class OfflineStore {
       itemsById: new Map(items.map(i => [i.id, i])),
       levelsByItem, locationsById, paths,
       folders: new Map(folders.map(f => [f.id, f])),
+      minimums,
       syncedAt
     }
     return this.cache

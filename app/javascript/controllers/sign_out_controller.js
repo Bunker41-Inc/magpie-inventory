@@ -9,7 +9,7 @@ export default class extends Controller {
     if (this.confirmed) return
     event.preventDefault()
     const pending = await this.pendingCount()
-    if (pending > 0 && !window.confirm(`${pending} counted item${pending === 1 ? " is" : "s are"} still waiting to sync. Sign out and discard ${pending === 1 ? "it" : "them"}?`)) return
+    if (pending > 0 && !window.confirm(`${pending} ${pending === 1 ? "change made on this device hasn't" : "changes made on this device haven't"} been sent yet. Sign out and discard ${pending === 1 ? "it" : "them"}?`)) return
     try { window.MagpieNative?.clearOffline?.() } catch {}
     await clearDeviceData()
     this.confirmed = true

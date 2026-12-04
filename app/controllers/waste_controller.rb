@@ -14,6 +14,9 @@ class WasteController < ApplicationController
 
   def show
     @reason = params[:reason].presence_in(current_organization.write_off_reasons)
+    profile = current_organization.preset.write_off_profile
+    offline_screen!("waste", places: @locations.map(&:id), reasons: reason_options(profile[:reasons]),
+                             title: profile[:label], question: profile[:question], missing: profile[:missing])
   end
 
   def create
