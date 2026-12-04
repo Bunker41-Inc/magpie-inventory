@@ -837,6 +837,21 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Not yet:** the receiving screen of an order not on the Deliveries list (open it once with a connection), and the
   quantities still expected aren't reduced on the device by a receipt waiting to be sent.
 
+## ADR-052 Picking offline
+* **Context.** Phase 5b of offline everywhere (ADR-048, after deliveries in ADR-051): picking a pick list in a
+  warehouse aisle or a van with no signal, and completing it.
+* **Decision: the pick list page works offline, as the receiving screen does.** Pick lists and each open list are
+  kept on the device (Pick lists asks the service worker to keep the open ones). With no connection, a pick (typed,
+  − and +, or "picked all") or a lot chosen is queued as `pick.record` and shown at once; a scan finds its line from
+  the items the device keeps (ADR-048). The picked quantities the server last confirmed are kept on the device too, so
+  the list opens offline as it was left, with what's waiting on top. Completing the list is queued behind the picks
+  (`pick_list.complete`, through `offline_form_controller.js`, asking first as online).
+* **The server applies them as the picking screen does** (`Picking::Workflow.pick!`, `choose_lot!`, `complete!`),
+  in the order they were made: picking more than was asked, or a list completed or cancelled meanwhile, comes back as a
+  conflict on *Waiting to send*.
+* **Not offline:** picking serial-numbered items (which units is chosen from the server's list), creating or editing
+  pick lists, cancelling one.
+
 ---
 
 ## Reversible product assumptions

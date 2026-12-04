@@ -71,6 +71,27 @@ class OfflineMutationsTest < ActionDispatch::IntegrationTest
     assert_equal 6, StockLevel.where(item: tape, location: @shop).sum(:quantity).to_i
   end
 
+  test "picks made offline and completing the list apply in order, once; picking more than was asked comes back" do
+    @org.update!(features: @org.features | %w[pick_lists])
+    gloves = create_item(@org, name: "Gloves")
+    stock!(gloves, @shop, 10, actor: @owner)
+    list = @org.pick_lists.create!(name: "Van kit")
+    line = list.lines.create!(item: gloves, location: @shop, quantity_requested: 4)
+    Picking::Workflow.ready!(list:, actor: @owner)
+    pick = ->(quantity, mode = "add") { { id: SecureRandom.uuid, type: "pick.record", payload: { pick_list_id: list.id, line_id: line.id, quantity:, mode: } } }
+    first = pick.("1")
+
+    results = send_changes(first, pick.("2"), pick.("9", "set"))
+    assert_equal [ "applied", "applied", "conflict" ], results.map { |r| r["status"] }
+    assert_equal "picking", results.last["code"]
+    send_changes(first)
+    assert_equal 3, line.reload.quantity_picked, "the replayed pick isn't added again"
+
+    complete = { id: SecureRandom.uuid, type: "pick_list.complete", payload: { pick_list_id: list.id, shortage_reason: "Only 3 on the shelf" } }
+    assert_equal "applied", send_changes(complete).sole["status"]
+    assert_equal [ "completed", 7 ], [ list.reload.status, StockLevel.where(item: gloves, location: @shop).sum(:quantity).to_i ]
+  end
+
   test "only the signed-in member's organization" do
     other = create_organization
     post "/o/#{other.slug}/offline/mutations", params: { mutations: [ { id: "x", type: "transfer.create", payload: {} } ] }, as: :json

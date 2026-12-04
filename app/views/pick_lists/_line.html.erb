@@ -4,7 +4,8 @@
     A fully picked line turns green (pick_session_controller toggles it too). %>
 <% item = line.item %>
 <div id="<%= dom_id(line) %>" class="row flex-wrap sm:flex-nowrap transition-colors <%= 'bg-success-soft' if line.done? && line.quantity_picked.positive? %>"
-     data-pick-session-target="row" data-line-id="<%= line.id %>">
+     data-pick-session-target="row" data-line-id="<%= line.id %>" data-item-id="<%= item.id %>" data-item-name="<%= item.name %>"
+     <%= 'data-serialized'.html_safe if item.serialized? %>>
   <%= render "items/thumb", item:, size: "size-11" %>
   <div class="flex-1 min-w-0 basis-40">
     <p class="font-medium break-words sm:truncate"><%= item.name %></p>

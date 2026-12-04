@@ -12,6 +12,7 @@ class PickListsController < ApplicationController
     scope = @status ? scope.where(status: @status) : scope.open
     scope = scope.where(assigned_to: current_user) if params[:mine] == "1"
     @page = Paginator.new(scope.recent, page: params[:page])
+    response.headers["X-Offline-Cacheable"] = "1" # with each open list, kept for picking offline (ADR-051)
   end
 
   def show
@@ -19,6 +20,8 @@ class PickListsController < ApplicationController
     levels = StockLevel.where(organization: current_organization, item_id: @lines.map(&:item_id), location_id: @lines.map(&:location_id))
     @available = levels.group(:item_id, :location_id).sum(:quantity)
     @lot_available = levels.where(lot_id: @lines.filter_map(&:lot_id)).group(:item_id, :location_id, :lot_id).sum(:quantity)
+    # Kept for picking offline: picks and completing wait on the device (pick_session_controller.js, ADR-051).
+    response.headers["X-Offline-Cacheable"] = "1" if (@list.ready? || @list.picking?) && can?("picking.perform")
   end
 
   def new
