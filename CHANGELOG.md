@@ -5,6 +5,14 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Moving stock, logging waste or damage, using stock (on a job too), updating a quantity and restocking a van work
+  with no connection, in a browser, the installed web app and the iOS and Android apps. Each change is saved on the
+  device, counts in what it shows straight away, and is sent once the connection is back. A line under the offline
+  banner says how many wait, and *Waiting to send* lists them, with anything Magpie couldn't apply and why (ADR-049).
+* Using stock on a job from the native apps' offline queue now records the job.
+* Help: a new guide, *Working without a connection*. *Counting without a connection* now says what works offline since
+  1.7.0 (switching places, searching, tabs and every line).
+
 ## 1.7.0 (2026-12-04)
 
 * Counting offline works in the iOS and Android apps. Before, the iPhone app kept nothing on the phone, and in both

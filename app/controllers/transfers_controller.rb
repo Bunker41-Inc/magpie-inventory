@@ -3,6 +3,7 @@ class TransfersController < ApplicationController
   before_action :load_context
 
   def new
+    offline_screen!("move", places: @locations.map(&:id))
     return render(:pick_item) unless @item
     @transfer = Inventory::Transfer.new(quantity: params[:quantity])
     assign_context(@transfer)

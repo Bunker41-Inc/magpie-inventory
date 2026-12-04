@@ -1,0 +1,4 @@
+<%# The icons a screen drawn offline uses (offline_view_controller.js, ADR-048/049). %>
+<template data-offline-view-target="icons">
+  <% %w[package wrench map-pin chevron-left scan check arrow-right-left].each do |name| %><span data-icon="<%= name %>"><%= icon(name) %></span><% end %>
+</template>

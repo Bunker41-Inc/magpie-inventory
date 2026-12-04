@@ -1,6 +1,6 @@
 module Offline
-  # What a phone or browser keeps to work with no connection (ADR-048): the items, places, folders and stock a person
-  # works with, sent a page at a time, then only what changed since (lib/offline_store.js keeps it).
+  # What a phone or browser keeps to work with no connection (ADR-048): the items, places, folders, stock and places'
+  # minimums a person works with, sent a page at a time, then only what changed since (lib/offline_store.js keeps it).
   #
   # Which items: all of them while the business has up to SMALL; past that, the ones stocked at the places the person
   # works (every place for someone not limited to some). Places are the ones they can see.
@@ -13,7 +13,7 @@ module Offline
     PAGE = 1_000
     SMALL = 5_000
     OVERLAP = 5.seconds
-    KINDS = %i[items levels locations folders].freeze
+    KINDS = %i[items levels locations folders minimums].freeze
     EPOCH = [ "1970-01-01T00:00:00Z", 0 ].freeze
 
     def self.call(membership:, cursor: nil, page: PAGE, small: SMALL) = new(membership, cursor, page:, small:).call
@@ -71,7 +71,9 @@ module Offline
         levels: data[:levels].map { |level| level_json(level) },
         locations: data[:locations].map { |location| location_json(location) },
         folders: data[:folders].map { |folder| { id: folder.id, name: folder.name, parent_id: folder.parent_id } },
-        tombstones: tombstones.filter_map { |t| { type: t.record_type, id: t.record_id } if %w[Item Location Folder].include?(t.record_type) }
+        # A place's own minimum for an item (ADR-025), for restocking it offline.
+        minimums: data[:minimums].map { |m| { id: m.id, item_id: m.item_id, location_id: m.location_id, min_quantity: Quantity.to_api(m.min_quantity), reorder_quantity: Quantity.to_api(m.reorder_quantity) } },
+        tombstones: tombstones.filter_map { |t| { type: t.record_type, id: t.record_id } if %w[Item Location Folder ReorderLevel].include?(t.record_type) }
       }
     end
 
@@ -97,6 +99,7 @@ module Offline
       when :levels then StockLevel.where(organization_id: @organization.id, location_id: visible_locations.select(:id)).includes(:lot)
       when :locations then visible_locations.active
       when :folders then @organization.folders.active
+      when :minimums then ReorderLevel.where(organization_id: @organization.id, location_id: visible_locations.select(:id))
       end
     end
 
@@ -133,7 +136,7 @@ module Offline
 
     def level_json(level)
       { id: level.id, item_id: level.item_id, location_id: level.location_id, lot_id: level.lot_id, lot_number: level.lot&.number,
-        quantity: Quantity.to_api(level.quantity) }
+        lot_expires_on: level.lot&.expires_on&.iso8601, quantity: Quantity.to_api(level.quantity) }
     end
 
     def location_json(location)

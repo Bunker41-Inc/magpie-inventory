@@ -16,6 +16,14 @@ export async function setupPWA() {
   try { if (user) localStorage.setItem(KEY, user) } catch {}
 }
 
+// The server answered: a page that's the copy stored on the device (data-offline-copy, pwa/service-worker.js) is now
+// just this page, and the offline banner goes (connection_controller.js).
+export function serverReached() {
+  if (!document.body.hasAttribute("data-offline-copy")) return
+  document.body.removeAttribute("data-offline-copy")
+  window.dispatchEvent(new CustomEvent("app:connection-changed"))
+}
+
 export async function clearDeviceData() {
   try { navigator.serviceWorker?.controller?.postMessage({ type: "clear" }) } catch {}
   try { for (const key of await caches.keys()) await caches.delete(key) } catch {}

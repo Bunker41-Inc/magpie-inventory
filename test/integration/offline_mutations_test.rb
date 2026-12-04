@@ -1,0 +1,60 @@
+require "test_helper"
+
+# Stock changes made in the web app with no connection, sent when it's back (ADR-049): the same operations and
+# outcomes as the native apps' queue, with the session.
+class OfflineMutationsTest < ActionDispatch::IntegrationTest
+  setup do
+    @org, @user, @owner = setup_org
+    @org.update!(features: @org.features | %w[jobs])
+    @shop = create_location(@org, name: "Shop")
+    @van = create_location(@org, name: "Van")
+    @oil = create_item(@org, name: "Oil", track_lots: true)
+    @soon = @oil.lots.create!(organization: @org, number: "A", expires_on: 1.month.from_now.to_date)
+    @later = @oil.lots.create!(organization: @org, number: "B", expires_on: 1.year.from_now.to_date)
+    [ @soon, @later ].each { |lot| post_stock(@org, @owner, ledger_line(@oil, @shop, 10, "initial", lot:)) }
+    @job = @org.jobs.create!(name: "Smith bathroom", status: "active")
+    sign_in @user
+  end
+
+  def send_changes(*mutations)
+    post "/o/#{@org.slug}/offline/mutations", params: { mutations:, sent_at: Time.current.iso8601 }, as: :json
+    assert_response :success
+    response.parsed_body["results"]
+  end
+
+  def level(location, lot) = StockLevel.find_by(item: @oil, location:, lot:)&.quantity.to_i
+
+  test "a move and a use on a job, each with its lot, apply once however often they're sent" do
+    move = { id: SecureRandom.uuid, type: "transfer.create", recorded_at: 5.minutes.ago.iso8601,
+             payload: { item_id: @oil.id, from_location_id: @shop.id, to_location_id: @van.id, quantity: "3", lot_id: @later.id } }
+    use = { id: SecureRandom.uuid, type: "adjustment.create", recorded_at: 4.minutes.ago.iso8601,
+            payload: { item_id: @oil.id, location_id: @van.id, change: "remove", reason: "usage", quantity: "1", lot_id: @later.id, job_id: @job.id } }
+
+    assert_equal %w[applied applied], send_changes(move, use).map { |r| r["status"] }
+    assert_equal [ 7, 2, 10 ], [ level(@shop, @later), level(@van, @later), level(@shop, @soon) ], "the lot chosen, not the first to expire"
+    assert_equal @job, StockMovement.where(item: @oil, reason: "usage").sole.stock_transaction.job
+
+    replay = send_changes(move, use)
+    assert replay.all? { |r| r["status"] == "applied" && r["replayed"] }
+    assert_equal [ 7, 2 ], [ level(@shop, @later), level(@van, @later) ]
+  end
+
+  test "a new lot received offline, and a change the server can't apply comes back refused with why" do
+    received = { id: SecureRandom.uuid, type: "adjustment.create",
+                 payload: { item_id: @oil.id, location_id: @van.id, change: "add", reason: "receipt", quantity: "4", lot_number: "C", lot_expires_on: 2.years.from_now.to_date.iso8601 } }
+    too_many = { id: SecureRandom.uuid, type: "transfer.create",
+                 payload: { item_id: @oil.id, from_location_id: @shop.id, to_location_id: @van.id, quantity: "50", lot_id: @soon.id } }
+
+    results = send_changes(received, too_many)
+    assert_equal "applied", results.first["status"]
+    assert_equal 2.years.from_now.to_date, @oil.lots.find_by!(number: "C").expires_on
+    assert_equal [ "conflict", "insufficient_stock" ], results.last.values_at("status", "code")
+    assert_equal 10, level(@shop, @soon)
+  end
+
+  test "only the signed-in member's organization" do
+    other = create_organization
+    post "/o/#{other.slug}/offline/mutations", params: { mutations: [ { id: "x", type: "transfer.create", payload: {} } ] }, as: :json
+    assert_response :not_found
+  end
+end

@@ -11,6 +11,9 @@ module Sync
   #   and will not change its answer) with data.approval_status = "pending";
   #   stock changes when an approver accepts it. Clients keep unknown statuses
   #   queued, so no new status is introduced.
+  # * Sent by the native apps' queue (API token) and by the web app's offline
+  #   queue (session, OfflineMutationsController; ADR-049). Lot-tracked stock
+  #   names its lot (lot_id); use on a job names the job (job_id).
   class Mutations
     MAX_BATCH = 200
     TYPES = %w[count_entry.create adjustment.create transfer.create].freeze
@@ -74,9 +77,11 @@ module Sync
         { "entry_status" => r.status.to_s, "line_id" => r.line&.id, "counted_quantity" => Quantity.to_api(r.line&.reload&.counted_quantity), "message" => r.message }
       when "adjustment.create"
         item = @org.items.find(p.fetch("item_id"))
-        op = Inventory::Adjustment.new(p.slice("change", "quantity", "reason", "note", "expected_quantity", "lot_number"))
+        op = Inventory::Adjustment.new(p.slice("change", "quantity", "reason", "note", "expected_quantity", "lot_number", "lot_expires_on"))
         op.organization, op.actor, op.item = @org, @membership, item
         op.location = @membership.visible_locations.find(p.fetch("location_id"))
+        op.lot = item.lots.find(p["lot_id"]) if p["lot_id"].present?
+        op.job = @org.jobs.open.find(p["job_id"]) if p["job_id"].present? && @org.feature?("jobs")
         op.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
         op.request_source = "offline"
         if op.change == "set" && op.expected_quantity.blank?
@@ -97,6 +102,7 @@ module Sync
         op.organization, op.actor, op.item = @org, @membership, item
         op.from_location = @membership.visible_locations.find(p.fetch("from_location_id"))
         op.to_location = @membership.visible_locations.find(p.fetch("to_location_id"))
+        op.lot = item.lots.find(p["lot_id"]) if p["lot_id"].present?
         op.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
         save!(op)
       end
@@ -107,7 +113,7 @@ module Sync
       op.valid? or raise ArgumentError, op.errors.full_messages.to_sentence
       op.instance_variable_set(:@result, Inventory::Ledger.post!(
         organization: op.organization, actor: op.actor, kind: op.is_a?(Inventory::Transfer) ? "transfer" : "adjustment",
-        idempotency_key: op.idempotency_key, lines: op.send(:lines), note: op.note
+        idempotency_key: op.idempotency_key, lines: op.send(:lines), note: op.note, job: (op.job if op.respond_to?(:job))
       ))
       txn = op.result.stock_transaction
       { "transaction_id" => txn&.id, "changed" => !op.result.noop? }
