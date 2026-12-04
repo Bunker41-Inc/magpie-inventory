@@ -1,9 +1,13 @@
-# Rebuilds the demo site every night (ADR-035). Does nothing anywhere else.
+# Rebuilds the demo every night: the whole demo site (ADR-035), or the demo account on the real site (ADR-046).
+# Does nothing anywhere else.
 class DemoResetJob < ApplicationJob
   queue_as :default
 
   def perform
-    return unless Demo.enabled?
-    Demo::Reset.call
+    if Demo.enabled?
+      Demo::Reset.call
+    elsif Demo::Account.enabled?
+      Demo::Account.reset!
+    end
   end
 end

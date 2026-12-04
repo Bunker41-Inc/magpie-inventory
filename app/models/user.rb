@@ -40,6 +40,16 @@ class User < ApplicationRecord
 
   def otp_enabled? = otp_enabled_at.present? && otp_secret.present?
 
+  # The shared demo account (Demo::Account, ADR-046) is never locked by wrong passwords: its address is public, so
+  # anyone could lock out everyone else, the app stores' reviewers included.
+  def lock_strategy_enabled?(strategy) = !demo? && super
+
+  # Nor are the IP addresses it signs in from kept: everyone signed in to it can see its account pages.
+  def update_tracked_fields(request)
+    super
+    self.current_sign_in_ip = self.last_sign_in_ip = nil if demo?
+  end
+
   def theme = preferences.fetch("theme", "system")
 
   # The time zone picked in Your account; nil means "use the organization's".

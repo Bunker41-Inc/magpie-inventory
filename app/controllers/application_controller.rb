@@ -27,6 +27,8 @@ class ApplicationController < ActionController::Base
 
   def set_current_user
     Current.user = current_user
+    # The demo account's visitors can see its audit log, so their addresses aren't recorded (ADR-046).
+    Current.ip_address = nil if current_user&.demo?
   end
 
   def set_error_context

@@ -41,7 +41,7 @@ module Api
         Current.organization = token.organization
         Current.membership = token.membership
         Current.request_id = request.request_id
-        Current.ip_address = request.remote_ip
+        Current.ip_address = (request.remote_ip unless token.user.demo?) # ADR-046
         Current.user_agent = request.user_agent
         Current.platform = token.platform || "api"
       end

@@ -4,6 +4,7 @@ class InvitationAcceptancesController < ApplicationController
   skip_before_action :authenticate_user!
   layout "auth"
   rate_limit to: 20, within: 10.minutes, only: :create
+  not_in_demo # ADR-046: the demo account can't join anyone's organization
 
   def show
     @invitation = Invitation.find_pending_by_token(params[:token])

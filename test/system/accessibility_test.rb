@@ -88,6 +88,35 @@ class AccessibilityTest < ApplicationSystemTestCase
     reset_viewport
   end
 
+  # The demo account (ADR-046): its box on the sign-in page, then its banner and the settings it can't change, at
+  # desktop and the smallest phone width in dark mode.
+  test "the demo account's sign-in and pages pass axe and reflow at 320px in dark mode" do
+    logout(:user)
+    ENV["DEMO_ACCOUNT"] = "1"
+    demo = Demo::Account.reset!(out: nil)
+    visit "/users/sign_in"
+    assert_selector "h2", text: "Just looking?"
+    assert_empty axe_violations
+    click_on "Open the demo account"
+    assert_selector "aside[aria-label='About the demo account']"
+    assert_empty axe_violations
+    viewport(320, 800)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
+    [ in_org(demo, "/"), in_org(demo, "/settings/organization") ].each do |path|
+      visit path
+      assert_empty axe_violations, path
+      assert_equal 0, page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth"), path
+    end
+    logout(:user)
+    visit "/users/sign_in"
+    assert_empty axe_violations
+    assert_equal 0, page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+  ensure
+    ENV.delete("DEMO_ACCOUNT")
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+    reset_viewport
+  end
+
   # The public site (ADR-036) at the smallest phone width, in dark mode: axe and no sideways scrolling.
   test "the public site passes axe and reflows at 320px in dark mode" do
     logout(:user)

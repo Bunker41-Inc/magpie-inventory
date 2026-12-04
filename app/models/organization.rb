@@ -170,7 +170,11 @@ class Organization < ApplicationRecord
   # audit rows are append-only, so the purge flag is set for this transaction
   # only. Callers (Organizations::Deletion) must have exported/confirmed first.
   def purge!
+    # Item photos and attachments, the logo, and the files of exports and imports: attachments aren't foreign keys,
+    # so deleting the organization's rows wouldn't remove them.
     attachment_blob_ids = ActiveStorage::Attachment.where(record_type: "Item", record_id: items.select(:id))
+                                                   .or(ActiveStorage::Attachment.where(record_type: "Export", record_id: exports.select(:id)))
+                                                   .or(ActiveStorage::Attachment.where(record_type: "Import", record_id: imports.select(:id)))
                                                    .or(ActiveStorage::Attachment.where(record: self)).pluck(:blob_id)
     self.class.transaction do
       self.class.connection.execute("SET LOCAL magpie.purging = 'on'")

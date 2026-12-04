@@ -5,6 +5,16 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.6.0 (2026-12-03)
+
+* A demo account on magpieinventory.com, for anyone who wants a look before signing up and for the app stores'
+  reviewers: `demo@example.com`, password `demo123`, shown on the sign-in page with a button that opens it. It's a
+  small hardware business with example stock and counts. Everyone shares it, so a banner says so, and it starts over
+  every night at 3am Eastern. Anything that could lock others out, reach real people or show one visitor's uploads to
+  everyone is turned off for it, and nobody can delete it. Only with `DEMO_ACCOUNT=1`, so self-hosted copies never
+  get it (ADR-046).
+* Deleting an organization also deletes the files of its exports and imports. Before, they stayed on the server.
+
 ## 1.5.1 (2026-12-03)
 
 * Security: Rack 3.2.9, which fixes a way to tie up the server with a crafted file upload (GHSA-58mf-c3jj-277p).

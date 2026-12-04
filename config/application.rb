@@ -55,6 +55,9 @@ module MagpieInventory
 
     config.action_cable.mount_path = nil # mounted in config/routes.rb
 
+    # Nothing is emailed to the shared demo account (ADR-046).
+    config.action_mailer.interceptors = %w[Demo::MailInterceptor]
+
     require_relative "../app/middleware/tenant_path"
     config.middleware.insert_before Rack::Runtime, TenantPath
 

@@ -58,7 +58,7 @@ Token + device id in Keychain (`AfterFirstUnlockThisDeviceOnly`); queue JSON in 
 - Confirm Release Info.plist has no ATS exceptions and the Release base URL is HTTPS
 - Privacy manifest / App Privacy answers (camera, identifiers; photos: item photos and the optional profile photo, linked to the account) and review `NSCameraUsageDescription`
 - Archive with the Release configuration; test on a physical device (camera, background refresh, offline replay)
-- TestFlight, then App Store review notes with a demo account
+- TestFlight, then App Store review notes with the demo account: `demo@example.com` / `demo123` (ADR-046). Say it's shared, starts over nightly and can't be deleted; reviewers can sign up to try deleting an account
 
 ## Verification status
 Verified (run in this repo): `xcodegen generate`; `xcodebuild ... build` succeeds; `xcodebuild ... test` runs 28 tests, 0 failures; the Debug app installs and launches in the simulator against `http://localhost:3000`, loads `/go/home` (redirected to the web sign-in page) with the five-tab bar.

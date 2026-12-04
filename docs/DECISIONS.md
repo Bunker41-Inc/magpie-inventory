@@ -672,6 +672,39 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Consequences.** A fix reaches production through a release or a hotfix, never by committing to `main`. Releases
   are small and frequent rather than batched, so `develop` doesn't drift far from what's running.
 
+## ADR-046 A demo account on the real site
+* **Context.** Apple and Google need a login to review the apps, and the store builds talk to magpieinventory.com, so
+  the demo site (ADR-035), a separate deployment that isn't set up, can't serve them. People who want a look before
+  signing up need one too. The owner chose `demo@example.com` / `demo123`, an account nobody can delete, protected
+  from abuse, that starts over every night.
+* **Decision: one shared login on the real site** (`Demo::Account`), on only with `DEMO_ACCOUNT=1` (magpieinventory.com's
+  deploy settings), so other copies (ADR-043) never get a login with a published password. `users.demo` marks it.
+  The sign-in page shows the email and password, with a button that signs in with them; a banner on every page says
+  everyone shares it, it starts over at 3am Eastern, and not to enter anything real. The password is shorter than the
+  12 characters everyone else needs (saved without validation): reviewers type it on a phone.
+* **Turned off for it** (`not_in_demo`, with ADR-035's message reworded): everything ADR-035 turns off (password, email
+  and profile changes, account deletion, two-step setup, signing out other devices, invitations, member and ownership
+  changes, organization deletion, billing, support access, API tokens and webhooks, logos, profile photos, feedback),
+  and also item photos and attachments, imports and sales imports (everyone would see the files and what they add),
+  revoking tokens and webhooks (it would sign other visitors' apps out), new organizations, joining other people's
+  organizations, and renaming the organization (everyone sees the name). Everyday work, settings, roles and features
+  stay on: trying them is the point.
+* **What a shared login would otherwise break or expose:** wrong passwords never lock it (anyone could lock out the
+  reviewers); nothing is emailed to it (`Demo::MailInterceptor`: example.com takes no mail, and bounces hurt the sending
+  reputation); its visitors' IP addresses aren't kept on the account, its devices or the audit log, all of which every
+  visitor can see; per-person rate limits (scans, device tokens) count per address instead; and each address is
+  capped at 120 changes a minute and 1,500 an hour (429 for JSON), so a script can't flood it. Reading isn't capped.
+* **Nightly rebuild** (`DemoResetJob`, 3am Eastern; `bin/rails demo:account` by hand, which also creates it): in one
+  transaction, the account is put back as it started (its password only if it changed, since a new hash signs
+  everyone out), its organization is deleted (`Organization#purge!`) and Demo Hardware Co is built again with the
+  sample workspace's 12 items and two counts (`Organizations::SampleData`), at the same address so open pages and the
+  apps carry on. An organization a real person also belongs to is never deleted; the demo login just leaves it. A
+  regular account at that address is never taken over: the rebuild refuses.
+* **App review:** the review notes give this login and say it can't be deleted; reviewers can create their own account
+  to try deleting one.
+* **Rejected:** the demo site for reviewers (the apps would need another host); a copy per visitor (more to clean up,
+  and the stores want one fixed login); limits by plan (`config/plans.yml`), which would show "Upgrade" messages.
+
 ---
 
 ## Reversible product assumptions
