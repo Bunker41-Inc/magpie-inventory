@@ -146,6 +146,28 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     assert_empty @org.imports
   end
 
+  test "roles can be looked at but not changed, so nobody can name one something rude for everyone to see" do
+    sign_in @user
+    member = @org.role_for(:member)
+    get settings_roles_path(org)
+    assert_select "a", text: /Add role/, count: 0
+    assert_select "p", text: /Roles can't be changed in the demo account/
+    get edit_settings_role_path(member, **org)
+    assert_response :success
+    [
+      -> { get new_settings_role_path(org) },
+      -> { post settings_roles_path(org), params: { role: { name: "Something rude", permissions: [ "items.view" ] } } },
+      -> { patch settings_role_path(member, **org), params: { role: { crew_screens: "1" } } },
+      -> { delete settings_role_path(member, **org) }
+    ].each_with_index do |request, i|
+      request.call
+      assert_response :redirect, "request #{i}"
+      assert_equal DemoSite::ACCOUNT_MESSAGE, flash[:alert], "request #{i}"
+    end
+    assert_not @org.roles.exists?(name: "Something rude")
+    assert_not member.reload.crew_screens?
+  end
+
   test "everyday work and settings still work, but the organization's name stays put" do
     sign_in @user
     post items_path(org), params: { idempotency_key: SecureRandom.uuid, item: { name: "Ladder" } }

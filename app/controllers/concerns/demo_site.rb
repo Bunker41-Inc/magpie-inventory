@@ -25,6 +25,12 @@ module DemoSite
     def not_in_demo(*actions)
       before_action(:refuse_on_demo_site, **(actions.any? ? { only: actions } : {}))
     end
+
+    # Only the demo account (ADR-046), for settings the demo site leaves on for trying but that would change what
+    # every visitor to the shared account sees.
+    def not_in_demo_account(*actions)
+      before_action(:refuse_in_demo_account, **(actions.any? ? { only: actions } : {}))
+    end
   end
 
   private
@@ -37,6 +43,10 @@ module DemoSite
   def refuse_on_demo_site
     return unless shared_login?
     refuse_in_demo(demo_account? && !Demo.enabled? ? ACCOUNT_MESSAGE : MESSAGE)
+  end
+
+  def refuse_in_demo_account
+    refuse_in_demo(ACCOUNT_MESSAGE) if demo_account?
   end
 
   def refuse_demo_flood
