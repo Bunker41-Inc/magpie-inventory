@@ -92,6 +92,29 @@ class OfflineMutationsTest < ActionDispatch::IntegrationTest
     assert_equal [ "completed", 7 ], [ list.reload.status, StockLevel.where(item: gloves, location: @shop).sum(:quantity).to_i ]
   end
 
+  test "lending something out offline and taking it back, once each; someone new is kept only if lending works" do
+    @org.update!(features: @org.features | %w[checkouts])
+    drill = create_item(@org, name: "Drill")
+    stock!(drill, @shop, 3, actor: @owner)
+    out = { id: SecureRandom.uuid, type: "checkout.create",
+            payload: { item_id: drill.id, location_id: @shop.id, quantity: "2", holder: "new", new_person_name: "Sam Rivera", due_at: 3.days.from_now.to_date.iso8601, job_id: @job.id } }
+
+    result = send_changes(out).sole
+    assert_equal "applied", result["status"]
+    checkout = @org.checkouts.find(result.dig("data", "checkout_id"))
+    assert_equal [ "Sam Rivera", @job, 2 ], [ checkout.person.name, checkout.job, checkout.quantity ]
+    assert send_changes(out).sole["replayed"]
+    assert_equal 1, StockLevel.where(item: drill, location: @shop).sum(:quantity).to_i
+
+    back = { id: SecureRandom.uuid, type: "checkout.return", payload: { checkout_id: checkout.id, quantity: "2", outcome: "returned", location_id: @van.id } }
+    assert_equal "applied", send_changes(back).sole["status"]
+    assert_equal [ "returned", 2 ], [ checkout.reload.status, StockLevel.where(item: drill, location: @van).sum(:quantity).to_i ]
+
+    too_many = { id: SecureRandom.uuid, type: "checkout.create", payload: { item_id: drill.id, location_id: @shop.id, quantity: "5", holder: "new", new_person_name: "Pat Lee" } }
+    assert_equal "rejected", send_changes(too_many).sole["status"]
+    assert_not @org.people.exists?(name: "Pat Lee")
+  end
+
   test "only the signed-in member's organization" do
     other = create_organization
     post "/o/#{other.slug}/offline/mutations", params: { mutations: [ { id: "x", type: "transfer.create", payload: {} } ] }, as: :json

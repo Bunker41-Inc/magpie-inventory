@@ -1,7 +1,12 @@
 <% content_for :title, "Check in" %>
 <div class="max-w-xl mx-auto">
   <%= page_header("Check in #{@checkout.item.name}", subtitle: [ "From #{@checkout.holder_name}", (@checkout.item_unit && "serial #{@checkout.item_unit.serial_number}"), "#{qty(@checkout.outstanding, @checkout.item)} still out" ].compact.join(" · "), back: { path: checkout_path(@checkout), label: "Check-out" }) %>
-  <%= form_with model: @form, scope: :check_in, url: checkout_returns_path(@checkout), class: "card card-pad space-y-5" do |f| %>
+  <%# offline-form: checked in with no connection, it waits on the device (ADR-053). %>
+  <%= form_with model: @form, scope: :check_in, url: checkout_returns_path(@checkout), class: "card card-pad space-y-5",
+                data: { controller: "offline-form", action: "submit->offline-form#submit", offline_form_type_value: "checkout.return",
+                        offline_form_user_value: current_user.id, offline_form_org_value: current_organization.slug, offline_form_record_value: @checkout.id,
+                        offline_form_label_value: "checked #{@checkout.item.name} in from #{@checkout.holder_name}", offline_form_changes_url_value: offline_changes_path,
+                        item_id: @checkout.item_id, lot_id: @checkout.lot_id } do |f| %>
     <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
     <% if @form.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @form.errors.full_messages.to_sentence %></div><% end %>
     <fieldset><legend class="label mb-2">What happened?</legend>

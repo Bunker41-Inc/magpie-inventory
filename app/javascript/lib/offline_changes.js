@@ -56,6 +56,15 @@ function effects(op) {
   const p = op.payload || {}
   // A new item's starting stock (ADR-050), under the id the device gave it.
   if (op.type === "item.create") return p.location_id && Number(p.initial_quantity) > 0 ? [[`new:${op.id}`, p.location_id, { id: null, number: null }, "add", Number(p.initial_quantity)]] : []
+  // Lent out, and back (ADR-053): out of the place it was lent from, back into the place it's returned to.
+  if (op.type === "checkout.create") {
+    const q = Number(p.quantity)
+    return Number.isFinite(q) && q > 0 ? [[p.item_id, p.location_id, { id: p.lot_id ? Number(p.lot_id) : null, number: null }, "add", -q]] : []
+  }
+  if (op.type === "checkout.return") {
+    const q = Number(p.quantity)
+    return p.outcome !== "lost" && p.item_id && p.location_id && Number.isFinite(q) && q > 0 ? [[p.item_id, p.location_id, { id: p.lot_id ? Number(p.lot_id) : null, number: null }, "add", q]] : []
+  }
   // A delivery checked in (ADR-051): packages × units per package, at the place received into.
   if (op.type === "purchase_order.receive") {
     return (p.lines || []).map(line => [line.item_id, p.location_id, { id: null, number: null }, "add", Number(line.quantity) * (Number(line.units_per_package) || 1)])

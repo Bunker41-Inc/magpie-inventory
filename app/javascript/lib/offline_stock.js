@@ -101,7 +101,7 @@ export class StockScreen {
   }
 
   get heading() {
-    return { move: "Move stock", adjust: "Update stock", waste: this.config.title || "Log waste", use: this.config.title || "Use stock", restock: "Restock" }[this.kind]
+    return { move: "Move stock", adjust: "Update stock", waste: this.config.title || "Log waste", use: this.config.title || "Use stock", restock: "Restock", checkout: "Check out" }[this.kind]
   }
 
   draw() {
@@ -166,7 +166,8 @@ export class StockScreen {
         el("p", { class: "text-muted" }, "Serial-numbered items need a connection, to choose which ones. Try again when you're back online.")))
     }
     const form = el("form", { class: "card card-pad space-y-5", novalidate: true }, header)
-    const build = { move: () => this.moveFields(form), adjust: () => this.adjustFields(form), waste: () => this.wasteFields(form), use: () => this.useFields(form) }[this.kind]
+    const build = { move: () => this.moveFields(form), adjust: () => this.adjustFields(form), waste: () => this.wasteFields(form), use: () => this.useFields(form),
+                    checkout: () => this.checkoutFields(form) }[this.kind]
     const submit = build()
     form.addEventListener("submit", (event) => { event.preventDefault(); submit() })
     this.frame(form)
@@ -365,6 +366,43 @@ export class StockScreen {
       this.save("adjustment.create", { location_id: Number(place.value), change: returning ? "add" : "remove", reason: returning ? "return" : "usage", quantity: amount(quantity.value),
         job_id: job?.value ? Number(job.value) : null, note: noteInput.value.trim() || null, ...this.lotPayload(lot) },
         `${returning ? "brought back" : "used"} ${quantityText(amount(quantity.value), this.item)} of ${this.item.name}${jobLabel}`)
+    }
+  }
+
+  // Lending something out (CheckoutsController, ADR-053): to whom or which job, from where, until when.
+  checkoutFields(form) {
+    const levels = levelsAt(this.data, this.item, this.places)
+    if (!levels.length) {
+      form.append(el("p", { class: "text-muted" }, "None of it where you can lend it from, as far as this device knows."))
+      return () => {}
+    }
+    const holders = this.config.holders || []
+    const who = select([["", "Choose who"], ...holders, ["new", "Someone new"]], "", { required: false })
+    const newName = textInput("Their name")
+    const newSlot = el("div", { hidden: true }, field("Name", newName))
+    who.addEventListener("change", () => { newSlot.hidden = who.value !== "new" })
+    const jobs = this.config.jobs || []
+    const job = jobs.length ? select([["", "No job"], ...jobs], "", { required: false }) : null
+    const place = this.placeSelect(levels)
+    const lots = this.lotSlot(levels, place)
+    const quantity = numberInput()
+    const due = el("input", { type: "date", class: "input", value: this.config.due_on || "" })
+    const condition = textInput("Optional")
+    const noteInput = textInput("Optional")
+    form.append(field("Who's taking it", who), newSlot, job ? field("Job", job) : null, field("From", place), lots, field("Quantity", quantity),
+      field("Due back", due), field("Condition", condition), field("Note", noteInput), this.button("Check out", "btn-primary btn-lg w-full", null, "submit"))
+    return () => {
+      const lot = lots.lots?.value
+      const have = this.available(levels, place.value, lot)
+      if (!who.value && !job?.value) return this.error(form, "Choose who or which job it's going to.")
+      if (who.value === "new" && !newName.value.trim()) return this.error(form, "Enter their name.")
+      if (!positive(quantity.value)) return this.error(form, "Enter how many, like 2 or 2.5.")
+      if (Number(amount(quantity.value)) > have) return this.error(form, `Only ${quantityText(have, this.item)} there, as far as this device knows.`)
+      if (this.item.track_lots && !lot) return this.error(form, "Choose which lot.")
+      const to = who.value === "new" ? newName.value.trim() : (holders.find(([value]) => value === who.value)?.[1].replace(/ \(team\)$/, "") || jobs.find(([id]) => String(id) === job?.value)?.[1])
+      this.save("checkout.create", { location_id: Number(place.value), quantity: amount(quantity.value), holder: who.value || null, new_person_name: who.value === "new" ? newName.value.trim() : null,
+        job_id: job?.value ? Number(job.value) : null, due_at: due.value || null, condition_out: condition.value.trim() || null, notes: noteInput.value.trim() || null, ...this.lotPayload(lot) },
+        `checked out ${quantityText(amount(quantity.value), this.item)} of ${this.item.name} to ${to}`)
     }
   }
 
