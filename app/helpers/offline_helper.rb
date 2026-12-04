@@ -6,6 +6,7 @@ module OfflineHelper
     paths += [ new_transfer_path, restock_path ] if can?("stock.move")
     paths += [ new_adjustment_path, waste_path, usage_path ] if can?("stock.adjust")
     paths << new_item_path if can?("items.manage")
+    paths << deliveries_path if crew_deliveries?
     paths
   end
 

@@ -67,7 +67,7 @@ class GuideLooseEndsTest < ActionDispatch::IntegrationTest
     po = @org.purchase_orders.create!(vendor:, ship_to_location: @shop, status: "ordered")
     line = po.lines.create!(item: drill, quantity_ordered: 2, unit_cost: 50, units_per_package: 1)
     get new_purchase_order_receipt_path(po, **org)
-    assert_select "form[data-scan-mode=receive][data-controller=receive]" do
+    assert_select "form[data-scan-mode=receive][data-controller~=receive]" do
       assert_select "[data-receive-target=message][hidden]"
       assert_select "button[data-action~='receive#choose'][data-receive-line-param=?]", line.id.to_s
       assert_select "textarea[data-action~='focus->receive#choose']"

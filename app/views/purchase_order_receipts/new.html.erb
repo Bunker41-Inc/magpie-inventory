@@ -2,7 +2,12 @@
 <div class="max-w-3xl mx-auto">
   <%= page_header("Receive #{@po.reference}", subtitle: @po.vendor.name, back: { path: purchase_order_path(@po), label: @po.reference }) %>
   <%# data-scan-mode: a hand scanner adds serial numbers here instead of opening the item it finds. %>
-  <%= form_with url: purchase_order_receipts_path(@po), class: "space-y-5", data: { controller: "receive", action: "scanner:scanned@window->receive#scanned", scan_mode: "receive" } do %>
+  <%# offline-form: saved with no connection, the receipt waits on the device and is sent when it's back (ADR-051). %>
+  <%= form_with url: purchase_order_receipts_path(@po), class: "space-y-5",
+                data: { controller: "receive offline-form", action: "scanner:scanned@window->receive#scanned submit->offline-form#submit", scan_mode: "receive",
+                        offline_form_type_value: "purchase_order.receive", offline_form_user_value: current_user.id, offline_form_org_value: current_organization.slug,
+                        offline_form_record_value: @po.id, offline_form_label_value: "received #{@po.reference} from #{@po.vendor.name}",
+                        offline_form_changes_url_value: offline_changes_path } do %>
     <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
     <p class="rounded-xl bg-warning-soft text-warning px-4 py-3 text-[14px]" data-receive-target="message" role="status" hidden></p>
     <section class="card card-pad grid sm:grid-cols-2 gap-4">
@@ -23,7 +28,8 @@
               </td>
               <td class="num hidden sm:table-cell"><%= table_qty(line.outstanding, item) %></td>
               <td><%= text_field_tag "quantities[#{line.id}]", params.dig(:quantities, line.id.to_s), inputmode: "decimal", class: "input tabular-nums", placeholder: "0",
-                    data: { receive_target: "quantity", outstanding: Quantity.to_api(line.outstanding), line_id: line.id, serialized: item.serialized? }, aria: { label: "Arrived quantity of #{item.name}" } %></td>
+                    data: { receive_target: "quantity", outstanding: Quantity.to_api(line.outstanding), line_id: line.id, serialized: item.serialized?,
+                            item_id: item.id, units_per_package: Quantity.to_api(line.units_per_package) }, aria: { label: "Arrived quantity of #{item.name}" } %></td>
             </tr>
             <% if item.track_lots? %>
               <tr>

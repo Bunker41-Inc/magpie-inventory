@@ -56,6 +56,11 @@ function effects(op) {
   const p = op.payload || {}
   // A new item's starting stock (ADR-050), under the id the device gave it.
   if (op.type === "item.create") return p.location_id && Number(p.initial_quantity) > 0 ? [[`new:${op.id}`, p.location_id, { id: null, number: null }, "add", Number(p.initial_quantity)]] : []
+  // A delivery checked in (ADR-051): packages × units per package, at the place received into.
+  if (op.type === "purchase_order.receive") {
+    return (p.lines || []).map(line => [line.item_id, p.location_id, { id: null, number: null }, "add", Number(line.quantity) * (Number(line.units_per_package) || 1)])
+      .filter(effect => Number.isFinite(effect[4]) && effect[4] > 0)
+  }
   const q = Number(p.quantity)
   if (!Number.isFinite(q)) return []
   const lot = { id: p.lot_id ? Number(p.lot_id) : null, number: p.lot_id ? null : (p.lot_number || null) }

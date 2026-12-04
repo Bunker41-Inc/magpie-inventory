@@ -6,6 +6,8 @@
     <section aria-labelledby="deliveries-orders" class="mb-6">
       <h2 id="deliveries-orders" class="text-[17px] font-semibold mb-2">On the way</h2>
       <% if @orders.any? %>
+        <%# Each order's receiving screen, kept on the device so it opens with no connection (ADR-051). %>
+        <div hidden data-controller="offline-warm" data-offline-warm-urls-value="<%= @orders.map { |po| new_purchase_order_receipt_path(po) }.to_json %>"></div>
         <div class="card overflow-hidden divide-line">
           <% @orders.each do |po| %>
             <%= link_to new_purchase_order_receipt_path(po), class: "row-link min-h-16" do %>
