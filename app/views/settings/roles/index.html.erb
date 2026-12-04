@@ -1,8 +1,9 @@
 <% content_for :title, "Roles" %>
 <div class="flex items-center justify-between mb-4">
   <%= settings_title("Roles") %>
-  <%= link_to new_settings_role_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add role<% end %>
+  <% unless demo_account? %><%= link_to new_settings_role_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add role<% end %><% end %>
 </div>
+<% if demo_account? %><p class="mb-4 text-[14px] text-muted">Roles can't be changed in the demo account, which everyone trying it shares. Open one to see what it allows.</p><% end %>
 <div class="card overflow-hidden divide-line">
   <% @roles.each do |role| %>
     <div class="row">

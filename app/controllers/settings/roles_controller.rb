@@ -1,5 +1,7 @@
 module Settings
   class RolesController < BaseController
+    # ADR-046: a role change (crew screens for the Owner, say) would change the app for everyone in the demo account.
+    not_in_demo_account :new, :create, :update, :destroy
     before_action -> { authorize!("members.manage") }
     before_action :set_role, only: %i[show edit update destroy]
 
