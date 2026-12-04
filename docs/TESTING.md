@@ -43,13 +43,13 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 
 | Suite | Result |
 |---|---|
-| `bin/rails test` | **497 runs, 6568 assertions, 0 failures, 0 errors** |
-| `bin/rails test:system` | **51 runs, 350 assertions, 0 failures** (includes the accessibility audit, ~50 s). One browser at a time: `ApplicationSystemTestCase` sets `parallelize(workers: 1)`, since past 50 tests Rails would start ten Chromes at once. Chrome 158 + Capybara 3.40 need the storage-reset workaround in `test/application_system_test_case.rb` |
-| RuboCop | 424 files, no offenses |
+| `bin/rails test` | **549 runs, 7204 assertions, 0 failures, 0 errors** |
+| `bin/rails test:system` | **60 runs, 427 assertions, 0 failures** (includes the accessibility audit, ~50 s). One browser at a time: `ApplicationSystemTestCase` sets `parallelize(workers: 1)`, since past 50 tests Rails would start ten Chromes at once. Chrome 158 + Capybara 3.40 need the storage-reset workaround in `test/application_system_test_case.rb` |
+| RuboCop | 520 files, no offenses |
 | Brakeman 8.1.1 | 0 warnings (3 reviewed false positives in `config/brakeman.ignore`) on Ruby 3.4.13 |
 | bundler-audit | No vulnerabilities (Puma 8.0.4) |
 | `inventory:verify` (dev DB incl. 100k-item benchmark org) | All ledgers consistent |
-| iOS (`xcodebuild test`) | TEST SUCCEEDED, 28 tests |
+| iOS (`xcodebuild test`) | TEST SUCCEEDED, 36 tests |
 | Android (`testDebugUnitTest assembleDebug`) | 49 tests, 0 failures; debug APK builds |
 | Production image | Built `linux/amd64`; booted on an empty database (migrations ran, seeds skipped); sign-up, organization setup, item form, favorites, ledger post + idempotent replay, append-only trigger, Solid Queue jobs and Devise email rendering all checked |
 
@@ -79,7 +79,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | `integration/dashboard_counting_test.rb` (2) | Counting card (under way, last count with accuracy, not counted lately with "Count these", next scheduled), Continue counting, counters without manager actions |
 | `integration/adjustment_requests_test.rb` (12) | Approval UI end to end (form notice, item page, nav, approve, transaction link), double submit, reject/withdraw, visibility and permissions (other members, viewers, other orgs), API 202 + replay, offline sync pending once, new-item starting stock, settings, nav count, Approve selected (checkboxes, now → after, partial failure alert, members/other orgs/other locations refused, own requests disabled, empty and over-limit selections) |
 | `integration/stock_flow_test.rb` (9) | Starting stock, scenario B, double submit, stale set quantity, insufficient stock, reversal, page rendering, scan endpoint |
-| `integration/stock_counts_flow_test.rb` (7) | Count UI end to end, recount, cross-tenant entries, assignment visibility, schedules, offline-cacheable marking |
+| `integration/stock_counts_flow_test.rb` (8) | Count UI end to end, recount, cross-tenant entries, assignment visibility, schedules, offline-cacheable marking, what the offline snapshot carries of each line |
 | `integration/tenant_isolation_test.rb` (9) | Scenario I: pages, guessed ids, forged ids in stock operations and catalog fields, barcode/label lookups, attachments, blob routes, search |
 | `integration/authorization_test.rb` (6) | Viewer/member limits, escalation guards, custom role limits, location restrictions, suspended members |
 | `integration/api_test.rb` (14) | Token auth & revocation, scopes, pagination, idempotent adjustments/transfers, tenant scoping, blind counting via API, offline mutations (apply once, conflicts, no last-write-wins), sync feed, native device token, path configuration, association files |
@@ -90,6 +90,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | `integration/sessions_test.rb`, `two_factor_test.rb`, `onboarding_flow_test.rb`, `security_headers_test.rb`, `comments_test.rb`, `labels_test.rb`, `workflow_pages_test.rb`, `html_structure_test.rb` | Sessions/devices, TOTP + backup codes, sign-up → org, CSP/permissions policy/log filtering/Action Cable, comments + mentions, labels (items need the item permission, places the location one; the last label size is remembered), workflow screens (lot-tracked check-outs from the first lot to expire and back to it; a job's Return unused starts on Returned; draft pick lists deleted, ready ones cancelled), no nested forms |
 | `channels/tenant_streams_channel_test.rb` (4) | Turbo Stream subscriptions require active membership; forged/stale stream names rejected |
 | `system/first_run_test.rb` | Scenario A in a real browser |
+| `system/offline_counting_test.rb` (7) | With the network and the server cut off: a count tapped into opens again offline and what's counted syncs within seconds of reconnecting; the offline page lists stored counts; a count reopened offline shows what was counted before; every tab, place, search and line past the first 100 drawn on the device, with entries still waiting; a tap answered from the device without loading the page again (as the native apps need); the camera's barcode reader kept for offline scanning; a finished count not kept |
 | `system/counting_test.rb` (5) | Counting by typing and by a keyboard-wedge scanner through completion; first stocktake with no items (repeated hardware scans, naming a code in the live panel, completion posts stock); counting in packs and a purchase order line taking the ordering pack; an entry refused after counting finished, listed with its reason on the count and its review until cleared from the device |
 | `integration/notification_digests_test.rb` (5) | Daily, weekly and monthly summaries on the organization's days, each notification emailed once, only the kinds ticked for Email |
 | `integration/guide_loose_ends_test.rb` (10) | ADR-041's later fixes: times in the person's own time zone; the Scan shortcut, through sign-in; hand scans on Scan an item, waste, use and receiving; a lot found while counting (asked for, an existing one in any case, a new one with its expiry, stock at completion), over the API too and only where the counter can count; archived places listed and restored; no required checkboxes; serials Not in stock; the Type hint |
@@ -128,7 +129,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | C — unknown barcode → create item | `stock_flow_test.rb` (scan endpoint offers creation, never auto-creates), `counting_test.rb` (unknown scans logged, no stock) |
 | D — two counters, discrepancy, recount, reconcile | `counting_test.rb` |
 | E — movement during a count preserved | `counting_test.rb` |
-| F — offline counting, replay once | `api_test.rb` (mutations), `stock_counts_flow_test.rb` (offline-cacheable pages); verified by hand in Chrome with the server stopped (cached page, queued scans, single replay) |
+| F — offline counting, replay once | `api_test.rb` (mutations), `stock_counts_flow_test.rb` (offline-cacheable pages), `system/offline_counting_test.rb`; the iOS app in the simulator with its server stopped (ADR-047) |
 | G — serialized tool checkout/return/history | `workflows_test.rb` |
 | H — PO approval + partial receipts | `workflows_test.rb`, `workflow_pages_test.rb` |
 | I — tenant isolation | `tenant_isolation_test.rb`, `api_test.rb`, `tenant_streams_channel_test.rb` |

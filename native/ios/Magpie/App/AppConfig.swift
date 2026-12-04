@@ -21,5 +21,18 @@ enum AppConfig {
     }
 
     static var pathConfigurationURL: URL { baseURL.appendingPathComponent("configurations/ios_v1.json") }
+
+    /// `WKAppBoundDomains` in Info.plist: the hosts iOS lets run a service worker in the web view.
+    static let appBoundDomains = Bundle.main.object(forInfoDictionaryKey: "WKAppBoundDomains") as? [String] ?? []
+
+    /// Whether the web views keep to the app-bound hosts, which is what turns service workers on (they keep counts
+    /// for offline use, pwa/service-worker.js). Only when the server is one of them: a build pointed anywhere else
+    /// (a Mac's address on the local network) would load nothing at all.
+    static var limitsToAppBoundDomains: Bool { isAppBound(baseURL, domains: appBoundDomains) }
+
+    static func isAppBound(_ url: URL, domains: [String]) -> Bool {
+        guard let host = url.host?.lowercased() else { return false }
+        return domains.contains { $0.lowercased() == host }
+    }
     static var isRunningTests: Bool { ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil }
 }

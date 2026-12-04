@@ -48,6 +48,9 @@ No secrets or team IDs are committed (`DEVELOPMENT_TEAM` is empty). Set your tea
 ## Push notes
 Not implemented. When added: enable Push Notifications capability, register in `AppDelegate`, send the APNs token to the server with the device token flow, and add a "needs attention" notification for conflict/rejected replay results (currently an in-app banner only; no notification permission is requested).
 
+## Offline counting (service worker)
+Counts are kept for offline use by the web app's service worker (ADR-047), which iOS runs in an app's web view only on its app-bound domains: `WKAppBoundDomains` in `Info.plist` (magpieinventory.com, www.magpieinventory.com, localhost). `AppDelegate` sets `limitsNavigationsToAppBoundDomains` when the base URL's host is listed, so a Debug build on `http://localhost:3000` and a Release build get offline counting; one pointed at a Mac's LAN address loads normally without it (and `http://` on an IP isn't a secure context anyway). Add a new server host to the list before pointing a build at it.
+
 ## Offline queue summary
 Token + device id in Keychain (`AfterFirstUnlockThisDeviceOnly`); queue JSON in Application Support with `completeUntilFirstUserAuthentication`. Replay on connectivity regain (NWPathMonitor), app active, after enqueue/configure, with exponential backoff (5 s, doubling, max 5 min), and in a `BGAppRefreshTask`. Applied/conflict/rejected are removed (conflict/rejected logged); network/5xx keep; 401 keeps the queue, sets sign-in-required and `status` reports `configured:false` so the web view fetches a new token. Only `clear` drops operations without a server outcome. A queue file that cannot be decoded is moved aside to `offline-queue.json.corrupt`, never overwritten.
 
