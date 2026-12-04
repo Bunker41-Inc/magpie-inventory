@@ -5,6 +5,8 @@ class CheckoutReturnsController < ApplicationController
   def new
     @form = Checkouts::CheckIn.new(quantity: Quantity.format(@checkout.outstanding, @checkout.item, unit: false).delete(","))
     @locations = current_membership.visible_locations.active.ordered
+    # Kept for offline use: checked in with no connection, it waits on the device (offline_form_controller.js, ADR-053).
+    response.headers["X-Offline-Cacheable"] = "1" if @checkout.open?
   end
 
   def create

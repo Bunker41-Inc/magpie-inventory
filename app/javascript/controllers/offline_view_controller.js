@@ -13,7 +13,7 @@ import { emptyState } from "lib/offline_count"
 // update stock, waste, use, restock), whose changes queue on the device. "Waiting to send" is always drawn here.
 // Offline, a search or filter on the same screen is drawn here instead of fetched. While a kind's copy
 // (data-offline-shell) waits to be drawn, it's hidden (application.css).
-const STOCK = ["move", "adjust", "waste", "use", "restock"]
+const STOCK = ["move", "adjust", "waste", "use", "restock", "checkout"]
 const FORMS = ["item-new", "item-edit"]
 
 export default class extends Controller {

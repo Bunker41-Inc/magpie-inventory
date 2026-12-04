@@ -20,6 +20,7 @@ While you have a connection, Magpie keeps a copy of the items, places and stock 
 - **Move stock**, **Update stock**, logging waste or damage, **Use stock** (on a job too) and **Restock**: choose the item by searching or scanning, fill in the form, and save.
 - **Delivery arrived**: check an order in on its receiving screen, as usual. The orders on their way are kept on your device whenever you open *Delivery arrived* with a connection.
 - **Pick lists**: open lists are kept on your device whenever you open *Pick lists* with a connection. Pick by typing or scanning, and complete the list; it's sent in the order you did it. Serial-numbered items need a connection.
+- **Check-outs**: check something out to a team member, a contact, someone new or a job, and check things back in. Open check-outs are kept on your device whenever you open *Check-outs* with a connection. Serial-numbered items need a connection.
 - **Counts** you opened on this device. See [Counting without a connection](/help/counting-offline).
 
 A banner says *You're offline. What you record is saved on this device and sent when you reconnect.* Once you save a change, what your device shows already includes it: after a move, both places show the new quantities.

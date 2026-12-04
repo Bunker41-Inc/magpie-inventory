@@ -852,6 +852,24 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Not offline:** picking serial-numbered items (which units is chosen from the server's list), creating or editing
   pick lists, cancelling one.
 
+## ADR-053 Checking things out and in offline
+* **Context.** The last of phase 5 (ADR-051, ADR-052): lending tools and equipment to people or jobs, and taking them
+  back, on a site or in a yard with no signal.
+* **Decision.** Checking out is drawn from what the device keeps, like the stock screens (ADR-049): the item by search
+  or scan, who it's going to (a team member, a contact, someone new by name) or which job, where from, the lot, how
+  many, when it's due, its condition. The screen's config carries the people, members, jobs and due date the device
+  doesn't keep. Checking in uses the kept check-in page with the generic offline form step (ADR-051): the check-outs
+  list keeps each open one and its check-in page on the device.
+* **`checkout.create`** runs `Checkouts::CheckOut` and **`checkout.return`** runs `Checkouts::CheckIn`, as the screens
+  do. Someone new is added only if the check-out goes through (one transaction). Both count in what the device shows
+  until they're sent: out of the place lent from, back into the place returned to (not when it's lost).
+* **Not offline:** serial-numbered items (which unit is chosen from the server's list), and adding contacts on their
+  own.
+* **That completes offline everywhere** (ADR-047 to ADR-053): counting, items (looking up, adding, editing), moves,
+  stock updates, waste, use, restocking, deliveries, picking and check-outs work with no connection, in a browser, the
+  installed web app and the native apps. Settings, billing, invitations, reports, imports and approvals stay online,
+  as the owner chose.
+
 ---
 
 ## Reversible product assumptions

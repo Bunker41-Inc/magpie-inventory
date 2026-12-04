@@ -19,12 +19,12 @@ module Sync
   #   it can be moved, counted or edited before it reaches the server. An edit
   #   carries the values the device saw: a field someone else changed
   #   meanwhile is left as they made it, and reported back as a clash.
-  # * A delivery can be checked in offline against its purchase order, and a
-  #   pick list picked and completed (ADR-051).
+  # * A delivery can be checked in offline against its purchase order, a pick
+  #   list picked and completed, and things lent out and back (ADR-051-053).
   class Mutations
     MAX_BATCH = 200
     TYPES = %w[count_entry.create adjustment.create transfer.create item.create item.update purchase_order.receive
-               pick.record pick_list.complete].freeze
+               pick.record pick_list.complete checkout.create checkout.return].freeze
     # What an offline edit can change (ADR-050). Each field is applied unless someone else changed it meanwhile.
     EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "folder_id" => "Folder",
                  "min_quantity" => "Minimum", "reorder_quantity" => "Reorder quantity" }.freeze
@@ -125,7 +125,48 @@ module Sync
       when "purchase_order.receive" then receive_order(id, p)
       when "pick.record" then record_pick(p)
       when "pick_list.complete" then complete_pick_list(p)
+      when "checkout.create" then check_out(id, p)
+      when "checkout.return" then check_in(id, p)
       end
+    end
+
+    # Lending something out offline (ADR-053), as the check-out screen does: to a contact, a team member ("user:5",
+    # who gets a contact on first use), someone new by name, or a job. Serial-numbered items are lent online.
+    def check_out(id, p)
+      raise Authorization::NotAuthorized, "Check-outs are turned off" unless @org.feature?("checkouts")
+      raise Authorization::NotAuthorized, "You can't check things out" unless @membership.can?("checkouts.manage")
+      item = find_item(p.fetch("item_id"))
+      form = Checkouts::CheckOut.new(p.slice("quantity", "due_at", "condition_out", "notes"))
+      form.organization, form.actor, form.item = @org, @membership, item
+      form.location = @membership.visible_locations.find(p.fetch("location_id"))
+      form.lot = item.lots.find(p["lot_id"]) if p["lot_id"].present?
+      form.job = @org.jobs.open.find(p["job_id"]) if p["job_id"].present? && @org.feature?("jobs")
+      form.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
+      ActiveRecord::Base.transaction do # someone new isn't kept if lending fails
+        form.person = holder(p)
+        form.save or raise ArgumentError, form.errors.full_messages.to_sentence
+      end
+      { "checkout_id" => form.checkout.id }
+    end
+
+    def holder(p)
+      kind, ref = p["holder"].to_s.split(":", 2)
+      case kind
+      when "person" then @org.people.active.find(ref)
+      when "user" then Person.for_user(@org, @org.users.find(ref))
+      when "new" then (name = p["new_person_name"].to_s.strip.presence) && @org.people.create!(name:)
+      end
+    end
+
+    def check_in(id, p)
+      raise Authorization::NotAuthorized, "Check-outs are turned off" unless @org.feature?("checkouts")
+      checkout = @org.checkouts.find(p.fetch("checkout_id"))
+      form = Checkouts::CheckIn.new(p.slice("quantity", "outcome", "condition", "notes"))
+      form.checkout, form.actor = checkout, @membership
+      form.location = @membership.visible_locations.find_by(id: p["location_id"])
+      form.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
+      form.save or raise ArgumentError, form.errors.full_messages.to_sentence
+      { "checkout_id" => checkout.id, "status" => checkout.reload.status }
     end
 
     # A pick made offline (ADR-051), as the picking screen records it: a quantity (set or added), or a lot chosen.

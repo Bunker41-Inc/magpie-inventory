@@ -12,15 +12,18 @@ class CheckoutsController < ApplicationController
     scope = scope.where(item_id: params[:item_id]) if params[:item_id].present?
     @page = Paginator.new(scope, page: params[:page])
     @counts = { out: current_organization.checkouts.open.count, overdue: current_organization.checkouts.overdue.count }
+    response.headers["X-Offline-Cacheable"] = "1" # with each open one and its check-in, kept for offline use (ADR-053)
   end
 
   def show
     @checkout = current_organization.checkouts.find(params[:id])
     @returns = @checkout.returns.includes(:location, :returned_by).order(:created_at)
+    response.headers["X-Offline-Cacheable"] = "1" if @checkout.open?
   end
 
   def new
     authorize!("checkouts.manage")
+    offline_screen!("checkout", **offline_checkout)
     @item = current_organization.items.active.find_by(id: params[:item_id])
     return render(:pick_item) unless @item
     @form = Checkouts::CheckOut.new(due_at: current_organization.checkout_default_days.days.from_now.end_of_day)
@@ -61,6 +64,15 @@ class CheckoutsController < ApplicationController
     @lot_levels = @item.track_lots? ? @levels.select { |l| l.location_id == @location&.id && l.lot && l.quantity.positive? }
                                              .sort_by { |l| [ l.lot.expires_on ? 0 : 1, l.lot.expires_on || Date.current, l.lot.number ] } : []
     @lot = @lot_levels.find { |l| l.lot_id.to_s == params[:lot_id].to_s }&.lot || @lot_levels.first&.lot
+  end
+
+  # What checking out offline needs that the device doesn't keep (ADR-053): who it can go to, jobs, the due date.
+  def offline_checkout
+    people = current_organization.people.active.ordered.map { |p| [ "person:#{p.id}", p.name ] }
+    members = current_organization.memberships.active.includes(:user).map(&:user).sort_by(&:name).map { |u| [ "user:#{u.id}", "#{u.name} (team)" ] }
+    jobs = current_organization.feature?("jobs") ? current_organization.jobs.open.order(:name).map { |j| [ j.id, "#{j.reference} · #{j.name}" ] } : []
+    { places: current_membership.visible_locations.active.ordered.select { |l| can?("checkouts.manage", location: l) }.map(&:id),
+      holders: members + people, jobs:, due_on: current_organization.checkout_default_days.days.from_now.to_date.iso8601 }
   end
 
   # "person:12" (contact) or "user:5" (team member, gets a person row on first use).

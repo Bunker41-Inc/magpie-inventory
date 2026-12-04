@@ -23,6 +23,13 @@ const PAYLOADS = {
 
 PAYLOADS["pick_list.complete"] = (form, record) => ({ pick_list_id: record, shortage_reason: String(new FormData(form).get("shortage_reason") || "").trim() || null })
 
+PAYLOADS["checkout.return"] = (form, record) => {
+  const data = new FormData(form)
+  return { checkout_id: record, quantity: String(data.get("check_in[quantity]") || "").trim() || null, outcome: data.get("check_in[outcome]") || "returned",
+           condition: String(data.get("check_in[condition]") || "").trim() || null, notes: String(data.get("check_in[notes]") || "").trim() || null,
+           location_id: Number(data.get("location_id")) || null, item_id: Number(form.dataset.itemId), lot_id: form.dataset.lotId ? Number(form.dataset.lotId) : null }
+}
+
 const CHECKS = {
   "purchase_order.receive": (payload) => Object.keys(payload.quantities).length ? null : "Enter how many arrived."
 }

@@ -13,6 +13,10 @@
     <% if can?("checkouts.manage") && @tab == "out" %><%= link_to "Check something out", new_checkout_path, class: "btn-primary" %><% end %>
   <% end %>
 <% else %>
+  <%# Each open one and its check-in, kept on the device to check things in with no connection (ADR-053). %>
+  <% if can?("checkouts.manage") %>
+    <div hidden data-controller="offline-warm" data-offline-warm-urls-value="<%= @page.records.select(&:open?).flat_map { |c| [ checkout_path(c), new_checkout_return_path(c) ] }.to_json %>"></div>
+  <% end %>
   <div class="card overflow-hidden divide-line"><%= render partial: "checkouts/row", collection: @page.records, as: :checkout %></div>
   <%= render "shared/pagination", page: @page %>
 <% end %>
