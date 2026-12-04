@@ -43,6 +43,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         ])
         Hotwire.config.defaultViewController = { url in MagpieWebViewController(url: url) }
         Hotwire.config.makeCustomWebView = { configuration in
+            // iOS runs service workers in an app's web view only on its app-bound hosts (Info.plist), so counts are
+            // kept for offline use only with this on. Links to other hosts open in Safari's view either way.
+            configuration.limitsNavigationsToAppBoundDomains = AppConfig.limitsToAppBoundDomains
             let webView = WKWebView(frame: .zero, configuration: configuration)
             // The pages' background until each one paints, not white.
             webView.isOpaque = false

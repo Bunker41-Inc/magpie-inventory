@@ -124,9 +124,40 @@ class StockCountsOfflineSupportTest < ActionDispatch::IntegrationTest
     assert_equal @item.code, line["item_code"]
   end
 
-  test "ordinary pages are never marked offline-cacheable" do
+  test "the snapshot carries what the counting screen shows of each line, to draw it offline" do
+    aisle = create_location(@org, name: "Aisle 4")
+    bin = create_location(@org, name: "Bin 2", parent: aisle)
+    bolts = create_item(@org, name: "Bolts", sku: "BLT-10")
+    bolts.item_packs.create!(organization: @org, name: "Box", quantity: 50)
+    stock!(bolts, bin, 120, actor: @owner)
+    count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+
+    get "/o/#{@org.slug}/counts/#{count.id}/snapshot.json"
+    lines = response.parsed_body["lines"].index_by { |l| l["item_name"] }
+    assert_equal "Aisle 4 › Bin 2", lines["Bolts"]["location_path"]
+    assert_equal [ aisle.id ], lines["Bolts"]["location_ancestor_ids"], "to count at the aisle, bins and all"
+    assert_equal [ "BLT-10", "ea", false, false ], lines["Bolts"].values_at("sku", "unit", "track_lots", "added")
+    assert_equal "120", lines["Bolts"]["expected_quantity"]
+    assert_equal "Box (50 ea)", lines["Bolts"]["packs"].sole["label"]
+    assert_equal "Shelf", lines["Gloves"]["location_path"]
+  end
+
+  test "ordinary pages are never marked offline-cacheable; the items list is, and an item's page stands in for all of them" do
+    [ "/o/#{@org.slug}/locations", "/o/#{@org.slug}/settings/organization", "/o/#{@org.slug}/items/#{@item.id}/history" ].each do |path|
+      get path
+      assert_response :success, path
+      assert_nil response.headers["X-Offline-Cacheable"], path
+      assert_nil response.headers["X-Offline-Shell"], path
+    end
     get "/o/#{@org.slug}/items"
-    assert_nil response.headers["X-Offline-Cacheable"]
+    assert_equal "1", response.headers["X-Offline-Cacheable"]
+    assert_difference -> { RecentView.count }, 0, "the service worker fetching it ahead isn't a view" do
+      get "/o/#{@org.slug}/items/#{@item.id}", headers: { "X-Offline-Warm" => "1" }
+    end
+    assert_equal "1", response.headers["X-Offline-Shell"]
+    @item.archive!
+    get "/o/#{@org.slug}/items/#{@item.id}"
+    assert_nil response.headers["X-Offline-Shell"], "an archived item's page doesn't stand in for live ones"
     get "/offline"
     assert_response :success
     get "/service-worker.js"

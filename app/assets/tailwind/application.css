@@ -478,6 +478,8 @@ dialog.sheet[open] .sheet-panel { animation: sheet-in 0.28s var(--ease-out-soft)
 /* Native apps only (body.native): the title bar already shows this heading.
    Visually hidden, still a heading for VoiceOver and TalkBack. */
 .native .native-sr-only { @apply sr-only; }
+/* One item's page kept for every item (ADR-048): offline, it stays hidden until it's drawn for the item asked for. */
+body[data-offline-shell] [data-offline-view-target="content"]:not([data-offline-drawn]) { visibility: hidden; }
 
 /* Flash toast */
 .toast { animation: toast-in 0.25s var(--ease-out-soft); }

@@ -31,6 +31,9 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   include Warden::Test::Helpers
 
+  # The test server, with a switch that drops its connections for the offline tests (OfflineNetwork).
+  Capybara.app = OfflineNetwork.app
+
   # login_as signs in whichever request reaches Warden next. The browser's own
   # requests (the service worker checking for an update, the manifest, the
   # offline page) can get there before the page does and take the sign-in,

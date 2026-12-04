@@ -51,6 +51,12 @@
     <%= render "shared/flash" %>
     <%= render "shared/announcer" %>
     <%= render "shared/scanner" if tenant_request? %>
+    <% if tenant_request? && current_membership %>
+      <%# Keeps this device's copy of the items, places and stock up to date for offline use (ADR-048). %>
+      <div hidden data-controller="offline-sync" data-offline-sync-user-value="<%= current_user.id %>"
+           data-offline-sync-org-value="<%= current_organization.slug %>" data-offline-sync-url-value="<%= offline_catalog_path %>"
+           data-offline-sync-items-url-value="<%= items_path %>" data-offline-sync-auto-value="<%= Rails.configuration.x.offline_sync_on_load != false %>"></div>
+    <% end %>
     <% if tenant_request? && native_app? %>
       <div hidden data-controller="bridge--barcode-scanner bridge--haptics bridge--offline-queue"
            data-bridge--offline-queue-organization-value="<%= current_organization.slug %>"

@@ -255,6 +255,8 @@ Rails.application.routes.draw do
 
 
     post "native/device_token" => "native_devices#create", as: :native_device_token
+    # What a device keeps to work with no connection (ADR-048, lib/offline_store.js).
+    get "offline/catalog" => "offline_catalogs#show", as: :offline_catalog, defaults: { format: :json }
 
     namespace :settings do
       root "organizations#show"

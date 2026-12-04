@@ -5,13 +5,20 @@ import { Outbox } from "lib/outbox"
 import { KV } from "lib/kv"
 import { lookupCandidates, indexLines } from "lib/barcode_lookup"
 import { visitFromScript } from "lib/native_in_place"
+import { PER_PAGE, currentLines, linesFor, lineRow, emptyState, el, packMultiplier } from "lib/offline_count"
+import { warmScanner } from "lib/pwa"
 
 // The counting screen. Every action (scan, typed quantity, +/-) becomes an
 // entry with a client UUID, is written to the device outbox first, then sent.
 // If the network drops, entries wait on the device and sync automatically;
 // the server applies each UUID once, so retries never double count.
+//
+// Offline, the list is drawn on the device instead (renderOffline): any tab,
+// place, search or page of the count, from its lines kept here (the snapshot)
+// with what's still waiting to be sent on top. The snapshot follows what's
+// counted, here and by others, so it's up to date when the connection goes.
 export default class extends Controller {
-  static targets = ["row", "input", "location", "scanQuantity", "last", "sync", "list", "progress", "refused", "lotDialog"]
+  static targets = ["row", "input", "location", "scanQuantity", "last", "sync", "list", "progress", "refused", "lotDialog", "lines", "icons"]
   static values = { entriesUrl: String, snapshotUrl: String, countId: Number, countName: String, locationId: Number, org: String, user: Number }
 
   connect() {
@@ -20,32 +27,73 @@ export default class extends Controller {
     this.loadSnapshot()
     this.flush()
     this.timer = setInterval(() => this.flush(), 15000)
+    // The camera's barcode reader, kept on the device in case it's needed offline (the native apps scan natively).
+    if (this.hasIconsTarget && !document.body.classList.contains("native")) warmScanner()
   }
 
-  disconnect() { clearInterval(this.timer); clearTimeout(this.retryTimer); clearTimeout(this.foundCodesTimer); clearTimeout(this.commitTimer) }
+  disconnect() {
+    clearInterval(this.timer); clearTimeout(this.retryTimer); clearTimeout(this.foundCodesTimer); clearTimeout(this.commitTimer)
+    if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveSnapshot() }
+  }
 
   // The progress card is replaced by live updates from other counters too: keep the rest in step with it.
   progressTargetConnected(card) { this.syncCounts(Number(card.dataset.counted), Number(card.dataset.total)) }
 
   // ---- offline snapshot (resolve scans on the device) -------------------------
 
+  get snapshotKey() { return `count:${this.countIdValue}` }
+
   async loadSnapshot() {
-    const key = `count:${this.countIdValue}`
-    const cached = await this.kv.get(key)
+    const cached = await this.kv.get(this.snapshotKey)
     if (cached) this.useSnapshot(cached)
+    if (cached && this.offlineView()) this.renderOffline()
     if (!navigator.onLine || !this.snapshotUrlValue) return
     try {
       const response = await fetch(this.snapshotUrlValue, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       if (!response.ok) return
       const snapshot = await response.json()
-      await this.kv.set(key, snapshot)
+      await this.kv.set(this.snapshotKey, snapshot)
       this.useSnapshot(snapshot)
-    } catch {}
+      this.reached()
+      if (!cached && this.offlineView()) this.renderOffline()
+    } catch {
+      // The device is online but the server can't be reached: carry on from the device.
+      this.networkFailed = true
+      this.renderOffline()
+    }
   }
 
   useSnapshot(snapshot) {
+    this.snapshot = snapshot
     this.lines = snapshot.lines || []
     this.index = indexLines(this.lines)
+  }
+
+  // A line counted here (from the server's answer: kept at once, as the page may be closed or reloaded any moment) or
+  // by someone else (a row replaced by a live update: kept shortly, once a burst of them is over).
+  rememberLine({ id, counted_quantity, status, ...rest }, { now = true } = {}) {
+    if (!this.lines) return
+    const line = this.lines.find(l => String(l.id) === String(id))
+    if (line) Object.assign(line, { counted_quantity, status })
+    else if (rest.item_name) {
+      // New to the count (found while counting): enough of it to list it offline.
+      this.lines.push({ id, counted_quantity, status, item_id: rest.item_id, item_name: rest.item_name, location_id: rest.location_id,
+                        location_path: rest.location_name, unit: rest.unit, added: true, barcodes: [], packs: [] })
+    }
+    clearTimeout(this.saveTimer)
+    if (now) this.saveSnapshot()
+    else this.saveTimer = setTimeout(() => this.saveSnapshot(), 500)
+  }
+
+  saveSnapshot() {
+    this.saveTimer = null
+    if (this.snapshot) this.kv.set(this.snapshotKey, { ...this.snapshot, lines: this.lines })
+  }
+
+  rowTargetConnected(row) {
+    if (!this.lines || row.hasAttribute("data-offline-row") || this.offlineView()) return
+    const value = row.querySelector("[data-count-session-target='input']")?.value.trim().replace(/,/g, "")
+    this.rememberLine({ id: row.dataset.lineId, status: row.dataset.status, counted_quantity: value ? value : null }, { now: false })
   }
 
   localLine(code, locationId) {
@@ -78,7 +126,7 @@ export default class extends Controller {
       const row = this.findRow(line.id)
       if (row) {
         const input = row.querySelector("[data-count-session-target='input']")
-        input.value = this.format((parseFloat(input.value) || 0) + (parseFloat(quantity) || 1) * this.packMultiplier(code, line))
+        input.value = this.format((parseFloat(input.value) || 0) + (parseFloat(quantity) || 1) * packMultiplier(code, line))
       }
       if (!navigator.onLine || this.networkFailed) { scanFeedback(true, row); this.say(`${line.item_name}: counted on this device`, true) }
       this.enqueue({ line_id: line.id, code, symbology, quantity, mode: "add", source: "scan" }, { row, label: line.item_name })
@@ -157,16 +205,6 @@ export default class extends Controller {
   }
 
   // ---- packs (ADR-026) ----------------------------------------------------------
-
-  packMultiplier(code, line) {
-    const scanned = new Set(lookupCandidates(code))
-    for (const pack of line.packs || []) {
-      for (const barcode of pack.barcodes || []) {
-        if (lookupCandidates(barcode).some(c => scanned.has(c))) return parseFloat(pack.quantity) || 1
-      }
-    }
-    return 1
-  }
 
   // Sum of packs × size plus loose units; null when nothing is entered, NaN when something isn't a number.
   packSum(panel) {
@@ -267,9 +305,10 @@ export default class extends Controller {
 
   applyResult(op, state, data) {
     if (state === "waiting") this.networkFailed = true
-    if (state === "synced" || state === "conflict") this.networkFailed = false
+    if (state === "synced" || state === "conflict") { this.networkFailed = false; this.reached() }
     if (op.countId !== this.countIdValue) return
     if (state === "synced" && data) {
+      if (data.line) this.rememberLine(data.line)
       if (data.progress) this.updateProgress(data.progress)
       if (data.status === "ok" && data.line && op.body.lot_number && !this.findRow(data.line.id)) {
         // A lot new to this place: its line isn't on the page yet.
@@ -301,6 +340,114 @@ export default class extends Controller {
       const row = op.body?.line_id && this.findRow(op.body.line_id) // no longer saving: back to what the server has
       if (row) this.markRow(row, row.dataset.status === "counted" ? "counted" : "")
     }
+  }
+
+  // ---- offline ----------------------------------------------------------------
+
+  // No connection: the device says so, sending just failed, or the service worker answered with the page's stored
+  // copy (data-offline-copy on <body>, pwa/service-worker.js).
+  offlineView() {
+    return !navigator.onLine || !!this.networkFailed || document.body.hasAttribute("data-offline-copy")
+  }
+
+  // The server answered: a stored copy on screen is now just this page.
+  reached() {
+    if (!document.body.hasAttribute("data-offline-copy")) return
+    document.body.removeAttribute("data-offline-copy")
+    window.dispatchEvent(new CustomEvent("app:connection-changed"))
+  }
+
+  // Offline, a tab, a place, a search or another page of this count is drawn here instead of fetched.
+  beforeVisit(event) {
+    if (!this.lines || !this.hasIconsTarget || !this.offlineView()) return
+    const url = new URL(event.detail.url, window.location.href)
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return
+    event.preventDefault()
+    const { navigator } = window.Turbo
+    navigator.history.replace(url, navigator.restorationIdentifier)
+    this.renderOffline()
+  }
+
+  // A refresh in place (the native apps) answered with the stored copy: draw the view asked for again.
+  pageRendered() {
+    if (this.element.isConnected && this.lines && this.offlineView()) this.renderOffline()
+  }
+
+  async renderOffline() {
+    if (!this.lines || !this.hasLinesTarget || !this.hasIconsTarget) return
+    const params = new URL(window.location.href).searchParams
+    const filter = params.get("filter") || ""
+    const q = (params.get("q") || "").trim()
+    const locationId = params.get("location_id") || ""
+    const pending = (await this.outbox.pending()).filter(op => op.countId === this.countIdValue)
+    const lines = currentLines(this.lines, pending)
+
+    // The progress card and tabs, from the lines here. A person counting only some places has only theirs on the
+    // device, so the card (the whole count's) stays as it was.
+    const counted = lines.filter(line => line.status === "counted").length
+    if (lines.length === this.snapshot?.progress?.total) {
+      this.updateProgress({ counted, total: lines.length, percent: lines.length ? Math.round(counted * 100 / lines.length) : 0 })
+    } else {
+      this.syncCounts(counted, lines.length)
+    }
+    this.syncControls({ filter, q, locationId })
+
+    // Where each line is, as the page names it: counting at a place, its own name or the path inside it.
+    const place = locationId || (this.hasLocationTarget && this.locationTarget.tagName === "INPUT" ? this.locationTarget.value : "")
+    const placePath = this.hasLocationTarget && this.locationTarget.tagName === "SELECT"
+      ? [...this.locationTarget.options].find(o => o.value === String(place))?.textContent.trim()
+      : lines.find(line => String(line.location_id) === String(place))?.location_path
+    this.offlineWhere = (line) => {
+      const path = line.location_path || ""
+      if (!place) return path
+      if (String(line.location_id) === String(place)) return path.split(" › ").at(-1)
+      return placePath && path.startsWith(`${placePath} › `) ? path.slice(placePath.length + 3) : path
+    }
+
+    this.offlineLines = linesFor(lines, { filter, q, locationId })
+    if (this.offlineLines.length === 0) {
+      this.linesTarget.replaceChildren(
+        filter === "todo" && !q ? emptyState("Everything here is counted", "Check the list, then press Done counting.")
+          : q || filter ? emptyState("Nothing matches", "Try a different search or filter.")
+            : emptyState("Nothing to count here", "Items you scan that belong in this count will appear here."))
+      return
+    }
+    const list = el("div", { class: "card overflow-hidden divide-line", "data-count-session-target": "list" })
+    this.linesTarget.replaceChildren(list)
+    this.showOfflineLines(list, 0)
+  }
+
+  // A page of lines at a time, as online, with a button for the next instead of a page of its own.
+  showOfflineLines(list, from) {
+    const icon = name => this.iconsTarget.content.querySelector(`[data-icon="${name}"] svg`)?.cloneNode(true) || ""
+    for (const line of this.offlineLines.slice(from, from + PER_PAGE)) {
+      const row = lineRow(line, { blind: !!this.snapshot?.blind, where: this.offlineWhere(line), icon })
+      if (line.status === "counted") this.markRow(row, "counted")
+      list.append(row)
+    }
+    this.linesTarget.querySelector("[data-role='more']")?.remove()
+    const left = this.offlineLines.length - from - PER_PAGE
+    if (left <= 0) return
+    const button = el("button", { type: "button", class: "btn-outline btn-sm" }, `Show ${Math.min(left, PER_PAGE)} more (${left.toLocaleString()} left)`)
+    button.addEventListener("click", () => this.showOfflineLines(list, from + PER_PAGE))
+    this.linesTarget.append(el("div", { class: "mt-4 flex justify-center", "data-role": "more" }, button))
+  }
+
+  // The tabs, search and place, in step with the address (the stored copy may be of another view).
+  syncControls({ filter, q, locationId }) {
+    this.element.querySelectorAll("[role='group'][aria-label='Show'] a").forEach(link => {
+      const url = new URL(window.location.href)
+      const value = new URL(link.href, window.location.href).searchParams.get("filter") || ""
+      url.searchParams.delete("page")
+      if (value) url.searchParams.set("filter", value); else url.searchParams.delete("filter")
+      link.href = url.pathname + url.search
+      link.setAttribute("aria-current", String(value === filter))
+    })
+    const search = this.element.querySelector("input[name='q']")
+    if (search && document.activeElement !== search) search.value = q
+    const hidden = this.element.querySelector("input[type='hidden'][name='location_id']")
+    if (hidden) hidden.value = locationId
+    if (this.hasLocationTarget && this.locationTarget.tagName === "SELECT") this.locationTarget.value = locationId
   }
 
   // ---- lots -----------------------------------------------------------------

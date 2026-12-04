@@ -67,12 +67,25 @@ class StockCountsController < ApplicationController
     response.headers["X-Offline-Cacheable"] = "1" if @count.in_progress? && @counter
   end
 
-  # Lines + barcodes for resolving scans on the device while offline.
+  # Lines + barcodes for resolving scans on the device while offline, and what the counting screen shows of each line,
+  # to draw any tab, place or search of the count there with no connection (count_session_controller.js).
   def snapshot
     raise Authorization::NotAuthorized unless @count.counter?(current_membership)
-    lines = @count.lines.includes(item: %i[item_barcodes item_packs])
+    lines = @count.lines.includes(:lot, :location, item: %i[unit item_barcodes item_packs])
     lines = lines.where(location_id: current_membership.visible_locations.select(:id)) if current_membership.restricted_to_locations?
-    render json: Api::V1::Serializers.stock_count(@count, current_membership, lines: lines.to_a)
+    lines = lines.to_a
+    data = Api::V1::Serializers.stock_count(@count, current_membership, lines:)
+    paths = Location.path_names(lines.map(&:location).uniq)
+    by_id = lines.index_by(&:id)
+    data[:lines].each do |json|
+      line = by_id[json[:id]]
+      item = line.item
+      json.merge!(location_path: paths[line.location_id], location_ancestor_ids: line.location.ancestor_ids, lot_number: line.lot&.number,
+                  added: line.added_during_count?, sku: item.sku, unit: item.unit_label, equipment: item.equipment?, track_lots: item.track_lots?,
+                  serialized: item.serialized?, decimal_places: item.decimal_places)
+      json[:packs].each { |pack| pack[:label] = "#{pack[:name]} (#{helpers.qty(pack[:quantity], item)})" }
+    end
+    render json: data
   end
 
   def start

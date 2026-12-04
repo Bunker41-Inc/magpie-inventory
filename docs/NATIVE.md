@@ -100,7 +100,16 @@ Replay rules (native):
   title. Settings pages use `settings_title`; forms use `cancel_link_to` (Done
   closes the modal). Pass `native_title:` when the heading isn't the title
   (Home's greeting stays visible). Web and the installed web app are unchanged.
-* Native loading and error screens (offline error with Retry).
+* Native loading and error screens (offline error with Retry). With a service
+  worker in the web view they're rarely reached offline: a tap with no
+  connection is answered from the device, with a count's stored copy or the
+  offline page that lists the stored counts (ADR-047).
+* Service workers: Android's web view runs them over HTTPS. iOS runs them only
+  on the app's app-bound domains (`WKAppBoundDomains` in Info.plist:
+  magpieinventory.com, www., localhost), so the web views keep to those hosts
+  when the base URL is one of them (`AppConfig.limitsToAppBoundDomains`). A
+  build pointed at another host (a Mac's LAN address) works but keeps nothing
+  for offline use. A new production host goes in that list (ten at most).
 * Deep links: `https://<host>/s/<code>` (label QR codes) and `/o/...` paths open
   in the app (Universal Links / App Links config documented, host configurable).
 * Base URL from build configuration (`MagpieBaseURL` / `BuildConfig.BASE_URL`):

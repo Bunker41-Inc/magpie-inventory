@@ -35,6 +35,14 @@
 	<true/>
 	<key>MagpieBaseURL</key>
 	<string>$(MAGPIE_BASE_URL)</string>
+	<!-- The hosts whose pages may run a service worker, which keeps counts for offline use (AppConfig.appBoundDomains).
+	     iOS allows service workers in an app's web view only for these, and then the web view loads no other host. -->
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>magpieinventory.com</string>
+		<string>www.magpieinventory.com</string>
+		<string>localhost</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Magpie uses the camera to scan barcodes and QR codes, and to take photos of items or a profile photo when you choose to.</string>
 	<key>UIApplicationSceneManifest</key>

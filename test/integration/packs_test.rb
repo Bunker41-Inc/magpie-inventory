@@ -71,7 +71,8 @@ class PacksTest < ActionDispatch::IntegrationTest
 
     get snapshot_stock_count_path(count, format: :json, **org)
     snapshot_line = response.parsed_body["lines"].find { |l| l["id"] == line.id }
-    assert_equal [ { "id" => pack.id, "name" => "Case", "quantity" => "12", "for_ordering" => false, "barcodes" => [ "CASE-12" ] } ], snapshot_line["packs"]
+    assert_equal [ { "id" => pack.id, "name" => "Case", "quantity" => "12", "for_ordering" => false, "barcodes" => [ "CASE-12" ], "label" => "Case (12 ea)" } ],
+                 snapshot_line["packs"]
   end
 
   test "API and offline sync count in packs too; items list their packs" do

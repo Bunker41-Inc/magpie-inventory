@@ -3,7 +3,7 @@ class ItemBarcode < ApplicationRecord
 
   SYMBOLOGIES = %w[qr_code code_128 code_39 code_93 upc_a upc_e ean_8 ean_13 itf data_matrix pdf_417 aztec codabar other].freeze
 
-  belongs_to :item
+  belongs_to :item, touch: true # so offline devices and the API changes feed hear of it (ADR-048)
   belongs_to :item_pack, optional: true # a barcode printed on a pack counts the whole pack (ADR-026)
 
   validates :value, presence: true, length: { maximum: Barcodes::Normalizer::MAX_LENGTH }
