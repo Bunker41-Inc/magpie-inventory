@@ -48,6 +48,22 @@ class CameraScanningTest < ApplicationSystemTestCase
     find("button[aria-label=Scan]").click
   end
 
+  def camera_permission(state)
+    page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: "navigator.permissions.query = async () => ({ state: #{state.to_json} })")
+  end
+
+  # Notes whether the camera preview's video element is ever swapped for another (window outlives Turbo's visits).
+  def open_scanner_watching_preview
+    visit in_org(@org, "/search")
+    execute_script(<<~JS)
+      window.previewReplaced = false
+      new MutationObserver(records => {
+        if (records.some(r => [...r.removedNodes].some(n => n.dataset?.scannerTarget === "video"))) window.previewReplaced = true
+      }).observe(document.body, { subtree: true, childList: true })
+    JS
+    find("button[aria-label=Scan]").click
+  end
+
   def camera_on? = evaluate_script("!!document.querySelector('[data-scanner-target=video]').srcObject?.active")
 
   def switch_apps(away:)
@@ -63,6 +79,26 @@ class CameraScanningTest < ApplicationSystemTestCase
 
     assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
     assert_selector "h1", text: "Gloves"
+  end
+
+  # The installed web app on an iPhone can leave the first preview black after camera access is allowed, while the
+  # camera keeps running. Chrome can't show that, but it can show the stream moving to a fresh video element after
+  # asking, and only then, with scanning carrying on.
+  test "after asking for the camera, the preview starts again on a fresh video element and still scans" do
+    like_an_iphone
+    camera_permission "prompt"
+    open_scanner_watching_preview
+
+    assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
+    assert evaluate_script("window.previewReplaced"), "a new video element for the stream"
+  end
+
+  test "with camera access already allowed, the preview isn't started again" do
+    camera_permission "granted"
+    open_scanner_watching_preview
+
+    assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
+    assert_not evaluate_script("window.previewReplaced")
   end
 
   test "with the browser's own barcode detector, where it has one, the label opens the item" do
