@@ -13,6 +13,11 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   get it (ADR-046).
 * Deleting an organization also deletes the files of its exports and imports. Before, they stayed on the server.
 
+## 1.5.1 (2026-12-03)
+
+* Security: Rack 3.2.9, which fixes a way to tie up the server with a crafted file upload (GHSA-58mf-c3jj-277p).
+  Nothing else changes.
+
 ## 1.5.0 (2026-12-03)
 
 * Counting offline in a browser or the installed web app: a count you tap into is saved on the device too, so it
