@@ -5,6 +5,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.6.1 (2026-12-03)
+
 * Roles can't be changed in the demo account, only opened to see what they allow: a custom role's name is shown to
   everyone who signs in to it (ADR-046).
 
