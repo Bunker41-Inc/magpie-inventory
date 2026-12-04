@@ -56,7 +56,7 @@
       <div hidden data-controller="offline-sync" data-offline-sync-user-value="<%= current_user.id %>"
            data-offline-sync-org-value="<%= current_organization.slug %>" data-offline-sync-url-value="<%= offline_catalog_path %>"
            data-offline-sync-items-url-value="<%= items_path %>" data-offline-sync-auto-value="<%= Rails.configuration.x.offline_sync_on_load != false %>"
-           data-offline-sync-screens-value="<%= offline_screen_paths.to_json %>"></div>
+           data-offline-sync-screens-value="<%= offline_screen_paths.to_json %>" data-offline-sync-manage-value="<%= can?("items.manage") %>"></div>
     <% end %>
     <% if tenant_request? && native_app? %>
       <div hidden data-controller="bridge--barcode-scanner bridge--haptics bridge--offline-queue"

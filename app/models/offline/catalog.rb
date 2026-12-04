@@ -126,7 +126,7 @@ module Offline
     end
 
     def item_json(item)
-      { id: item.id, number: item.number, code: item.code, name: item.name, sku: item.sku, item_type: item.item_type,
+      { id: item.id, number: item.number, code: item.code, name: item.name, sku: item.sku, description: item.description, item_type: item.item_type,
         unit: item.unit_label, decimal_places: item.decimal_places, serialized: item.serialized?, track_lots: item.track_lots?,
         folder_id: item.folder_id, min_quantity: Quantity.to_api(item.min_quantity), reorder_quantity: Quantity.to_api(item.reorder_quantity),
         barcodes: item.item_barcodes.map(&:value),

@@ -5,6 +5,11 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Adding and editing items work with no connection: name, SKU, barcodes (typed or scanned), folder, description,
+  minimum and reorder quantity, and for a new item its unit and starting stock. The item shows on the device straight
+  away and can be moved or used before there's signal. When someone else changed the same field meanwhile, theirs is
+  kept and *Waiting to send* says what you entered; everything else you changed is applied (ADR-050).
+
 * Moving stock, logging waste or damage, using stock (on a job too), updating a quantity and restocking a van work
   with no connection, in a browser, the installed web app and the iOS and Android apps. Each change is saved on the
   device, counts in what it shows straight away, and is sent once the connection is back. A line under the offline

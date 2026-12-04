@@ -794,6 +794,32 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   failed replay would have no form to show it on); sending straight to the API with a device token (the web uses the
   session; the native queue already does that).
 
+## ADR-050 Adding and editing items offline
+* **Context.** Phase 4 of offline everywhere (ADR-048): a crew member with no signal adds a product they've just
+  received, or fixes one's name, SKU, barcode or minimum. The owner chose how edits that clash are handled: changes to
+  different fields are all kept; a field someone else changed meanwhile keeps their value, and the offline edit is
+  listed as couldn't be applied, with what was typed, never lost silently.
+* **Decision: two more offline operations**, sent like the others (ADR-049) and by the native queue alike:
+  * `item.create` runs `Items::Create`, as adding an item online does: name, SKU, description, folder, unit, minimum
+    and reorder quantity, barcodes, and starting stock at a place (which follows the approval rules). Until it reaches
+    the server, the item is "new:<the operation's id>" on the device, and moves, uses or edits of it carry that, so a
+    product added in the freezer can be moved before there's signal. The server finds it from the stored outcome of
+    that operation.
+  * `item.update` carries the fields changed and the values the device saw before (`base`). Each field is applied
+    unless the server's value differs from what the device saw and from what was typed; those are left as they are
+    and returned as clashes (applied with `data.clashes` and a message, so the native queues need no new status).
+    Barcodes are added and removed one by one; one already on another item is a clash too. Both need `items.manage`.
+* **Screens:** Add item (`/items/new`) and Edit item (`/items/:id/edit`, kept once for every item) are drawn from what
+  the device keeps when there's no connection (`lib/offline_item_form.js`): the fields above, a barcode by typing or
+  scanning, and for a new item the unit and starting stock. An item added or edited here shows on the device straight
+  away, marked "Waiting to send"; one added here has its page at `/items/0?pending=<id>`.
+* **When an edit clashes**, the fields nobody else touched are applied, and the edit is listed under "Waiting to
+  send" as couldn't be applied: "Left as someone else changed it: Name (you entered …, it's …)", until cleared.
+* **Not offline:** photos and files, custom fields, packs, lots and serial settings, units of an existing item,
+  archiving.
+* **Rejected:** last write wins (one person quietly undoes another's change); refusing a whole edit for one clashing
+  field (loses what didn't clash); giving offline items server ids ahead of time (the server would hand out ranges).
+
 ---
 
 ## Reversible product assumptions
