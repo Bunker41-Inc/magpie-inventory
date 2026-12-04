@@ -33,7 +33,7 @@
           <%= render "shared/support_banner" %>
           <%= render "shared/confirmation_banner" %>
           <main id="main" class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 lg:pt-8 pb-10" tabindex="-1">
-            <%= content_for?(:content) ? yield(:content) : yield %>
+            <%= offline_screen_tag { content_for?(:content) ? yield(:content) : yield } %>
           </main>
         </div>
         <%= render "shared/tabbar" %>
@@ -42,7 +42,7 @@
       <main id="main" class="px-4 pt-3 pb-24" tabindex="-1">
         <%= render "shared/support_banner" %>
         <%= render "shared/confirmation_banner" %>
-        <%= content_for?(:content) ? yield(:content) : yield %>
+        <%= offline_screen_tag { content_for?(:content) ? yield(:content) : yield } %>
       </main>
     <% else %>
       <main id="main" class="min-h-full" tabindex="-1"><%= yield %></main>
@@ -55,7 +55,8 @@
       <%# Keeps this device's copy of the items, places and stock up to date for offline use (ADR-048). %>
       <div hidden data-controller="offline-sync" data-offline-sync-user-value="<%= current_user.id %>"
            data-offline-sync-org-value="<%= current_organization.slug %>" data-offline-sync-url-value="<%= offline_catalog_path %>"
-           data-offline-sync-items-url-value="<%= items_path %>" data-offline-sync-auto-value="<%= Rails.configuration.x.offline_sync_on_load != false %>"></div>
+           data-offline-sync-items-url-value="<%= items_path %>" data-offline-sync-auto-value="<%= Rails.configuration.x.offline_sync_on_load != false %>"
+           data-offline-sync-screens-value="<%= offline_screen_paths.to_json %>"></div>
     <% end %>
     <% if tenant_request? && native_app? %>
       <div hidden data-controller="bridge--barcode-scanner bridge--haptics bridge--offline-queue"

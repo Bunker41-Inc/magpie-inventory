@@ -30,6 +30,7 @@ class ReorderLevel < ApplicationRecord
 
   after_commit :check_alerts, on: %i[create update]
   after_destroy_commit :resolve_alerts
+  after_destroy_commit { SyncTombstone.record!(self) } # devices forget it (Offline::Catalog)
 
   def self.alert_keys(item_id, location_id) = [ "low_stock:#{item_id}:at:#{location_id}", "out_of_stock:#{item_id}:at:#{location_id}" ]
 

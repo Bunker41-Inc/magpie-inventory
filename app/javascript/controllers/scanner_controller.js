@@ -9,7 +9,8 @@ import { visitFromScript } from "lib/native_in_place"
 // Modes that need a server answer (lookup, adjust, move, capture…) POST to the
 // shared scan endpoint. Continuous modes (count, pick, receive) emit a
 // `scanner:scanned` event and keep the camera running so people can walk a
-// warehouse scanning without reopening anything.
+// warehouse scanning without reopening anything. "choose" emits one and
+// closes: a screen drawn offline picks the item on the device.
 //
 // The camera is always released on close, Turbo navigation, page hide and
 // controller disconnect.
@@ -311,6 +312,14 @@ export default class extends Controller {
         field.dispatchEvent(new Event("input", { bubbles: true }))
         field.dispatchEvent(new Event("change", { bubbles: true }))
       }
+      scanFeedback(true, this.resultTarget)
+      this.close()
+      return
+    }
+
+    // Choosing an item on a screen drawn offline (ADR-049): the page finds it on the device. One code, no server.
+    if (this.mode === "choose") {
+      window.dispatchEvent(new CustomEvent("scanner:scanned", { detail: { code, symbology, mode: this.mode } }))
       scanFeedback(true, this.resultTarget)
       this.close()
       return

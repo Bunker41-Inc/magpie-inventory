@@ -6,7 +6,7 @@ import { KV } from "lib/kv"
 import { lookupCandidates, indexLines } from "lib/barcode_lookup"
 import { visitFromScript } from "lib/native_in_place"
 import { PER_PAGE, currentLines, linesFor, lineRow, emptyState, el, packMultiplier } from "lib/offline_count"
-import { warmScanner } from "lib/pwa"
+import { warmScanner, serverReached } from "lib/pwa"
 
 // The counting screen. Every action (scan, typed quantity, +/-) becomes an
 // entry with a client UUID, is written to the device outbox first, then sent.
@@ -351,11 +351,7 @@ export default class extends Controller {
   }
 
   // The server answered: a stored copy on screen is now just this page.
-  reached() {
-    if (!document.body.hasAttribute("data-offline-copy")) return
-    document.body.removeAttribute("data-offline-copy")
-    window.dispatchEvent(new CustomEvent("app:connection-changed"))
-  }
+  reached() { serverReached() }
 
   // Offline, a tab, a place, a search or another page of this count is drawn here instead of fetched.
   beforeVisit(event) {

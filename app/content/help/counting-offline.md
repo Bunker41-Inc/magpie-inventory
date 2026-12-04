@@ -13,16 +13,13 @@ keywords: [offline, no signal, no internet, no wifi, no connection, dead zone, b
 Stockrooms, walk-in coolers, basements and vans often have no signal. The counting screen is built for that: every number you type and every scan is saved on your device first, then sent. If the connection drops, it keeps the entries and sends them when it's back.
 
 ## Before you lose signal
-1. Open the count while you still have a connection. Magpie saves the count on your device, with its list and barcodes, so it opens again and scans can be matched without a connection.
-2. Choose **Counting at**, the place you're about to count. Switching places needs a connection, and scanning needs a place chosen.
-3. If there's more than one page of lines, open the page you'll be working on. The filters, the search and moving between pages need a connection too.
-
-Then keep the count open while you work.
+Open the count once while you still have a connection. Magpie saves the count on your device, with every line, place and barcode, so it opens again without a connection and scans can be matched there. Choose **Counting at**, the place you're about to count, before you scan: scans need a place.
 
 ## While you're offline
-A banner says *You're offline. Counts you record are saved on this device and will sync when you reconnect.* On the count you can still:
+A banner says *You're offline. What you record is saved on this device and sent when you reconnect.* On the count you can still:
 
-- type quantities and use − and + on the lines on screen;
+- type quantities and use − and +;
+- change **Counting at**, search, and switch between **All**, **To count** and **Counted**. Every line of the count is there, a hundred at a time with **Show more**, showing what you've counted on this device;
 - count in packs;
 - scan. An item that's on the list at the place you're counting is counted straight away, and the message says it was counted on this device. Any other code is kept and matched once you're back online: it may turn out to be an item in a new place, a new code to name, or something that isn't part of the count.
 
@@ -35,9 +32,9 @@ The status at the top of the count shows where things stand:
 | **3 saved offline — will sync** | That many entries are on this device, waiting for a connection. Keep counting. |
 | **1 couldn't be saved** | Magpie refused an entry. See below. |
 
-These need a connection, so wait until you're back online: changing **Counting at**, searching, changing tabs or pages, naming new codes, and **Done counting**.
+These need a connection, so wait until you're back online: naming new codes, and **Done counting**.
 
-> Note: If you leave the count while you're offline, or the app opens again without a connection, you see a *You're offline* page. It lists the counts saved on this device: tap yours to carry on. A count is listed once you've opened it on this device with a connection, until its counting finishes.
+> Note: If the app opens without a connection on a page that isn't kept on your device, you see a *You're offline* page. It lists the counts saved on this device, and your items: tap a count to carry on. A count is listed once you've opened it on this device with a connection, until its counting finishes. Items, moves, waste and more work offline too: see [Working without a connection](/help/working-offline).
 
 ![The You're offline page on a phone, explaining that counts saved on the device sync when the connection is back](counts-offline-page-phone "You're offline")
 

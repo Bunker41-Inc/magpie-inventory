@@ -4,6 +4,7 @@ class AdjustmentsController < ApplicationController
   before_action :load_approval_notice, only: %i[new create]
 
   def new
+    offline_screen!("adjust", places: @locations.map(&:id), reasons: Inventory::Adjustment::CHANGES.to_h { |c| [ c, reason_options(Inventory::Adjustment.reasons_for(c)) ] })
     return render(:pick_item) unless @item
     change = params[:change].presence_in(Inventory::Adjustment::CHANGES) || "add"
     # A link can start on a reason, like a job's Return unused on "Returned".

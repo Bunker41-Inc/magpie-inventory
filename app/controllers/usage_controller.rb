@@ -12,7 +12,10 @@ class UsageController < ApplicationController
   before_action -> { authorize!("stock.adjust") }
   before_action :load_context
 
-  def show; end
+  def show
+    offline_screen!("use", places: @locations.map(&:id), jobs: @jobs.map { |j| [ j.id, "#{j.reference} · #{j.name}" ] }, job_id: @job&.id,
+                           title: current_organization.preset.use_profile[:label])
+  end
 
   def create
     return create_from_kit if @kit

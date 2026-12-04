@@ -7,7 +7,9 @@ class RestockController < ApplicationController
   before_action -> { authorize!("stock.move") }
   before_action :load_context
 
-  def show; end
+  def show
+    offline_screen!("restock", places: @movable.map(&:id), place_id: @place&.id)
+  end
 
   def create
     return redirect_to(restock_path, status: :see_other) unless @place

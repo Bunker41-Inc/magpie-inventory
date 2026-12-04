@@ -765,6 +765,35 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   a device token (the web uses the session, and the native apps run this same web code); a separate offline app (two
   versions of every screen to keep in step).
 
+## ADR-049 Moving, using and writing off stock offline
+* **Context.** Phase 3 of offline everywhere (ADR-048): a crew member with no signal moves stock, logs waste, uses
+  stock on a job, updates a quantity and restocks a van, and it all reaches Magpie once the connection is back.
+* **Decision: the stock screens are drawn from what the device keeps** (`lib/offline_stock.js`) when they open with no
+  connection or the connection goes: Move (`/transfers/new`), Update stock (`/adjustments/new`), the write-off screen
+  (`/waste`), Use (`/use`) and Restock (`/restock`). A controller marks a screen with `offline_screen!` (kind, plus
+  what the device doesn't have: the places this person may use, reasons, open jobs), the layout wraps its content for
+  `offline_view_controller.js`, and the service worker keeps each one ahead of time. An item is chosen by searching
+  what the device keeps or by scanning (the scanner's "choose" mode: one code, no server).
+* **Each change is queued on the device** (`lib/offline_changes.js`, an outbox of its own) and handed to the native
+  app's queue too, with one id, then sent to `POST /o/<org>/offline/mutations`, which runs the native apps'
+  `Sync::Mutations` with the session: same operations, idempotency, outcomes and replays. The sync now takes the lot
+  (`lot_id`, or a new `lot_number` with its expiry) and the job (`job_id`), and records the job on the transaction
+  (the native queue never had it). `offline_changes_controller.js`, in every page, sends what waits when a page opens,
+  when the device comes back online, right after a change, and every 15 seconds.
+* **What the device shows counts the changes still waiting** (`applyPending`, read with the device's stock), so after
+  a move both places show it. The device still checks what it can: enough stock there as far as it knows, a lot for
+  lot-tracked items, a note for "Set to", which also carries the quantity the device saw so the server refuses it if
+  stock moved meanwhile (ADR-019). Approvals, negative stock and the rest are checked by the server, as online.
+* **What the server refuses stays visible**: a line under the offline banner counts what's waiting and what couldn't
+  be applied, linking to "Waiting to send" (`/offline/changes`, drawn on the device), which lists both, with the
+  server's reason, until the person clears them. Count entries waiting are listed there too.
+* **Restock** works from places' minimums, now part of what the device keeps (a removed one arrives as a tombstone),
+  with the same arithmetic as online.
+* **Not offline:** serial-numbered items (which units is chosen from the server's list) and kits on Use.
+* **Rejected:** replaying each screen's own form when back online (each would need its own error handling, and a
+  failed replay would have no form to show it on); sending straight to the API with a device token (the web uses the
+  session; the native queue already does that).
+
 ---
 
 ## Reversible product assumptions

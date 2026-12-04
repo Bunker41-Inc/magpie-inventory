@@ -8,6 +8,7 @@ class ApplicationController < ActionController::Base
   include Idempotency
   include FeatureGate
   include DemoSite
+  include OfflineScreen
 
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :set_current_user

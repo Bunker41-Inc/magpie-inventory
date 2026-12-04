@@ -257,6 +257,10 @@ Rails.application.routes.draw do
     post "native/device_token" => "native_devices#create", as: :native_device_token
     # What a device keeps to work with no connection (ADR-048, lib/offline_store.js).
     get "offline/catalog" => "offline_catalogs#show", as: :offline_catalog, defaults: { format: :json }
+    # Changes made with no connection, sent when it's back (ADR-049, lib/offline_changes.js).
+    post "offline/mutations" => "offline_mutations#create", as: :offline_mutations, defaults: { format: :json }
+    # What's waiting on this device to be sent, and what couldn't be (drawn on the device).
+    get "offline/changes" => "offline_changes#show", as: :offline_changes
 
     namespace :settings do
       root "organizations#show"
