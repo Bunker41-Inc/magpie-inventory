@@ -6,8 +6,8 @@ import UIKit
 /// Triggers replay: connectivity regained, app foreground, backoff retries and BGAppRefreshTask.
 @MainActor
 final class SyncCoordinator {
-    static let backgroundTaskIdentifier = "ca.bunker41.magpieinventory.sync"
-    private static let log = Logger(subsystem: "ca.bunker41.magpieinventory", category: "sync")
+    static let backgroundTaskIdentifier = "com.simpleworks.beans.sync"
+    private static let log = Logger(subsystem: "com.simpleworks.beans", category: "sync")
 
     private let service: OfflineQueueService
     private let monitor = NWPathMonitor()
@@ -29,7 +29,7 @@ final class SyncCoordinator {
                 if regained { self.trigger() }
             }
         }
-        monitor.start(queue: DispatchQueue(label: "ca.bunker41.magpieinventory.path-monitor"))
+        monitor.start(queue: DispatchQueue(label: "com.simpleworks.beans.path-monitor"))
     }
 
     /// Replay now. Safe to call any number of times; the service serializes runs.

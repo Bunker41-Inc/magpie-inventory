@@ -7,7 +7,7 @@ actor OfflineQueueService {
     static let batchSize = 100
     private static let configKey = "queue-config"
     private static let deviceKey = "device-id"
-    private static let log = Logger(subsystem: "ca.bunker41.magpieinventory", category: "offline-queue")
+    private static let log = Logger(subsystem: "com.simpleworks.beans", category: "offline-queue")
 
     private let store: QueueFileStore
     private let secrets: SecretStore

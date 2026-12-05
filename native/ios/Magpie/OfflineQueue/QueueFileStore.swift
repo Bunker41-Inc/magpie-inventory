@@ -5,7 +5,7 @@ import OSLog
 /// `completeUntilFirstUserAuthentication` (readable by background replay after first unlock).
 struct QueueFileStore: Sendable {
     let fileURL: URL
-    private static let log = Logger(subsystem: "ca.bunker41.magpieinventory", category: "offline-queue")
+    private static let log = Logger(subsystem: "com.simpleworks.beans", category: "offline-queue")
 
     static func defaultURL() throws -> URL {
         let dir = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
