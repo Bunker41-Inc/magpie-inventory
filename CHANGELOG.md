@@ -5,6 +5,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.8.2 (2026-12-04)
+
+* On a weak signal, screens that work offline no longer hang waiting for the server: if it hasn't answered within 3
+  seconds, the copy kept on the device is shown, as it would be with no signal, and what you record waits on the
+  device until it can be sent. Pages that need a connection keep waiting for it (ADR-054).
+
 ## 1.8.1 (2026-12-04)
 
 * The installed web app on an iPhone: the first time camera access was allowed, the camera preview could stay black

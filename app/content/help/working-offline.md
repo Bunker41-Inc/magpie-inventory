@@ -23,6 +23,8 @@ While you have a connection, Magpie keeps a copy of the items, places and stock 
 - **Check-outs**: check something out to a team member, a contact, someone new or a job, and check things back in. Open check-outs are kept on your device whenever you open *Check-outs* with a connection. Serial-numbered items need a connection.
 - **Counts** you opened on this device. See [Counting without a connection](/help/counting-offline).
 
+A weak signal counts as none: if a screen that works offline doesn't load within a few seconds, Magpie shows the copy on your device instead of waiting.
+
 A banner says *You're offline. What you record is saved on this device and sent when you reconnect.* Once you save a change, what your device shows already includes it: after a move, both places show the new quantities.
 
 Magpie still checks what it can before saving: that there's enough at the place you're taking from, as far as your device knows, that you chose a lot for lot-tracked items, and that **Set to** has a note saying why.
