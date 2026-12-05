@@ -886,6 +886,27 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **3 seconds** is five times production's 99th percentile (under 600 ms for all pages over three days in December
   2026), so a healthy server doesn't trip it, and short enough that a crew member isn't left staring at the screen.
 
+## ADR-055 The iPhone app is version 2 of Magpie's existing App Store listing
+* **Context.** Before this app, Magpie was a separate iPhone and iPad app that kept each person's data on the device
+  and in their own iCloud, with no accounts and no server. It's on the App Store as "Magpie: Inventory & Stock"
+  (bundle id `com.simpleworks.beans`, last version 1.4.5, build 28). The store app built from this repository hadn't
+  been submitted yet and was set up as a new listing (`ca.bunker41.magpieinventory`). App names are unique on the App
+  Store, so a new listing couldn't use Magpie's name while the old one exists.
+* **Decision: ship this app as version 2.0.0 of the existing listing.** It takes the bundle id
+  `com.simpleworks.beans` (background sync task `com.simpleworks.beans.sync`, the offline queue's keychain service and
+  log subsystem to match), and its version and build start above 1.x's (2.0.0, build 29). The listing keeps its name,
+  and people who have 1.x get 2.0 as an ordinary update. It's signed by the same team as 1.x, so no app transfer.
+* **1.x's data isn't carried over.** The owner chose to go straight to 2.0 rather than ship a last 1.x with an export.
+  2.0 doesn't touch what 1.x left behind: its database stays in the app's container and in each person's iCloud, so an
+  importer could still be written if someone asks. Nothing 2.0 stores (Keychain service, Application Support file) has
+  a name 1.x used.
+* **Follows from it:** the app keeps iPad (1.x supported it, and an update can't drop a device family); the App ID
+  keeps 1.x's iCloud, App Groups and push capabilities, unused, and needs Associated Domains turned on; 1.x's
+  subscriptions come off sale before 2.0 is released; production's `APPLE_APP_IDS` names `<TEAMID>.com.simpleworks.beans`
+  so Universal Links verify. The Android app keeps `ca.bunker41.magpieinventory`: Google Play has no old listing.
+* **Rejected:** a new listing (needs another name, and 1.x's people would never hear of 2.0); a last 1.x release with
+  an export in this app's import format (owner's call: not worth a release for 1.x's use).
+
 ---
 
 ## Reversible product assumptions
