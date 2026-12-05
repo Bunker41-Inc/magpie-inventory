@@ -870,6 +870,22 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   installed web app and the native apps. Settings, billing, invitations, reports, imports and approvals stay online,
   as the owner chose.
 
+## ADR-054 A weak signal shows the device's copy
+* **Context.** Pages were network-first with no time limit. No signal fails at once and the device's copy shows, but
+  a weak one (one bar at a walk-in freezer's door, crowded café Wi-Fi) can leave a request hanging for half a minute
+  or more before it fails, with the screen stuck on the last page. That's the case the offline work was for, and it
+  affects the installed web app and the native apps alike: both go through the service worker.
+* **Decision.** The service worker gives the server 3 seconds (`SLOW_NETWORK_MS`). If it hasn't answered by then and
+  the device keeps a copy of the page (its own, or its kind's), the copy is shown, marked as one, so the screen draws
+  from what the device keeps, the banner shows, and what's recorded waits on the device, as offline. The server's
+  answer still updates the stored copy when it arrives. A page the device doesn't keep goes on waiting for the server:
+  showing the offline page instead would turn a slow page into a missing one.
+* **Turbo's prefetch** (a link fetched ahead of a tap) gets the same limit, because a tap reuses it and would wait on
+  it. One that fails is still not answered from the device (ADR-048). Taps on a phone don't reuse one: Turbo waits
+  100 ms after the pointer arrives before fetching, and a tap clicks sooner.
+* **3 seconds** is five times production's 99th percentile (under 600 ms for all pages over three days in December
+  2026), so a healthy server doesn't trip it, and short enough that a crew member isn't left staring at the screen.
+
 ---
 
 ## Reversible product assumptions
