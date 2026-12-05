@@ -23,6 +23,9 @@
 //   `data-offline-copy` on <body> (and `data-offline-shell` for a kind's copy),
 //   and anything else with the offline page,
 //   which lists the stored counts (saved_counts_controller.js).
+// * On a weak signal, a stored page is answered with its copy too, once the
+//   server has taken SLOW_NETWORK_MS without answering (ADR-054). The server's
+//   answer still updates what's stored when it comes.
 // * Non-GET requests and JSON are never intercepted; the app's outbox handles
 //   retries with idempotency keys.
 // * The page asks the worker to wipe everything on sign-out or account change.
@@ -35,6 +38,10 @@ const ASSETS = `assets-${VERSION}`
 const PAGES = `pages-${VERSION}`
 const OFFLINE_URL = "/offline"
 const MAX_PAGES = 20
+// How long a page waits for the server before the device's copy is shown instead. A weak signal (one bar, the door of
+// a walk-in freezer) can leave a request hanging far longer than no signal, which fails at once. A page the device
+// has no copy of keeps waiting: the server is the only place it can come from.
+const SLOW_NETWORK_MS = 3000
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(PAGES).then(cache => cache.add(new Request(OFFLINE_URL, { cache: "reload" }))).then(() => self.skipWaiting()))
@@ -83,8 +90,10 @@ function isTurboVisit(request) {
     (request.headers.get("Accept") || "").includes("text/html")
 }
 
-// Turbo fetching a link ahead of a tap. Answering it from the device would stand
-// in for the real page for a few seconds, even once the connection is back.
+// Turbo fetching a link ahead of a tap. One that fails isn't answered from the
+// device: that would stand in for the real page for a few seconds, even once the
+// connection is back. One that's slow is, as the tap would be, since the tap
+// waits for it.
 function isPrefetch(request) {
   return (request.headers.get("X-Sec-Purpose") || "").includes("prefetch")
 }
@@ -100,25 +109,38 @@ async function cacheFirst(request) {
 
 async function networkFirst(event, { fallback = true } = {}) {
   const request = event.request
-  let response
+  const network = fetch(request)
+  // Stored or forgotten whenever the server answers, also after the device's copy was shown for being slow. This is
+  // the first thing to use the response, so it's copied before the page reads it.
+  event.waitUntil(network.then(response => keep(request.url, response.clone()), () => {}))
   try {
-    response = await fetch(request)
+    const answer = await Promise.race([ network, slow() ])
+    return answer || await deviceCopy(request.url) || await network
   } catch (error) {
     if (!fallback) throw error
     return offlineResponse(request.url)
   }
-  event.waitUntil(keep(request.url, response.clone()))
-  return response
 }
 
-// The page's stored copy, marked as one, its kind's copy, or the offline page.
+// Settles with nothing once the server has taken too long.
+function slow() {
+  return new Promise(resolve => setTimeout(resolve, SLOW_NETWORK_MS, null))
+}
+
+// The device's copy, or the offline page.
 async function offlineResponse(url) {
+  return (await deviceCopy(url)) || (await caches.match(OFFLINE_URL, { cacheName: PAGES })) ||
+    new Response("You're offline.", { status: 503, headers: { "Content-Type": "text/plain" } })
+}
+
+// The page's stored copy, marked as one, or its kind's copy.
+async function deviceCopy(url) {
   const cache = await caches.open(PAGES)
   const stored = await storedCopy(cache, url)
   if (stored) return markOfflineCopy(stored)
   const shell = await cache.match(shellKey(url))
   if (shell) return markOfflineCopy(shell, { shell: true })
-  return (await cache.match(OFFLINE_URL)) || new Response("You're offline.", { status: 503, headers: { "Content-Type": "text/plain" } })
+  return null
 }
 
 async function markOfflineCopy(response, { shell = false } = {}) {
