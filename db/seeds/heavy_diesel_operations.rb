@@ -467,6 +467,13 @@ class HeavyDieselSeed
       schedule(started + 300) { Picking::Workflow.ready!(list:, actor: member(:lead)) }
       list.lines.each_with_index { |l, i| schedule(started + 1_200 + i * @r.rand(60..180)) { pick_line(list, l) } }
       schedule(started + 1_500 + list.lines.size * 180) do
+        # Other work can use some of what was picked before the list is completed; as completing would then ask, the
+        # clerk lowers those lines to what's still on the shelf. Which work comes first depends on the dates.
+        list.reload.lines.each do |l|
+          left = on_hand(l.item, l.location, l.lot)
+          next unless l.quantity_picked > left && !l.item.serialized?
+          Picking::Workflow.pick!(list:, actor: member(:clerk), line: l, quantity: left.to_s("F"), mode: "set")
+        end
         next unless list.reload.lines.any? { |l| l.quantity_picked.positive? }
         Picking::Workflow.complete!(list:, actor: member(:clerk), shortage_reason: "Not on the shelf")
         day = list.destination_location == @site ? workday_after(Date.current, @r.rand(0..1)) : Date.current
