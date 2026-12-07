@@ -9,6 +9,8 @@
 <% some = "%{n} of %{total} not counted yet. #{approver ? 'Finish counting anyway?' : 'Send for review anyway?'} #{next_step}" %>
 <% all = "#{ask} #{next_step}" %>
 <% confirm = remaining.positive? ? some.sub("%{n}", number_with_delimiter(remaining)).sub("%{total}", number_with_delimiter(total)) : all %>
-<%= button_to submit_stock_count_path(count), class: local_assigns[:secondary] ? "btn-secondary" : "btn-primary",
-      form: { data: { turbo_confirm: confirm, count_done: true, confirm_some: some, confirm_all: all } },
+<%# quiet: secondary until everything is counted (count-session#syncCounts makes it primary then, ADR-060). %>
+<% quiet = local_assigns[:quiet] %>
+<%= button_to submit_stock_count_path(count), class: local_assigns[:secondary] || (quiet && remaining.positive?) ? "btn-secondary" : "btn-primary",
+      form: { data: { turbo_confirm: confirm, count_done: true, confirm_some: some, confirm_all: all, count_done_quiet: (true if quiet) } },
       data: { action: "count-session#finish" } do %><%= icon("check", class: "size-4") %> Done counting<% end %>

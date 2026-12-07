@@ -234,8 +234,12 @@ class CatalogTest < ActionDispatch::IntegrationTest
     assert item.favorited_by?(@user)
     follow_redirect!
     assert_select "form#favorite_item_#{item.id}[action='/o/#{@org.slug}/items/#{item.id}/favorite'] input[name=_method][value=delete]"
-    get dashboard_path(org)
-    assert_select "a.row-link span", text: "Favorite drill"
+    create_item(@org, name: "Plain hammer")
+    get items_path(starred: "1", **org)
+    assert_select "a", text: "Favorite drill"
+    assert_select "a", text: "Plain hammer", count: 0
+    get search_path(org)
+    assert_select "section[aria-label='Your favorites'] a.row-link span", text: "Favorite drill"
 
     post favorite_item_path(item, **org), as: :turbo_stream
     assert_select "turbo-stream[action=replace][target=favorite_item_#{item.id}] form#favorite_item_#{item.id}"

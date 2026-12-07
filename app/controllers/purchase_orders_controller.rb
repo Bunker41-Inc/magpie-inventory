@@ -7,12 +7,13 @@ class PurchaseOrdersController < ApplicationController
   end
 
   def index
-    @status = params[:status].presence_in(PurchaseOrder::STATUSES.keys + %w[to_receive])
+    @status = params[:status].presence_in(PurchaseOrder::STATUSES.keys + %w[to_receive late])
     scope = current_organization.purchase_orders.includes(:vendor, :lines)
     # "To receive": everything still on its way, partly received orders included.
     scope = case @status
     when nil then scope.open
     when "to_receive" then scope.where(status: %w[ordered partially_received])
+    when "late" then scope.late(current_organization.zone.today) # still on the way, past the day it was expected
     else scope.where(status: @status)
     end
     @page = Paginator.new(scope.recent, page: params[:page])

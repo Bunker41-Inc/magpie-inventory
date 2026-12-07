@@ -11,17 +11,12 @@ module HomeHelper
   def home_jobs = available_home_jobs.first(TILES)
   def home_more_jobs = available_home_jobs.drop(TILES)
 
-  # One line from the magpie: what most needs doing, in plain words, with the gist on its label tape (direction E).
-  def home_magpie_line(counting:, health:)
-    if (count = counting&.dig(:continue))
-      { tape: "#{count.counted_lines_count} of #{count.lines_count} counted", text: "You're partway through #{count.name}.",
-        action: "Carry on counting", path: stock_count_path(count) }
-    elsif health && (at_risk = health.counts["low"] + health.counts["out"]).positive?
-      { tape: "#{at_risk} low or out", text: "#{pluralize(at_risk, 'item')} #{at_risk == 1 ? 'is' : 'are'} low or out. Worth a look before you run short.",
-        action: "See what's low", path: items_path(stock: "at_risk") }
-    elsif health&.total&.positive?
-      { tape: "All stocked", text: "Nothing is running low. Nice." }
-    end
+  NUMBER_WORDS = %w[No One Two Three Four Five Six Seven Eight Nine Ten].freeze
+
+  # The magpie on top of Needs you (ADR-060): how many things are waiting, in words.
+  def needs_you_line(count)
+    return "Nothing needs you right now. Nice." if count.zero?
+    "#{NUMBER_WORDS[count] || count} #{count == 1 ? 'thing needs' : 'things need'} you."
   end
 
   # The magpie with a short line (shared/_magpie_says): in a speech bubble, or under a few words on label-maker tape.
@@ -50,8 +45,9 @@ module HomeHelper
 
   private
 
+  # Finding an item is Search, already in the sidebar and the More sheet.
   def available_home_jobs
-    @available_home_jobs ||= [ count_job, move_job, receive_job, use_job, write_off_job, update_job, find_job ].compact
+    @available_home_jobs ||= [ count_job, move_job, receive_job, use_job, write_off_job, update_job ].compact
   end
 
   def count_job
@@ -85,5 +81,4 @@ module HomeHelper
   end
 
   def update_job = (HomeJob.new("update", "Update stock", "Set or change a quantity", "plus", new_adjustment_path, nil) if can?("stock.adjust"))
-  def find_job = HomeJob.new("find", "Find an item", "How many, and where", "search", search_path, nil)
 end

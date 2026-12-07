@@ -72,8 +72,10 @@ class WorkflowsTest < ActiveSupport::TestCase
     assert po.reload.pending_approval?
     assert_raises(Purchasing::Error) { Purchasing::Workflow.mark_ordered!(po:, actor: buyer) }
     assert_raises(Purchasing::Error) { Purchasing::Workflow.approve!(po:, actor: buyer) } # no self-approval
-    assert Notification.exists?(user: approver_user, kind: "approval_needed")
+    assert Notification.exists?(user: approver_user, kind: "approval_needed", read_at: nil)
     Purchasing::Workflow.approve!(po:, actor: approver)
+    assert_not Notification.exists?(kind: "approval_needed", url_path: "/purchase_orders/#{po.id}", read_at: nil),
+               "once approved, nobody's bell still says it needs approval"
     Purchasing::Workflow.mark_ordered!(po:, actor: buyer)
 
     first = Purchasing::Receive.call(po:, actor: buyer, location: @shop, quantities: { line.id => "4" }, idempotency_key: "rcv-1")

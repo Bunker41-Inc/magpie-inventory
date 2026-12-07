@@ -96,7 +96,8 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     sign_in @crew_user
 
     get dashboard_path(org)
-    assert_select "#crew-use-first"
+    assert_select "#crew-use-first", text: "Use or throw out first", message: "an expired lot isn't something to use"
+    assert_select "#crew-use-first + p", text: /Expired, or expiring in the next 3 days/
     assert_match "lot B12 expired yesterday", response.body
     assert_match "lot B13 expires tomorrow", response.body
     assert_no_match "lot B14", response.body, "not for weeks"

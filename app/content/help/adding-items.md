@@ -111,7 +111,7 @@ The **History** box lists recent stock changes: what happened, where, the lot or
 **More actions › Full history** shows every stock change in pages, and beside it **Edits**: the last 50 changes to the item itself, who made them and each field's old and new value. Photos, files, barcodes and packs added or removed, and archiving, are listed there too. See [Activity](/help/activity) for every change across your organization.
 
 ## Star your favourites
-Click the star next to an item's name to add it to your favourites. The **Favorites** card on Home lists up to six of your starred items, and **Recently viewed** lists the last six you opened. Stars are yours alone; they don't change anything for your team.
+Click the star next to an item's name to add it to your favourites. **Items › Filter › Only my favorites** lists your starred items, and **Search** shows them, with the items you opened lately, before you type. Stars are yours alone; they don't change anything for your team.
 
 ## Edit an item
 Click **Edit**, change what you need and click **Save changes**. **Counted in** and the tracking settings are locked once stock has been recorded, because past quantities would no longer make sense. Each saved change is listed under **Edits** in the item's full history.

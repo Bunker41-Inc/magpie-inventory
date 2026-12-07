@@ -421,6 +421,8 @@
 @media (prefers-reduced-motion: reduce) { .scan-stamp { animation: none; transform: translate(-50%, -50%) rotate(-10deg); } }
 
 /* One line at a time (walk_controller.js): only the current line, its rows and the clicker under it. */
+/* Counting one at a time: the clicker shows whether it's saved, so the toolbar's line only shows a problem (ADR-060). */
+[data-tally-mode] [data-count-session-target~="sync"]:not([data-state="conflict"]):not([data-state="offline"]) { display: none; }
 [data-walking] [data-walk-step]:not([data-walk-current]),
 [data-walking] [data-walk-with]:not([data-walk-current]),
 [data-walking] [data-walk-hide] { display: none !important; }

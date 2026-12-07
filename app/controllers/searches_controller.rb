@@ -3,6 +3,12 @@ class SearchesController < ApplicationController
     @query = params[:q].to_s.strip.first(200)
     respond_to do |format|
       format.html do
+        if @query.blank?
+          # Before typing: the items opened lately and the ones starred (Home used to list them, ADR-060).
+          items = current_organization.items.active.includes(:unit)
+          @recent = items.joins(:recent_views).where(recent_views: { user_id: current_user.id }).order("recent_views.viewed_at DESC").limit(6)
+          @favorites = items.joins(:favorites).where(favorites: { user_id: current_user.id }).order(:name).limit(6)
+        end
         if @query.present?
           @items = current_organization.items.active.search(@query).includes(:unit, :folder, photos_attachments: :blob).ordered.limit(30)
           like = "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%"

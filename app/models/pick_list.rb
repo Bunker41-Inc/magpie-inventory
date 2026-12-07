@@ -30,11 +30,13 @@ class PickList < ApplicationRecord
   before_validation { self.number ||= organization&.next_number("pick_list") }
 
   scope :open, -> { where(status: %w[draft ready picking]) }
+  scope :overdue, ->(today = Date.current) { open.where(due_on: ...today) }
   scope :recent, -> { order(created_at: :desc) }
 
   def reference = "PL-#{number.to_s.rjust(5, '0')}"
   def status_label = STATUSES[status]
   STATUSES.each_key { |s| define_method(:"#{s}?") { status == s } }
   def open? = draft? || ready? || picking?
+  def overdue?(today = Date.current) = open? && due_on.present? && due_on < today
   def progress_percent = lines.empty? ? 0 : (lines.sum(&:fraction_picked) * 100 / lines.size).round
 end

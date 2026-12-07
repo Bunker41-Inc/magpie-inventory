@@ -29,6 +29,7 @@ module Purchasing
         po.update!(status: "approved", approved_by: actor.user, approved_at: Time.current)
       end
       audit(po, actor, "approved")
+      settle_approval(po)
       po
     end
 
@@ -40,6 +41,7 @@ module Purchasing
         po.update!(status: "draft", notes: [ po.notes, "Sent back: #{reason}" ].compact_blank.join("\n"))
       end
       audit(po, actor, "rejected", reason:)
+      settle_approval(po)
       po
     end
 
@@ -79,8 +81,11 @@ module Purchasing
         po.update!(status: "cancelled", cancelled_at: Time.current)
       end
       audit(po, actor, "cancelled")
+      settle_approval(po)
       po
     end
+
+    def settle_approval(po) = Alerts::Notifier.settle!(organization: po.organization, kind: "approval_needed", url_path: "/purchase_orders/#{po.id}")
 
     def authorize!(actor, permission)
       raise Authorization::NotAuthorized unless actor&.can?(permission)

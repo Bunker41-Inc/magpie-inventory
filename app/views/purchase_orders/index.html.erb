@@ -10,7 +10,7 @@
 <% end %>
 <div class="segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label="Status">
   <%= link_to "Open", purchase_orders_path, data: in_place_visit, aria: { current: @status.nil? } %>
-  <% { "draft" => "Draft", "pending_approval" => "Waiting for approval", "approved" => "Approved", "to_receive" => "To receive", "received" => "Received", "closed" => "Closed", "cancelled" => "Cancelled" }.each do |s, label| %>
+  <% { "draft" => "Draft", "pending_approval" => "Waiting for approval", "approved" => "Approved", "to_receive" => "To receive", "late" => "Late", "received" => "Received", "closed" => "Closed", "cancelled" => "Cancelled" }.each do |s, label| %>
     <%= link_to label, purchase_orders_path(status: s), data: in_place_visit, aria: { current: @status == s } %>
   <% end %>
 </div>
@@ -22,7 +22,8 @@
   <div class="card overflow-hidden divide-line">
     <% @page.records.each do |po| %>
       <%= link_to purchase_order_path(po), class: "row-link" do %>
-        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= po.reference %> · <%= po.vendor.name %></span><span class="block text-[13px] text-muted"><%= pluralize(po.lines.size, "line") %><%= " · expected #{l(po.expected_on, format: :short)}" if po.expected_on %></span></span>
+        <% late = po.late?(current_organization.zone.today) %>
+        <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= po.reference %> · <%= po.vendor.name %></span><span class="block text-[13px] text-muted"><%= pluralize(po.lines.size, "line") %><% if po.expected_on %> · <span class="<%= 'text-warning font-medium' if late %>">expected <%= l(po.expected_on, format: :short) %><%= ", late" if late %></span><% end %></span></span>
         <% if can?("stock.view_cost") || can?("purchasing.manage") %><span class="tabular-nums text-[14px] hidden sm:block"><%= number_to_currency(po.total, unit: Money.symbol(po.currency)) %></span><% end %>
         <%= render "purchase_orders/status_badge", po: po %>
       <% end %>

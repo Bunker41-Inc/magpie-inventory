@@ -978,6 +978,26 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 
 ---
 
+## ADR-060 Home says what needs you; everything else has its own page
+* **Context.** A review of every page (2026-12-07) found Home had become a dashboard of everything: job buttons and
+  chips, a magpie line, the stock-health ring, four number tiles repeating the ring's low and out counts, a Counting
+  card (counts under way, the last count, accuracy, freshness, the next schedule), Needs attention, Recent activity,
+  Favorites and Recently viewed. Counting had five ways in. Meanwhile nothing said when work had gone stale: a count
+  left at 0 for weeks, late deliveries and overdue pick lists looked like everything else, and approval notifications
+  stayed unread after someone had approved.
+* **Decision.** Home is the job buttons (Count starts or carries on, so the header has no Start a count; Find is
+  Search), then **Needs you** (`Dashboard::NeedsYou`): counts to review, counts open a week or more or past due, stock
+  changes and orders waiting for approval, late deliveries, overdue check-outs and pick lists, and how many items are
+  low or out, each with how long it has waited, the magpie saying how many. Beside it, the stock-health ring with Items
+  and inventory value. How counting is going moves to **Counts**; activity stays on **Activity**; favorites become a
+  filter on **Items** and, with recently viewed, the empty state of **Search**. Lists mark what's late (orders, pick
+  lists, deliveries) and counts left open; purchase orders gain a **Late** filter. "Done counting" is a quiet button
+  until everything is counted. When someone approves, rejects or cancels, everyone's approval notification for it is
+  marked read. Crew Home: the Count button stands out only when there's something to count, an old count says when it
+  started, and expired lots are "use or throw out first".
+* **Consequences.** Home answers "what do I need to do, and what's waiting on me" in one screen. Freshness and accuracy
+  are one tap further, on the page about counting. Favorites need Filter › Only my favorites (or Search).
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
