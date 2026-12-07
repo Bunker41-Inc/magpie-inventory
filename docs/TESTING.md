@@ -49,7 +49,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | Brakeman 8.1.1 | 0 warnings (3 reviewed false positives in `config/brakeman.ignore`) on Ruby 3.4.13 |
 | bundler-audit | No vulnerabilities (Puma 8.0.4) |
 | `inventory:verify` (dev DB incl. 100k-item benchmark org) | All ledgers consistent |
-| iOS (`xcodebuild test`) | TEST SUCCEEDED, 36 tests |
+| iOS (`xcodebuild test`) | TEST SUCCEEDED, 41 tests (5 for the widgets' snapshot, ADR-059) |
 | Android (`testDebugUnitTest assembleDebug`) | 49 tests, 0 failures; debug APK builds |
 | Production image | Built `linux/amd64`; booted on an empty database (migrations ran, seeds skipped); sign-up, organization setup, item form, favorites, ledger post + idempotent replay, append-only trigger, Solid Queue jobs and Devise email rendering all checked |
 
@@ -88,7 +88,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | `integration/magpie_voice_test.rb` (3) | The magpie's voice: the offline banner's two lines (no signal, weak signal) and the mark screens drawn offline borrow; the offline page with the magpie and nothing personal; key empty states with the magpie |
 | `integration/tenant_isolation_test.rb` (9) | Scenario I: pages, guessed ids, forged ids in stock operations and catalog fields, barcode/label lookups, attachments, blob routes, search |
 | `integration/authorization_test.rb` (6) | Viewer/member limits, escalation guards, custom role limits, location restrictions, suspended members |
-| `integration/api_test.rb` (14) | Token auth & revocation, scopes, pagination, idempotent adjustments/transfers, tenant scoping, blind counting via API, offline mutations (apply once, conflicts, no last-write-wins), sync feed, native device token, path configuration, association files |
+| `integration/api_test.rb` (15) | Token auth & revocation, scopes, the widgets' summary (Home's stock health, out then low, `read` scope), pagination, idempotent adjustments/transfers, tenant scoping, blind counting via API, offline mutations (apply once, conflicts, no last-write-wins), sync feed, native device token, path configuration, association files |
 | `integration/reports_test.rb` (9) | Every report in CSV/XLSX/PDF, filters, cost visibility, export permissions, saved reports, full export, formula-injection neutralization; the audit log with who, what changed and from where, by area, marking support staff, for people with audit permission only |
 | `integration/imports_test.rb` (5) | Sortly-style export auto-mapped, validated, imported once with totals checked; update vs. skip; XLSX + template; viewer blocked; managers reach Import from Settings, which opens on the first section they can use, and viewers get no Settings |
 | `integration/billing_test.rb` (6) | Billing page without Stripe, plan limits, feature gating, signed + deduplicated Stripe webhooks, ownership transfer, deletion schedule + purge |

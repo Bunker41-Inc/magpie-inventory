@@ -1,0 +1,249 @@
+- generic [active] [ref=f1e1]:
+  - link "Skip to content" [ref=f1e2] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f1e3]:
+    - main [ref=f1e5]:
+      - generic [ref=f1e6]:
+        - link "Tools" [ref=f1e7] [cursor=pointer]:
+          - /url: /o/kestrel-steel/items?folder=639
+        - generic [ref=f1e10]:
+          - heading "Digital multimeter (T-71454)" [level=1] [ref=f1e12]
+          - generic [ref=f1e13]:
+            - button "Add to favorites" [ref=f1e15] [cursor=pointer]
+            - link "Edit" [ref=f1e18] [cursor=pointer]:
+              - /url: /o/kestrel-steel/items/224808/edit
+            - group [ref=f1e21]:
+              - generic "More actions" [ref=f1e22] [cursor=pointer]
+      - generic [ref=f1e27]:
+        - generic [ref=f1e28]:
+          - generic [ref=f1e30]:
+            - generic [ref=f1e39] [cursor=pointer]:
+              - generic [ref=f1e43]: Add a photo
+              - generic [ref=f1e44]: Photo
+              - button "Add a photo Photo" [ref=f1e45]
+            - generic [ref=f1e46]:
+              - paragraph [ref=f1e47]: On hand
+              - paragraph [ref=f1e48]:
+                - generic [ref=f1e49]: "3"
+                - generic [ref=f1e50]: ea
+              - paragraph [ref=f1e51]: $50.03 each · worth $150.09
+              - generic [ref=f1e52]:
+                - link "Update stock" [ref=f1e53] [cursor=pointer]:
+                  - /url: /o/kestrel-steel/adjustments/new?item_id=224808
+                - link "Move" [ref=f1e56] [cursor=pointer]:
+                  - /url: /o/kestrel-steel/transfers/new?item_id=224808
+          - region "Where it is" [ref=f1e60]:
+            - heading "Where it is" [level=2] [ref=f1e61]
+            - generic [ref=f1e63]:
+              - link "Heavy Diesel Stores › Tool crib" [ref=f1e69] [cursor=pointer]:
+                - /url: /o/kestrel-steel/locations/1883
+              - generic [ref=f1e70]: 3 ea
+              - link "Update stock at Tool crib" [ref=f1e71] [cursor=pointer]:
+                - /url: /o/kestrel-steel/adjustments/new?item_id=224808&location_id=1883
+          - region "Minimum by location" [ref=f1e74]:
+            - generic [ref=f1e75]:
+              - heading "Minimum by location" [level=2] [ref=f1e76]
+              - paragraph [ref=f1e77]: We'll warn you when stock at a location drops to its minimum. Stock in places inside it counts.
+            - generic [ref=f1e78]:
+              - generic [ref=f1e79]:
+                - generic [ref=f1e80]: Location
+                - combobox [aria-hidden]
+                - 'button "Location: Choose a location" [ref=f1e81] [cursor=pointer]':
+                  - generic [aria-hidden] [ref=f1e83]: Choose a location
+              - generic [ref=f1e84]:
+                - generic [ref=f1e85]: Minimum
+                - spinbutton "Minimum" [ref=f1e86]
+              - generic [ref=f1e87]:
+                - generic [ref=f1e88]: Usually reorder
+                - spinbutton "Usually reorder" [ref=f1e89]
+              - button "Add minimum" [ref=f1e90] [cursor=pointer]
+          - generic [ref=f1e91]:
+            - generic [ref=f1e92]:
+              - heading "Serial numbers" [level=2] [ref=f1e93]
+              - link "Manage" [ref=f1e94] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/224808/serials
+            - generic [ref=f1e95]:
+              - generic [ref=f1e96]:
+                - generic [ref=f1e97]: DI1922434
+                - generic [ref=f1e98]: Tool crib
+                - generic [ref=f1e99]: In stock
+              - generic [ref=f1e100]:
+                - generic [ref=f1e101]: DI2249012
+                - generic [ref=f1e102]: Tool crib
+                - generic [ref=f1e103]: In stock
+              - generic [ref=f1e104]:
+                - generic [ref=f1e105]: DI2283712
+                - generic [ref=f1e106]: Tool crib
+                - generic [ref=f1e107]: In stock
+          - region "Comments" [ref=f1e108]:
+            - heading "Comments" [level=2] [ref=f1e109]
+            - generic [ref=f1e110]:
+              - textbox "Comment" [ref=f1e111]:
+                - /placeholder: Add a comment, @ to mention
+              - button "Post" [ref=f1e112] [cursor=pointer]
+          - region "History" [ref=f1e113]:
+            - generic [ref=f1e114]:
+              - heading "History" [level=2] [ref=f1e115]
+              - link "See all" [ref=f1e116] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/224808/history
+            - generic [ref=f1e117]:
+              - 'link "Returned · Tool crib · DI2283712 Ana Ferreira · 20 days ago · From Jarek Nowak — Condition: fair +1 now 3 there" [ref=f1e118] [cursor=pointer]':
+                - /url: /o/kestrel-steel/activity/7500
+                - generic [ref=f1e122]:
+                  - generic [ref=f1e123]: Returned · Tool crib · DI2283712
+                  - generic [ref=f1e124]:
+                    - text: Ana Ferreira ·
+                    - time [ref=f1e125]: 20 days ago
+                    - text: "· From Jarek Nowak — Condition: fair"
+                - generic [ref=f1e126]:
+                  - generic [ref=f1e127]: "+1"
+                  - generic [ref=f1e128]: now 3 there
+              - link "Checked out · Tool crib · DI2283712 Ana Ferreira · 27 days ago · To Jarek Nowak −1 now 2 there" [ref=f1e129] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7377
+                - generic [ref=f1e133]:
+                  - generic [ref=f1e134]: Checked out · Tool crib · DI2283712
+                  - generic [ref=f1e135]:
+                    - text: Ana Ferreira ·
+                    - time [ref=f1e136]: 27 days ago
+                    - text: · To Jarek Nowak
+                - generic [ref=f1e137]:
+                  - generic [ref=f1e138]: −1
+                  - generic [ref=f1e139]: now 2 there
+              - 'link "Returned · Tool crib · DI2283712 Ana Ferreira · about 2 months ago · From Haul truck HT-07 engine in-frame rebuild — Condition: good +1 now 3 there" [ref=f1e140] [cursor=pointer]':
+                - /url: /o/kestrel-steel/activity/6741
+                - generic [ref=f1e144]:
+                  - generic [ref=f1e145]: Returned · Tool crib · DI2283712
+                  - generic [ref=f1e146]:
+                    - text: Ana Ferreira ·
+                    - time [ref=f1e147]: about 2 months ago
+                    - text: "· From Haul truck HT-07 engine in-frame rebuild — Condition: good"
+                - generic [ref=f1e148]:
+                  - generic [ref=f1e149]: "+1"
+                  - generic [ref=f1e150]: now 3 there
+              - link "Checked out · Tool crib · DI2283712 Ana Ferreira · about 2 months ago · To Haul truck HT-07 engine in-frame rebuild −1 now 2 there" [ref=f1e151] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/6737
+                - generic [ref=f1e155]:
+                  - generic [ref=f1e156]: Checked out · Tool crib · DI2283712
+                  - generic [ref=f1e157]:
+                    - text: Ana Ferreira ·
+                    - time [ref=f1e158]: about 2 months ago
+                    - text: · To Haul truck HT-07 engine in-frame rebuild
+                - generic [ref=f1e159]:
+                  - generic [ref=f1e160]: −1
+                  - generic [ref=f1e161]: now 2 there
+              - link "Imported · Tool crib · DI2249012 Demo Owner · 2 months ago · Opening balances from the previous stores system +1 now 3 there" [ref=f1e162] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/6636
+                - generic [ref=f1e166]:
+                  - generic [ref=f1e167]: Imported · Tool crib · DI2249012
+                  - generic [ref=f1e168]:
+                    - text: Demo Owner ·
+                    - time [ref=f1e169]: 2 months ago
+                    - text: · Opening balances from the previous stores system
+                - generic [ref=f1e170]:
+                  - generic [ref=f1e171]: "+1"
+                  - generic [ref=f1e172]: now 3 there
+              - link "Imported · Tool crib · DI2283712 Demo Owner · 2 months ago · Opening balances from the previous stores system +1 now 2 there" [ref=f1e173] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/6636
+                - generic [ref=f1e177]:
+                  - generic [ref=f1e178]: Imported · Tool crib · DI2283712
+                  - generic [ref=f1e179]:
+                    - text: Demo Owner ·
+                    - time [ref=f1e180]: 2 months ago
+                    - text: · Opening balances from the previous stores system
+                - generic [ref=f1e181]:
+                  - generic [ref=f1e182]: "+1"
+                  - generic [ref=f1e183]: now 2 there
+              - link "Imported · Tool crib · DI1922434 Demo Owner · 2 months ago · Opening balances from the previous stores system +1 now 1 there" [ref=f1e184] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/6636
+                - generic [ref=f1e188]:
+                  - generic [ref=f1e189]: Imported · Tool crib · DI1922434
+                  - generic [ref=f1e190]:
+                    - text: Demo Owner ·
+                    - time [ref=f1e191]: 2 months ago
+                    - text: · Opening balances from the previous stores system
+                - generic [ref=f1e192]:
+                  - generic [ref=f1e193]: "+1"
+                  - generic [ref=f1e194]: now 1 there
+        - complementary [ref=f1e195]:
+          - generic [ref=f1e196]:
+            - heading "Details" [level=2] [ref=f1e197]
+            - generic [ref=f1e198]:
+              - generic [ref=f1e199]:
+                - term [ref=f1e200]: "Item #"
+                - definition [ref=f1e201]: "29796"
+              - generic [ref=f1e202]:
+                - term [ref=f1e203]: SKU
+                - definition [ref=f1e204]: HD129796
+              - generic [ref=f1e205]:
+                - term [ref=f1e206]: Vendor's part number
+                - definition [ref=f1e207]: TOO-335933
+              - generic [ref=f1e208]:
+                - term [ref=f1e209]: Type
+                - definition [ref=f1e210]: Tool or equipment
+              - generic [ref=f1e211]:
+                - term [ref=f1e212]: Folder
+                - definition [ref=f1e213]:
+                  - link "Tools" [ref=f1e214] [cursor=pointer]:
+                    - /url: /o/kestrel-steel/items?folder=639
+              - generic [ref=f1e215]:
+                - term [ref=f1e216]: Category
+                - definition [ref=f1e217]: Tools
+              - generic [ref=f1e218]:
+                - term [ref=f1e219]: Vendor
+                - definition [ref=f1e220]: Shop Tool Direct
+              - generic [ref=f1e221]:
+                - term [ref=f1e222]: Cost
+                - definition [ref=f1e223]: $50.03
+              - generic [ref=f1e224]:
+                - term [ref=f1e225]: Total value
+                - definition [ref=f1e226]: $150.09
+            - paragraph [ref=f1e227]: Used on skid steers and slag pot carriers.
+          - generic [ref=f1e228]:
+            - heading "Barcodes" [level=2] [ref=f1e229]
+            - generic [ref=f1e230]:
+              - generic [ref=f1e231]: Label code
+              - generic [ref=f1e232]: IJTQWETXMM
+            - list [ref=f1e233]:
+              - listitem [ref=f1e234]:
+                - generic [ref=f1e236]: "2604564143623"
+                - button "Remove barcode 2604564143623" [ref=f1e238] [cursor=pointer]
+            - generic [ref=f1e241]:
+              - textbox "Barcode value" [ref=f1e242]:
+                - /placeholder: Add a barcode
+              - button "Scan barcode" [ref=f1e243] [cursor=pointer]
+              - button "Add" [ref=f1e249] [cursor=pointer]
+          - region "Packs" [ref=f1e250]:
+            - heading "Packs" [level=2] [ref=f1e251]
+            - paragraph [ref=f1e252]: Count in packs, scan a pack's barcode, and order by the pack. Stock stays in ea.
+            - generic [ref=f1e253]:
+              - generic [ref=f1e254]:
+                - generic [ref=f1e255]:
+                  - generic [ref=f1e256]: Pack
+                  - textbox "Pack" [ref=f1e257]:
+                    - /placeholder: Case, box…
+                - generic [ref=f1e258]:
+                  - generic [ref=f1e259]: Ea per pack
+                  - textbox "Ea per pack" [ref=f1e260]:
+                    - /placeholder: "12"
+                - button "Add" [ref=f1e261] [cursor=pointer]
+              - generic [ref=f1e262]:
+                - checkbox "Order in this pack" [ref=f1e263]
+                - text: Order in this pack
+          - generic [ref=f1e264]:
+            - heading "Files" [level=2] [ref=f1e265]
+            - list
+            - generic [ref=f1e267] [cursor=pointer]:
+              - text: Attach file
+              - button "Attach file" [ref=f1e271]
+    - navigation "Primary" [ref=f1e272]:
+      - generic [ref=f1e273]:
+        - link "Home" [ref=f1e274] [cursor=pointer]:
+          - /url: /o/kestrel-steel/
+        - link "Items" [ref=f1e279] [cursor=pointer]:
+          - /url: /o/kestrel-steel/items
+        - button "Scan a barcode" [ref=f1e286]
+        - link "Counts" [ref=f1e292] [cursor=pointer]:
+          - /url: /o/kestrel-steel/counts
+        - link "More" [ref=f1e298] [cursor=pointer]:
+          - /url: "#more"
+  - region "Messages"

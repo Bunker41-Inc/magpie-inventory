@@ -1,0 +1,289 @@
+{
+  "review_date": "2026-12-06",
+  "screenshots": [
+    {
+      "file": "iphone-6.9/01-know-what-you-have.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "e655f30fafa777e46c37452db5522bd7b5ea9d99961f0c9a83b564eff683e862"
+    },
+    {
+      "file": "iphone-6.9/02-know-where-it-is.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "e78fd3f4eff22fe0f3daf0847638ed45ee282c0bbd4c867dd0f39543d5a8d5ec"
+    },
+    {
+      "file": "iphone-6.9/03-know-who-has-it.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "ab1d6a460e5397b49f5c7645e051a33613561369f3cdf890da87289aceed22f5"
+    },
+    {
+      "file": "iphone-6.9/04-count-with-confidence.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "a32a2a1299933173cde741ab02d712ad79b94fe91c60aacc25663de553ad0c5f"
+    },
+    {
+      "file": "iphone-6.9/05-move-before-you-buy.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "e182ee919ee3890d56f2dae2915c2c67880de5f95b52d479c53c8933be4a456b"
+    },
+    {
+      "file": "iphone-6.9/06-order-and-receive.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "d90281fa444d21bb79d62b171bb4be4097dd047e00e4ed91aace91dcdd12c6a7"
+    },
+    {
+      "file": "iphone-6.9/07-see-every-job.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "1be38c83597b3102a7ec39ec665cc1346c353eff0591e53d13d3fc2e43b277c1"
+    },
+    {
+      "file": "iphone-6.9/08-care-for-every-asset.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "e5fe5869de4e6cf34e7b0ddcfd53bfbd3aa76ae06826175cb90c4d7a47bf4056"
+    },
+    {
+      "file": "iphone-6.9/09-see-stock-accuracy.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "d042b17d86d1e5224bb6244ab00d952c13eceb3adcd22b3ec561373c7c28caea"
+    },
+    {
+      "file": "iphone-6.9/10-bring-it-together.png",
+      "width": 1320,
+      "height": 2868,
+      "mode": "RGB",
+      "sha256": "31f71a1f2c8d0f4cb2c4ef2a071ed862b9c97807f65a7cd44df733bb61e1eda4"
+    },
+    {
+      "file": "ipad-13/01-know-what-you-have.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "6d9f7cf0113ba18d5b29104b1ccec15c397cfbd8e6ffe532aa2f9b6b46b950f8"
+    },
+    {
+      "file": "ipad-13/02-know-where-it-is.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "6ef95c194d5a4e0970c2155f05a72abd15114251719d3856c2fdd2813bfcb156"
+    },
+    {
+      "file": "ipad-13/03-know-who-has-it.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "9b27f914edbd85e92b839419018a6d71c13fb3903de5e30f6375c137587d3bc4"
+    },
+    {
+      "file": "ipad-13/04-count-with-confidence.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "678d8eb6e6f6dd76b450d3fde239b45abfd76da592f84d516c3833cd6061e9c7"
+    },
+    {
+      "file": "ipad-13/05-move-before-you-buy.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "20e067f3c33e75119b43b1dade18716b63f6eeddec2696dd41def0e4cfae6e3b"
+    },
+    {
+      "file": "ipad-13/06-order-and-receive.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "0a0cc855d4aea4fce684eb02320db80fa438eb8f7657a487ac97e2f55236b7f1"
+    },
+    {
+      "file": "ipad-13/07-see-every-job.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "48093a098f2086600396770360de4e362837a420d52786e0aaf87bd4ba02d6d7"
+    },
+    {
+      "file": "ipad-13/08-care-for-every-asset.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "b6e8574c5ba1e4a8fa59915264d2cc1de19dd298a60e11cbb86fed4198babc89"
+    },
+    {
+      "file": "ipad-13/09-see-stock-accuracy.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "92821c62f965fc77957118509363db942945e7e3592210b219afe0446a3ae3e2"
+    },
+    {
+      "file": "ipad-13/10-bring-it-together.png",
+      "width": 2064,
+      "height": 2752,
+      "mode": "RGB",
+      "sha256": "a9c077aef895344072eba76eef17d8e05408a03c8ad9b62f1b37b43060f3e1ca"
+    }
+  ],
+  "source_capture_integrity": [
+    {
+      "file": "source/captures/iphone/10-catalog.png",
+      "unchanged_from": "output/playwright/app-store-v2/unused-captures/iphone/10-catalog.png",
+      "sha256": "d8639a2e8ca6e493870c996e7ed9e396773525f9ce37060fbd6917b1ef2fee3a"
+    },
+    {
+      "file": "source/captures/iphone/04-locations.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/iphone/04-locations.png",
+      "sha256": "efb8662f8640bd6570f53bd1af165f4a7733320b1b9ddd042327a319cf0eb7b1"
+    },
+    {
+      "file": "source/captures/iphone/05-checkouts.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/iphone/05-checkouts.png",
+      "sha256": "c1815c350d840b735bab1694f8c4c15039d0a3e6dfedacbfc59397461ab33c59"
+    },
+    {
+      "file": "source/captures/iphone/03-counting.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/iphone/03-counting.png",
+      "sha256": "4cebc15d74e80c9ac1ff4a020f8d71c81e212f7e38289113260d099a3f86fd6d"
+    },
+    {
+      "file": "source/captures/iphone/06-replenishment.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/iphone/06-replenishment.png",
+      "sha256": "7ab51e369618a058769a02933c4de11ffb9a8f01018fc8bbae1a38f4fef6cfa3"
+    },
+    {
+      "file": "source/captures/iphone/07-purchasing.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/iphone/07-purchasing.png",
+      "sha256": "f378ddf96de73b76de0e6e797207d0822932bda06124585d2a62012ab744b562"
+    },
+    {
+      "file": "source/captures/iphone/08-jobs.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/iphone/08-jobs.png",
+      "sha256": "444e7b3251265257e53a24ac5284d21e61c823d38477d4e8ac309f524348d841"
+    },
+    {
+      "file": "source/captures/iphone/11-serials.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/iphone/11-serials.png",
+      "sha256": "d57d4b3a7c868b718724c22e280a43a71af16052fb23a950226f791ee321878f"
+    },
+    {
+      "file": "source/captures/iphone/09-reports.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/iphone/09-reports.png",
+      "sha256": "9f5f70afe19604fd8aff2e5babcac00a0b2f46a91ca09dfdef1e5e5f280cb9c2"
+    },
+    {
+      "file": "source/captures/iphone/02-assets.png",
+      "unchanged_from": "output/playwright/app-store-v2/unused-captures/iphone/02-assets.png",
+      "sha256": "91e90e3fc5b51ca6b1bf627c9f5718937d3b2c0484bf6529c8b3eb4118403f2c"
+    },
+    {
+      "file": "source/captures/ipad/10-catalog.png",
+      "unchanged_from": "output/playwright/app-store-v2/unused-captures/ipad/10-catalog.png",
+      "sha256": "a83ea870029daca8cafe89dcc0492790d1dd735060dbfe7d3f67b373ca1edfec"
+    },
+    {
+      "file": "source/captures/ipad/04-locations.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/ipad/04-locations.png",
+      "sha256": "c9fba3e02c806c3590cc513e877086f55aa8b01f4d82972d4320f4090f6be227"
+    },
+    {
+      "file": "source/captures/ipad/05-checkouts.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/ipad/05-checkouts.png",
+      "sha256": "0db8fa330012799d5d3401908c05be99092892f08e9bd766b9e50713a1e00094"
+    },
+    {
+      "file": "source/captures/ipad/03-counting.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/ipad/03-counting.png",
+      "sha256": "1ea908103f0229c4e8415e0a9628dae4055835017b566f5d58fe0cd9306a5e42"
+    },
+    {
+      "file": "source/captures/ipad/06-replenishment.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/ipad/06-replenishment.png",
+      "sha256": "924d2644b1034ccdcc04faa0254b94daede13b6de5cd8d34b83d184884b6f90e"
+    },
+    {
+      "file": "source/captures/ipad/07-purchasing.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/ipad/07-purchasing.png",
+      "sha256": "339f0a7f007aa957893878f796f5f6d05d35610f8b2aff204ee917cff747b2f9"
+    },
+    {
+      "file": "source/captures/ipad/08-jobs.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/ipad/08-jobs.png",
+      "sha256": "9e52a7d79c2fdc4fa043cc638b7427ae8a87cb395254174741d4d0fbd0d7f083"
+    },
+    {
+      "file": "source/captures/ipad/11-serials.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/ipad/11-serials.png",
+      "sha256": "084799db48066f910417dde1e51b959e5b5e14f83c9d8e05b002cb685fe31392"
+    },
+    {
+      "file": "source/captures/ipad/09-reports.png",
+      "unchanged_from": "design/store/app-store-v3-people/source/captures/ipad/09-reports.png",
+      "sha256": "a2b30256dfe81f1d6fea67f3561c7929450196413a6c5587bdcc99bfdc018937"
+    },
+    {
+      "file": "source/captures/ipad/02-assets.png",
+      "unchanged_from": "output/playwright/app-store-v2/unused-captures/ipad/02-assets.png",
+      "sha256": "da1249e87a2c2ebbacbf4308e1d60591b501d460d0d74a86559bc8e8a99274fe"
+    }
+  ],
+  "people_slides": [
+    1,
+    3,
+    6
+  ],
+  "visual_review": "Reviewed both complete contact sheets. Actual UI crops, no fabricated controls or statistics. People are fictional AI-generated campaign subjects.",
+  "headers": [
+    {
+      "file": "header-people/magpie-people-header-3840x1646.png",
+      "dimensions": [
+        3840,
+        1646
+      ],
+      "mode": "RGB",
+      "bit_depth": 8,
+      "safe_area_xywh": [
+        1097,
+        493,
+        1646,
+        661
+      ],
+      "branding_bounds_within_safe_area": true,
+      "sha256": "05a399f351743a25c366880a40caa5bdb2da4926a29f178b4b11f159fb0f7248"
+    },
+    {
+      "file": "header-people/magpie-people-header-5244x2950.png",
+      "dimensions": [
+        5244,
+        2950
+      ],
+      "mode": "RGB",
+      "bit_depth": 8,
+      "safe_area_xywh": [
+        1921,
+        660,
+        1402,
+        962
+      ],
+      "branding_bounds_within_safe_area": true,
+      "sha256": "666eea313d8dff39fb86e31edb96e22cd688a607f03ef1ba3f7501fc1039641f"
+    }
+  ]
+}

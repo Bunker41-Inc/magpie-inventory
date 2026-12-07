@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magpie · App Store campaign</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#deded7;font-family:'SF Pro Display','Helvetica Neue',-apple-system,BlinkMacSystemFont,sans-serif;color:#132e28}button{font:inherit}
+.artboard{position:relative;width:440px;height:956px;overflow:hidden;background:#faf4e9;isolation:isolate;--ink:#142f29;--muted:#567068;--accent:#055c54;--wash:#dfebdf;--paper:#faf4e9;color:var(--ink)}
+.artboard.dark{--ink:#fff7e8;--muted:#c0d7ca;--accent:#a9e5c8;--wash:#0e655a;--paper:#064c43;background:var(--paper)}
+.artboard.mint{--paper:#e8f0e4;--wash:#d1e4d5;background:var(--paper)}
+.brand{position:absolute;top:29px;left:30px;display:flex;gap:10px;align-items:center;z-index:4}.brand .icon{width:30px;height:30px;border-radius:8px}.brand .wordmark{width:83px;height:27px;object-fit:contain}.dark .wordmark{filter:brightness(0) invert(96%) sepia(8%) saturate(410%)}
+.category{position:absolute;top:39px;right:30px;text-transform:uppercase;font-size:8px;font-weight:650;letter-spacing:1.5px;color:var(--muted)}
+.copy{position:absolute;left:30px;right:27px;top:90px;z-index:3}.eyebrow{margin:0 0 12px;font-size:10px;letter-spacing:2px;font-weight:700;color:var(--accent);text-transform:uppercase}
+h1{font-size:51px;font-weight:700;letter-spacing:-2px;line-height:1.04;margin:0;max-width:390px}h1 em{color:var(--accent);font-style:normal}p.sub{font-size:16px;font-weight:400;line-height:1.5;letter-spacing:-.15px;margin:17px 0 0;max-width:360px;color:var(--muted)}
+.sweep{position:absolute;width:750px;height:750px;border-radius:50%;top:400px;left:-155px;background:var(--wash);z-index:-1}.sweep:after{content:'';position:absolute;inset:38px;border:1px solid var(--paper);border-radius:50%;opacity:.6}
+.device{position:absolute;top:302px;left:62px;width:316px;padding:5px;border-radius:44px;background:linear-gradient(115deg,#727b78,#1a2220 19%,#080f0d 65%,#6a7570);box-shadow:0 26px 45px #082c2829,0 5px 10px #082c282e;z-index:2;transform:rotate(var(--angle,0deg));transform-origin:center center}
+.display{border-radius:39px;overflow:hidden;background:#faf6ef;border:1px solid #080d0b}.display img{width:100%;height:auto;display:block}.device:before,.device:after{content:'';position:absolute;background:#26332d;border-radius:2px;width:2px;left:-2px;top:142px;height:40px}.device:after{top:193px;height:60px}
+.hero .device{left:98px;top:330px;width:318px;--angle:7deg}.hero .secondary{display:block;left:-71px;top:400px;width:268px;--angle:-12deg;z-index:1;filter:brightness(.92);box-shadow:0 22px 38px #00251f44}.secondary{display:none}
+.hero h1{font-size:53px}.hero .sweep{left:-110px;top:375px}
+.angled .device{--angle:-4deg;left:62px;top:312px}.angled-right .device{--angle:4deg;left:62px;top:312px}
+.number{position:absolute;left:26px;bottom:26px;z-index:3;color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg)}
+.footnote{position:absolute;bottom:25px;right:20px;font-size:8px;font-weight:600;letter-spacing:1px;color:var(--muted);writing-mode:vertical-rl;z-index:3}
+.compact .copy{top:86px}.compact .device{top:305px}.compact p.sub{max-width:365px}.compact h1{font-size:49px}
+.tablet.artboard{width:1032px;height:1376px}.tablet .brand{left:62px;top:45px;gap:18px}.tablet .brand .icon{width:48px;height:48px;border-radius:12px}.tablet .brand .wordmark{width:145px;height:43px}.tablet .category{right:62px;top:63px;font-size:12px;letter-spacing:2px}.tablet .copy{left:62px;top:151px;right:58px}.tablet .eyebrow{font-size:15px;letter-spacing:3px;margin-bottom:17px}.tablet h1,.tablet.hero h1,.tablet.compact h1{max-width:950px;font-size:74px;line-height:1.03;letter-spacing:-3px}.tablet h1 br{display:none}.tablet p.sub{font-size:24px;line-height:1.45;max-width:830px;margin-top:21px}.tablet .device,.tablet.angled .device,.tablet.angled-right .device,.tablet.hero .device{top:401px;left:166px;width:700px;border-radius:28px;padding:8px;--angle:0deg}.tablet .display{border-radius:20px}.tablet .device:before,.tablet .device:after{display:none}.tablet .secondary{display:none}.tablet .sweep{top:500px;left:-80px;width:1180px;height:1180px}.tablet .number{left:64px;bottom:22px;font-size:13px;writing-mode:horizontal-tb;transform:none}.tablet .footnote{right:62px;bottom:22px;font-size:11px;writing-mode:horizontal-tb}
+body.gallery{padding:30px}header{max-width:1500px;margin:0 auto 30px;display:flex;align-items:center;justify-content:space-between}header h2{font-size:27px;margin:0}header p{color:#52655c;margin:7px 0 0;font-size:14px}.controls{display:flex;gap:8px}.controls a{background:#fffaf0;padding:12px 16px;border-radius:30px;color:#055c54;text-decoration:none;font-size:13px;font-weight:600}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;max-width:1500px;margin:auto}.tile{position:relative;aspect-ratio:440/956;overflow:hidden;box-shadow:0 6px 20px #162c2215;border-radius:8px}.tile .artboard{transform-origin:top left}.tile.ipad{aspect-ratio:1032/1376}.single{margin:0;padding:0;background:transparent}.single .artboard{margin:0}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:start;gap:20px;flex-direction:column}}
+</style>
+<div id="root"></div>
+<script>
+const slides=[
+ {file:'01-inventory-and-assets',screen:'01-overview',second:'04-locations',theme:'dark hero',eyebrow:'Inventory + asset tracking',title:'Everything.<br><em>Accounted for.</em>',sub:'Stock, tools and equipment.<br>One clear view of what you have.'},
+ {file:'02-track-every-asset',screen:'11-serials',theme:'mint compact',eyebrow:'Asset tracking',title:'Every asset.<br><em>Every detail.</em>',sub:'Track serial numbers, locations,<br>condition and maintenance dates.'},
+ {file:'03-count-together',screen:'03-counting',theme:'angled',eyebrow:'Team counting',title:'Count together.<br><em>Stay in sync.</em>',sub:'Scan or type. Review the differences.<br>Keep counting when the signal drops.'},
+ {file:'04-every-location',screen:'04-locations',theme:'mint',eyebrow:'Multi-location inventory',title:'A place for<br><em>everything.</em>',sub:'From stockrooms to vans and job sites.<br>Know where your stock belongs.'},
+ {file:'05-know-who-has-it',screen:'05-checkouts',theme:'dark angled-right',eyebrow:'Equipment checkouts',title:'Know who<br><em>has it.</em>',sub:'Lend tools. Track due dates.<br>Record what comes back.'},
+ {file:'06-restock-with-confidence',screen:'06-replenishment',theme:'compact',eyebrow:'Smarter replenishment',title:'Move it.<br><em>Then buy it.</em>',sub:'Use spare stock at another location<br>before ordering more.'},
+ {file:'07-purchasing-and-receiving',screen:'07-purchasing',theme:'mint angled',eyebrow:'Purchasing + receiving',title:'From order<br><em>to on hand.</em>',sub:'Create purchase orders and check in<br>deliveries, even when they arrive in parts.'},
+ {file:'08-materials-by-job',screen:'08-jobs',theme:'compact',eyebrow:'Jobs + materials',title:'Every job.<br><em>Every part.</em>',sub:'See the materials used, their cost,<br>and the tools still out on each job.'},
+ {file:'09-measure-stock-accuracy',screen:'09-reports',theme:'mint angled-right',eyebrow:'Reports + insight',title:'Know where<br><em>you stand.</em>',sub:'Follow stock accuracy over time.<br>Compare sites. Export your reports.'},
+ {file:'10-your-next-move',screen:'01-overview',theme:'dark compact',eyebrow:'Your everyday inventory app',title:'Your stock.<br><em>Your next move.</em>',sub:'Counts, shortages and daily actions.<br>Bring it all together with Magpie.'}
+];
+const q=new URLSearchParams(location.search), ipad=q.get('device')==='ipad', chosen=q.get('slide');
+const art=(s,i)=>`<article class="artboard ${s.theme} ${ipad?'tablet':''}" data-file="${s.file}"><div class="sweep"></div><div class="brand"><img class="icon" src="icon-1024.png" alt=""><img class="wordmark" src="wordmark.svg" alt="Magpie"></div><div class="category">Inventory & assets</div><div class="copy"><p class="eyebrow">${s.eyebrow}</p><h1>${ipad?s.title.replace('<br>',' '):s.title}</h1><p class="sub">${s.sub}</p></div>${s.second?`<div class="device secondary"><div class="display"><img src="captures/${ipad?'ipad':'iphone'}/${s.second}.png" alt="Actual Magpie dashboard"></div></div>`:''}<div class="device"><div class="display"><img src="captures/${ipad?'ipad':'iphone'}/${s.screen}.png" alt="Actual Magpie app screen"></div></div><span class="number">${String(i+1).padStart(2,'0')} — MAGPIE</span><span class="footnote">${ipad?'iPad':'iPhone'} · Actual app screens</span></article>`;
+if(chosen!==null){document.body.className='single';document.getElementById('root').innerHTML=art(slides[+chosen],+chosen)}else{document.body.className='gallery';document.getElementById('root').innerHTML=`<header><div><h2>Magpie. Everything accounted for.</h2><p>App Store campaign · real native captures · ${ipad?'iPad 13-inch / 2064 × 2752':'iPhone 6.9-inch / 1320 × 2868'}</p></div><nav class="controls"><a href="?">iPhone</a><a href="?device=ipad">iPad</a></nav></header><div class="grid">${slides.map((s,i)=>`<div class="tile ${ipad?'ipad':''}">${art(s,i)}</div>`).join('')}</div>`;const resize=()=>document.querySelectorAll('.tile').forEach(el=>el.firstElementChild.style.transform=`scale(${el.clientWidth/(ipad?1032:440)})`);new ResizeObserver(resize).observe(document.querySelector('.grid'));resize()}
+window.campaignSlides=slides;
+</script>
+</html>

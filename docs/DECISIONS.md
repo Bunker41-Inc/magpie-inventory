@@ -976,6 +976,24 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   company's brand; a label preview drawn as label-maker tape (labels print on sheets, and the preview shows what
   prints).
 
+## ADR-059 iPhone widgets read a snapshot the app keeps
+* **Context.** Direction D's plan gave the iPhone app widgets for stock health, changes waiting to send and what's
+  running low, on the Home Screen and the Lock Screen. The owner confirmed the App Group from Magpie 1.x's App ID,
+  `group.com.simpleworks.beans`. A widget extension is a separate process that can't use the web view's session.
+* **Decision.** `GET /api/v1/summary` (scope `read`, which the app's device token has) returns stock health counted
+  as Home counts it (`Items::Health`, with minimums at the places the person can see) and up to five items out of
+  stock or low, out first. The app fetches it with its device token when it opens (at most every two minutes),
+  after a background refresh and once a token is set up, and writes a small snapshot (`Shared/WidgetSnapshot.swift`)
+  into the App Group's container; the count of changes waiting comes from the offline queue on every change.
+  Signing out wipes the snapshot, so the next person on the phone doesn't see the last one's stock. The widgets
+  only read it: no network and no Keychain in the extension, and a timeline that waits for the app to ask WidgetKit
+  to draw again. Three widgets: **Stock health** (Home Screen small, Lock Screen gauge, line and inline), **Waiting
+  to send** (small, gauge, inline) and **Running low** (medium, Lock Screen line); a tap opens Home or the items
+  that are low. The group is a build setting (`APP_GROUP_IDENTIFIER`), so a copy signed for another team changes
+  one line.
+* **Rejected:** widgets fetching for themselves (the token in a shared Keychain, and a second client to keep
+  right); configurable widgets (choosing a place or folder), for later; Android widgets, for later.
+
 ---
 
 ## ADR-060 Home says what needs you; everything else has its own page

@@ -45,6 +45,7 @@ final class OfflineQueueComponent: BridgeComponent {
             Task {
                 try? await services.queue.configure(config)
                 services.sync.trigger()
+                await WidgetSnapshotWriter.shared.refresh(force: true) // a device token: the widgets' numbers
             }
         case "enqueue":
             guard let op: QueuedOperation = message.data() else { return }
@@ -53,13 +54,17 @@ final class OfflineQueueComponent: BridgeComponent {
                     try await services.queue.enqueue(op)
                     try? await reply(to: "enqueue", with: EnqueueReply(id: op.id, status: "stored"))
                     services.sync.trigger()
+                    await WidgetSnapshotWriter.shared.updatePending()
                 } catch {
                     // Not persisted: tell the web outbox so it keeps its own copy.
                     try? await reply(to: "enqueue", with: EnqueueReply(id: op.id, status: "error"))
                 }
             }
         case "clear":
-            Task { await services.queue.clear() }
+            Task {
+                await services.queue.clear()
+                WidgetSnapshotWriter.shared.signedOut() // the next person on the phone doesn't see this one's stock
+            }
         default:
             break
         }

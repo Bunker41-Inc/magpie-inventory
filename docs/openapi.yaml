@@ -53,6 +53,24 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
+  /summary:
+    get:
+      tags: [ Account ]
+      operationId: getSummary
+      summary: Stock health and what's running low, for the iPhone app's widgets
+      description: >-
+        Stock health counted as the app's Home counts it, with minimums at the places this person can see, and up to five
+        items most in need: out of stock first, then low. Scope `read`.
+      responses:
+        "200":
+          description: The summary.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Summary" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
   /items:
     get:
       tags: [ Items ]
@@ -915,6 +933,41 @@ components:
         has_more: { type: boolean }
         next_after: { $ref: "#/components/schemas/NullableId" }
 
+    Summary:
+      type: object
+      required: [ organization, health, running_low, generated_at ]
+      properties:
+        organization:
+          type: object
+          required: [ slug, name ]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+        health:
+          type: object
+          description: Every active item in exactly one group.
+          required: [ healthy, low, out, no_minimum, total, healthy_percent, at_risk_percent ]
+          properties:
+            healthy: { type: integer, description: Has a minimum and isn't low. }
+            low: { type: integer, description: "At or below a minimum: the item's own, or one at a place this person can see." }
+            out: { type: integer, description: Nothing on hand. }
+            no_minimum: { type: integer }
+            total: { type: integer }
+            healthy_percent: { type: integer, description: Healthy as a share of all items, rounded. }
+            at_risk_percent: { type: integer, description: Low or out as a share of all items, rounded. }
+        running_low:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [ id, name, status, quantity_on_hand, unit ]
+            properties:
+              id: { type: integer }
+              name: { type: string }
+              status: { type: string, enum: [ out, low ] }
+              quantity_on_hand: { type: string, description: A decimal string. }
+              unit: { type: [ string, "null" ], description: "The unit's abbreviation, such as ea." }
+        generated_at: { type: string, format: date-time }
     Me:
       type: object
       required: [ user, organization, role, permissions, token ]

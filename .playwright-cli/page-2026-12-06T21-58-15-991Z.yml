@@ -1,0 +1,88 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - text: Magpie · App Store screenshots
+    - link "iPhone" [ref=e4] [cursor=pointer]:
+      - /url: "?"
+    - link "iPad" [ref=e5] [cursor=pointer]:
+      - /url: "?device=ipad"
+  - main [ref=e6]:
+    - article [ref=e8]:
+      - img "Magpie" [ref=e10]
+      - generic [ref=e11]:
+        - heading "Track stock. Track tools." [level=1] [ref=e12]:
+          - text: Track stock.
+          - generic [ref=e13]: Track tools.
+        - paragraph [ref=e14]: Search your inventory by name, SKU or serial number.
+      - img "Magpie app screen" [ref=e16]
+    - article [ref=e18]:
+      - img "Magpie" [ref=e21]
+      - generic [ref=e22]:
+        - heading "Find it by location." [level=1] [ref=e23]:
+          - text: Find it by
+          - generic [ref=e24]: location.
+        - paragraph [ref=e25]: See what’s in each stockroom, on each shelf and in each work van.
+      - img "Magpie app screen" [ref=e27]
+    - article [ref=e29]:
+      - img "Magpie" [ref=e31]
+      - generic [ref=e32]:
+        - heading "Who has the gear?" [level=1] [ref=e33]:
+          - text: Who has
+          - generic [ref=e34]: the gear?
+        - paragraph [ref=e35]: See who checked it out and when it’s due back.
+      - img "Magpie app screen" [ref=e37]
+    - article [ref=e39]:
+      - img "Magpie" [ref=e42]
+      - generic [ref=e43]:
+        - heading "Count stock offline." [level=1] [ref=e44]:
+          - text: Count stock
+          - generic [ref=e45]: offline.
+        - paragraph [ref=e46]: Scan items as you count. Sync your work when you reconnect.
+      - img "Magpie app screen" [ref=e48]
+    - article [ref=e50]:
+      - img "Magpie" [ref=e53]
+      - generic [ref=e54]:
+        - heading "Move stock before you buy." [level=1] [ref=e55]:
+          - text: Move stock
+          - generic [ref=e56]: before you buy.
+        - paragraph [ref=e57]: See which locations have stock to spare before placing an order.
+      - img "Magpie app screen" [ref=e59]
+    - article [ref=e61]:
+      - img "Magpie" [ref=e63]
+      - generic [ref=e64]:
+        - heading "One order. Two deliveries." [level=1] [ref=e65]:
+          - text: One order.
+          - generic [ref=e66]: Two deliveries.
+        - paragraph [ref=e67]: Receive part of an order and see what’s still on the way.
+      - img "Magpie app screen" [ref=e69]
+    - article [ref=e71]:
+      - img "Magpie" [ref=e74]
+      - generic [ref=e75]:
+        - heading "What did that job cost?" [level=1] [ref=e76]:
+          - text: What did
+          - generic [ref=e77]: that job cost?
+        - paragraph [ref=e78]: Track the parts your team used and what they cost.
+      - img "Magpie app screen" [ref=e80]
+    - article [ref=e82]:
+      - img "Magpie" [ref=e85]
+      - generic [ref=e86]:
+        - heading "Keep gear in service." [level=1] [ref=e87]:
+          - text: Keep gear
+          - generic [ref=e88]: in service.
+        - paragraph [ref=e89]: Track condition, warranty dates and the next service for each serial number.
+      - img "Magpie app screen" [ref=e91]
+    - article [ref=e93]:
+      - img "Magpie" [ref=e96]
+      - generic [ref=e97]:
+        - heading "How accurate is your stock?" [level=1] [ref=e98]:
+          - text: How accurate
+          - generic [ref=e99]: is your stock?
+        - paragraph [ref=e100]: Compare count accuracy across sites and months.
+      - img "Magpie app screen" [ref=e102]
+    - article [ref=e104]:
+      - img "Magpie" [ref=e107]
+      - generic [ref=e108]:
+        - heading "One tool. Every detail." [level=1] [ref=e109]:
+          - text: One tool.
+          - generic [ref=e110]: Every detail.
+        - paragraph [ref=e111]: Check the quantity, location and value of an item in one record.
+      - img "Magpie app screen" [ref=e113]

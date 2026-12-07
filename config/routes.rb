@@ -76,6 +76,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resource :me, only: :show, controller: "me"
+      get "summary" => "summary#show" # the iPhone app's widgets (ADR-059)
       resources :items, only: %i[index show create update] do
         put "minimums/:location_id" => "reorder_levels#upsert", as: :minimum
         delete "minimums/:location_id" => "reorder_levels#destroy"

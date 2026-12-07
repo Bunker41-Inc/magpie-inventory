@@ -5,6 +5,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* iPhone widgets (next App Store version, ADR-059): stock health, changes waiting to send and what's running low, on
+  the Home Screen and the Lock Screen. They show the numbers the app last fetched from the new `GET /api/v1/summary`
+  (read scope) and are updated whenever the app opens, syncs or refreshes in the background.
 ## 1.10.0 (2026-12-07)
 
 * Home says what needs you (ADR-060). Under the job buttons, **Needs you** lists counts to review, counts left open a

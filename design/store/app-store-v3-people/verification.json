@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-05",
+  "screenshots": [
+    {
+      "file": "iphone-6.9/01-inventory-and-assets.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "5893650352366c8374165f6cc61c3eaccbc68b4a360094dbe336a87e55460ae2"
+    },
+    {
+      "file": "iphone-6.9/02-track-every-asset.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "ce48e08346b4c9f1e7aac318b36d3daa9eaddf9912bc83269562aefcd96595f7"
+    },
+    {
+      "file": "iphone-6.9/03-count-together.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "410124a5185031ff621e5038934393643bd2d0ebb8ef33cd13b42d9ade417f3f"
+    },
+    {
+      "file": "iphone-6.9/04-every-location.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "44f53c02c5754ecf960e79c34d7f768e7c190dbe103b7f40eb31aa24902b02f8"
+    },
+    {
+      "file": "iphone-6.9/05-know-who-has-it.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "f50fe5d0dec9392fea36987401b31afabed90fa1fc0c9209912a9ceec1e5adc3"
+    },
+    {
+      "file": "iphone-6.9/06-restock-with-confidence.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "4ab4fcdcadb14e40cae6c5bcc00cc590f4df553cdfb22476547ada7f2c438380"
+    },
+    {
+      "file": "iphone-6.9/07-purchasing-and-receiving.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "d5f6c03ead181816d9bfe9a4ea8afa2b46ebb9ac9405295b34c7055f41638ab5"
+    },
+    {
+      "file": "iphone-6.9/08-materials-by-job.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "31d307ccb0f0a478739132892e45699dd09ef3b8617d0d450e25a6b18ca0ceeb"
+    },
+    {
+      "file": "iphone-6.9/09-measure-stock-accuracy.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "05394b27e96e6334ee321957484af9d4fb50ded68564749f709e31e4a924e409"
+    },
+    {
+      "file": "iphone-6.9/10-your-next-move.png",
+      "width": 1320,
+      "height": 2868,
+      "format": "opaque RGB PNG",
+      "sha256": "d1ebbe6ebbfac90e89fd6e1686a832a96d039160a5316a9a5c8b5f478dc7b32c"
+    },
+    {
+      "file": "ipad-13/01-inventory-and-assets.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "60c5d9cf0b83f821da88814efe4b287d44a853590d22387c4b9557abef051863"
+    },
+    {
+      "file": "ipad-13/02-track-every-asset.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "39ef944f2d237127ca57d64ce1c33cffc26876da1f45bede9c1591271d458748"
+    },
+    {
+      "file": "ipad-13/03-count-together.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "7c19513253ed0a87f4817b30767ac7a20320af6b26f61e6bd63a7fdd8c258593"
+    },
+    {
+      "file": "ipad-13/04-every-location.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "5a54a7ab1418b7b5f947415c42a6b50c2e9fa66919745473d2c94d17dec063d4"
+    },
+    {
+      "file": "ipad-13/05-know-who-has-it.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "21636a0f1e28be4236d336673e2527d893c83ca8184e85f004340594fe6269bb"
+    },
+    {
+      "file": "ipad-13/06-restock-with-confidence.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "d256c6696063966998b92bffc9e36e19a1953ada56f9c4df49b229b988d7e7ea"
+    },
+    {
+      "file": "ipad-13/07-purchasing-and-receiving.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "15ed399924196f257182baaf7938bac99e979d25fb0bb3699221b2d6c44ca953"
+    },
+    {
+      "file": "ipad-13/08-materials-by-job.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "344fa61e9d63750a68329c3475a29fba2d2b8ff36d3556c9ec943cef7e760522"
+    },
+    {
+      "file": "ipad-13/09-measure-stock-accuracy.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "91ef0933938d74888d04fb0ea191f732c7916e6d7f6aa88f3bedb19e66835d1e"
+    },
+    {
+      "file": "ipad-13/10-your-next-move.png",
+      "width": 2064,
+      "height": 2752,
+      "format": "opaque RGB PNG",
+      "sha256": "92ef77ad33f1879bbed99564e466d5c4e7e26164c2b194bd6043b44aeb711b1e"
+    }
+  ],
+  "checks": [
+    "20 correctly sized opaque RGB PNGs",
+    "All native captures identical to verified originals",
+    "Full iPhone and iPad galleries visually reviewed",
+    "All career portraits and app frames checked for clipping"
+  ],
+  "provenance": "AI-generated career scenes composed with actual native app screenshots"
+}

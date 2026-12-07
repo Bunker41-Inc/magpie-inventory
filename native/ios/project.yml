@@ -15,6 +15,8 @@ settings:
     CURRENT_PROJECT_VERSION: "31"
     # Magpie's App Store bundle id (ADR-055). Replace it for your own signing; see README.md.
     PRODUCT_BUNDLE_IDENTIFIER: com.simpleworks.beans
+    # The App Group the app and its widgets share (ADR-059). Replace it with your own for your own signing.
+    APP_GROUP_IDENTIFIER: group.com.simpleworks.beans
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
 configs:
@@ -30,9 +32,11 @@ targets:
     platform: iOS
     sources:
       - path: Magpie
+      - path: Shared
     dependencies:
       - package: HotwireNative
         product: HotwireNative
+      - target: MagpieWidgets
     settings:
       base:
         PRODUCT_NAME: Magpie
@@ -55,6 +59,28 @@ targets:
           INFOPLIST_PREPROCESSOR_DEFINITIONS: MAGPIE_DEBUG_ATS=1
         Release:
           MAGPIE_BASE_URL: https://magpieinventory.com
+  # Home Screen and Lock Screen widgets (ADR-059). They only read the snapshot the app keeps in the App Group.
+  MagpieWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: MagpieWidgets
+      - path: Shared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_NAME: MagpieWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.simpleworks.beans.widgets
+        INFOPLIST_FILE: MagpieWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: MagpieWidgets/MagpieWidgets.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        SKIP_INSTALL: YES
   MagpieTests:
     type: bundle.unit-test
     platform: iOS

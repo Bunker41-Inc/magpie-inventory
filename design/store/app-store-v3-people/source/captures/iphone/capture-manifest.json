@@ -1,0 +1,43 @@
+{
+  "device": "iphone",
+  "method": "Unmodified Magpie iOS app in iOS Simulator; simctl screenshots",
+  "screens": [
+    {
+      "file": "01-overview.png",
+      "route": "/o/kestrel-steel/"
+    },
+    {
+      "file": "03-counting.png",
+      "route": "/o/kestrel-steel/counts/74"
+    },
+    {
+      "file": "04-locations.png",
+      "route": "/o/kestrel-steel/locations"
+    },
+    {
+      "file": "05-checkouts.png",
+      "route": "/o/kestrel-steel/checkouts"
+    },
+    {
+      "file": "06-replenishment.png",
+      "route": "/o/kestrel-steel/purchase_orders/reorder"
+    },
+    {
+      "file": "07-purchasing.png",
+      "route": "/o/kestrel-steel/purchase_orders/240"
+    },
+    {
+      "file": "08-jobs.png",
+      "route": "/o/kestrel-steel/jobs/195"
+    },
+    {
+      "file": "09-reports.png",
+      "route": "/o/kestrel-steel/reports/accuracy_trend"
+    },
+    {
+      "file": "11-serials.png",
+      "route": "/o/kestrel-steel/items/224799/serials/9294/edit"
+    }
+  ],
+  "notes": "Beta notice dismissed through the app UI. Existing demo inventory data used; no inventory records edited."
+}

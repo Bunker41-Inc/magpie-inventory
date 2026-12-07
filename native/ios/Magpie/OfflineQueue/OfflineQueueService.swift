@@ -181,13 +181,30 @@ actor OfflineQueueService {
         }
     }
 
+    // MARK: Widgets
+
+    /// The widgets' numbers (`GET <api base>/summary`, ADR-059) with this device's token, or nil when the device isn't
+    /// set up or needs signing in again. Doesn't touch the queue.
+    func fetchSummary() async throws -> Data? {
+        guard let config = loadConfiguration(), !snapshot.signInRequired else { return nil }
+        var request = URLRequest(url: try Self.endpoint(baseURL: baseURL, apiBase: config.apiBase, path: "summary"))
+        request.timeoutInterval = 20
+        request.setValue("Bearer \(config.token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw SyncError.malformed }
+        if http.statusCode == 401 { throw SyncError.unauthorized }
+        guard (200..<300).contains(http.statusCode) else { throw SyncError.http(http.statusCode) }
+        return data
+    }
+
     // MARK: Pure helpers
 
-    static func endpoint(baseURL: URL, apiBase: String) throws -> URL {
+    static func endpoint(baseURL: URL, apiBase: String, path resource: String = "sync/mutations") throws -> URL {
         let path = apiBase.hasSuffix("/") ? String(apiBase.dropLast()) : apiBase
         let string = (path.hasPrefix("http://") || path.hasPrefix("https://"))
-            ? path + "/sync/mutations"
-            : baseURL.absoluteString.trimmingSuffix("/") + (path.hasPrefix("/") ? path : "/" + path) + "/sync/mutations"
+            ? path + "/" + resource
+            : baseURL.absoluteString.trimmingSuffix("/") + (path.hasPrefix("/") ? path : "/" + path) + "/" + resource
         guard let url = URL(string: string) else { throw SyncError.malformed }
         return url
     }
