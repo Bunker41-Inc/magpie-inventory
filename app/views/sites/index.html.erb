@@ -77,7 +77,7 @@
   <% if @page.empty? %>
     <%= empty_state(title: @filters.values.any?(&:present?) ? "No matching items" : "No stock here yet", body: @filters.values.any?(&:present?) ? nil : "Items show up here once they're stocked at these sites or have a minimum here.", icon: "box") %>
   <% else %>
-    <%= scroll_table(label: "Stock by site", hint: "Swipe the table left to see more sites.") do %>
+    <%= scroll_table(label: "Items at each site", hint: "Swipe the table left to see more sites.") do %>
       <table class="table" id="site-stock">
         <caption class="sr-only">Stock of each item at each site. Low and out at a site mean a minimum inside that site is at or below its minimum; in the total, that the item's own minimum is.</caption>
         <thead>

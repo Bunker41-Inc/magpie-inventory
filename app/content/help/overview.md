@@ -20,7 +20,7 @@ One login can belong to several organizations, with a different role in each. To
 ## Places and sites
 **Locations** are the real places where you keep things: warehouses, rooms, shelves, bins, vans and job sites. A place can sit inside another, as deep as you need: *Warehouse › Aisle 3 › Shelf B*. Magpie shows the full path wherever a place is named, because shelf names repeat from aisle to aisle.
 
-A place that isn't inside another one is a *site*: a store, a warehouse, a van. Once you have more than one place, **Locations › Stock by site** shows each item's stock at each site side by side.
+A place that isn't inside another one is a *site*: a store, a warehouse, a van. Once you have more than one place, **Locations › Every site** shows each item's stock at each site side by side.
 
 Places are not the same as folders. A folder organizes your item list, the way folders organize files; a place is where stock physically sits. An item lives in one folder but can be stocked in many places. See [Locations, folders and categories](/help/locations-folders-categories) and [Every site at once](/help/every-site).
 

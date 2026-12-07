@@ -65,6 +65,13 @@ class WorkflowPagesTest < ActionDispatch::IntegrationTest
     assert_equal "application/pdf", response.media_type
     get sheet_pick_list_path(list, **org)
     assert_equal "application/pdf", response.media_type
+
+    # One name for one thing: the people who borrow are Borrowers; the team is Settings › People.
+    get people_path(org)
+    assert_select "h1", "Borrowers"
+    assert_select "a[href=?]", new_person_path(org), text: "Add borrower"
+    get checkouts_path(org)
+    assert_select "a[href=?]", people_path(org), text: /Borrowers/
   end
 
   test "check out and check in through the UI" do

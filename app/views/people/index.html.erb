@@ -1,9 +1,9 @@
-<% content_for :title, "People" %>
-<%= page_header("People", subtitle: "Crew, contractors and anyone else who borrows equipment. Team members are added automatically.", back: { path: checkouts_path, label: "Check-outs" }) do %>
-  <% if can?("checkouts.manage") %><%= link_to "Add person", new_person_path, class: "btn-primary" %><% end %>
+<% content_for :title, "Borrowers" %>
+<%= page_header("Borrowers", subtitle: "Crew, contractors and anyone else who borrows equipment. Team members are added automatically; your team itself is in Settings › People.", back: { path: checkouts_path, label: "Check-outs" }) do %>
+  <% if can?("checkouts.manage") %><%= link_to "Add borrower", new_person_path, class: "btn-primary" %><% end %>
 <% end %>
 <% if @people.empty? %>
-  <%= empty_state(title: "No people yet", body: "Add the people you lend tools to. Team members appear automatically when you check something out to them.", icon: "users") %>
+  <%= empty_state(title: "No borrowers yet", body: "Add the people you lend tools to. Team members appear automatically when you check something out to them.", icon: "users") %>
 <% else %>
   <div class="card overflow-hidden divide-line">
     <% @people.each do |person| %>

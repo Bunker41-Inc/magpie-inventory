@@ -57,7 +57,7 @@ The **Locations** page shows your places as a tree, each with its type and how m
 ### Sites
 Your top-level places, the ones not inside anything, are your sites: a store, a warehouse, a van. If you have only one top-level place, the places directly inside it are treated as the sites instead.
 
-Sites matter when you want to see everywhere at once. **Stock by site** on the Locations page shows each item's stock at each site side by side, with what's low where. See [Every site at once](/help/every-site).
+Sites matter when you want to see everywhere at once. **Every site** on the Locations page shows each item's stock at each site side by side, with what's low where. See [Every site at once](/help/every-site).
 
 ### What a place's page shows
 Click a place to open it. Across the top:

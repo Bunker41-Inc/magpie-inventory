@@ -14,7 +14,7 @@ audience: managers
 **Every site** puts your places next to each other: one column per site, one row per item, with what's low at each. When a place is below its minimum and another can spare the stock, it suggests the move, so you only buy what moving can't cover.
 
 ## Open Every site
-Go to **Locations** and choose **Stock by site** (it appears once you have more than one location). The page is called **Every site**.
+Go to **Locations** and choose **Every site** (it appears once you have more than one location).
 
 A site is one of your top-level places: a warehouse, a store, a van, a job site. Each site's figures include everything inside it, so a warehouse counts all of its aisles, shelves and bins. If you only have one top-level place, its places inside are shown as the sites instead.
 

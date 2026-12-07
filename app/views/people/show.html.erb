@@ -1,5 +1,5 @@
 <% content_for :title, @person.name %>
-<%= page_header(@person.name, subtitle: [@person.email, @person.phone].compact_blank.join(" · ").presence, back: { path: people_path, label: "People" }) do %>
+<%= page_header(@person.name, subtitle: [@person.email, @person.phone].compact_blank.join(" · ").presence, back: { path: people_path, label: "Borrowers" }) do %>
   <% if can?("checkouts.manage") %><%= link_to "Edit", edit_person_path(@person), class: "btn-outline" %><% end %>
 <% end %>
 <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Has now</h2>
