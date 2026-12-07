@@ -5,6 +5,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.9.2 (2026-12-07)
+
+* The help guides and the public site show the new look, with counting, receiving and picking one at a time on a
+  phone. Their captions and text match the pictures, the help quotes the offline banner as it is now, and a new help
+  screenshot shows receiving a delivery on a phone.
+
 ## 1.9.1 (2026-12-07)
 
 * Signing out could do nothing in a browser where another Magpie tab, or a page opened earlier, still had this
