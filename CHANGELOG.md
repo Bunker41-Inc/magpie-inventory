@@ -5,6 +5,30 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.9.0 (2026-12-07)
+
+* A new look (ADR-056): white and cool grey with Magpie teal instead of cream, in light and dark mode, with rounded
+  headings on Apple devices. The app icon sits on a white tile, and the launch screens, browser colours and emails
+  follow. Nothing to change when updating.
+* Home starts with what you need to do: big buttons to count, move, receive, and use or write off, each shown when your
+  role and features allow; a stock-health ring (healthy, low, out, no minimum) that opens each group; and a line from
+  the magpie about what needs attention. Crew screens get a Count button too.
+* Counting one item at a time (ADR-057, ADR-058): a tally clicker with the number at the top and the buttons at the
+  bottom, where a thumb rests: +1 for each one you see, −1, +10 and −10, a ribbed wheel to drag, and tapping the
+  number to type it. Packs count one of the pack chosen. Phones and tablets start one at a time; computers open on the
+  list, which works as before. Each press gives a light buzz, and a click sound can be turned on.
+* Finishing a count works with no connection: it waits on the device behind what was counted and is sent once
+  (ADR-057). Finishing shows a receipt of what you counted, how long it took and the differences in plain words (on a
+  blind count, only for people who approve counts).
+* Receiving a delivery and picking work one line at a time with the same clicker on phones and tablets. What's clicked
+  goes into the receipt, or is recorded as a pick, just as typing does; picking stops at what's requested. After the
+  last line, Finish shows what's left with Add to stock or Complete pick list (ADR-058).
+* The magpie speaks: the offline banner is calm blue with the magpie and says whether there's no signal or a weak one,
+  and the offline page and the main empty states have the magpie too.
+* A good scan with the camera open stamps "Scanned" on the picture.
+* Security: websocket-driver 0.9.2, for CVE-2026-144293 and CVE-2026-144294.
+* The iPhone app's own colours, icon and launch screen follow in version 2.0.1 on the App Store.
+
 ## 1.8.2 (2026-12-04)
 
 * On a weak signal, screens that work offline no longer hang waiting for the server: if it hasn't answered within 3
