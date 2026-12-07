@@ -5,6 +5,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Each business sees what it uses (ADR-062). Reports lists the six most teams use first, the purchase order, check-out
+  and job reports only when those are on, and the rest under More reports. Settings is four groups, with a section
+  menu on phones. Help shows the guides for the modules you use, and the crew screens get their own guides first.
+  Till sales imports and sizes and colours are offered where the business sells over a counter. Kits give examples in
+  your business's words, and Archived items is for people who manage items.
+* The public site leads with "your first count is your setup", and Open source and What's new move to the footer.
 * iPhone and iPad app (next App Store version): on an iPad in landscape the tabs are a sidebar, as on a computer;
   in portrait and Split View they're the bar along the top (ADR-061).
 * Home says what needs you (ADR-060). Under the job buttons, **Needs you** lists counts to review, counts left open a

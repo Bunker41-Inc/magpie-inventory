@@ -9,6 +9,7 @@ learn:
   - How to add your sites and the places inside them.
   - How to invite your team, and what to do once you're set up.
 keywords: [setup, set up, sign up, signup, register, create account, new organization, business type, industry, template, preset, settings, organization settings, general, currency, time zone, logo, features, modules, approvals, tolerance, negative stock, expiry, sites, locations, invite]
+audience: managers
 ---
 Setting up takes two steps: create your account, then your organization. Everything you choose here can be changed later in settings, except the kind of business.
 

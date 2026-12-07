@@ -150,6 +150,13 @@ class Organization < ApplicationRecord
 
   def preset = Organizations::Presets.fetch(use_case)
   def crew_use_case? = CREW_USE_CASES.include?(use_case)
+
+  # Tools for businesses that sell over a counter (ADR-062): till sales imports, and sizes and colours. Offered where
+  # the business type does that (or hasn't been chosen), or once they've been used; a parts room never sees them.
+  SELLING_USE_CASES = %w[small_business retail apparel cafe food_service salon_spa general].freeze
+  VARIANT_USE_CASES = %w[small_business retail apparel general].freeze
+  def sells_over_a_counter? = use_case.nil? || SELLING_USE_CASES.include?(use_case) || sales_imports.exists?
+  def uses_sizes_and_colours? = use_case.nil? || VARIANT_USE_CASES.include?(use_case) || item_groups.exists?
   # Why stock gets written off here: waste for food, damage and loss for shops (ADR-034).
   def write_off_reasons = preset.write_off_profile[:reasons]
   def default_invite_role = roles.find_by(key: crew_use_case? ? "crew" : "member") || role_for(:member)

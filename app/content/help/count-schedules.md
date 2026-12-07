@@ -9,6 +9,7 @@ learn:
   - When a scheduled count starts, and who it's assigned to.
   - How to pause, change or delete a schedule.
 keywords: [schedule, scheduled count, recurring count, cycle count, cycle counting, rolling count, perpetual inventory, daily count, weekly count, monthly count, automatic count, abc, stock take schedule, least recently counted]
+audience: managers
 ---
 A schedule starts a count for you on a regular rhythm, with the same places, people and settings each time. A **cycle count** is a schedule that counts a handful of items each time, the ones that have gone longest without a count, so over a few weeks everything gets counted without closing for a big stocktake.
 

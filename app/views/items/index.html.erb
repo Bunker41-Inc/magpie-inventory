@@ -108,9 +108,12 @@
 </div>
 
 <%# At the start of the line: centred, it sat under the tab bar's round Scan button. %>
-<div class="mt-6">
-  <%= link_to "Archived items", archived_items_path, class: "inline-flex items-center min-h-11 text-[14px] text-muted hover:text-ink" %>
-</div>
+<%# Only for people who archive and restore items: the crew screens don't need it (ADR-062). %>
+<% if can?("items.manage") && !crew_screens? %>
+  <div class="mt-6">
+    <%= link_to "Archived items", archived_items_path, class: "inline-flex items-center min-h-11 text-[14px] text-muted hover:text-ink" %>
+  </div>
+<% end %>
 <%# The icons a screen drawn offline uses (offline_view_controller.js). %>
 <template data-offline-view-target="icons">
   <% %w[package wrench map-pin chevron-left].each do |name| %><span data-icon="<%= name %>"><%= icon(name) %></span><% end %>

@@ -9,6 +9,7 @@ learn:
   - What happens to stock and to anything short when you complete a list.
   - When to cancel a list, and how to print a sheet for picking on paper.
 keywords: [pick, picking, pick list, picklist, pick ticket, picking slip, pull list, fulfillment, fulfilment, order picking, kitting, gather, staging, shortage, short pick, scan to pick]
+features: [pick_lists]
 ---
 A pick list says what to gather and where to find it: parts for a job, an order to ship, supplies to send to a site. A picker works through it, scanning or typing as they go, and stock changes once, when the list is completed.
 

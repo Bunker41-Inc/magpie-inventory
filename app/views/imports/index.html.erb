@@ -1,6 +1,6 @@
 <% content_for :title, "Imports" %>
 <%= page_header("Imports", subtitle: "Bring in items from a spreadsheet or another inventory app.") do %>
-  <% if can?("stock.adjust") %><%= link_to "Sales imports", sales_imports_path, class: "btn-outline" %><% end %>
+  <% if can?("stock.adjust") && current_organization.sells_over_a_counter? %><%= link_to "Sales imports", sales_imports_path, class: "btn-outline" %><% end %>
   <%= link_to new_import_path, class: "btn-primary" do %><%= icon("upload", class: "size-4") %> Import a file<% end %>
 <% end %>
 <% if @imports.empty? %>

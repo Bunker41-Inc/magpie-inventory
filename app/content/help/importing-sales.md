@@ -9,6 +9,7 @@ learn:
   - What the preview shows, and what happens to stock when you take the sales off.
   - How to deal with rows that don't match and lines that can't be taken off.
 keywords: [sales, sales import, till, pos, point of sale, register, cash register, square, shopify, lightspeed, clover, sold, items sold, sales report, returns, refunds, deduct, depletion]
+audience: managers
 ---
 Your till knows what sold; Magpie knows what's on the shelf. Upload the till's items-sold report for a day or a week, check the preview, and Magpie takes what sold off stock, so your counts and reorder suggestions start from the right numbers.
 

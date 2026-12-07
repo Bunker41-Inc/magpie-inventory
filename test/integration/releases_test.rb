@@ -26,14 +26,14 @@ class ReleasesTest < ActionDispatch::IntegrationTest
     assert_select "p code", "docker compose pull && docker compose up -d"
   end
 
-  test "What's new is in the public site's top menu, and the version, linked to it, in the footers and at the foot of Help" do
+  test "What's new is in the public site's footer, with the version linked to it, and at the foot of Help" do
     get root_path
-    assert_select "header nav a[href=?]", releases_path, text: "What's new" # the menu on wider screens
-    assert_select "header details a[href=?]", releases_path, text: "What's new" # and on phones
+    assert_select "header a[href=?]", releases_path, count: 0, message: "not in the buyers' menu (ADR-062)"
+    assert_select "footer a[href=?]", releases_path, text: "What's new"
     assert_select "footer a[href=?]", releases_path, text: "Version #{Changelog.version}"
 
     get releases_path
-    assert_select "header nav a[href=?][aria-current=page]", releases_path, text: "What's new"
+    assert_response :success
 
     get help_path
     assert_select "p", text: /#{Regexp.escape(Brand.name)} #{Regexp.escape(Changelog.version)} · What's new/

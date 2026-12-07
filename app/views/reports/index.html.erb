@@ -16,18 +16,23 @@
     <% end %>
   </div>
 <% end %>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-  <% @reports.each do |group, reports| %>
-    <section>
-      <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2"><%= group %></h2>
-      <div class="card overflow-hidden divide-line">
-        <% reports.each do |key, klass| %>
-          <%= link_to report_path(key), class: "row-link" do %>
-            <span class="flex-1 min-w-0"><span class="block font-medium"><%= klass.title %></span><span class="block text-[13px] text-muted"><%= klass.description %></span></span>
-            <%= icon("chevron-right", class: "size-4 text-faint") %>
-          <% end %>
-        <% end %>
-      </div>
-    </section>
-  <% end %>
-</div>
+<%# The six most teams use, then reports about the modules that are on, then the rest folded away (ADR-062). %>
+<section aria-labelledby="reports-core" class="mb-6">
+  <h2 id="reports-core" class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Most used</h2>
+  <div class="card overflow-hidden divide-line"><% @core.each do |key, klass| %><%= render "reports/row", key:, klass: %><% end %></div>
+</section>
+<% if @modules.any? %>
+  <section aria-labelledby="reports-modules" class="mb-6">
+    <h2 id="reports-modules" class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Purchase orders, check-outs and jobs</h2>
+    <div class="card overflow-hidden divide-line"><% @modules.each do |key, klass| %><%= render "reports/row", key:, klass: %><% end %></div>
+  </section>
+<% end %>
+<% if @more.any? %>
+  <details class="card overflow-hidden group">
+    <summary class="card-pad cursor-pointer flex items-center gap-2 font-medium">
+      <%= icon("chevron-right", class: "size-4 transition-transform group-open:rotate-90") %> More reports (<%= @more.size %>)
+      <span class="text-[13px] font-normal text-muted">Valuation by place, transfers, count differences and more</span>
+    </summary>
+    <div class="divide-line border-t border-line"><% @more.each do |key, klass| %><%= render "reports/row", key:, klass: %><% end %></div>
+  </details>
+<% end %>

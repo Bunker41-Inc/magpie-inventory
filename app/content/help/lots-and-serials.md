@@ -9,6 +9,7 @@ learn:
   - When Magpie warns you about expiring stock.
   - How serial numbers move through receiving, moves, picking, check-outs and counts.
 keywords: [lot, batch, lot number, batch number, expiry, expiration, expiry date, best before, use by, fefo, fifo, first expired first out, shelf life, serial, serial number, s/n, serialized, asset, unit, warranty, maintenance, calibration, traceability, recall]
+features: [lots, serials]
 ---
 Some stock needs more than a number. Food, chemicals and medicine come in batches that expire, so you track **lots**. Tools, machines and rebuilt parts are each worth tracking on their own, so you track **serial numbers**. An item uses one or the other, or neither.
 

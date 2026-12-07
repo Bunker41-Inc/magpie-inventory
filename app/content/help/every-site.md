@@ -9,6 +9,7 @@ learn:
   - How Magpie works out which moves would cover a shortfall without a purchase.
   - How to make the suggested moves, and what gets recorded.
 keywords: [sites, every site, stock by site, compare, side by side, multi-site, multi-location, branches, stores, warehouses, vans, fleet, transfer, rebalance, balance stock, move before you buy, spare stock, minimum, low stock]
+audience: managers
 ---
 **Every site** puts your places next to each other: one column per site, one row per item, with what's low at each. When a place is below its minimum and another can spare the stock, it suggests the move, so you only buy what moving can't cover.
 

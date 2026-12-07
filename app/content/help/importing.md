@@ -9,6 +9,7 @@ learn:
   - How to read the preview, and check the totals before and after.
   - What happens to items and places that already exist.
 keywords: [import, csv, excel, xlsx, spreadsheet, upload, bulk, bulk add, template, migrate, migration, columns, mapping, opening stock, starting quantities, shopify, variants]
+audience: managers
 ---
 An import adds items to Magpie from a spreadsheet, with their stock in each place, and creates the places, folders, categories and vendors the file names. You check how the columns are matched and preview every row before anything is added.
 

@@ -101,7 +101,7 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "header a.badge-neutral[href=?][aria-label=?]", open_source_path, "Open source: what it means", text: /Open source/
     assert_select "main a[href=?]", open_source_path, text: /Free to run on your own server/
-    assert_select "header nav a[href=?]", open_source_path, text: "Open source"
+    assert_select "header nav a[href=?]", open_source_path, count: 0, message: "for the curious, not in the buyers' menu (ADR-062)"
     assert_select "footer a[href=?]", open_source_path
     assert_select "section[aria-labelledby=open-source-heading] a[href=?]", open_source_path
     get sitemap_path

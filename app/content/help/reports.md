@@ -10,6 +10,7 @@ learn:
   - How to export everything (every record, photo and file) in one ZIP file.
   - What decides who can see reports, costs and exports.
 keywords: [report, reports, export, csv, excel, xlsx, pdf, valuation, inventory value, stock value, history, usage, consumption, dead stock, slow moving, waste, shrinkage, write-off, accuracy, variance, analytics, download, backup, saved view, filter]
+audience: managers
 ---
 **Reports** turns the record of every stock change into answers: what you have and what it's worth, what moved, what was used or thrown out, and how accurate your counts are. Every report can be filtered, saved and downloaded.
 
@@ -21,6 +22,8 @@ The screen shows the first 100 rows, and the line above the table says how many 
 Names in the table are links: choose an item, count, order or job to open it.
 
 ![The Reports page, with reports grouped under Inventory, Activity, Counts, Purchasing, Equipment and Jobs, and the Past exports and Export everything buttons at the top](reports-index "Reports")
+
+The page lists the six reports most teams use first: **Inventory summary**, **Low stock**, **Count accuracy**, **Stock movements**, **Usage and dead stock** and the **Audit log**. Reports about purchase orders, check-outs and jobs follow when those are turned on, and the rest are under **More reports**.
 
 ## Every report
 | Report | What it answers | Filters |

@@ -10,6 +10,7 @@ learn:
   - How to hide costs from people who don't need them.
   - How to limit someone to certain sites or places.
 keywords: [invite, invitation, team, user, users, staff, employee, seat, member, role, roles, permission, permissions, owner, admin, manager, viewer, crew, technician, access, custom role, hide cost, hide prices, restrict, location access, site access, suspend, remove, deactivate]
+audience: managers
 ---
 Everyone in your organization has one role. The role decides what they can do, and an optional location limit decides where they can do it.
 

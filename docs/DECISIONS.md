@@ -1010,6 +1010,23 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Consequences.** Everything that isn't a tab is still under More, as on a phone. Listing every destination in the
   sidebar would need the server to send the person's navigation (it depends on role and features).
 
+## ADR-062 Show each business what it uses
+* **Context.** The full UI review (ADR-060) found the product spread wider than the promise: 16 reports on one page,
+  12 settings tabs in a flat strip that ran off a phone's screen, all 44 help guides for everyone (crew saw the Sortly
+  and Trakr migration guides first), till sales imports and sizes and colours offered to a heavy-diesel parts room,
+  salon examples on its kits, and Open source and What's new in the public site's buyer menu.
+* **Decision.** Nothing is removed; each business sees what it uses. Reports lists six first (inventory summary, low
+  stock, count accuracy, movements, usage and dead stock, the audit log), the purchase order, check-out and job reports
+  only when those modules are on, and the rest under More reports. Settings is four groups (Organization, Team, Items,
+  Data), a section menu on phones. Help guides can name the modules they're about (`features`) and their readers
+  (`audience: managers`): inside an organization a guide shows only when one of its modules is on, and the crew screens
+  get the frontline chapter first without the managers' guides. Till sales imports and sizes and colours are offered
+  where the business type sells over a counter, or once used. Kits give examples in the business's words. Archived
+  items is for people who manage items. The public site leads with "your first count is your setup", and Open source
+  and What's new move to the footer (with the badge by the logo).
+* **Consequences.** A pilot team sees a smaller product shaped like their business. Anything hidden is still a link or a
+  setting away, so nothing has to be rebuilt if a team needs it.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

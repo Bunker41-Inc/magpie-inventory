@@ -1,0 +1,5 @@
+<%# A report on Reports. Locals: key, klass %>
+<%= link_to report_path(key), class: "row-link" do %>
+  <span class="flex-1 min-w-0"><span class="block font-medium"><%= klass.title %></span><span class="block text-[13px] text-muted"><%= klass.description %></span></span>
+  <%= icon("chevron-right", class: "size-4 text-faint") %>
+<% end %>
