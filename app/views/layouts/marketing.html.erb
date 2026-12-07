@@ -30,8 +30,8 @@
         <span class="flex items-center gap-2 shrink-0">
           <%= link_to root_path, class: "inline-flex rounded-lg" do %><%= render "shared/brand_lockup" %><% end %>
           <%= render "shared/beta_badge" %>
-          <%# Hidden from 1024 to 1279 px, where the full menu takes the room; the menu has Open source too. %>
-          <%= render "shared/open_source_badge", css: "hidden sm:inline-flex lg:hidden xl:inline-flex" %>
+          <%# Open source and What's new are for the curious, not buyers: this badge and the footer (ADR-062). %>
+          <%= render "shared/open_source_badge", css: "hidden sm:inline-flex" %>
         </span>
         <nav aria-label="Main" class="hidden lg:flex items-center gap-1 text-[14px]">
           <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
@@ -45,13 +45,13 @@
               <% end %>
             </div>
           </details>
-          <% [ [ "Features", features_path ], [ "Compare", compare_path ], [ "Open source", open_source_path ], [ "What's new", releases_path ], [ "Help", help_path ] ].each do |name, path| %>
+          <% [ [ "Features", features_path ], [ "Compare", compare_path ], [ "Help", help_path ] ].each do |name, path| %>
             <%= link_to name, path, class: "btn-ghost btn-sm aria-[current=page]:bg-fill", aria: { current: ("page" if current_page?(path) || (path == help_path && controller_name == "help")) } %>
           <% end %>
           <% if user_signed_in? %>
             <%= link_to "Open the app", root_path, class: "btn-primary btn-sm" %>
           <% else %>
-            <% if (demo = marketing_demo_url) %><%= link_to "Try the demo", demo, class: "btn-ghost btn-sm" %><% end %>
+            <% if (demo = marketing_demo_url) %><%= link_to marketing_demo_label, demo, class: "btn-ghost btn-sm" %><% end %>
             <%= link_to "Sign in", new_user_session_path, class: "btn-ghost btn-sm" %>
             <%= link_to marketing_signup_path(@industry&.use_case), class: "btn-primary btn-sm group" do %>Start free <%= icon("chevron-right", class: "size-4 transition-transform group-hover:translate-x-0.5") %><% end %>
           <% end %>
@@ -66,13 +66,11 @@
             <div class="mt-2 border-t border-line pt-2">
               <%= link_to "Features", features_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
               <%= link_to "Compare", compare_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
-              <%= link_to "Open source", open_source_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
-              <%= link_to "What's new", releases_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
               <%= link_to "Help", help_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
               <% if user_signed_in? %>
                 <%= link_to "Open the app", root_path, class: "btn-primary w-full mt-2" %>
               <% else %>
-                <% if (demo = marketing_demo_url) %><%= link_to "Try the demo", demo, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %><% end %>
+                <% if (demo = marketing_demo_url) %><%= link_to marketing_demo_label, demo, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %><% end %>
                 <%= link_to "Sign in", new_user_session_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
                 <%= link_to "Start free", marketing_signup_path(@industry&.use_case), class: "btn-primary w-full mt-2" %>
               <% end %>
@@ -101,7 +99,7 @@
             <li><%= link_to "Compared with Sortly and Trakr", compare_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Open source", open_source_path, class: "text-muted hover:text-ink" %></li>
             <% if Beta.enabled? %><li><%= link_to "The beta", beta_path, class: "text-muted hover:text-ink" %></li><% end %>
-            <% if (demo = marketing_demo_url) %><li><%= link_to "Try the demo", demo, class: "text-muted hover:text-ink" %></li><% end %>
+            <% if (demo = marketing_demo_url) %><li><%= link_to marketing_demo_label, demo, class: "text-muted hover:text-ink" %></li><% end %>
             <li><%= link_to "Help", help_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "What's new", releases_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Sign in", new_user_session_path, class: "text-muted hover:text-ink" %></li>

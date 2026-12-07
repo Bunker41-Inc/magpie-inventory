@@ -6,8 +6,9 @@
      data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>" data-offline-view-config-value="<%= { manage: can?("items.manage") }.to_json %>"
      data-action="turbo:before-visit@document->offline-view#beforeVisit turbo:render@document->offline-view#pageRendered">
 <% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => "Low or out of stock", "no_min" => "No minimum set" }[params[:stock]] %>
+<% stock_label = [ ("Your favorites" if params[:starred] == "1"), stock_label ].compact.join(", ").presence %>
 <%= page_header(@folder ? @folder.name : "Items",
-                subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "page")), class: "link") ])),
+                subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "starred", "page")), class: "link") ])),
                 back: (@folder ? { path: items_path(folder: @folder.parent_id), label: @folder.parent&.name || "All items" } : nil)) do %>
   <% if can?("items.manage") %>
     <% if @folder %><%= link_to edit_folder_path(@folder), class: "btn-ghost", title: "Rename folder" do %><%= icon("pencil", class: "size-4") %><span class="sr-only">Edit folder</span><% end %><% end %>
@@ -26,7 +27,7 @@
       scrolled to the open folder, so the items stay near the top. %>
   <nav aria-label="Folders" data-controller="scroll-current"
        class="flex gap-3 overflow-x-auto snap-x scroll-px-4 -mx-4 px-4 py-1 mb-4 *:shrink-0 *:w-44 *:snap-start
-              sm:grid sm:grid-cols-3 xl:grid-cols-6 sm:overflow-visible sm:mx-0 sm:px-0 sm:py-0 sm:mb-5 sm:*:w-auto">
+              sm:grid sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 sm:overflow-visible sm:mx-0 sm:px-0 sm:py-0 sm:mb-5 sm:*:w-auto">
     <% if @folder&.parent_id.nil? %>
       <%= render "items/folder_tile", path: items_path, name: "All items", icon_name: "package",
                                       count: current_organization.items.active.count, current: @folder.nil?, in_place: true %>
@@ -41,7 +42,7 @@
 <% if @subfolders&.any? %>
   <section aria-labelledby="subfolders-heading" class="mb-5">
     <h2 id="subfolders-heading" class="text-sm font-medium text-muted mb-2">Folders in <%= @folder.name %></h2>
-    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
       <% @subfolders.each do |folder| %>
         <%= render "items/folder_tile", path: items_path(folder: folder.id), name: folder.name, icon_name: "folder",
                                         count: folder.items_in_subtree.active.count, current: false %>
@@ -107,9 +108,12 @@
 </div>
 
 <%# At the start of the line: centred, it sat under the tab bar's round Scan button. %>
-<div class="mt-6">
-  <%= link_to "Archived items", archived_items_path, class: "inline-flex items-center min-h-11 text-[14px] text-muted hover:text-ink" %>
-</div>
+<%# Only for people who archive and restore items: the crew screens don't need it (ADR-062). %>
+<% if can?("items.manage") && !crew_screens? %>
+  <div class="mt-6">
+    <%= link_to "Archived items", archived_items_path, class: "inline-flex items-center min-h-11 text-[14px] text-muted hover:text-ink" %>
+  </div>
+<% end %>
 <%# The icons a screen drawn offline uses (offline_view_controller.js). %>
 <template data-offline-view-target="icons">
   <% %w[package wrench map-pin chevron-left].each do |name| %><span data-icon="<%= name %>"><%= icon(name) %></span><% end %>

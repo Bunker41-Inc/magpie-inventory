@@ -10,6 +10,8 @@ class SitesController < ApplicationController
     @cells = @overview.cells(@page.records)
     @categories = current_organization.categories.order(:name)
     @show_cost = can?("stock.view_cost")
+    # The same low and out totals as Home, so the two pages never disagree (ADR-025).
+    @health = Items::Health.new(current_organization, membership: current_membership) unless within
     @moves = Purchasing::ReorderSuggestions.new(current_organization, membership: current_membership).moves.select { |move| @overview.site_of.key?(move.to.id) }
   end
 end

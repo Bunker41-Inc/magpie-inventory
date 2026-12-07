@@ -101,7 +101,7 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "header a.badge-neutral[href=?][aria-label=?]", open_source_path, "Open source: what it means", text: /Open source/
     assert_select "main a[href=?]", open_source_path, text: /Free to run on your own server/
-    assert_select "header nav a[href=?]", open_source_path, text: "Open source"
+    assert_select "header nav a[href=?]", open_source_path, count: 0, message: "for the curious, not in the buyers' menu (ADR-062)"
     assert_select "footer a[href=?]", open_source_path
     assert_select "section[aria-labelledby=open-source-heading] a[href=?]", open_source_path
     get sitemap_path
@@ -229,6 +229,17 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/o/#{org.slug}/"
     get industry_page_path("salons-spas")
     assert_select "a", text: "Open the app", minimum: 1
+    assert_select "a", text: "Start free", count: 0, message: "sign-up would only turn a signed-in owner away"
+    get features_path
+    assert_select "a", text: "Start free", count: 0
+  end
+
+  test "with the shared demo account and no demo site, the demo links open it on the sign-in page" do
+    ENV["DEMO_ACCOUNT"] = "1"
+    get industry_page_path("cafes-restaurants")
+    assert_select "a[href=?]", "/users/sign_in#demo-account-heading", text: "Try the demo account"
+  ensure
+    ENV.delete("DEMO_ACCOUNT")
   end
 
   test "the sitemap lists the public pages, and robots.txt points at it" do

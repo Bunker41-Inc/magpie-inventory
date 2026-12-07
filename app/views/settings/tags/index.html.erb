@@ -6,9 +6,10 @@
 <% else %>
   <div class="card overflow-hidden divide-line">
     <% @tags.each do |tag| %>
-      <%= form_with model: tag, url: settings_tag_path(tag), method: :patch, class: "row" do |f| %>
-        <%= f.text_field :name, class: "input h-9 flex-1", aria: { label: "Tag name" } %>
-        <span class="text-[13px] text-muted w-20 text-right"><%= pluralize(@counts[tag.id] || 0, "item") %></span>
+      <%# On a phone the name gets its own line, so it isn't squeezed by the buttons. %>
+      <%= form_with model: tag, url: settings_tag_path(tag), method: :patch, class: "row flex-wrap sm:flex-nowrap" do |f| %>
+        <%= f.text_field :name, class: "input h-9 flex-1 min-w-0 basis-full sm:basis-auto", aria: { label: "Tag name" } %>
+        <span class="text-[13px] text-muted whitespace-nowrap mr-auto sm:mr-0 sm:text-right"><%= pluralize(@counts[tag.id] || 0, "item") %></span>
         <%= f.submit "Rename", class: "btn-ghost btn-sm" %>
         <%= link_to "Delete", settings_tag_path(tag), class: "btn-ghost btn-sm text-danger", data: { turbo_method: :delete, turbo_confirm: "Remove #{tag.name} from all items?" } %>
       <% end %>

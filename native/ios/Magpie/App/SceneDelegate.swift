@@ -24,7 +24,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
 
         window.rootViewController = tabBarController
+        IPadSidebar.configure(tabBarController)
         tabBarController.load(tabs)
+        IPadSidebar.fixTabs(tabBarController)
+        IPadSidebar.update(tabBarController, width: windowScene.coordinateSpace.bounds.width)
         let interceptor = ScanTabInterceptor(tabBarController: tabBarController, tabs: tabs) { [weak self] in
             self?.presentScanner()
         }
@@ -61,6 +64,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
+    /// Rotating, or resizing in Split View: the iPad sidebar shows when there's room (`IPadSidebar`).
+    func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: any UICoordinateSpace,
+                     interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
+                     traitCollection previousTraitCollection: UITraitCollection) {
+        guard !AppConfig.isRunningTests else { return }
+        IPadSidebar.update(tabBarController, width: windowScene.coordinateSpace.bounds.width)
+    }
+
     func sceneDidBecomeActive(_ scene: UIScene) {
         guard !AppConfig.isRunningTests else { return }
         AppServices.shared.sync.trigger()
@@ -83,6 +94,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             tabBarController.selectedIndex = 0
         }
         tabBarController.load(tabs)
+        IPadSidebar.fixTabs(tabBarController)
     }
 
     // MARK: Deep links

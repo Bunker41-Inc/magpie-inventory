@@ -978,6 +978,55 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 
 ---
 
+## ADR-060 Home says what needs you; everything else has its own page
+* **Context.** A review of every page (2026-12-07) found Home had become a dashboard of everything: job buttons and
+  chips, a magpie line, the stock-health ring, four number tiles repeating the ring's low and out counts, a Counting
+  card (counts under way, the last count, accuracy, freshness, the next schedule), Needs attention, Recent activity,
+  Favorites and Recently viewed. Counting had five ways in. Meanwhile nothing said when work had gone stale: a count
+  left at 0 for weeks, late deliveries and overdue pick lists looked like everything else, and approval notifications
+  stayed unread after someone had approved.
+* **Decision.** Home is the job buttons (Count starts or carries on, so the header has no Start a count; Find is
+  Search), then **Needs you** (`Dashboard::NeedsYou`): counts to review, counts open a week or more or past due, stock
+  changes and orders waiting for approval, late deliveries, overdue check-outs and pick lists, and how many items are
+  low or out, each with how long it has waited, the magpie saying how many. Beside it, the stock-health ring with Items
+  and inventory value. How counting is going moves to **Counts**; activity stays on **Activity**; favorites become a
+  filter on **Items** and, with recently viewed, the empty state of **Search**. Lists mark what's late (orders, pick
+  lists, deliveries) and counts left open; purchase orders gain a **Late** filter. "Done counting" is a quiet button
+  until everything is counted. When someone approves, rejects or cancels, everyone's approval notification for it is
+  marked read. Crew Home: the Count button stands out only when there's something to count, an old count says when it
+  started, and expired lots are "use or throw out first".
+* **Consequences.** Home answers "what do I need to do, and what's waiting on me" in one screen. Freshness and accuracy
+  are one tap further, on the page about counting. Favorites need Filter › Only my favorites (or Search).
+
+## ADR-061 On iPad, the app's tabs are a sidebar when there's room
+* **Context.** On iPad (iOS 18 and later) a tab bar controller draws its tabs as a floating bar along the top. The web
+  pages hide their own sidebar inside the apps (the native tabs replace it), so an iPad in landscape had no side
+  navigation, only the phone-style tabs at the top.
+* **Decision.** The iPhone app turns on the tab bar controller's sidebar style on iPad (`mode = .tabSidebar`,
+  `IPadSidebar`): the same five tabs (Home, Items, Scan, Counts, More) show as a sidebar when the window is at least
+  1,000 points wide (landscape, or a large iPad at full width) and as the floating bar when it's narrower (portrait,
+  Split View, Slide Over), set again on every rotation or resize. People can open or close it themselves. The tabs
+  are fixed, so the sidebar has no Edit button. iPhone, and iPad on iOS 17, are unchanged.
+* **Consequences.** Everything that isn't a tab is still under More, as on a phone. Listing every destination in the
+  sidebar would need the server to send the person's navigation (it depends on role and features).
+
+## ADR-062 Show each business what it uses
+* **Context.** The full UI review (ADR-060) found the product spread wider than the promise: 16 reports on one page,
+  12 settings tabs in a flat strip that ran off a phone's screen, all 44 help guides for everyone (crew saw the Sortly
+  and Trakr migration guides first), till sales imports and sizes and colours offered to a heavy-diesel parts room,
+  salon examples on its kits, and Open source and What's new in the public site's buyer menu.
+* **Decision.** Nothing is removed; each business sees what it uses. Reports lists six first (inventory summary, low
+  stock, count accuracy, movements, usage and dead stock, the audit log), the purchase order, check-out and job reports
+  only when those modules are on, and the rest under More reports. Settings is four groups (Organization, Team, Items,
+  Data), a section menu on phones. Help guides can name the modules they're about (`features`) and their readers
+  (`audience: managers`): inside an organization a guide shows only when one of its modules is on, and the crew screens
+  get the frontline chapter first without the managers' guides. Till sales imports and sizes and colours are offered
+  where the business type sells over a counter, or once used. Kits give examples in the business's words. Archived
+  items is for people who manage items. The public site leads with "your first count is your setup", and Open source
+  and What's new move to the footer (with the badge by the logo).
+* **Consequences.** A pilot team sees a smaller product shaped like their business. Anything hidden is still a link or a
+  setting away, so nothing has to be rebuilt if a team needs it.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

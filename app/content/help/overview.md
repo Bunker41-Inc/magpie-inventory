@@ -20,7 +20,7 @@ One login can belong to several organizations, with a different role in each. To
 ## Places and sites
 **Locations** are the real places where you keep things: warehouses, rooms, shelves, bins, vans and job sites. A place can sit inside another, as deep as you need: *Warehouse › Aisle 3 › Shelf B*. Magpie shows the full path wherever a place is named, because shelf names repeat from aisle to aisle.
 
-A place that isn't inside another one is a *site*: a store, a warehouse, a van. Once you have more than one place, **Locations › Stock by site** shows each item's stock at each site side by side.
+A place that isn't inside another one is a *site*: a store, a warehouse, a van. Once you have more than one place, **Locations › Every site** shows each item's stock at each site side by side.
 
 Places are not the same as folders. A folder organizes your item list, the way folders organize files; a place is where stock physically sits. An item lives in one folder but can be stocked in many places. See [Locations, folders and categories](/help/locations-folders-categories) and [Every site at once](/help/every-site).
 
@@ -79,22 +79,19 @@ On a phone, a tab bar sits at the bottom: **Home**, **Items**, the round **Scan*
 ![Magpie on a phone, with the tab bar at the bottom: Home, Items, the round Scan button, Counts and More](overview-home-phone "Home on a phone")
 
 ### Home
-Home is where the day starts. It greets you, and **Add item** and **Start a count** sit at the top for people who can do them. Below are four large buttons: **Start a count** (or **Continue counting** when you're part of a count under way, or **Find an item** if you can't start counts), **Scan**, **Update stock** and **Move stock**.
+Home is where the day starts. It greets you, with **Add item** at the top for people who can add items. Then, under **What do you need to do?**, big buttons for the jobs your role can do: **Count** (or **Continue counting** when you're part of a count under way), **Move**, **Receive** and **Use stock**, with smaller buttons underneath for **Scan** and the rest, such as **Damaged or lost** and **Update stock**. Finding an item is **Search**, in the menu.
 
-The rest of Home, from top to bottom:
+Below them:
 
-- Tiles for **Items**, **Low stock** and **Out of stock**, plus **Inventory value** if you can see costs, or **Locations** if you can't. Each tile except the value opens the matching list.
-- **Counting**: counts in progress and waiting for review, the **Last count** with how accurate it was, the **Accuracy trend** report, **Count freshness**, and the next scheduled count.
-- **Needs attention**: up to six items at or below a minimum, for all places or one, furthest below first. **See all** opens the full list, and **Order what's low** starts ordering when purchase orders are on.
-- **Recent activity**: the latest stock changes, with **See all** to open Activity.
+- **Needs you**: what's waiting on you, each with how long it has waited. Counts ready for you to review, counts left open a week or more or past their due date, stock changes and purchase orders waiting for approval, late deliveries, overdue check-outs and pick lists, and how many items are low or out. The magpie says how many there are. Choose one to open it; **Order what's low** starts ordering when purchase orders are on.
 - **Stock health**: every item in one of four groups, **Healthy**, **Low**, **Out of stock** or **No minimum set**, with the share that's at risk (low or out). Tap a group to see its items.
-- **Favorites** and **Recently viewed**: items you've starred, and items you've opened lately.
+- **Items**, and **Inventory value** if you can see costs (or **Locations** if you can't).
 
-**Count freshness** appears once you've finished a count. It sorts items by how long ago they were counted: **In the last 7 days**, **8–30 days ago**, **31–90 days ago**, **Over 90 days ago** or **Never counted**. An item is only as fresh as the least recently counted place it's stocked. People who can start counts get **Count these**, which starts a count of everything not counted in 90 days.
+How counting is going (the last count and its accuracy, **Count freshness** and the next scheduled count) is on **Counts**. The latest stock changes are on **Activity**. Your starred items are under **Filter › Only my favorites** on **Items**, and **Search** lists them, with the items you opened lately, before you type.
 
 Until your first count is done, Home leads with starting one, and a **Getting started** checklist follows you until you've counted, reviewed, scheduled counts and invited someone. See [Your first count](/help/getting-started).
 
-![Home on a computer: the four large buttons, the stock tiles, the Counting card with count freshness, Needs attention, and Stock health](overview-home "Home")
+![Home on a computer: the big job buttons, Needs you, and Stock health](overview-home "Home")
 
 ### Notifications and alerts
 **Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals, mentions and alerts you follow. **Needs attention** lists every open alert in the organization, most serious first: low and out of stock, lots expiring or expired, overdue check-outs, counts overdue or ready for review, and approvals waiting. See [Notifications and alerts](/help/notifications).

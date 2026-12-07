@@ -84,7 +84,7 @@
   <% decide = @summary[:unresolved].positive? ? "To decide (#{@summary[:unresolved]})" : "Decided (#{@summary[:attention]})" %>
   <% filters = { "attention" => decide, "variances" => "Differences (#{@summary[:variances]})", "uncounted" => "Not counted (#{@summary[:uncounted]})", "all" => "All (#{@summary[:lines]})" } %>
   <% filters.delete("attention") if @count.final? %>
-  <div class="segmented grid grid-cols-2 w-full lg:w-auto lg:inline-flex" role="group" aria-label="Show">
+  <div class="segmented flex w-full overflow-x-auto *:flex-1 lg:w-auto lg:inline-flex lg:*:flex-none" role="group" aria-label="Show">
     <% filters.each do |value, label| %>
       <%= link_to label, review_stock_count_path(@count, filter: value, q: params[:q].presence), data: in_place_visit, aria: { current: @filter == value } %>
     <% end %>

@@ -10,6 +10,7 @@ learn:
   - When Magpie tells you something is overdue, and who hears about it.
   - How to keep a list of the people you lend to, including contractors.
 keywords: [checkout, check out, check-out, check in, check-in, return, borrow, lend, loan, overdue, due date, due back, tool crib, tool tracking, equipment, asset tracking, custody, contractor, lost tool, condition, who has it]
+features: [checkouts]
 ---
 Check-outs are for things that leave the shelf and are expected back: tools, meters, ladders, radios, loaner equipment. Magpie records who took each one, where it came from and when it's due, and keeps it on the list until it's returned or written off as lost.
 
@@ -81,7 +82,7 @@ A check-out is overdue once its due date and time have passed and it hasn't all 
 Once a day, Magpie looks for check-outs that have become overdue and sends a notification to the person who checked it out, the person who has it (if they're on your team) and up to ten people whose role lets them check items in and out. People choose how they hear about it under **Checkouts due and overdue** in **Notifications › Settings**. See [Notifications and alerts](/help/notifications).
 
 ## People you lend to
-**Check-outs › People** lists everyone who has borrowed something or might. Team members appear with a **Team** badge after the first time something is checked out to them. Add anyone else, such as contractors, inspectors or another department, with **Add person**: a **Name**, and optionally **Email**, **Phone** and **Notes**. Someone added with **Someone new…** on the check-out form lands here too.
+**Check-outs › Borrowers** lists everyone who has borrowed something or might (your team itself is in **Settings › People**). Team members appear with a **Team** badge after the first time something is checked out to them. Add anyone else, such as contractors, inspectors or another department, with **Add borrower**: a **Name**, and optionally **Email**, **Phone** and **Notes**. Someone added with **Someone new…** on the check-out form lands here too.
 
 Each person's page shows what they have under **Has now**, and their returned and lost check-outs under **History**. **Edit** changes their details. **Archive**, at the bottom of the edit form, hides someone you no longer lend to. You can't archive someone who still has something checked out.
 

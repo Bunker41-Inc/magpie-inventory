@@ -3,7 +3,10 @@
 <section class="card overflow-hidden" id="minimums" aria-labelledby="minimums-heading">
   <div class="px-4 sm:px-5 pt-4 pb-2">
     <h2 id="minimums-heading" class="font-semibold">Minimum by location</h2>
-    <p class="mt-0.5 text-[13px] text-muted">We'll warn you when stock at a location drops to its minimum. Stock in places inside it counts.</p>
+    <p class="mt-0.5 text-[13px] text-muted">
+      <% if item.min_quantity %>The item's own minimum (<%= qty(item.min_quantity, item) %>) is for all locations together. Set one here to also be warned when a single place runs low.<% else %>We'll warn you when stock at a location drops to its minimum.<% end %>
+      Stock in places inside it counts.
+    </p>
   </div>
   <% if minimums.any? %>
     <ul class="divide-line">

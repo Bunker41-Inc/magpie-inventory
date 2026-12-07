@@ -54,7 +54,10 @@
       <p class="text-[13px] text-muted">Drafts are made for the ticked rows on this page, one per vendor. Orders for a location ship there; the rest ship to your first location. You can change it on the draft.</p>
       <%# In reach while scrolling a long list. %>
       <div class="flex justify-end sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 pointer-events-none">
-        <%= submit_tag "Create draft orders", class: "btn-primary shadow-pop pointer-events-auto", disabled: @vendor_counts.empty? %>
+        <%# Says how many rows it will order, since rows start ticked. %>
+        <%= button_tag type: "submit", class: "btn-primary shadow-pop pointer-events-auto", disabled: @vendor_counts.empty? do %>
+          Create draft orders for <span data-bulk-select-target="count"><%= @page.records.count { |s| s.vendor.present? } %></span> ticked
+        <% end %>
       </div>
     <% end %>
   <% end %>

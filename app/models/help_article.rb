@@ -1,6 +1,8 @@
 # The help guides (ADR-039) are Markdown files in app/content/help with YAML
 # front matter: title, summary, chapter, position, learn (what a reader will
-# know afterwards) and keywords (words people search for). Support staff edit
+# know afterwards), keywords (words people search for), and optionally features
+# (shown inside an organization only when one of those modules is on) and
+# audience: managers (left out for people on the crew screens, ADR-062). Support staff edit
 # content without touching application code; SimpleMarkdown renders it.
 class HelpArticle
   ROOT = Rails.root.join("app/content/help")
@@ -20,7 +22,7 @@ class HelpArticle
     Chapter.new("troubleshooting", "Troubleshooting", "wrench", "When the camera won't scan or changes won't send.")
   ].freeze
 
-  attr_reader :slug, :title, :summary, :chapter_key, :position, :learn, :keywords, :body
+  attr_reader :slug, :title, :summary, :chapter_key, :position, :learn, :keywords, :body, :features, :audience
 
   def self.all
     files = Dir[ROOT.join("*.md")]
@@ -33,18 +35,22 @@ class HelpArticle
     all.find { |a| a.slug == slug.to_s } or raise ActiveRecord::RecordNotFound
   end
 
-  # [[chapter, guides], …] in reading order, leaving out empty chapters.
-  def self.by_chapter
-    groups = all.group_by(&:chapter_key)
-    CHAPTERS.filter_map { |chapter| [ chapter, groups[chapter.key] ] if groups[chapter.key] }
+  # The guides for someone inside an organization: the modules it uses, and for the crew screens their own.
+  def self.for_reader(features:, crew:) = all.select { |a| a.for_reader?(features:, crew:) }
+
+  # [[chapter, guides], …] in reading order, leaving out empty chapters; `lead` puts one chapter first.
+  def self.by_chapter(guides = all, lead: nil)
+    groups = guides.group_by(&:chapter_key)
+    chapters = CHAPTERS.partition { |c| c.key == lead }.flatten
+    chapters.filter_map { |chapter| [ chapter, groups[chapter.key] ] if groups[chapter.key] }
   end
 
   # Guides with every word somewhere in them, best first: a match in the title
   # counts most, then keywords, the summary and the text.
-  def self.search(query)
+  def self.search(query, guides = all)
     terms = terms(query)
-    return all if terms.empty?
-    all.filter_map { |a| (score = a.score(terms)) && [ a, score ] }.sort_by { |a, score| [ -score, a.sort_key ] }.map(&:first)
+    return guides if terms.empty?
+    guides.filter_map { |a| (score = a.score(terms)) && [ a, score ] }.sort_by { |a, score| [ -score, a.sort_key ] }.map(&:first)
   end
 
   def self.terms(query) = query.to_s.downcase.split.first(6)
@@ -58,13 +64,14 @@ class HelpArticle
     end
     name = brand
     brand = ->(text) { text.is_a?(String) ? text.gsub("Magpie", name) : text }
-    meta = meta.symbolize_keys.slice(:title, :summary, :chapter, :position, :learn, :keywords)
+    meta = meta.symbolize_keys.slice(:title, :summary, :chapter, :position, :learn, :keywords, :features, :audience)
     meta = meta.transform_values { |v| v.is_a?(Array) ? v.map(&brand) : brand.(v) }
     new(slug: File.basename(path, ".md"), body: brand.(raw.strip), **meta)
   end
 
-  def initialize(slug:, body:, title: nil, summary: nil, chapter: nil, position: 0, learn: nil, keywords: nil)
+  def initialize(slug:, body:, title: nil, summary: nil, chapter: nil, position: 0, learn: nil, keywords: nil, features: nil, audience: nil)
     @slug, @body = slug, body
+    @features, @audience = Array(features).map(&:to_s), audience.to_s.presence
     @title = title || slug.humanize
     @summary, @chapter_key, @position = summary, chapter.presence || CHAPTERS.first.key, position.to_i
     @learn, @keywords = Array(learn), Array(keywords)
@@ -72,6 +79,10 @@ class HelpArticle
 
   def chapter = CHAPTERS.find { |c| c.key == chapter_key } || CHAPTERS.first
   def sort_key = [ CHAPTERS.index(chapter), position, title ]
+
+  def for_reader?(features:, crew:)
+    (self.features.empty? || self.features.intersect?(Array(features))) && !(crew && audience == "managers")
+  end
 
   def previous = neighbour(-1)
   def next = neighbour(1)

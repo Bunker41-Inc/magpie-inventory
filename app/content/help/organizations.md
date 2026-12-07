@@ -10,6 +10,7 @@ learn:
   - What happens when you close an organization, and how to change your mind.
   - What the Plan & billing screen shows.
 keywords: [organization, organisation, company, business, workspace, tenant, account, switch, several businesses, multiple locations, new organization, owner, ownership, transfer, delete, close account, cancel, export, backup, data, billing, plan, subscription, payment, invoice]
+audience: managers
 ---
 An organization is one business in Magpie, with its own items, places, people, roles and settings. One login can belong to several.
 

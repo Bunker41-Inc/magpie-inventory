@@ -4,13 +4,27 @@ class HelpController < ApplicationController
   # otherwise it's part of the public site (ADR-039), where there is one (PublicSite).
   layout -> { tenant_request? && user_signed_in? ? "application" : (native_app? || !PublicSite.enabled? ? "auth" : "marketing") }
 
+  helper_method :help_guides, :help_lead_chapter
+
   def index
     @query = params[:q].to_s.strip.first(100)
-    @results = HelpArticle.search(@query) if @query.present?
+    @results = HelpArticle.search(@query, help_guides) if @query.present?
   end
 
   def show
     @article = HelpArticle.find(params[:slug])
     @document = helpers.help_document(@article)
   end
+
+  private
+
+  def reader? = tenant_request? && user_signed_in? && current_organization.present?
+
+  # Inside an organization, the guides for the modules it uses, and crew get theirs first without the managers'
+  # (ADR-062). Any guide still opens from a link; the public site lists them all.
+  def help_guides
+    @help_guides ||= reader? ? HelpArticle.for_reader(features: current_organization.features, crew: crew_screens?) : HelpArticle.all
+  end
+
+  def help_lead_chapter = ("frontline" if reader? && crew_screens?)
 end

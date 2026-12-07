@@ -40,15 +40,16 @@ module Locations
       end
     end
 
-    # Site id => { items:, value:, low:, out: }: items stocked, their value,
-    # and minimums inside the site that are low or out.
+    # Site id => { items:, value:, minimums:, low:, out: }: items stocked, their
+    # value, how many minimums are set inside the site and how many are low or out.
     def summaries
       @summaries ||= begin
-        blank = sites.to_h { |site| [ site.id, { items: 0, value: 0, low: 0, out: 0 } ] }
+        blank = sites.to_h { |site| [ site.id, { items: 0, value: 0, minimums: 0, low: 0, out: 0 } ] }
         if sites.any?
           stocked.joins(:location).group(site_sql).pluck(site_sql, Arel.sql("COUNT(DISTINCT stock_levels.item_id)"), Arel.sql("SUM(stock_levels.quantity * COALESCE(items.cost, 0))"))
                  .each { |site, items, value| blank[site].merge!(items:, value:) if blank[site] }
-          ReorderLevel.where(organization_id: @org.id, location_id: site_of.keys).current.below_minimum
+          minimums.current.group(site_sql).pluck(site_sql, Arel.sql("COUNT(*)")).each { |site, count| blank[site][:minimums] = count if blank[site] }
+          minimums.current.below_minimum
                       .group(site_sql).pluck(site_sql, Arel.sql("COUNT(*)"), Arel.sql(OUT_SQL))
                       .each { |site, low, out| blank[site].merge!(low: low - out, out:) if blank[site] }
         end
@@ -62,7 +63,8 @@ module Locations
       scope = scope.where(id: stocked.select(:item_id)).or(scope.where(id: minimums.select(:item_id)))
       scope = scope.search(filters[:q]) if filters[:q].present?
       scope = scope.where(category_id: filters[:category_id]) if filters[:category_id].present?
-      scope = scope.where(id: minimums.current.below_minimum.select(:item_id)) if filters[:state] == "low"
+      # Below a minimum here, or low against the item's own minimum (its total everywhere), as on Home.
+      scope = scope.where(id: minimums.current.below_minimum.select(:item_id)).or(scope.where(id: @org.items.low_stock.select(:id))) if filters[:state] == "low"
       scope.includes(:unit).ordered
     end
 

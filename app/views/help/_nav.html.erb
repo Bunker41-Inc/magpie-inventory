@@ -1,7 +1,7 @@
 <%# Every guide, by chapter: the guides' sidebar, or the "All guides" list on narrow screens. Locals: current (the guide being read), prefix (keeps ids unique when it's drawn twice) %>
 <nav aria-label="Guides" class="text-[14px]">
   <%= link_to help_path, class: "inline-flex items-center gap-1.5 font-semibold hover:text-accent-ink" do %><%= icon("list", class: "size-4 text-accent-ink") %>All guides<% end %>
-  <% HelpArticle.by_chapter.each do |chapter, guides| %>
+  <% HelpArticle.by_chapter(help_guides, lead: help_lead_chapter).each do |chapter, guides| %>
     <% label = "#{prefix}-chapter-#{chapter.key}" %>
     <p id="<%= label %>" class="mt-6 mb-2 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-faint"><%= icon(chapter.icon, class: "size-3.5") %><%= chapter.title %></p>
     <ul aria-labelledby="<%= label %>" class="border-l border-line">

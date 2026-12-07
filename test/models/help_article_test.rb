@@ -10,6 +10,7 @@ class HelpArticleTest < ActiveSupport::TestCase
       assert g.title.present? && g.summary.present?, g.slug
       assert HelpArticle::CHAPTERS.any? { |c| c.key == g.chapter_key }, "#{g.slug} has an unknown chapter #{g.chapter_key}"
       assert_includes 3..5, g.learn.size, "#{g.slug} should say what a reader will know (3 to 5 points)"
+      assert g.learn.all?(String), "#{g.slug}: a learn point with \": \" in it reads as YAML key and value; quote it or reword"
       assert_no_match(/^# /, g.body, "#{g.slug} uses a single # heading; sections start at ##")
       assert g.document.toc.any?, "#{g.slug} has no sections"
       assert_no_match %r{<th scope="col"></th>}, g.html, "#{g.slug} has a table column without a heading"

@@ -78,12 +78,12 @@ class MinimumsTest < ActionDispatch::IntegrationTest
     assert_not @gloves.reorder_levels.exists?(location: @warehouse)
   end
 
-  test "the dashboard, the low-stock list and the attention tab show location shortfalls to people who can see them" do
+  test "Home, the low-stock list and the attention tab show location shortfalls to people who can see them" do
     @org.reorder_levels.create!(item: @gloves, location: @van, min_quantity: 3)
     perform_enqueued_jobs(only: StockAlertsJob) { post_stock(@org, @owner, ledger_line(@gloves, @van, 0, "correction", mode: :set)) }
 
     get dashboard_path(org)
-    assert_select "a[href=?]", item_path(@gloves, **org), text: /Gloves.*Min 3 ea at Van 3.*Out of stock/m
+    assert_select "a[href=?]", items_path(stock: "at_risk", **org), text: /1 low/
     get items_path(stock: "low", **org)
     assert_select "a", text: "Gloves"
     get notifications_path(tab: "attention", **org)
@@ -92,7 +92,7 @@ class MinimumsTest < ActionDispatch::IntegrationTest
     restricted = add_member(@org, nil, "manager", locations: [ @warehouse ])
     sign_in restricted.user
     get dashboard_path(org)
-    assert_no_match "at Van 3", response.body
+    assert_select "a[href=?]", items_path(stock: "at_risk", **org), count: 0
     get items_path(stock: "low", **org)
     assert_select "a", text: "Gloves", count: 0
     get notifications_path(tab: "attention", **org)

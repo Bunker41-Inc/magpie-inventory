@@ -44,7 +44,9 @@ On Android and on a computer, touch and hold the Magpie icon (or right-click it)
 The exact words depend on the browser and its version. Everything works the same as in the browser, including the camera and counting without a connection. See [Counting without a connection](/help/counting-offline).
 
 ## Apps for iPhone and Android
-Magpie isn't in the App Store or Google Play yet. On a phone or tablet, use it in the browser and add it to your home screen: you get every screen, the camera scanner and counting without a connection.
+On an iPhone or iPad, get **Magpie** from the App Store and sign in as you would in the browser. It has the same screens, with the phone's own scanner and changes kept on the phone until there's a connection.
+
+Magpie isn't on Google Play yet. On an Android phone or tablet, use it in the browser and add it to your home screen: you get every screen, the camera scanner and counting without a connection.
 
 ## Hand-held barcode scanners
 Any USB or Bluetooth barcode scanner that types what it scans, like a keyboard, works with Magpie. There's nothing to set up in Magpie. The scanner should finish each code with Enter or Tab, which most do out of the box. Connect a Bluetooth scanner to the phone, tablet or computer the way you'd connect a keyboard.

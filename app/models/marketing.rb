@@ -15,7 +15,7 @@ module Marketing
       slug: "maintenance-stores", name: "Maintenance stores & parts rooms", short: "Thousands of parts across stores, yards and service trucks.",
       icon: "building-warehouse", use_case: "warehouse", demo: "kestrel",
       headline: "Every part, at every site, with numbers you can trust.",
-      intro: "See it in Kestrel Steel, a demo heavy-equipment stores with 30,000 parts, a tool crib, field service trucks and two months of history.",
+      intro: "See it in Kestrel Steel, a demo heavy-equipment parts store with 30,000 parts, a tool crib, field service trucks and two months of history.",
       sections: [
         Section.new("Count a shelf at a time, all year",
                     "Cycle counts on a schedule, spot checks when something happens, and blind counts so people count what's really there. Every finished count records how accurate it was.",
@@ -49,7 +49,7 @@ module Marketing
         Section.new("A Home your crew understand",
                     "Crew screens show today's counts, big buttons for their everyday jobs, and what to use first before it expires. No costs, reports or settings in the way.",
                     [ "Today's counts", "Use these first, before they expire", "In your words, not inventory jargon" ],
-                    shot("cafe-today", "The crew Home on a phone: a count to do, buttons for Log waste, Delivery arrived, Move stock and Find an item, and oat milk to use first.", phone: true)),
+                    shot("cafe-today", "The crew Home on a phone: a count to do, buttons for Count, Log waste, Delivery arrived, Move stock and Find an item, and oat milk to use first.", phone: true)),
         Section.new("Waste logged in seconds",
                     "Expired, went bad, spilled or made wrong. Pick the item, tap why and how many, and the first lot to expire is chosen for them.",
                     [ "Scan, search or tap a usual item", "Lots chosen first-to-expire", "Waits for approval if you want it to" ],
@@ -67,10 +67,10 @@ module Marketing
       headline: "Every van stocked, every part on the job.",
       intro: "See it in Northside Plumbing: a shop, two vans, and technicians on the simple screens.",
       sections: [
-        Section.new("Technicians get four buttons",
-                    "Use on a job, Restock my van, Check out a tool and Find an item. That's their Home, on any phone.",
+        Section.new("Technicians get a few big buttons",
+                    "Count, Use on a job, Restock my van, Check out a tool and Find an item. That's their Home, on any phone.",
                     [ "Simple screens for technicians", "Same app for the office", "You choose the buttons per role" ],
-                    shot("trades-today", "The technician Home on a phone: Use on a job, Restock my van, Check out a tool and Find an item.", phone: true)),
+                    shot("trades-today", "The technician Home on a phone: Count, Use on a job, Restock my van, Check out a tool and Find an item.", phone: true)),
         Section.new("Parts used, against the job",
                     "Pick the job, then scan or search the part, by name, barcode or any of its part numbers. Bring back what wasn't used. The job's costs count it.",
                     [ "Job first, then parts", "Other part numbers in search", "Brought back unused" ],
@@ -93,9 +93,9 @@ module Marketing
       intro: "See it in Bloom Salon & Spa: a back bar, a retail shelf, and stylists on the simple screens.",
       sections: [
         Section.new("Stylists see their day",
-                    "Use for a service, Log waste, Delivery arrived and Find an item, on the phone in their pocket.",
+                    "Count, Use for a service, Log waste, Delivery arrived and Find an item, on the phone in their pocket.",
                     [ "Simple screens for staff", "Owners see everything", "Products tracked in ml or g" ],
-                    shot("salon-today", "The stylist Home on a phone: Use for a service, Log waste, Delivery arrived and Find an item.", phone: true)),
+                    shot("salon-today", "The stylist Home on a phone: Count, Use for a service, Log waste, Delivery arrived and Find an item.", phone: true)),
         Section.new("Service recipes",
                     "A full colour takes 60 ml of colour and 90 ml of developer. Tap the kit, change an amount if this client was different, and it all comes off stock.",
                     [ "Kits for each service", "Amounts in the product's own unit", "Expiry dates on lots" ],
@@ -122,9 +122,9 @@ module Marketing
                     [ "Square, Shopify, Lightspeed, Clover or any CSV", "Preview before anything changes", "Not enough on hand? It says so" ],
                     shot("clothing-sales", "A sales import preview: two tee sizes matched and a gift card that didn't match an item.")),
         Section.new("Store staff on simple screens",
-                    "Delivery arrived, Move stock, Damaged or missing and Find an item.",
+                    "Count, Delivery arrived, Move stock, Damaged or missing and Find an item.",
                     [ "Damaged and lost written off with a reason", "Moves between stores", "Scan with the phone's camera" ],
-                    shot("clothing-today", "The store staff Home on a phone: Delivery arrived, Move stock, Damaged or missing and Find an item.", phone: true))
+                    shot("clothing-today", "The store staff Home on a phone: Count, Delivery arrived, Move stock, Damaged or missing and Find an item.", phone: true))
       ],
       also: [ "Counts by scanning barcodes", "Minimums per store", "Purchase orders", "Damaged and lost report", "Import from a spreadsheet or Shopify" ]
     ),
@@ -190,7 +190,7 @@ module Marketing
     [ "layout-grid", "#{Organizations::Presets::ALL.size} business types, set up for you" ],
     [ "upload", "Imports from Sortly, Trakr and Shopify" ],
     [ "history", "Every change recorded, none edited" ],
-    [ "check-circle", "Built to WCAG 2.2 AA" ]
+    [ "check-circle", "Checked against WCAG 2.2 AA" ]
   ]
 
   # Where stock records usually go wrong, and what the product does about it.
@@ -215,9 +215,9 @@ module Marketing
 
   # The frontline band: crew Homes from three demo businesses.
   CREW = [
-    [ "Crew at Corner Café", shot("cafe-today", "The crew Home on a phone: a count to do, buttons for Log waste, Delivery arrived, Move stock and Find an item, and oat milk to use first.", phone: true) ],
-    [ "Technician at Northside Plumbing", shot("trades-today", "The technician Home on a phone: Use on a job, Restock my van, Check out a tool and Find an item.", phone: true) ],
-    [ "Stylist at Bloom Salon & Spa", shot("salon-today", "The stylist Home on a phone: Use for a service, Log waste, Delivery arrived and Find an item.", phone: true) ]
+    [ "Crew at Corner Café", shot("cafe-today", "The crew Home on a phone: a count to do, buttons for Count, Log waste, Delivery arrived, Move stock and Find an item, and oat milk to use first.", phone: true) ],
+    [ "Technician at Northside Plumbing", shot("trades-today", "The technician Home on a phone: Count, Use on a job, Restock my van, Check out a tool and Find an item.", phone: true) ],
+    [ "Stylist at Bloom Salon & Spa", shot("salon-today", "The stylist Home on a phone: Count, Use for a service, Log waste, Delivery arrived and Find an item.", phone: true) ]
   ].freeze
 
   # Security and data, in plain words (docs/SECURITY.md, the Privacy Policy).
@@ -241,7 +241,7 @@ module Marketing
       [ "Do I need a barcode scanner?",
         "No. Any phone's camera scans barcodes and QR codes in the browser. A hand scanner that types what it scans works too." ],
       [ "Is there an app to download?",
-        "It runs in the browser on any phone, tablet or computer, and can be added to the home screen like an app. It isn't in the App Store or Google Play yet." ],
+        "On iPhone and iPad, yes: Magpie is on the App Store. On Android and computers it runs in the browser and can be added to the home screen like an app; it isn't on Google Play yet." ],
       [ "What if there's no signal in the stockroom?",
         "Counting keeps working: counts are saved on the device and sent when the connection is back." ],
       [ "Can I bring the list I already have?",
@@ -368,9 +368,9 @@ module Marketing
       [ "Open source", "AGPL-3.0: read the code, or run your own copy on your own server." ]
     ] ],
     [ "Any device", "layout-grid", [
-      [ "Phones, tablets and computers", "In the browser, and installs to the home screen like an app." ],
+      [ "Phones, tablets and computers", "The iPhone and iPad app, or the browser on anything else, installed to the home screen like an app." ],
       [ "Light and dark", "Follows the device, or choose." ],
-      [ "Accessible", "Built to WCAG 2.2 AA and checked automatically on every screen." ]
+      [ "Accessible", "Every screen checked automatically against WCAG 2.2 AA, in light and dark." ]
     ] ]
   ].freeze
 
@@ -426,7 +426,7 @@ module Marketing
       [ "Open source", [ :yes, "AGPL-3.0, code published" ], [ :no, "Its terms forbid copying or changing it" ], [ :no, "Its terms forbid reverse engineering it" ] ]
     ] ],
     [ "Where they're ahead", [
-      [ "Apps in the App Store and Google Play", [ :no, "Not yet: runs in the phone's browser and installs to the home screen" ], [ :yes ], [ :yes ] ],
+      [ "Apps in the App Store and Google Play", [ :partial, "iPhone and iPad on the App Store; Android in the browser for now" ], [ :yes ], [ :yes ] ],
       [ "QuickBooks Online", [ :no, "Not yet" ], [ :yes ], [ :yes ] ],
       [ "Label designer and direct printing to label printers", [ :partial, "Printable labels" ], [ :partial, "Printable labels" ], [ :yes ] ],
       [ "RFID and scanner sleds", [ :no ], [ :unknown ], [ :yes ] ],

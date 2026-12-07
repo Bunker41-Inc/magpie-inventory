@@ -2,8 +2,15 @@ class ReportsController < ApplicationController
   before_action -> { authorize!("reports.view") }
   SYNC_EXPORT_LIMIT = 2000
 
+  # The reports most teams open, first; the ones about a module only when it's on; the rest folded away (ADR-062).
+  CORE = %w[inventory_summary low_stock count_accuracy movements usage audit_log].freeze
+  MODULES = { "purchase_orders" => "purchasing", "checkouts" => "checkouts", "jobs" => "jobs" }.freeze
+
   def index
-    @reports = Reports.registry.select { |_, klass| can?(klass.permission) }.group_by { |_, klass| klass.group }
+    permitted = Reports.registry.select { |key, klass| can?(klass.permission) && (!MODULES.key?(key) || current_organization.feature?(MODULES[key])) }
+    @core = permitted.slice(*CORE)
+    @modules = permitted.slice(*MODULES.keys)
+    @more = permitted.except(*CORE, *MODULES.keys)
     @saved = current_organization.saved_reports.visible_to(current_user).order(:name)
   end
 

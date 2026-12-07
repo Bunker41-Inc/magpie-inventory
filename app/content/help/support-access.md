@@ -9,6 +9,7 @@ learn:
   - How owners are told each time support opens the organization.
   - How to see past visits and end access early.
 keywords: [support, help, access, consent, staff, troubleshoot, privacy, impersonate, log in as, screen share, customer service]
+audience: managers
 ---
 If you'd like Magpie support to look at something with you, an owner can let them in for a while. Nobody shares a password, and support can't open your organization any other way.
 

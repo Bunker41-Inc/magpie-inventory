@@ -9,6 +9,7 @@ learn:
   - How to add your sites and the places inside them.
   - How to invite your team, and what to do once you're set up.
 keywords: [setup, set up, sign up, signup, register, create account, new organization, business type, industry, template, preset, settings, organization settings, general, currency, time zone, logo, features, modules, approvals, tolerance, negative stock, expiry, sites, locations, invite]
+audience: managers
 ---
 Setting up takes two steps: create your account, then your organization. Everything you choose here can be changed later in settings, except the kind of business.
 
@@ -62,20 +63,20 @@ Each organization has a built-in frontline role that uses the simple crew screen
 
 | Business type | Frontline role | Buttons on their Home |
 |---|---|---|
-| Small business | Crew | Delivery arrived, Move stock, Damaged or lost, Find an item |
-| Retail | Store staff | Delivery arrived, Move stock, Damaged or missing, Find an item |
-| Clothing & shoes | Store staff | Delivery arrived, Move stock, Damaged or missing, Find an item |
-| Café or coffee shop | Crew | Log waste, Delivery arrived, Move stock, Find an item |
-| Restaurant or kitchen | Crew | Log waste, Delivery arrived, Move stock, Find an item |
-| Salon & spa | Service staff | Use for a service, Log waste, Delivery arrived, Find an item |
-| Warehouse | Floor staff | Pick an order, Delivery arrived, Move stock, Find an item |
-| Plumbing, HVAC & electrical | Technician | Use on a job, Restock my van, Check out a tool, Find an item |
-| Construction | Field crew | Use on a job, Check out a tool, Return a tool, Find an item |
-| Auto repair & body | Technician | Use on a job, Delivery arrived, Check out a tool, Find an item |
-| Tools & equipment | Crew | Check out a tool, Return a tool, Move stock, Find an item |
-| Facilities & maintenance | Technician | Use on a job, Restock my van, Move stock, Find an item |
-| Office supplies | Crew | Use stock, Delivery arrived, Find an item |
-| General inventory | Crew | Delivery arrived, Move stock, Find an item |
+| Small business | Crew | Count, Delivery arrived, Move stock, Damaged or lost, Find an item |
+| Retail | Store staff | Count, Delivery arrived, Move stock, Damaged or missing, Find an item |
+| Clothing & shoes | Store staff | Count, Delivery arrived, Move stock, Damaged or missing, Find an item |
+| Café or coffee shop | Crew | Count, Log waste, Delivery arrived, Move stock, Find an item |
+| Restaurant or kitchen | Crew | Count, Log waste, Delivery arrived, Move stock, Find an item |
+| Salon & spa | Service staff | Count, Use for a service, Log waste, Delivery arrived, Find an item |
+| Warehouse | Floor staff | Count, Pick an order, Delivery arrived, Move stock, Find an item |
+| Plumbing, HVAC & electrical | Technician | Count, Use on a job, Restock my van, Check out a tool, Find an item |
+| Construction | Field crew | Count, Use on a job, Check out a tool, Return a tool, Find an item |
+| Auto repair & body | Technician | Count, Use on a job, Delivery arrived, Check out a tool, Find an item |
+| Tools & equipment | Crew | Count, Check out a tool, Return a tool, Move stock, Find an item |
+| Facilities & maintenance | Technician | Count, Use on a job, Restock my van, Move stock, Find an item |
+| Office supplies | Crew | Count, Use stock, Delivery arrived, Find an item |
+| General inventory | Crew | Count, Delivery arrived, Move stock, Find an item |
 
 A button only shows when the feature it needs is on: **Pick an order** needs **Pick lists**, and **Check out a tool** and **Return a tool** need **Check-in & check-out**. Owners and admins can choose other buttons for any role in **Settings › Roles**. See [Crew screens](/help/crew-screens).
 

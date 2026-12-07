@@ -2,7 +2,7 @@
 <%= page_header("Locations", subtitle: "Real places where you keep things — warehouses, rooms, shelves, bins, vans and job sites.") do %>
   <%# Add location keeps its place; the comparison appeared in front of it once there were two places, and got the click. %>
   <% if can?("locations.manage") %><%= link_to new_location_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add location<% end %><% end %>
-  <% if @location_count > 1 %><%= link_to sites_path, class: "btn-outline", title: "How much of each item is at each of your top-level places, side by side" do %><%= icon("columns", class: "size-4") %> Stock by site<% end %><% end %>
+  <% if @location_count > 1 %><%= link_to sites_path, class: "btn-outline", title: "How much of each item is at each of your top-level places, side by side" do %><%= icon("columns", class: "size-4") %> Every site<% end %><% end %>
 <% end %>
 
 <% if @roots.empty? %>

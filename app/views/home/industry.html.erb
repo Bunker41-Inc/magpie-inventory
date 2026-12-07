@@ -17,8 +17,8 @@
       <h1 class="mt-5 text-[clamp(2.2rem,1.3rem+3vw,3.6rem)] font-bold tracking-[-0.03em] leading-[1.05] text-balance"><%= i.headline %></h1>
       <p class="lede mt-5 max-w-xl"><%= i.intro %></p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <%= link_to "Start free", marketing_signup_path(i.use_case), class: "btn-primary btn-lg" %>
-        <% if demo %><%= link_to "Try #{business&.name || 'the demo'}", demo, class: "btn-outline btn-lg" %><% end %>
+        <%= marketing_start_link(i.use_case, class: "btn-primary btn-lg") %>
+        <% if demo %><%= link_to marketing_demo_label(business), demo, class: "btn-outline btn-lg" %><% end %>
       </div>
       <p class="mt-4 text-[14px] text-muted">Sign up as “<%= Organization::USE_CASES[i.use_case] %>” to start with places, folders and staff screens that fit.</p>
     </div>

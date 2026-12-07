@@ -1,6 +1,6 @@
 <% content_for :title, "Kits" %>
 <div class="max-w-3xl mx-auto">
-  <%= page_header("Kits", subtitle: "Items used together and taken out in one go, like a full colour or a brake job.", back: { path: usage_path, label: current_organization.preset.use_profile[:label] }) do %>
+  <%= page_header("Kits", subtitle: "Items used together and taken out in one go, #{kit_examples_phrase}.", back: { path: usage_path, label: current_organization.preset.use_profile[:label] }) do %>
     <% if can?("items.manage") %><%= link_to new_kit_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add kit<% end %><% end %>
   <% end %>
   <% if @kits.any? %>

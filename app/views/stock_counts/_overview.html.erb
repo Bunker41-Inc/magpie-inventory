@@ -1,31 +1,10 @@
-<%# What's being counted, what's waiting for review, what's next, and how the
-    last count went (DashboardsController#counting_summary). Locals: counting %>
+<%# How counting is going, on Counts (moved from Home, ADR-060): the last count and its accuracy, how recently
+    everything was counted, and what's scheduled next (StockCountsController#index). Locals: counting %>
 <div class="card overflow-hidden">
   <div class="flex items-center justify-between px-4 sm:px-5 pt-4 pb-2">
-    <h2 class="font-semibold">Counting</h2>
-    <%= link_to "All counts", stock_counts_path, class: "text-[14px] link" %>
+    <h2 class="font-semibold">How counting is going</h2>
   </div>
   <div class="divide-line">
-    <% counting[:active].each do |count| %>
-      <%= link_to (count.in_review? ? review_stock_count_path(count) : stock_count_path(count)), class: "row-link" do %>
-        <span class="size-10 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center"><%= icon("clipboard-check") %></span>
-        <span class="flex-1 min-w-0">
-          <span class="block font-medium truncate"><%= count.name %></span>
-          <% if count.in_review? %>
-            <span class="block text-[13px] text-muted">Ready for review · <%= count.counted_lines_count %> of <%= count.lines_count %> counted</span>
-          <% elsif count.lines_count.zero? %>
-            <span class="block text-[13px] text-muted">Scanning · started <%= time_ago_in_words(count.started_at || count.created_at) %> ago</span>
-          <% else %>
-            <span class="mt-1.5 flex items-center gap-2">
-              <span class="flex-1 h-1.5 rounded-full bg-fill overflow-hidden" aria-hidden="true"><span class="block h-full bg-accent rounded-full" style="width: <%= count.progress_percent %>%"></span></span>
-              <span class="text-[13px] text-muted tabular-nums"><%= count.counted_lines_count %> of <%= count.lines_count %> counted</span>
-            </span>
-          <% end %>
-        </span>
-        <%= render "stock_counts/status_badge", count: %>
-      <% end %>
-    <% end %>
-
     <% if (last = counting[:last_completed]) %>
       <%= link_to review_stock_count_path(last), class: "row-link" do %>
         <span class="size-10 shrink-0 rounded-xl bg-success-soft text-success flex items-center justify-center"><%= icon("check-circle") %></span>

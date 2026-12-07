@@ -9,6 +9,7 @@ learn:
   - Where vendors and their part numbers show up on purchase orders, reorder suggestions and reports.
   - Who can see vendors and who can change them.
 keywords: [vendor, vendors, supplier, suppliers, distributor, manufacturer, wholesaler, part number, vendor sku, supplier sku, mpn, lead time, account number, contact]
+audience: managers
 ---
 A vendor is anyone you buy from: a distributor, a wholesaler, a manufacturer or the shop down the road. Each item can name its usual vendor, and every purchase order is made out to one.
 

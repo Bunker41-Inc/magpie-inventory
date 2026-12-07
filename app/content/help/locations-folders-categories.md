@@ -9,6 +9,7 @@ learn:
   - How to move or archive a place.
   - How to manage folders, categories and tags.
 keywords: [location, place, site, warehouse, store, room, shelf, bin, aisle, van, truck, vehicle, job site, sublocation, nested, hierarchy, folder, subfolder, category, tag, label, organize, structure, archive location]
+audience: managers
 ---
 Magpie gives you four ways to organize. Only locations say where stock physically is. The other three organize your item list and reports, and none of them changes stock.
 
@@ -56,7 +57,7 @@ The **Locations** page shows your places as a tree, each with its type and how m
 ### Sites
 Your top-level places, the ones not inside anything, are your sites: a store, a warehouse, a van. If you have only one top-level place, the places directly inside it are treated as the sites instead.
 
-Sites matter when you want to see everywhere at once. **Stock by site** on the Locations page shows each item's stock at each site side by side, with what's low where. See [Every site at once](/help/every-site).
+Sites matter when you want to see everywhere at once. **Every site** on the Locations page shows each item's stock at each site side by side, with what's low where. See [Every site at once](/help/every-site).
 
 ### What a place's page shows
 Click a place to open it. Across the top:

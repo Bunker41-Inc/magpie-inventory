@@ -9,6 +9,7 @@ learn:
   - How What to reorder works out each amount, after what's on order and what another place can spare.
   - How to make draft purchase orders from the suggestions, or from a finished count.
 keywords: [minimum, min, min qty, reorder, reorder point, reorder level, par, par level, low stock, out of stock, restock, replenish, what to reorder, suggested order, stock health, at risk, safety stock, order what's low]
+audience: managers
 ---
 A minimum is the stock level where it's time to order more. Magpie uses minimums to show what's running low, to warn you about it, and to suggest what to buy.
 
@@ -52,7 +53,7 @@ Choose a group to open the item list filtered to it. The same choices are in **I
 
 ![The Stock health card on Home, with Healthy, Low, Out of stock and No minimum set counts](reorder-stock-health "Home › Stock health")
 
-**Needs attention** on Home lists the items furthest below a minimum, with **See all** for the rest. When purchase orders are on, **Order what's low** takes you to **What to reorder**. When they're off, owners and admins see a link to turn them on.
+**Needs you** on Home says how many items are low or out and opens the list. When purchase orders are on, **Order what's low** takes you to **What to reorder**. When they're off, owners and admins see a link to turn them on.
 
 Low and out-of-stock items also raise alerts; see [Notifications and alerts](/help/notifications). For a printable list, use the **Low stock** report in [Reports](/help/reports).
 

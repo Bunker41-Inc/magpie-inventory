@@ -1,0 +1,29 @@
+<%# What needs this person (Dashboard::NeedsYou, ADR-060), with how long each has waited; the magpie says how many.
+    Locals: needs %>
+<% tones = { accent: "bg-accent-soft text-accent-ink", warning: "bg-warning-soft text-warning", danger: "bg-danger-soft text-danger" } %>
+<% rows = needs.rows %>
+<div class="card overflow-hidden">
+  <div class="px-4 sm:px-5 pt-4 pb-3">
+    <h2 id="needs-you" class="font-semibold mb-3">Needs you</h2>
+    <%= magpie_says(needs_you_line(rows.size)) %>
+  </div>
+  <% if rows.any? %>
+    <ul class="divide-line border-t border-line">
+      <% rows.each do |row| %>
+        <li>
+          <%= link_to row.path, class: "row-link" do %>
+            <span class="size-10 shrink-0 rounded-xl flex items-center justify-center <%= tones.fetch(row.tone) %>" aria-hidden="true"><%= icon(row.icon) %></span>
+            <span class="flex-1 min-w-0">
+              <span class="block font-medium line-clamp-2 break-words"><%= row.title %></span>
+              <span class="block text-[13px] text-muted"><%= row.detail %></span>
+            </span>
+            <%= icon("chevron-right", class: "size-4 text-faint") %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% if rows.any? { |row| row.key == "low_stock" } %>
+      <div class="px-4 sm:px-5 py-3 border-t border-line"><%= render "shared/order_prompt" %></div>
+    <% end %>
+  <% end %>
+</div>

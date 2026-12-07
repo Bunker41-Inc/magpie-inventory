@@ -28,6 +28,17 @@ class ReportsTest < ActionDispatch::IntegrationTest
     assert_match "8", response.body # value 4 × 2
   end
 
+  test "a report about another area lights up only Reports in the sidebar" do
+    { "locations" => "Locations", "purchase_orders" => "Purchase orders", "checkouts" => "Check-outs", "jobs" => "Jobs" }.each do |key, area|
+      get report_path(key, **org)
+      assert_select "nav[aria-label=Primary] a[aria-current=page]", 1, key
+      assert_select "nav[aria-label=Primary] a[aria-current=page]", text: "Reports"
+      assert_select "nav[aria-label=Primary] a[aria-current=page]", text: area, count: 0
+    end
+    get locations_path(org)
+    assert_select "nav[aria-label=Primary] a[aria-current=page]", text: "Locations"
+  end
+
   test "movement report filters by date and reason" do
     get report_path("movements", **org, kind: "initial", date_from: Date.current.to_s)
     assert_match "Starting stock", response.body

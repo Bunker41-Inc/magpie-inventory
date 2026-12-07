@@ -12,10 +12,15 @@
     <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
       <summary class="list-none btn-outline cursor-pointer">
         <%= icon("filter", class: "size-4") %><span class="sr-only sm:not-sr-only">Filter</span>
-        <% active = filters.slice(:location, :category, :tag, :vendor, :stock, :counted, :type).values.count(&:present?) %>
+        <% active = filters.slice(:location, :category, :tag, :vendor, :stock, :counted, :type, :starred).values.count(&:present?) %>
         <% if active.positive? %><span class="badge-accent"><%= active %><span class="sr-only"> active</span></span><% end %>
       </summary>
       <div class="absolute right-0 mt-1 z-30 w-72 rounded-xl bg-raised shadow-pop p-4 space-y-3">
+        <%# The items starred on their pages (Home used to list them, ADR-060). %>
+        <label class="flex items-center gap-2 text-[14px] min-h-11">
+          <%= check_box_tag :starred, "1", filters[:starred] == "1", class: "checkbox", data: { action: "autosubmit#submit" } %>
+          <%= icon("star", class: "size-4 text-muted") %> Only my favorites
+        </label>
         <div class="field">
           <%= label_tag :stock, "Stock", class: "label" %>
           <%= select_tag :stock, options_for_select([["Any", ""], ["In stock", "in"], ["Healthy", "healthy"], ["Low stock", "low"], ["Out of stock", "out"], ["Low or out of stock", "at_risk"], ["No minimum set", "no_min"]], filters[:stock]), class: "input", data: { action: "autosubmit#submit" } %>

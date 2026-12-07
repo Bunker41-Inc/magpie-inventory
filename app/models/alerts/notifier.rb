@@ -6,6 +6,12 @@ module Alerts
   module Notifier
     module_function
 
+    # Once someone has dealt with what a notification asked (an order or a stock change approved, sent back or
+    # cancelled), everyone else's copy is marked read, so the bell only counts what still needs someone (ADR-060).
+    def settle!(organization:, kind:, url_path:)
+      Notification.where(organization:, kind:, url_path:, read_at: nil).update_all(read_at: Time.current)
+    end
+
     def deliver(organization:, users:, kind:, title:, body: nil, url_path: nil, alert: nil)
       memberships = organization.memberships.active.where(user: Array(users).compact.uniq).includes(:user)
       memberships.filter_map do |membership|
