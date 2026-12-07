@@ -1,12 +1,8 @@
 class DashboardsController < ApplicationController
-  STALE_DAYS = Counts::Freshness::STALE_DAYS
-  ATTENTION_LIMIT = 6
-
   def show
     return crew_today if crew_screens?
     items = current_organization.items.active
     @health = Items::Health.new(current_organization, membership: current_membership)
-    levels = @health.levels
     @stats = {
       items: @health.total,
       low: @health.counts["low"],
@@ -14,12 +10,10 @@ class DashboardsController < ApplicationController
       locations: current_organization.locations.active.count
     }
     @stats[:value] = items.where.not(cost: nil).sum("quantity_on_hand * cost") if can?("stock.view_cost")
-    @attention = attention(items, levels)
-    @activity = current_organization.stock_transactions.recent.includes(:user, stock_movements: %i[item location]).limit(8)
-    @recent = current_organization.items.active.joins(:recent_views).where(recent_views: { user_id: current_user.id })
-                                  .order("recent_views.viewed_at DESC").limit(6)
-    @favorites = current_organization.items.active.joins(:favorites).where(favorites: { user_id: current_user.id }).order(:name).limit(6)
     @counting = counting_summary
+    # One list of what's waiting on this person, with how long it has waited (ADR-060). The rest of what Home used to
+    # show lives where it belongs: freshness and the last count on Counts, activity on Activity, favorites on Items.
+    @needs = Dashboard::NeedsYou.new(organization: current_organization, membership: current_membership, health: @health, routes: helpers)
     @checklist = getting_started_checklist
   end
 
@@ -32,34 +26,12 @@ class DashboardsController < ApplicationController
     render :crew
   end
 
-  Attention = Data.define(:item, :location, :on_hand, :min, :state)
-
-  # Furthest below a minimum first: organization-wide and per location (ADR-025).
-  def attention(items, levels)
-    org = items.low_stock.order(Arel.sql("quantity_on_hand - min_quantity"), :name).limit(ATTENTION_LIMIT)
-                .map { |i| Attention.new(i, nil, i.quantity_on_hand, i.min_quantity, i.stock_state) }
-    at = levels.below_minimum.with_on_hand.includes(:item, :location)
-               .order(Arel.sql("(#{ReorderLevel::ON_HAND_SQL}) - reorder_levels.min_quantity")).limit(ATTENTION_LIMIT)
-               .map { |l| Attention.new(l.item, l.location, l.on_hand, l.min_quantity, l.stock_state) }
-    (org + at).sort_by { |a| [ a.on_hand - a.min, a.item.name ] }.first(ATTENTION_LIMIT)
-  end
-
-  # Counting comes first: what's being counted now, what's waiting for review,
-  # what's scheduled next and how the last count went.
+  # Whether there's been a count yet (the first-run card), and the count this person can carry on with (the Count
+  # button): the most recently started one they're counting.
   def counting_summary
     return nil unless %w[counts.perform counts.manage counts.approve].any? { |p| can?(p) }
     counts = current_organization.stock_counts.visible_to(current_membership)
-    active = counts.where(status: %w[in_progress in_review]).recent.limit(4).to_a
-    {
-      any: counts.exists?,
-      active:,
-      continue: active.find { |c| c.in_progress? && c.counter?(current_membership) },
-      last_completed: (last = counts.where(status: "completed").order(completed_at: :desc).includes(:completed_by).first),
-      # Only once something has been counted; before that everything is "never counted".
-      freshness: (Counts::Freshness.new(current_organization, membership: current_membership) if last),
-      stale_days: STALE_DAYS,
-      next_scheduled: (current_organization.count_templates.where(active: true).order(:next_run_on).first if can?("counts.manage"))
-    }
+    { any: counts.exists?, continue: counts.where(status: "in_progress").recent.limit(10).find { |c| c.counter?(current_membership) } }
   end
 
   # Until the first count is done, the dashboard leads with starting one.

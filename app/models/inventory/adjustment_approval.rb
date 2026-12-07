@@ -148,6 +148,7 @@ module Inventory
       AuditEvent.record("adjustment_request.#{action}", organization: request.organization, user: actor.user, auditable: request,
                         data: { stock_transaction_id: request.stock_transaction_id, note: request.decision_note })
       notify_requester(request) if notify
+      Alerts::Notifier.settle!(organization: request.organization, kind: "approval_needed", url_path: request.url_path)
       publish(request)
       request
     end

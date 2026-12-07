@@ -20,7 +20,7 @@
     <% @page.records.each do |list| %>
       <%= link_to pick_list_path(list), class: "row-link" do %>
         <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= list.reference %> · <%= list.name %></span>
-          <span class="block text-[13px] text-muted truncate"><%= pluralize(list.lines.size, "item") %><%= " · #{list.assigned_to.name}" if list.assigned_to %><%= " · due #{l(list.due_on, format: :short)}" if list.due_on %></span></span>
+          <span class="block text-[13px] text-muted truncate"><%= pluralize(list.lines.size, "item") %><%= " · #{list.assigned_to.name}" if list.assigned_to %><% if list.due_on %> · <span class="<%= 'text-warning font-medium' if list.overdue?(current_organization.zone.today) %>">due <%= l(list.due_on, format: :short) %><%= ", overdue" if list.overdue?(current_organization.zone.today) %></span><% end %></span></span>
         <% if list.picking? %><span class="text-[13px] text-muted tabular-nums"><%= list.progress_percent %>%</span><% end %>
         <span class="<%= list.completed? ? 'badge-success' : list.picking? ? 'badge-accent' : list.ready? ? 'badge-info' : 'badge-neutral' %>"><%= list.status_label %></span>
       <% end %>

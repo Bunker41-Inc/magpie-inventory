@@ -19,7 +19,7 @@
   <%= page_header(@count.name, subtitle: "#{@count.reference} · #{@count.scope_description}", back: { path: stock_counts_path, label: "Counts" }) do %>
     <%= render "stock_counts/status_badge", count: @count %>
     <% if @count.in_progress? && @counter %>
-      <%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver %>
+      <%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver, quiet: true %>
     <% end %>
     <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
       <summary class="list-none btn-icon btn-outline cursor-pointer" aria-label="More actions"><%= icon("more") %></summary>

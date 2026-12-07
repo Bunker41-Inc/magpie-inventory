@@ -14,7 +14,7 @@
               <span class="size-11 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("truck") %></span>
               <span class="flex-1 min-w-0">
                 <span class="block font-semibold line-clamp-2 break-words"><%= po.vendor.name %></span>
-                <span class="block text-[13px] text-muted"><%= po.reference %><%= " · to #{po.ship_to_location.name}" if po.ship_to_location %><%= " · expected #{po.expected_on.strftime('%a %b %-d')}" if po.expected_on %><%= " · partly here" if po.partially_received? %></span>
+                <span class="block text-[13px] text-muted"><%= po.reference %><%= " · to #{po.ship_to_location.name}" if po.ship_to_location %><% if po.expected_on %> · <span class="<%= 'text-warning font-medium' if po.late?(current_organization.zone.today) %>">expected <%= po.expected_on.strftime('%a %b %-d') %><%= ", late" if po.late?(current_organization.zone.today) %></span><% end %><%= " · partly here" if po.partially_received? %></span>
               </span>
               <span class="btn-primary btn-sm pointer-events-none">Check in</span>
             <% end %>

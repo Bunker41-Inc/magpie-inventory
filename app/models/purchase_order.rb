@@ -30,6 +30,8 @@ class PurchaseOrder < ApplicationRecord
   end
 
   scope :open, -> { where(status: %w[draft pending_approval approved ordered partially_received]) }
+  # Ordered, not all here, and past the day it was expected.
+  scope :late, ->(today = Date.current) { where(status: %w[ordered partially_received]).where(expected_on: ...today) }
   scope :recent, -> { order(created_at: :desc) }
 
   def reference = "PO-#{number.to_s.rjust(6, '0')}"
@@ -38,6 +40,7 @@ class PurchaseOrder < ApplicationRecord
 
   def editable? = draft?
   def receivable? = ordered? || partially_received?
+  def late?(today = Date.current) = receivable? && expected_on.present? && expected_on < today
   def cancellable? = (draft? || pending_approval? || approved? || ordered?) && receipts.none?
 
   # Closed with lines that never fully arrived (PurchaseOrderLine#quantity_short).

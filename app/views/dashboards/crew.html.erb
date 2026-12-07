@@ -20,7 +20,11 @@
                   <span class="text-[13px] text-muted tabular-nums"><%= count.counted_lines_count %> of <%= count.lines_count %> done</span>
                 </span>
               <% end %>
-              <% if count.due_on %><span class="block text-[13px] <%= count.due_on < current_organization.zone.today ? 'text-danger' : 'text-muted' %>">Due <%= count.due_on == current_organization.zone.today ? "today" : count.due_on.strftime("%a %b %-d") %></span><% end %>
+              <% if count.due_on %><span class="block text-[13px] <%= count.due_on < current_organization.zone.today ? 'text-danger' : 'text-muted' %>">Due <%= count.due_on == current_organization.zone.today ? "today" : count.due_on.strftime("%a %b %-d") %></span>
+              <% elsif count.started_at && count.started_at < Dashboard::NeedsYou::STALE_COUNT_DAYS.days.ago %>
+                <%# Left open a week or more: say so, so it doesn't sit there unnoticed (ADR-060). %>
+                <span class="block text-[13px] text-warning">Started <%= time_ago_in_words(count.started_at) %> ago</span>
+              <% end %>
             </span>
             <span class="btn-primary btn-sm pointer-events-none"><%= count.counted_lines_count.zero? ? "Start" : "Continue" %></span>
           <% end %>
@@ -38,14 +42,17 @@
 <% if crew_jobs.any? %>
   <%# The role's buttons (Settings › Roles), or the business type's (Organizations::Presets). %>
   <nav aria-label="Everyday jobs" class="grid grid-cols-2 <%= crew_jobs.size == 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4' %> gap-3 mb-6">
-    <% crew_jobs.each_with_index do |job, i| %><%= crew_tile job, primary: i.zero? && job.key == "count" %><% end %>
+    <%# The Count button stands out only when there's something to count. %>
+    <% counting = @today.counts_to_do.any? %>
+    <% crew_jobs.each_with_index do |job, i| %><%= crew_tile job, primary: i.zero? && job.key == "count" && counting %><% end %>
   </nav>
 <% end %>
 
 <% if @today.use_first.any? %>
   <section aria-labelledby="crew-use-first" class="mb-6">
-    <h2 id="crew-use-first" class="text-[17px] font-semibold">Use these first</h2>
-    <p class="text-[14px] text-muted mb-2">Expiring in the next <%= Crew::Today::USE_FIRST_DAYS %> days, soonest first.</p>
+    <% expired = @today.use_first.any? { |level| expired_or_today?(level.lot.expires_on) } %>
+    <h2 id="crew-use-first" class="text-[17px] font-semibold"><%= expired ? "Use or throw out first" : "Use these first" %></h2>
+    <p class="text-[14px] text-muted mb-2"><%= expired ? "Expired, or expiring" : "Expiring" %> in the next <%= Crew::Today::USE_FIRST_DAYS %> days, soonest first.</p>
     <div class="card overflow-hidden divide-line">
       <% @today.use_first.each do |level| %>
         <% done = expired_or_today?(level.lot.expires_on) %>

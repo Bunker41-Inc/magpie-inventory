@@ -50,7 +50,7 @@ With a **Stock** filter on, the heading says what's showing, with **Show everyth
 
 ![The Filter panel open over the item list, with Stock, Last counted, Location, Category, Tag and Type](item-list-filters "Items › Filter")
 
-The cards on Home open this list already filtered: **Low stock**, **Out of stock**, each group under **Stock health**, and each age under **Counting**.
+Home opens this list already filtered from each group under **Stock health** and the low-stock line under **Needs you**, and **Counts** does from each age under **Count freshness**.
 
 > Tip: The search, filters, sort and open folder are all part of the page's address. Bookmark a list you use often, or send the link to a teammate.
 
@@ -87,7 +87,7 @@ A change applies to every selected item or to none. If one item can't be saved, 
 **Archived items** at the bottom of the list shows what's been archived, newest first, with when. People who can edit items can click **Restore** to put one back in the list. Archived items keep their history but don't appear in search, scans or new counts. See [Adding and editing items](/help/adding-items#archive-restore-or-delete).
 
 ## Favourites and recently viewed
-Star an item on its page to keep it on your Home screen: the **Favorites** card lists up to six of your starred items, and **Recently viewed** the last six you opened. Each person has their own.
+Star an item on its page to keep it handy: **Filter › Only my favorites** lists your starred items, and **Search** shows them, with the last six items you opened, before you type. Each person has their own.
 
 ## Search everything
 **Search** (in the sidebar on a computer, or under **More** on a phone) looks through items, places and folders at once. A complete barcode, label code, SKU or serial number shows **Exact match** at the top, with the item's name. If nothing matches, people who can edit items get a link to add what they typed as a new item.

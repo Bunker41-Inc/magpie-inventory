@@ -24,7 +24,7 @@ Choose **Notifications** in the sidebar (on a phone, under **More**). The number
 - **For you** lists your notifications, newest first. Unread ones are bold with a dot. Choose one to open what it's about; that marks it read. **Mark all read** clears the lot.
 - **Needs attention** lists every open alert, with out-of-stock and expired lots first, then newest. Choose one to open the item, check-out or count it's about. If you're limited to certain locations, alerts about other locations' minimums are left out.
 
-Home also shows **Low stock** and **Out of stock** tiles, a **Needs attention** card with the items at or below a minimum, and **Stock health**. Those are worked out from your stock as it is right now, so they're always current, alert or not.
+Home's **Needs you** also says how many items are low or out, and **Stock health** shows every group. Those are worked out from your stock as it is right now, so they're always current, alert or not.
 
 ![The Notifications page on the For you tab, with unread notifications about overdue tools and maintenance](notifications-for-you "Notifications")
 
@@ -59,7 +59,7 @@ Once a day, any check-out past its due date opens an *Overdue* alert. It goes to
 When a count starts, the people assigned to it are told, or everyone who counts if nobody is assigned (never the person who started it). A count still open after its due date gets a *Count overdue* alert, sent to the people assigned or, if nobody is, people who can manage items or purchase orders. When counting is done and the count is sent for review, the people who approve counts get *Count ready for review*. Both close when the count is completed or cancelled. See [Counting your inventory](/help/counting).
 
 ### Approvals
-When stock changes need approval, the people who can approve a change at that location are told, and the person who asked hears back when it's approved or rejected. Purchase orders waiting for approval go to the people who can approve orders. See [Approving stock changes](/help/approving-stock-changes) and [Purchase orders and receiving](/help/purchase-orders).
+When stock changes need approval, the people who can approve a change at that location are told, and the person who asked hears back when it's approved or rejected. Purchase orders waiting for approval go to the people who can approve orders. Once someone approves, rejects or cancels, everyone else's notification about it is marked read. See [Approving stock changes](/help/approving-stock-changes) and [Purchase orders and receiving](/help/purchase-orders).
 
 ### Mentions, imports and support
 Typing @ and someone's name in a comment notifies them; see [Comments and mentions](/help/comments). When an import or a background export you started finishes, you're told it's ready.

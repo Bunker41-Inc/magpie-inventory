@@ -49,6 +49,9 @@ class AdjustmentApprovalTest < ActiveSupport::TestCase
     assert b.save
     assert_not b.pending_approval?
     assert_equal 9, level(@item, @shelf)
+
+    approve(request)
+    assert_not Notification.exists?(kind: "approval_needed", read_at: nil), "decided: nobody's bell still asks for it"
   end
 
   test "a threshold lets small changes through" do

@@ -5,6 +5,19 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Home says what needs you (ADR-060). Under the job buttons, **Needs you** lists counts to review, counts left open a
+  week or more or past due, stock changes and orders waiting for approval, late deliveries, overdue check-outs and pick
+  lists, and how many items are low or out, each with how long it has waited. Beside it, stock health with Items and
+  inventory value. How counting is going (the last count, count freshness, the next schedule) moved to Counts; your
+  favorites are a filter on Items and, with recently viewed items, on Search before you type.
+* Late purchase orders, deliveries and pick lists are marked as late, and purchase orders have a Late filter. Counts
+  left open a week or more say when they started.
+* "Done counting" stays a quiet button until everything is counted, and counting one at a time no longer shows
+  "Saved" twice.
+* Once someone approves, rejects or cancels a stock change or a purchase order, the approval notifications about it are
+  marked read for everyone.
+* Crew Home: the Count button stands out only when there's a count to do, and expired lots are listed under "Use or
+  throw out first".
 * Every site now agrees with Home about what's low. A site with no minimums of its own says "No minimums here"
   instead of a green "Nothing below a minimum"; a line above the sites gives the same low and out totals as Home; and
   the Total column flags items that are low against their own minimum. An item's page says its own minimum is for all

@@ -173,7 +173,7 @@ Each completed count records how accurate your records were: the share of counte
 ![A completed count showing its accuracy, how many lines changed stock and the net change in value](counts-completed "Counts › Completed count")
 
 ## Count freshness
-After your first completed count, Home's **Counting** card shows **Count freshness**: how many items were counted in the last 7 days, 8–30 days ago, 31–90 days ago, over 90 days ago, or never. An item is as fresh as the least recently counted place it's kept. Tap a group to see those items; **Items › Filter › Last counted** does the same. People who manage counts can choose **Count these** to start a count of everything not counted in 90 days.
+After your first completed count, **Counts** shows **Count freshness**, under **How counting is going**: how many items were counted in the last 7 days, 8–30 days ago, 31–90 days ago, over 90 days ago, or never. An item is as fresh as the least recently counted place it's kept. Tap a group to see those items; **Items › Filter › Last counted** does the same. People who manage counts can choose **Count these** to start a count of everything not counted in 90 days.
 
 ## From a count to an order
 When a count is completed and you use purchase orders, its review screen has **Order what's low** with **What to order**. It lists what the count covered that's at or below a minimum, after what's already on order, grouped by vendor with what was counted, the minimum and how many to order. Spare stock elsewhere is suggested as moves first (see [Every site at once](/help/every-site)); **Show everything as a purchase** skips them.

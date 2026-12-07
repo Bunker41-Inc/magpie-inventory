@@ -11,7 +11,22 @@
 <% end %>
 
 <% if @query.blank? %>
-  <p class="text-muted text-center py-10">Type to search, or scan a barcode.</p>
+  <p class="text-muted text-center py-6">Type to search, or scan a barcode.</p>
+  <% [ [ "Recently viewed", @recent ], [ "Your favorites", @favorites ] ].each do |title, list| %>
+    <% next if list.blank? %>
+    <section class="mb-6" aria-label="<%= title %>">
+      <h2 class="text-sm font-semibold text-muted mb-2"><%= title %></h2>
+      <div class="card overflow-hidden divide-line">
+        <% list.each do |item| %>
+          <%= link_to item_path(item), class: "row-link" do %>
+            <%= render "items/thumb", item: item, size: "size-9" %>
+            <span class="flex-1 min-w-0 line-clamp-2 break-words"><%= item.name %></span>
+            <span class="text-[14px] text-muted tabular-nums"><%= qty(item.quantity_on_hand, item) %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
 <% else %>
   <% if @exact && @exact.kind != :location %>
     <div class="card card-pad mb-6 flex items-center gap-3 bg-accent-soft">

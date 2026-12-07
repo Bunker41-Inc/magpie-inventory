@@ -6,8 +6,9 @@
      data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>" data-offline-view-config-value="<%= { manage: can?("items.manage") }.to_json %>"
      data-action="turbo:before-visit@document->offline-view#beforeVisit turbo:render@document->offline-view#pageRendered">
 <% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => "Low or out of stock", "no_min" => "No minimum set" }[params[:stock]] %>
+<% stock_label = [ ("Your favorites" if params[:starred] == "1"), stock_label ].compact.join(", ").presence %>
 <%= page_header(@folder ? @folder.name : "Items",
-                subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "page")), class: "link") ])),
+                subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "starred", "page")), class: "link") ])),
                 back: (@folder ? { path: items_path(folder: @folder.parent_id), label: @folder.parent&.name || "All items" } : nil)) do %>
   <% if can?("items.manage") %>
     <% if @folder %><%= link_to edit_folder_path(@folder), class: "btn-ghost", title: "Rename folder" do %><%= icon("pencil", class: "size-4") %><span class="sr-only">Edit folder</span><% end %><% end %>

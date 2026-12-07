@@ -510,6 +510,9 @@ export default class extends Controller {
 
   applyMode() {
     const tally = this.mode === "tally"
+    // One at a time shows the save status in the clicker, so the toolbar's copy steps aside (CSS) unless it has
+    // something to explain.
+    this.element.toggleAttribute("data-tally-mode", tally)
     this.modeButtonTargets.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === this.mode)))
     if (this.hasListViewTarget) this.listViewTarget.hidden = tally
     this.tallyTarget.hidden = !tally
@@ -1071,6 +1074,7 @@ export default class extends Controller {
       conflict: ["bg-danger", `${n} couldn't be saved`]
     }
     const [dot, text] = labels[state]
+    this.syncTarget.dataset.state = state
     this.syncLabel = [dot, text]
     this.mirrorSync()
     this.syncTarget.innerHTML = ""
@@ -1195,6 +1199,12 @@ export default class extends Controller {
       form.dataset.turboConfirm = remaining > 0
         ? form.dataset.confirmSome.replace("%{n}", n(remaining)).replace("%{total}", n(total))
         : form.dataset.confirmAll
+      // A quiet button until everything is counted; then it's the next thing to press (ADR-060).
+      const button = form.querySelector("button")
+      if (button && form.dataset.countDoneQuiet !== undefined) {
+        button.classList.toggle("btn-primary", remaining === 0)
+        button.classList.toggle("btn-secondary", remaining > 0)
+      }
     })
   }
 

@@ -90,4 +90,4 @@ The finished count shows how accurate your records were, how many lines changed 
 - **Know when to reorder.** Set minimums so Home tells you what's low. See [Reordering](/help/reordering).
 - **Label your shelves.** A label on each place lets counters scan where they are. See [Printing labels](/help/printing-labels).
 
-Once a count is finished, **Count freshness** on Home shows what's been counted lately and what hasn't. See [How Magpie works](/help/overview#home).
+Once a count is finished, **Count freshness** on **Counts** shows what's been counted lately and what hasn't. See [Counting your inventory](/help/counting#count-freshness).

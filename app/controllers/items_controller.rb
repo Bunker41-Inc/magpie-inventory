@@ -187,7 +187,7 @@ class ItemsController < ApplicationController
   end
 
   def filter_params
-    params.permit(:q, :folder, :location, :category, :tag, :vendor, :stock, :counted, :type, :sort).to_h.symbolize_keys
+    params.permit(:q, :folder, :location, :category, :tag, :vendor, :stock, :counted, :type, :sort, :starred).to_h.symbolize_keys
   end
 
   def filtered_items(scope)
@@ -201,6 +201,7 @@ class ItemsController < ApplicationController
     scope = scope.tagged(f[:tag]) if f[:tag].present?
     scope = scope.where(vendor_id: f[:vendor]) if f[:vendor].present?
     scope = scope.where(item_type: f[:type]) if Item::TYPES.key?(f[:type])
+    scope = scope.where(id: current_organization.favorites.where(user: current_user).select(:item_id)) if f[:starred] == "1"
     scope = case f[:stock]
     when *Items::Health::GROUPS.keys then Items::Health.new(current_organization, membership: current_membership).scope(f[:stock], scope)
     when "in" then scope.in_stock

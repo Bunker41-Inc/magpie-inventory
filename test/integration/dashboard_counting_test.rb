@@ -15,7 +15,7 @@ class DashboardCountingTest < ActionDispatch::IntegrationTest
     form.count
   end
 
-  test "the dashboard leads with counting: under way, last finished, next scheduled" do
+  test "Home leads with counting; how counting is going lives on Counts" do
     done = start("Spring count")
     Counts::RecordEntry.call(count: done, actor: @owner, client_uuid: "a", line: done.lines.first, quantity: "3", mode: "set")
     Counts::Workflow.submit!(count: done, actor: @owner)
@@ -27,8 +27,13 @@ class DashboardCountingTest < ActionDispatch::IntegrationTest
     sign_in @user
     get dashboard_path(org)
     assert_select "#first-count", count: 0, text: nil
-    assert_select "h2", text: "Counting"
-    assert_select "a[href=?]", stock_count_path(current, **org), text: /Weekly shelf check/
+    assert_select "a[href=?]", stock_count_path(current, **org), text: /Continue counting/
+    assert_select "a.btn-primary", text: /Start a count/, count: 0, message: "the Count button starts or carries on; the header doesn't repeat it"
+    assert_select "#count-freshness", count: 0
+    assert_select "h2", text: "Recent activity", count: 0
+
+    get stock_counts_path(org)
+    assert_select "h2", text: "How counting is going"
     assert_select "a", text: /Last count: Spring count/
     assert_select "a", text: /100% accurate/
     assert_select "#count-freshness" do
@@ -40,8 +45,6 @@ class DashboardCountingTest < ActionDispatch::IntegrationTest
       assert_select "input[name='stock_count[scope_kind]'][value=not_counted]"
     end
     assert_select "a", text: /Next: Monday cycle/
-    assert_select "a[href=?]", stock_count_path(current, **org), text: /Continue counting/
-    assert_select "a.btn-primary", text: /Start a count/
   end
 
   test "counters see the counts they can work on, without manager actions" do
@@ -57,22 +60,30 @@ class DashboardCountingTest < ActionDispatch::IntegrationTest
     assert_select "#first-count", count: 0
   end
 
-  test "the magpie says what most needs doing, its gist on label tape" do
+  test "Needs you: what's waiting on this person, with how long it has waited, and the magpie says how many" do
     sign_in @user
     get dashboard_path(org)
-    assert_select ".label-tape", text: /All stocked/
-    assert_match "Nothing is running low. Nice.", response.body
+    assert_select "#needs-you"
+    assert_match "Nothing needs you right now. Nice.", response.body
 
-    item = @org.items.find_by!(name: "Gloves")
-    item.update!(min_quantity: 5)
-    get dashboard_path(org)
-    assert_select ".label-tape", text: /1 low or out/
-    assert_select "a[href=?]", items_path(stock: "at_risk", **org), text: "See what's low"
-
+    @org.items.find_by!(name: "Gloves").update!(min_quantity: 5)
     count = start("Shelf check")
+    count.update_columns(started_at: 10.days.ago)
+    @org.update!(features: @org.features | %w[purchasing pick_lists checkouts])
+    vendor = @org.vendors.create!(name: "Acme Supply")
+    po = @org.purchase_orders.create!(vendor:, status: "ordered", expected_on: Date.current - 3)
+    po.lines.create!(item: @org.items.find_by!(name: "Gloves"), quantity_ordered: 5, unit_cost: 1)
+    @org.pick_lists.create!(name: "Van order", due_on: Date.current - 1)
+
     get dashboard_path(org)
-    assert_select ".label-tape", text: /0 of 1 counted/
-    assert_select "p", text: /You're partway through Shelf check\./
-    assert_select "a[href=?]", stock_count_path(count, **org), text: "Carry on counting"
+    assert_match "Four things need you.", response.body
+    assert_select "#needs-you ~ ul li, .card ul li a", minimum: 4
+    assert_select "a[href=?]", stock_count_path(count, **org), text: /Shelf check is still open\s*Started 10 days ago · 0 of 1 counted/
+    assert_select "a[href=?]", purchase_orders_path(status: "late", **org), text: /1 delivery is late\s*#{po.reference} from Acme Supply was expected/
+    assert_select "a[href=?]", pick_lists_path(**org), text: /1 pick list is past due/
+    assert_select "a[href=?]", items_path(stock: "at_risk", **org), text: /1 low/
+
+    get purchase_orders_path(status: "late", **org)
+    assert_select "a[href=?]", purchase_order_path(po, **org), text: /expected .*, late/
   end
 end

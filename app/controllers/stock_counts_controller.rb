@@ -10,6 +10,7 @@ class StockCountsController < ApplicationController
     @active = visible.active.recent.includes(:assignees)
     @finished = Paginator.new(visible.finished.recent, page: params[:page], per: 25)
     @templates = current_organization.count_templates.order(:next_run_on) if can?("counts.manage")
+    @overview = counting_overview(visible)
   end
 
   def new
@@ -186,6 +187,16 @@ class StockCountsController < ApplicationController
   end
 
   # Counters see counts assigned to them (or unassigned ones); managers and approvers see all.
+  # How counting is going (stock_counts/_overview): the last count, freshness once something has been counted (before
+  # that everything is "never counted"), and the next schedule.
+  def counting_overview(visible)
+    last = visible.where(status: "completed").order(completed_at: :desc).includes(:completed_by).first
+    next_scheduled = current_organization.count_templates.where(active: true).order(:next_run_on).first if can?("counts.manage")
+    return unless last || next_scheduled
+    { last_completed: last, freshness: (Counts::Freshness.new(current_organization, membership: current_membership) if last),
+      stale_days: Counts::Freshness::STALE_DAYS, next_scheduled: }
+  end
+
   def visible_counts
     raise Authorization::NotAuthorized unless %w[counts.manage counts.approve counts.perform reports.view].any? { |p| can?(p) }
     current_organization.stock_counts.visible_to(current_membership)

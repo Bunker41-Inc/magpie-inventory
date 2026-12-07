@@ -13,7 +13,7 @@ keywords: [activity, history, log, audit, audit trail, audit log, transactions, 
 Every change to stock in Magpie is written down once and kept: adding and removing, moves, counts, deliveries, check-outs, picks and imports. **Activity** is that record, newest first. You can't edit or delete an entry. When something was wrong, you record another change that puts it right, so the history always shows what really happened.
 
 ## The Activity list
-Open **Activity** from the menu. Home's **Recent activity** card shows the latest few, with **See all** for the rest. People on crew screens have a shorter menu without it.
+Open **Activity** from the menu. People on crew screens have a shorter menu without it.
 
 Each row is one change and shows:
 
