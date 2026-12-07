@@ -998,6 +998,18 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Consequences.** Home answers "what do I need to do, and what's waiting on me" in one screen. Freshness and accuracy
   are one tap further, on the page about counting. Favorites need Filter › Only my favorites (or Search).
 
+## ADR-061 On iPad, the app's tabs are a sidebar when there's room
+* **Context.** On iPad (iOS 18 and later) a tab bar controller draws its tabs as a floating bar along the top. The web
+  pages hide their own sidebar inside the apps (the native tabs replace it), so an iPad in landscape had no side
+  navigation, only the phone-style tabs at the top.
+* **Decision.** The iPhone app turns on the tab bar controller's sidebar style on iPad (`mode = .tabSidebar`,
+  `IPadSidebar`): the same five tabs (Home, Items, Scan, Counts, More) show as a sidebar when the window is at least
+  1,000 points wide (landscape, or a large iPad at full width) and as the floating bar when it's narrower (portrait,
+  Split View, Slide Over), set again on every rotation or resize. People can open or close it themselves. The tabs
+  are fixed, so the sidebar has no Edit button. iPhone, and iPad on iOS 17, are unchanged.
+* **Consequences.** Everything that isn't a tab is still under More, as on a phone. Listing every destination in the
+  sidebar would need the server to send the person's navigation (it depends on role and features).
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

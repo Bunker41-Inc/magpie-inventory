@@ -32,6 +32,8 @@ Covers the offline queue (ordering/persistence, result handling, 401, clear, bat
 ## Navigation
 Tabs: Home `/go/home`, Items `/go/items`, Scan (native action), Counts `/go/counts`, More `/go/more` (everything that isn't a tab, as on the web's More sheet, starting with Search). The first screen of each tab has a search button in its title bar (`MagpieWebViewController`), and every web screen and web view has the pages' background (`AppConfig.canvasColor`) so pushes don't flash white.
 
+On iPad (iOS 18 and later) the tabs are a sidebar when the window is at least 1,000 points wide, and the floating tab bar at the top when it's narrower (`IPadSidebar`, ADR-061).
+
 Signing in or out restarts every tab on Home (`SessionChange`): tabs load lazily, so one opened while signed out would otherwise stay on the sign-in page.
 
 Scan tab: selection is intercepted (`ScanTabInterceptor`) and the native scanner opens in `lookup` mode. On a code the app ensures the web scan page is showing (visit `/go/scan`, a modal per path config) and dispatches `scanner:external` `{code, symbology, mode:"lookup"}` into it once the page's `scanner` Stimulus controller exists (polls up to ~10 s). Reason: that listener only exists on the scan page, so a bare dispatch from an arbitrary screen would be dropped, and the web controller already owns lookup, rate limiting and navigation.

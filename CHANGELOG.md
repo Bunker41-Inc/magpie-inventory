@@ -5,6 +5,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* iPhone and iPad app (next App Store version): on an iPad in landscape the tabs are a sidebar, as on a computer;
+  in portrait and Split View they're the bar along the top (ADR-061).
 * Home says what needs you (ADR-060). Under the job buttons, **Needs you** lists counts to review, counts left open a
   week or more or past due, stock changes and orders waiting for approval, late deliveries, overdue check-outs and pick
   lists, and how many items are low or out, each with how long it has waited. Beside it, stock health with Items and
