@@ -39,7 +39,7 @@ class CountingSystemTest < ApplicationSystemTestCase
     message = accept_confirm(wait: 10) { click_on "Done counting" } # sends anything waiting first, then asks
     assert_equal "Finish counting? Next you'll check any differences before stock changes.", message
     assert_text "Counting finished"
-    assert_text "Nice work. You counted 1 item"
+    assert_text "You counted 1 item"
     click_on "Check the differences"
     assert_text "To decide (1)"
     click_on "Use count"
@@ -181,7 +181,7 @@ class CountingSystemTest < ApplicationSystemTestCase
     assert_text "Item 1 of 2 · 2 to go"
     assert_text "Not counted yet"
     3.times { click_on "+1" }
-    assert_selector "[data-role='number']", text: "3"
+    assert_selector "[data-role='wheels'][data-value='3']"
     gloves = count.lines.find_by!(item: @item)
     Timeout.timeout(5) { sleep 0.05 until gloves.reload.counted_quantity == 3 }
     assert_text "Item 1 of 2 · 1 to go"
@@ -191,19 +191,30 @@ class CountingSystemTest < ApplicationSystemTestCase
     assert_selector "h2", text: "Tape"
     click_on "Box (12 ea)"
     click_on "+1 Box"
-    assert_selector "[data-role='number']", text: "12"
+    assert_selector "[data-role='wheels'][data-value='12']"
     click_on "Each (ea)"
     2.times { click_on "+1" }
-    assert_selector "[data-role='number']", text: "14"
+    assert_selector "[data-role='wheels'][data-value='14']"
     assert_text "1 × Box + 2 loose"
+    # The thumbwheel: ten at a time, and never below zero.
+    click_on "+10"
+    assert_selector "[data-role='wheels'][data-value='24']"
+    click_on "−10"
+    assert_selector "[data-role='wheels'][data-value='14']"
     tape_line = count.lines.find_by!(item: tape)
-    Timeout.timeout(5) { sleep 0.05 until tape_line.reload.counted_quantity == 14 }
+    Timeout.timeout(5) { sleep 0.05 until tape_line.reload.counted_quantity == 14 && tape_line.entries.count == 5 }
     assert_equal({ box.id.to_s => "1" }, tape_line.entries.order(:id).first.packs)
+
+    # The click is off until it's turned on, then remembered on this device.
+    assert_selector "button[aria-label='Click sound'][aria-pressed='false']"
+    find("button[aria-label='Click sound']").click
+    assert_selector "button[aria-label='Click sound'][aria-pressed='true']"
+    assert_equal "on", page.evaluate_script("localStorage.getItem('magpie:count-sound')")
 
     # Back to Gloves to fix it by typing.
     click_on "Back"
     assert_selector "h2", text: "Gloves"
-    assert_selector "[data-role='number']", text: "3"
+    assert_selector "[data-role='wheels'][data-value='3']"
     find("summary", text: "Type a number instead").click
     fill_in "How many in all (ea)?", with: "9"
     click_on "Set"
@@ -214,10 +225,10 @@ class CountingSystemTest < ApplicationSystemTestCase
     # Done counting from the end of the list: the finish screen.
     accept_confirm(wait: 10) { click_on "Done counting", match: :first }
     assert_selector "h1", text: "Counting finished"
-    assert_text "Nice work. You counted 2 items"
+    assert_text "You counted 2 items"
     assert count.reload.in_review?
   ensure
-    page.execute_script("localStorage.removeItem('magpie:count-mode')") rescue nil
+    page.execute_script("localStorage.removeItem('magpie:count-mode'); localStorage.removeItem('magpie:count-sound')") rescue nil
   end
 
   test "one item at a time: skipping leaves an item to count, and None here counts it as zero" do

@@ -66,11 +66,13 @@ There are two ways to count, and the switch at the top changes between them: **O
 **Counting at** lets you show one place at a time, or **All locations in this count**. Lines are listed in the order of your places, with what's still to count first. In the list, use **Find an item** to search, and **All**, **To count** and **Counted** to filter.
 
 ### One at a time
-You see one item, where it is, and the expected quantity unless it's a blind count. Tap **+1** for each one you see; the − button takes one away. To enter the number instead, choose **Type a number instead**. Then choose **Next item**. Items come in the order of your places, so you walk the shelves once.
+You see one item, where it is, and the expected quantity unless it's a blind count. Counting works like a hand tally clicker: press the big **+1** for each one you see, and the number rolls up. The − knob takes one away, and **+10** and **−10** count ten at a time. To enter the number instead, choose **Type a number instead**. Then choose **Next item**. Items come in the order of your places, so you walk the shelves once.
+
+Each press gives a small buzz on phones that have one. The speaker knob on the counter turns a click sound on or off; it starts off, and each phone or computer remembers your choice.
 
 - **None here** counts the item as zero and goes on. **Skip for now** leaves it to count later.
 - **Back** goes to the item before, to put a count right.
-- If the item comes in packs, choose the pack above the number (for example **Box (12 ea)**): **+1 Box** then adds 12. The number underneath shows it in packs, such as *3 × Box + 2 loose*.
+- If the item comes in packs, slide the switch to the pack (for example **Box (12 ea)**): **+1 Box** then adds 12. Under the counter it shows the total in packs, such as *3 × Box + 2 loose*.
 - At the end of the list, Magpie says how many you skipped and takes you back to them, or you choose **Done counting**.
 - Scanning a barcode goes straight to that item and counts it.
 

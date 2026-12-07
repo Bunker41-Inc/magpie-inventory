@@ -948,6 +948,24 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   when the person moves on (a lost phone would lose a half-counted shelf); finishing offline through the web app's
   separate change outbox (it could reach the server before the count's entries).
 
+## ADR-058 Tactile pieces where hands are busy (direction E) on D's calm screens
+* **Context.** After D (ADR-056) the owner asked for the playful, physical feel of Not Boring's apps. A fifth direction,
+  E "Shiny" (magpies collect shiny things), drew it from things in a stockroom instead of copying anyone's look: a
+  hand tally clicker, a label maker, a receipt printer, a scan trigger, an analog gauge. Made everywhere, it would make
+  lists, settings and reports slower to read. The owner chose D's calm screens plus E's pieces where hands are busy.
+* **Decision.** Counting one at a time is a **tally clicker**: a chrome plunger for +1 that presses in, a window of
+  digit wheels that each roll to their digit, a knob for −1, a ribbed thumbwheel for ten at a time, and a slide switch
+  for each or a pack; the body is brushed steel in light mode and graphite in dark (`--device-*` tokens). An optional
+  **click** (made on the spot with Web Audio, no file) is off until turned on and remembered on the device; the
+  haptic stays on. The finish screen is a **printed receipt** with a stamp (white paper in both themes, as paper is).
+  The magpie's gist is printed on **label-maker tape** above its sentence. In the browser and the installed web app
+  the tab bar's **scan trigger** is a chrome ring around a teal button, and the viewfinder has teal corner brackets and
+  a laser line; the native apps keep their own scanner and tab bar. Everything else stays as D drew it. Reduce Motion
+  stops the rolls, presses and laser; the number is read out once tapping stops.
+* **Rejected:** E on every screen (dense screens get harder to read and slower to scan); a 3D rendering engine (a
+  native rewrite, ADR-056); sound on by default (back rooms and shared spaces); the name "Not Boring", another
+  company's brand.
+
 ---
 
 ## Reversible product assumptions
@@ -964,6 +982,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
 | How the count screen starts | One item at a time on phones and for crew-screen roles; the list elsewhere; each device remembers its choice | `count_session_controller.js` (`setupMode`) |
+| The tally clicker's click sound | Off until turned on; each device remembers it (the haptic is always on) | `count_session_controller.js` (`soundOn`) |
 | "Use these first" on crew Home | Lots expiring within 3 days | `Crew::Today::USE_FIRST_DAYS` |
 | "Not counted lately" / count freshness on the dashboard | 90 days (buckets 7 / 30 / 90 / over 90 / never) | `Counts::Freshness::STALE_DAYS` and `BUCKETS`; any number of days on the new-count form |
 | Over-receiving POs | Not allowed | `allow_over_receipt` |

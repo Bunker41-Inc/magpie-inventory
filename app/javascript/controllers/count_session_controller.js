@@ -22,6 +22,7 @@ import { warmScanner, serverReached } from "lib/pwa"
 // offline alike. Each tap is an entry like the list's − and +. Finishing works offline: "count.submit" goes into the
 // outbox after the count's entries (ADR-057).
 const MODE_KEY = "magpie:count-mode"
+const SOUND_KEY = "magpie:count-sound"
 
 export default class extends Controller {
   static targets = ["row", "input", "location", "scanQuantity", "last", "sync", "list", "progress", "refused", "lotDialog", "lines", "icons",
@@ -42,6 +43,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.audio?.close?.()
     clearInterval(this.timer); clearTimeout(this.retryTimer); clearTimeout(this.foundCodesTimer); clearTimeout(this.commitTimer); clearTimeout(this.announceTimer)
     if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveSnapshot() }
   }
@@ -527,6 +529,7 @@ export default class extends Controller {
       this.tallyItem = this.tallyTarget.querySelector("[data-role='tally-item']")
       this.tallyDone = this.tallyTarget.querySelector("[data-role='tally-done']")
       this.mirrorSync()
+      this.drawSound()
       if (this.hasProgressTarget) this.syncCounts(Number(this.progressTarget.dataset.counted), Number(this.progressTarget.dataset.total))
     }
     if (this.tallyId === "end") return this.showTallyDone(focus)
@@ -562,16 +565,23 @@ export default class extends Controller {
     const packs = line.serialized ? [] : (line.packs || [])
     if (!packs.some(pack => String(pack.id) === this.tallyUnit)) this.tallyUnit = "each"
     part("units-wrap").hidden = packs.length === 0
-    part("units").replaceChildren(...[{ id: "each", label: line.unit ? `Each (${line.unit})` : "Each" }, ...packs].map(unit => {
-      const button = el("button", { type: "button", "aria-pressed": String(String(unit.id) === this.tallyUnit), "data-unit": unit.id,
-        "data-action": "count-session#tallyUnitChosen" }, unit.label)
-      return button
-    }))
+    // A slide switch: its knob sits under the unit chosen (--i of --n).
+    const units = [{ id: "each", label: line.unit ? `Each (${line.unit})` : "Each" }, ...packs]
+    const switcher = part("units")
+    switcher.style.setProperty("--n", units.length)
+    switcher.style.setProperty("--i", Math.max(0, units.findIndex(unit => String(unit.id) === this.tallyUnit)))
+    switcher.replaceChildren(...units.map(unit => el("button", { type: "button", "aria-pressed": String(String(unit.id) === this.tallyUnit),
+      "data-unit": unit.id, "data-action": "count-session#tallyUnitChosen" }, unit.label)))
     const pack = this.tallyPack()
-    part("plus").textContent = pack ? `+1 ${pack.name}` : "+1"
-    part("plus").classList.toggle("text-[28px]", !pack)
-    part("plus").classList.toggle("text-[19px]", !!pack)
+    const plus = part("plus-label")
+    plus.textContent = pack ? `+1 ${pack.name}` : "+1"
+    plus.classList.toggle("text-[30px]", !pack)
+    plus.classList.toggle("text-[16px]", !!pack)
     part("minus").setAttribute("aria-label", pack ? `One ${pack.name} less` : "One less")
+    for (const [role, sign] of [["plus-ten", "+"], ["minus-ten", "−"]]) {
+      if (pack) part(role).setAttribute("aria-label", `${sign}10 ${pack.name}`)
+      else part(role).removeAttribute("aria-label")
+    }
     const total = part("type").querySelector("label")
     total.textContent = `How many in all${line.unit ? ` (${line.unit})` : ""}?`
     if (newLine) { part("type").querySelector("input").value = ""; part("type").open = false; part("message").textContent = "" }
@@ -599,15 +609,28 @@ export default class extends Controller {
     this.showTallyMoves(true)
   }
 
-  drawNumber(direction = 0) {
-    const number = this.tallyItem.querySelector("[data-role='number']")
-    number.textContent = this.tallyShown === null ? "0" : this.format(this.tallyShown)
-    number.classList.toggle("text-faint", this.tallyShown === null)
-    if (direction) {
-      number.classList.remove("tally-up", "tally-down")
-      void number.offsetWidth // restart the roll
-      number.classList.add(direction > 0 ? "tally-up" : "tally-down")
+  // The window of digit wheels: each rolls to its digit, the zeros in front stay dark. A number with decimals, or
+  // past four digits, is shown as it is. The thumbwheel's ribs turn with it.
+  drawNumber() {
+    const wheels = this.tallyItem.querySelector("[data-role='wheels']")
+    const value = this.tallyShown ?? 0
+    wheels.dataset.value = this.tallyShown === null ? "" : this.format(value)
+    if (!Number.isInteger(value) || value > 9999) {
+      if (!wheels.querySelector(".wheels-text")) wheels.replaceChildren(el("span", { class: "wheels-text tabular-nums" }))
+      wheels.querySelector(".wheels-text").textContent = this.format(value)
+    } else {
+      if (wheels.querySelectorAll(".wheel").length !== 4) {
+        wheels.replaceChildren(...Array.from({ length: 4 }, () => el("span", { class: "wheel" },
+          el("span", { class: "wheel-strip" }, ...Array.from({ length: 10 }, (_, digit) => el("span", {}, String(digit)))))))
+      }
+      const digits = String(value).padStart(4, "0")
+      const shown = this.tallyShown === null ? 0 : String(value).length
+      wheels.querySelectorAll(".wheel").forEach((wheel, i) => {
+        wheel.querySelector(".wheel-strip").style.setProperty("--digit", digits[i])
+        wheel.toggleAttribute("data-lead", i < 4 - shown)
+      })
     }
+    this.tallyItem.querySelector("[data-role='ribs']").style.setProperty("--ribs", `${Math.round(value * 7)}px`)
     const packs = this.tallyLine?.serialized ? [] : (this.tallyLine?.packs || [])
     const biggest = [...packs].sort((a, b) => parseFloat(b.quantity) - parseFloat(a.quantity))[0]
     const breakdown = this.tallyItem.querySelector("[data-role='breakdown']")
@@ -638,22 +661,28 @@ export default class extends Controller {
 
   tallyPlus() { this.tallyStep(1) }
   tallyMinus() { this.tallyStep(-1) }
+  tallyPlusTen() { this.tallyStep(1, 10) }
+  tallyMinusTen() { this.tallyStep(-1, 10) }
 
-  tallyStep(direction) {
+  // One (or ten) of the unit chosen: each, or a pack. Ten less than there are goes to zero.
+  tallyStep(direction, times = 1) {
     const line = this.tallyLine
     if (!line || this.finishedShown) return
     const pack = this.tallyPack()
-    const step = pack ? parseFloat(pack.quantity) : 1
+    let step = (pack ? parseFloat(pack.quantity) : 1) * times
     const current = this.tallyShown ?? 0
     if (direction < 0 && current <= 0) return
-    if (direction < 0 && current < step) { this.say(`That's less than one ${pack.name}. Switch to Each to take some off.`, false); return }
+    if (direction < 0 && current < step) {
+      if (times === 1) { this.say(`That's less than one ${pack.name}. Switch to Each to take some off.`, false); return }
+      step = current
+    }
     this.tallyShown = current + direction * step
-    this.drawNumber(direction)
+    this.drawNumber()
     this.markTallied()
     this.buzz()
     this.announceSoon()
-    const body = { line_id: line.id, quantity: String(direction * step), mode: "add", source: "manual" }
-    if (pack && direction > 0) body.packs = { [pack.id]: "1" } // kept on the entry as "1 box"; the server works out the total
+    const body = { line_id: line.id, quantity: this.format(direction * step), mode: "add", source: "manual" }
+    if (pack && direction > 0) body.packs = { [pack.id]: String(times) } // kept on the entry as "1 box"; the server works out the total
     this.enqueue(body, { row: this.findRow(line.id), label: line.item_name })
   }
 
@@ -676,7 +705,7 @@ export default class extends Controller {
     if (!/^\d+(\.\d+)?$/.test(value)) { this.say("Enter a number like 12 or 2.5", false); input.focus(); return }
     const before = this.tallyShown ?? 0
     this.tallyShown = parseFloat(value)
-    this.drawNumber(Math.sign(this.tallyShown - before))
+    this.drawNumber()
     this.markTallied()
     this.announceSoon()
     event.target.closest("details").open = false
@@ -744,11 +773,58 @@ export default class extends Controller {
     if (focus) { part("done-title").focus(); this.tallyTarget.scrollIntoView({ block: "nearest" }) }
   }
 
-  // A light tap in the hand with each count: the native apps' haptics, or a short buzz where the browser has one.
+  // A light tap in the hand with each count: the native apps' haptics, or a short buzz where the browser has one, and
+  // the clicker's click if it's turned on.
   buzz() {
     try {
       if (window.MagpieNative?.haptic) window.MagpieNative.haptic("light")
       else navigator.vibrate?.(8)
+    } catch {}
+    this.click()
+  }
+
+  // The click: off until someone turns it on (a back room can be quiet), then remembered on this device.
+  get soundOn() {
+    if (this._soundOn === undefined) {
+      try { this._soundOn = localStorage.getItem(SOUND_KEY) === "on" } catch { this._soundOn = false }
+    }
+    return this._soundOn
+  }
+
+  toggleSound() {
+    this._soundOn = !this.soundOn
+    try { localStorage.setItem(SOUND_KEY, this._soundOn ? "on" : "off") } catch {}
+    this.drawSound()
+    this.click()
+  }
+
+  drawSound() {
+    const knob = this.tallyItem?.querySelector("[data-role='sound']")
+    if (!knob) return
+    knob.setAttribute("aria-pressed", String(this.soundOn))
+    knob.querySelector("[data-role='sound-on']").hidden = !this.soundOn
+    knob.querySelector("[data-role='sound-off']").hidden = this.soundOn
+  }
+
+  // A short mechanical click, made on the spot (no sound file to download or keep offline).
+  click() {
+    if (!this.soundOn) return
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext
+      if (!Context) return
+      const audio = (this.audio ||= new Context())
+      if (audio.state === "suspended") audio.resume()
+      const at = audio.currentTime
+      const tone = audio.createOscillator()
+      const level = audio.createGain()
+      tone.type = "square"
+      tone.frequency.setValueAtTime(1800, at)
+      tone.frequency.exponentialRampToValueAtTime(500, at + 0.025)
+      level.gain.setValueAtTime(0.15, at)
+      level.gain.exponentialRampToValueAtTime(0.001, at + 0.04)
+      tone.connect(level).connect(audio.destination)
+      tone.start(at)
+      tone.stop(at + 0.05)
     } catch {}
   }
 
