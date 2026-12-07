@@ -12,6 +12,9 @@
      data-count-session-location-id-value="<%= @location&.id %>"
      data-count-session-org-value="<%= current_organization.slug %>"
      data-count-session-user-value="<%= current_user.id %>"
+     data-count-session-crew-value="<%= current_membership.crew_screens? %>"
+     data-count-session-mutations-url-value="<%= offline_mutations_path %>"
+     data-count-session-finished-url-value="<%= finished_stock_count_path(@count) %>"
      data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#reconnected turbo:before-visit@document->count-session#beforeVisit turbo:render@document->count-session#pageRendered">
 
   <%= page_header(@count.name, subtitle: "#{@count.reference} · #{@count.scope_description}", back: { path: stock_counts_path, label: "Counts" }) do %>
@@ -51,13 +54,31 @@
 
     <% if @count.notes.present? %><div class="mb-4 rounded-xl bg-info-soft text-info px-4 py-3 text-sm"><%= @count.notes %></div><% end %>
 
+    <%# Finished with no connection: count-session#showFinishedOffline puts this in place of counting. %>
+    <div data-count-session-target="finishedOffline" hidden></div>
+    <div data-count-session-target="workspace">
+    <% if @counter && @count.in_progress? %>
+      <%# One item at a time, or the whole list. Phones and crew start with one at a time; the choice stays on the device. %>
+      <div class="mb-4" data-count-session-target="modeBar" hidden>
+        <div class="segmented" role="group" aria-label="Count by">
+          <button type="button" aria-pressed="false" data-count-session-target="modeButton" data-mode="tally" data-action="count-session#chooseMode">One at a time</button>
+          <button type="button" aria-pressed="false" data-count-session-target="modeButton" data-mode="list" data-action="count-session#chooseMode">List</button>
+        </div>
+      </div>
+      <%# First, so the counter is in view on a phone; where to count and scanning follow. %>
+      <div class="max-w-xl mx-auto mb-4" data-count-session-target="tally" hidden><p class="card card-pad text-center text-muted">Getting the count ready…</p></div>
+      <template data-count-session-target="tallyTemplate"><%= render "stock_counts/tally", count: @count, remaining: @remaining, approver: @approver %></template>
+    <% end %>
+
     <% if @counter %>
       <%# Scanning toolbar: where am I counting, how much does each scan add %>
       <%# Pinned on larger screens; on a phone it would cover a third of the list, and the tab bar's Scan button counts. %>
       <section class="card p-3 sm:p-4 mb-4 sm:sticky sm:top-2 z-20" aria-label="How to count">
         <%# Typing comes first: plenty of what gets counted has no barcode. Scanning is there for what does. %>
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p class="text-[15px] font-medium min-w-0" data-count-session-target="last" aria-live="polite">Type how many you see on each line below, or use − and +. Everything saves as you go.</p>
+          <p class="text-[15px] font-medium min-w-0" data-count-session-target="last" aria-live="polite"
+             data-list-text="Type how many you see on each line below, or use − and +. Everything saves as you go."
+             data-tally-text="Tap +1 for each one you see, then go to the next item. Everything saves as you go.">Type how many you see on each line below, or use − and +. Everything saves as you go.</p>
           <p class="flex items-center gap-1.5 min-w-0 text-[13px]" data-count-session-target="sync" aria-live="polite"><span class="size-2 rounded-full bg-success shrink-0"></span><span>Saved</span></p>
         </div>
         <%# Entries Magpie refused, listed by count-session#renderRefused until they're cleared. %>
@@ -94,6 +115,7 @@
 
     <%= render "stock_counts/found_codes", count: @count %>
 
+    <div data-count-session-target="listView">
     <%= form_with url: stock_count_path(@count), method: :get, class: "flex flex-wrap gap-2 mb-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
       <%= hidden_field_tag :location_id, @location&.id %>
       <label class="relative flex-1 min-w-48"><span class="sr-only">Find an item in this count</span>
@@ -134,7 +156,18 @@
         <% end %>
       <% end %>
     </div>
+    </div><%# listView %>
+    </div><%# workspace %>
     <% if @count.in_progress? && @counter %>
+      <%# Finished with no connection (count-session#showFinishedOffline). %>
+      <template data-count-session-target="finishedTemplate">
+        <div class="card card-pad text-center py-10">
+          <span class="mx-auto size-14 rounded-full bg-success-soft text-success flex items-center justify-center" aria-hidden="true"><%= icon("check", class: "size-7") %></span>
+          <h2 class="mt-3 font-display text-[22px] font-bold focus:outline-none" tabindex="-1" data-role="title"><%= @approver ? "Counting finished" : "Sent for review" %></h2>
+          <p class="mt-1 text-muted" data-role="summary"></p>
+        </div>
+        <%= magpie_says("You're offline, so this is kept on this device. I'll send it the moment we're back online.", css: "mt-4") %>
+      </template>
       <%# The icons a line drawn offline uses (count-session#renderOffline), as stock_counts/_line draws them. %>
       <template data-count-session-target="icons">
         <span data-icon="package"><%= icon("package", class: "size-1/2") %></span>

@@ -928,6 +928,26 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** a native SwiftUI rewrite to get the new look (months of work, iPhone only, and the web would keep the
   look-alike); D for the iPhone app only (two looks for the same screens).
 
+## ADR-057 Counting one item at a time, and finishing a count offline
+* **Context.** Design D (ADR-056) counts with a tally: one item on screen, a big +1, then the next. Counting already
+  worked offline (ADR-047), but "Done counting" refused until every entry had been sent, so a count finished in a
+  basement waited for a signal. The owner approved finishing offline on 2026-12-06.
+* **Decision.** The count screen has two ways to count: **one at a time** (the default on phones and for crew-screen
+  roles) and the **list**; the choice stays on the device. One at a time is drawn on the device from the count's
+  lines (the snapshot plus what's waiting to be sent), online and offline alike, from one template
+  (`stock_counts/_tally`), so there's no second copy of the markup. Each tap is an ordinary entry with its own id, as
+  the list's − and + are; a pack chosen on screen is kept on the entry ("1 box"). **Finishing offline** is a new
+  offline operation, `count.submit` (Sync::Mutations), queued in the count's outbox *after* its entries and handed to
+  the native app's queue as well. `Counts::Workflow.submit!` answers a count that's already finished as done, and
+  `Counts::RecordEntry` answers an entry it already has before checking that counting is open, so whichever queue
+  sends first, nothing is refused or recorded twice. A cancelled count is a conflict the person sees. After "Done
+  counting" comes a finish screen: what this person counted and how long it took, and the differences in plain
+  words only for those who may see expected quantities (blind counts hide them from counters); approvers go on to
+  review from there.
+* **Rejected:** one-at-a-time as a separate page (two screens to keep offline); sending taps as one entry per item
+  when the person moves on (a lost phone would lose a half-counted shelf); finishing offline through the web app's
+  separate change outbox (it could reach the server before the count's entries).
+
 ---
 
 ## Reversible product assumptions
@@ -943,6 +963,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Crew Home buttons | The business type's set until a role picks its own | Settings › Roles; `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
+| How the count screen starts | One item at a time on phones and for crew-screen roles; the list elsewhere; each device remembers its choice | `count_session_controller.js` (`setupMode`) |
 | "Use these first" on crew Home | Lots expiring within 3 days | `Crew::Today::USE_FIRST_DAYS` |
 | "Not counted lately" / count freshness on the dashboard | 90 days (buckets 7 / 30 / 90 / over 90 / never) | `Counts::Freshness::STALE_DAYS` and `BUCKETS`; any number of days on the new-count form |
 | Over-receiving POs | Not allowed | `allow_over_receipt` |

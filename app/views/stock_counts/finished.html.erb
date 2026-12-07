@@ -1,0 +1,78 @@
+<%# After "Done counting" (design direction D, ADR-056): what this person counted, how long it took, and the
+    differences in plain words, only where expected quantities may be shown (as review's @show_expected). %>
+<% content_for :title, @approver ? "Counting finished" : "Sent for review" %>
+<% shown = 8 %>
+<div class="max-w-2xl mx-auto">
+  <%= page_header(@approver ? "Counting finished" : "Sent for review", subtitle: "#{@count.name} · #{@count.reference}", back: { path: stock_counts_path, label: "Counts" }) %>
+
+  <%
+    did = if @counted_by_me.positive?
+      "Nice work. You counted #{pluralize(@counted_by_me, 'item')}#{" in #{pluralize(@minutes, 'minute')}" if @minutes}."
+    else
+      "Counting is closed on this one."
+    end
+    next_step = @approver ? "Next, check the differences before stock changes." : "Someone who approves counts checks it before stock changes."
+  %>
+  <%= magpie_says("#{did} #{next_step}", css: "mb-5") %>
+
+  <div class="grid <%= @show_expected ? 'grid-cols-3' : 'grid-cols-2' %> gap-3 mb-5">
+    <div class="card p-4">
+      <p class="text-[13px] text-muted">Counted</p>
+      <p class="font-display text-[26px] font-bold tabular-nums leading-tight"><%= number_with_delimiter(@counted_by_me) %></p>
+      <p class="text-[12px] text-muted"><%= @counted_by_me == 1 ? "item" : "items" %></p>
+    </div>
+    <div class="card p-4">
+      <p class="text-[13px] text-muted">Time</p>
+      <p class="font-display text-[26px] font-bold tabular-nums leading-tight"><%= @minutes ? number_with_delimiter(@minutes) : "—" %></p>
+      <p class="text-[12px] text-muted"><%= @minutes == 1 ? "minute" : "minutes" %></p>
+    </div>
+    <% if @show_expected %>
+      <div class="card p-4">
+        <p class="text-[13px] text-muted">Differences</p>
+        <p class="font-display text-[26px] font-bold tabular-nums leading-tight <%= 'text-warning' if @differences.any? %>"><%= number_with_delimiter(@differences.size) %></p>
+        <p class="text-[12px] text-muted"><%= @approver ? "to check" : "found" %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @show_expected %>
+    <section class="card overflow-hidden mb-5" aria-labelledby="differences-heading">
+      <h2 id="differences-heading" class="font-semibold px-4 sm:px-5 pt-4 pb-2">What's different</h2>
+      <% if @differences.empty? %>
+        <p class="px-4 sm:px-5 pb-4 flex items-center gap-2 text-[15px]"><%= icon("check-circle", class: "size-5 text-success shrink-0") %> Everything counted matches what was expected.</p>
+      <% else %>
+        <ul class="divide-y divide-line border-t border-line">
+          <% @differences.first(shown).each do |row| %>
+            <% line, item = row.line, row.line.item %>
+            <% fewer = row.variance.negative? %>
+            <li class="px-4 sm:px-5 py-3 flex items-start gap-3">
+              <div class="flex-1 min-w-0">
+                <p class="font-medium break-words"><%= item.name %></p>
+                <p class="text-[13px] text-muted break-words">
+                  <%= line.location.path_name %><%= " · lot #{line.lot.number}" if line.lot %> ·
+                  counted <span class="tabular-nums"><%= qty(line.counted_quantity, item) %></span>, expected <span class="tabular-nums"><%= qty(row.book_at_count, item) %></span>
+                </p>
+              </div>
+              <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-semibold tabular-nums <%= fewer ? 'bg-warning-soft text-warning' : 'bg-info-soft text-info' %>">
+                <%= qty(row.variance.abs, item, unit: false) %> <%= fewer ? "fewer" : "more" %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+        <% if @differences.size > shown %>
+          <p class="px-4 sm:px-5 py-3 border-t border-line text-[14px] text-muted"><%= pluralize(@differences.size - shown, "more difference") %> on the full list.</p>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <div class="flex flex-col sm:flex-row gap-3">
+    <% if @approver %>
+      <%= link_to review_stock_count_path(@count), class: "btn-primary btn-lg sm:flex-1" do %><%= icon("clipboard-check", class: "size-5") %> Check the differences<% end %>
+      <%= link_to "Back to Home", dashboard_path, class: "btn-outline btn-lg" %>
+    <% else %>
+      <%= link_to dashboard_path, class: "btn-primary btn-lg sm:flex-1" do %><%= icon("home", class: "size-5") %> Back to Home<% end %>
+      <%= link_to "See the count", review_stock_count_path(@count), class: "btn-outline btn-lg" %>
+    <% end %>
+  </div>
+</div>

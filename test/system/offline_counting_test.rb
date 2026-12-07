@@ -144,6 +144,32 @@ class OfflineCountingTest < ApplicationSystemTestCase
     assert_no_text "Counts saved on this device"
   end
 
+  test "finishing offline: kept on the device through a reload, then sent after what was counted" do
+    open_count_by_tapping
+    go_offline
+    input = find("input[aria-label^='Counted quantity of Gloves']")
+    input.fill_in with: "4"
+    input.send_keys(:enter)
+    assert_selector "[data-count-session-target='sync']", text: "1 saved offline — will sync"
+
+    message = accept_confirm(wait: 10) { click_on "Done counting" }
+    assert_equal "Finish counting? Next you'll check any differences before stock changes.", message
+    assert_text "You're offline, so this is kept on this device. I'll send it the moment we're back online."
+    assert_text "1 of 1 counted."
+    assert_no_selector "input[aria-label^='Counted quantity of Gloves']"
+    assert @count.reload.in_progress?
+
+    page.execute_script("location.reload()") # still finished on this device
+    assert_text "You're offline, so this is kept on this device."
+    assert_no_button "Done counting"
+
+    go_online
+    assert_selector "h1", text: "Counting finished", wait: 20
+    assert @count.reload.in_review?
+    assert_equal 4, @count.lines.sole.counted_quantity
+    assert_equal 1, AuditEvent.where(action: "stock_count.submitted", auditable: @count).count
+  end
+
   private
 
   # As on a phone: the app is already open (and its service worker in charge) when someone taps into the count.

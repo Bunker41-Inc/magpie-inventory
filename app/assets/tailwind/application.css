@@ -283,6 +283,16 @@
   }
 }
 
+/* The tally counter (stock_counts/_tally, design direction D): the number rolls up or down with each tap and the keys
+   press in. Reduce Motion stops both (above). touch-action keeps quick taps from zooming the page on phones. */
+.tally-number { font-size: clamp(4rem, 22vw, 6rem); }
+.tally-up { animation: tally-roll-up 160ms ease-out; }
+.tally-down { animation: tally-roll-down 160ms ease-out; }
+@keyframes tally-roll-up { from { transform: translateY(35%); opacity: 0.25; } to { transform: none; opacity: 1; } }
+@keyframes tally-roll-down { from { transform: translateY(-35%); opacity: 0.25; } to { transform: none; opacity: 1; } }
+.tally-key { touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform 80ms ease-out; }
+.tally-key:active { transform: scale(0.94); }
+
 /* ==========================================================================
    Components
    ========================================================================== */

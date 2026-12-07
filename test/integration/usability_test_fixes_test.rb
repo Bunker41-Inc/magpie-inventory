@@ -32,8 +32,11 @@ class UsabilityTestFixesTest < ActionDispatch::IntegrationTest
     assert_no_match(/reviewer/, response.body)
 
     post submit_stock_count_path(count, **org)
+    assert_redirected_to finished_stock_count_path(count, **org)
     follow_redirect!
-    assert_match "Counting finished. Check the differences, then update stock.", response.body
+    assert_select "h1", "Counting finished"
+    assert_match "Next, check the differences before stock changes.", response.body
+    assert_select "a[href=?]", review_stock_count_path(count, **org), text: /Check the differences/
   end
 
   test "someone who can't approve sends the count for review instead" do
@@ -43,6 +46,12 @@ class UsabilityTestFixesTest < ActionDispatch::IntegrationTest
     sign_in member
     get stock_count_path(count, **org)
     assert_equal "Send for review? Counting stops until someone who approves counts looks at it.", css_select("form[data-count-done]").first["data-confirm-all"]
+
+    post submit_stock_count_path(count, **org)
+    follow_redirect!
+    assert_select "h1", "Sent for review"
+    assert_match "Someone who approves counts checks it before stock changes.", response.body
+    assert_select "a", text: /Check the differences/, count: 0
   end
 
   test "review: plain words, the next step at the top, and every difference decided at once" do

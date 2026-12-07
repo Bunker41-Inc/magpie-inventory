@@ -1,0 +1,63 @@
+<%# One item at a time (design direction D, ADR-056). count-session#renderTally fills this in from the count's lines on
+    the device, online and offline alike, so it's the only copy of this markup. Each tap is an entry like the list's
+    − and + (sent at once, or kept on the device until there's a connection). Blind counts: the snapshot leaves the
+    expected quantity out, so its slot stays hidden. Locals: count, remaining, approver %>
+<div class="card p-4 sm:p-6" data-role="tally-item">
+  <div class="flex items-center justify-between gap-3 text-[13px] text-muted">
+    <p class="tabular-nums" data-role="position"></p>
+    <button type="button" class="link inline-flex items-center gap-0.5 min-h-11 -my-2" data-action="count-session#tallyBack" data-role="back"><%= icon("chevron-left", class: "size-4") %> Back</button>
+  </div>
+  <div class="mt-2 flex items-start gap-3">
+    <span class="size-14 rounded-xl bg-fill text-faint flex items-center justify-center shrink-0 [&>svg]:size-7" data-role="thumb" aria-hidden="true"></span>
+    <div class="min-w-0 flex-1">
+      <h2 class="font-display text-[22px] font-bold leading-tight break-words focus:outline-none" tabindex="-1" data-role="name"></h2>
+      <p class="mt-0.5 text-[14px] text-muted break-words" data-role="where"></p>
+      <p class="text-[14px] text-muted" data-role="expected" hidden></p>
+    </div>
+  </div>
+
+  <div class="mt-4 flex justify-center" data-role="units-wrap" hidden>
+    <div class="segmented max-w-full overflow-x-auto" role="group" aria-label="Count in" data-role="units"></div>
+  </div>
+
+  <div class="mt-4 text-center">
+    <p class="tally-number font-display font-bold tabular-nums leading-none" data-role="number" aria-hidden="true">0</p>
+    <p class="mt-1.5 text-[14px] text-muted min-h-5" data-role="breakdown"></p>
+    <p class="sr-only" aria-live="polite" data-role="announce"></p>
+  </div>
+
+  <div class="mt-5 grid grid-cols-[5rem_1fr] gap-3">
+    <button type="button" class="tally-key btn-secondary h-20 rounded-2xl px-0" data-action="count-session#tallyMinus" data-role="minus" aria-label="One less"><%= icon("minus", class: "size-7") %></button>
+    <button type="button" class="tally-key btn-primary h-20 rounded-2xl font-display text-[28px] font-bold" data-action="count-session#tallyPlus" data-role="plus">+1</button>
+  </div>
+
+  <details class="mt-3 text-center" data-role="type">
+    <summary class="list-none link cursor-pointer inline-flex items-center gap-1.5 min-h-11 text-[15px]"><%= icon("keyboard", class: "size-4") %> Type a number instead</summary>
+    <form class="mt-2 flex gap-2 items-end text-left" data-action="submit->count-session#tallyTyped">
+      <div class="field flex-1">
+        <label class="label" for="tally-typed">How many are there?</label>
+        <input id="tally-typed" name="quantity" type="text" inputmode="decimal" autocomplete="off" class="input h-12 text-lg tabular-nums">
+      </div>
+      <button type="submit" class="btn-secondary h-12">Set</button>
+    </form>
+  </details>
+
+  <div class="mt-4 grid grid-cols-2 gap-3" data-role="not-counted">
+    <button type="button" class="btn-outline h-12" data-action="count-session#tallyNone">None here</button>
+    <button type="button" class="btn-outline h-12" data-action="count-session#tallyNext">Skip for now</button>
+  </div>
+  <button type="button" class="btn-primary btn-lg w-full mt-4" data-action="count-session#tallyNext" data-role="next" hidden>Next item <%= icon("chevron-right") %></button>
+  <%# What the status line under "How to count" says (read out there), here too so it's in view. %>
+  <p class="mt-3 text-[14px] text-center font-medium empty:hidden" data-role="message"></p>
+  <p class="mt-2 flex items-center justify-center gap-1.5 text-[13px] text-muted" data-role="sync"></p>
+</div>
+
+<div class="card card-pad text-center py-10" data-role="tally-done" hidden>
+  <span class="mx-auto size-14 rounded-full bg-success-soft text-success flex items-center justify-center" aria-hidden="true"><%= icon("check", class: "size-7") %></span>
+  <h2 class="mt-3 font-display text-[22px] font-bold focus:outline-none" tabindex="-1" data-role="done-title"></h2>
+  <p class="mt-1 text-muted max-w-sm mx-auto" data-role="done-body"></p>
+  <div class="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
+    <button type="button" class="btn-outline" data-action="count-session#tallySkipped" data-role="skipped" hidden></button>
+    <%= render "stock_counts/done_button", count:, remaining:, approver: %>
+  </div>
+</div>

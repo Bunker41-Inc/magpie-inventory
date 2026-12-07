@@ -58,8 +58,8 @@ To get them counted:
 - **The count is completed or cancelled.** Its stock can't change any more. Ask a manager whether to start a new count for what you counted.
 - **You're not assigned, or the place isn't yours.** Ask a manager to add you to the count or change where you can work.
 
-## Done counting won't finish
-If you tap **Done counting** while entries are still waiting on your device, Magpie sends them first. If it can't, it says how many **haven't been sent yet** and asks you to **get back online, then press Done counting again**. That way nothing you counted arrives after counting has closed. Reconnect, wait for **Saved**, and tap **Done counting** again.
+## Finished offline, but the count is still open
+If you tap **Done counting** without a connection, the count is finished on your device and sent once you're back online: your entries first, then the finish. Until then, others still see the count as open. Reconnect, keep the count open (or open it again), and Magpie sends it within a few seconds, then shows the finish screen. If the count was cancelled meanwhile, Magpie says it couldn't be finished.
 
 ## Don't lose waiting entries
 Waiting entries live in your browser on this device until they're sent, so a few things remove them:
