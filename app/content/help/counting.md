@@ -61,10 +61,25 @@ To count on a regular schedule, or a few items each day, see [Count schedules an
 ## Count
 Open the count from **Counts** (or **Continue counting** on Home). The progress card shows how many lines are counted, and the list shows what to count: the item, where it is, the lot, and the expected quantity unless it's a blind count.
 
-**Counting at** lets you show one place at a time, or **All locations in this count**. Lines are listed in the order of your places, with what's still to count first. Use **Find an item** to search, and **All**, **To count** and **Counted** to filter.
+There are two ways to count, and the switch at the top changes between them: **One at a time** shows one item at a time, and **List** shows them all. Phones and tablets start with one at a time and remember the one you chose. A computer always opens on the list, and **One at a time** is there when you want it.
+
+**Counting at** lets you show one place at a time, or **All locations in this count**. Lines are listed in the order of your places, with what's still to count first. In the list, use **Find an item** to search, and **All**, **To count** and **Counted** to filter.
+
+### One at a time
+You see one item, where it is, and the expected quantity unless it's a blind count. Counting works like a hand tally clicker, with the number at the top and the buttons at the bottom where your thumb is: press the big **+1** for each one you see, and the number rolls up. The − knob takes one away. Drag the ribbed wheel sideways to count up or down one at a time, or use **+10** and **−10** for ten at a time. To enter the number instead, tap the number or the keyboard button beside **+1**. Then choose **Next item**. Items come in the order of your places, so you walk the shelves once.
+
+Each press gives a small buzz on phones that have one. The speaker button beside **One at a time** and **List** turns a click sound on or off; it starts off, and each phone or computer remembers your choice.
+
+- **None here** counts the item as zero and goes on. **Skip for now** leaves it to count later.
+- **Back** goes to the item before, to put a count right.
+- If the item comes in packs, slide the switch to the pack (for example **Box (12 ea)**): **+1 Box** then adds 12. Under the counter it shows the total in packs, such as *3 × Box + 2 loose*.
+- At the end of the list, Magpie says how many you skipped and takes you back to them, or you choose **Done counting**.
+- Scanning a barcode goes straight to that item and counts it.
+
+Every tap is saved as you go, and works without a connection too.
 
 ### Type what you see
-Type the number on each line, or use − and +. Typing a number sets the line to that number; − and + add or take away one. Press Enter to go to the next line. Everything saves as you go, and the status at the top says **Saved**. A tick shows on each counted line.
+In the list, type the number on each line, or use − and +. Typing a number sets the line to that number; − and + add or take away one. Press Enter to go to the next line. Everything saves as you go, and the status at the top says **Saved**. A tick shows on each counted line.
 
 ### Scan
 Open **Have barcodes? Scan them**, set **Each scan counts** (1 to start with), and choose **Scan to count**. Each scan adds that many to the item's line at the place you're counting. A hand scanner or the **Scan** button in the tab bar counts too.
@@ -100,10 +115,12 @@ Everything scanned for that code is counted, so nobody scans it again. You can d
 So a first count can start with an empty item list: scan everything where it sits and name the new codes as you go.
 
 ## Finish counting
-When the list is done, choose **Done counting**. If lines aren't counted yet, Magpie says how many and asks whether to go on.
+When the list is done, choose **Done counting**. If lines aren't counted yet, Magpie says how many and asks whether to go on. It works without a connection too: see [Counting without a connection](/help/counting-offline#finishing-the-count).
 
-- If you can review counts, you go straight to the differences.
-- If not, the count goes **In review** and the people who approve counts are told it's ready.
+Magpie then shows how many items you counted and how long it took. If you're allowed to see expected quantities, it also lists what's different, in plain words: *counted 8, expected 10*.
+
+- If you can review counts, choose **Check the differences** to go on.
+- If not, the count goes **In review** and the people who approve counts are told it's ready. On a blind count you don't see the differences.
 
 ## Review and finish
 The review screen shows how many lines were counted, how many differ, how many **Need a decision**, and the value of the differences (for people who can see costs). Lines are compared with what was expected when each one was counted: the quantity at the start, plus anything that moved before it was counted.

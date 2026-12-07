@@ -95,9 +95,23 @@ class StockCountsController < ApplicationController
 
   def submit
     Counts::Workflow.submit!(count: @count, actor: current_membership)
-    # Someone who approves counts finishes it themselves; there's no one else to wait for.
-    notice = can?("counts.approve") ? "Counting finished. Check the differences, then update stock." : "Sent for review."
-    redirect_to review_stock_count_path(@count), notice:, status: :see_other
+    redirect_to finished_stock_count_path(@count), status: :see_other
+  end
+
+  # After "Done counting" (design direction D): what this person counted and how long it took, and the differences in
+  # plain words for those allowed to see expected quantities. Someone who approves counts goes on to review from here.
+  def finished
+    return redirect_to(stock_count_path(@count)) unless @count.in_review? || @count.completed?
+    @approver = can?("counts.approve")
+    @show_expected = !@count.blind? || @approver
+    mine = @count.entries.where(user: current_user)
+    @counted_by_me = mine.distinct.count(:stock_count_line_id)
+    first, last = mine.pick(Arel.sql("MIN(recorded_at)"), Arel.sql("MAX(recorded_at)"))
+    @minutes = first && last ? [ ((last - first) / 60.0).ceil, 1 ].max : nil
+    return unless @show_expected
+    rows = Counts::Analysis.for(@count).with_variance
+    rows = rows.select { |r| current_membership.location_permitted?(r.line.location) } if current_membership.restricted_to_locations?
+    @differences = rows.sort_by { |r| -r.variance.abs }
   end
 
   def void

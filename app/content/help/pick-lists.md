@@ -65,6 +65,7 @@ There are several ways to record a pick:
 - **Scan to pick**: opens the camera. Each scan of an item's barcode adds one to its line, and the camera stays open for the next item. A hand scanner works too, as long as you're not typing in a box.
 - Type the number picked in a line's box. Press Enter to save it and move to the next line.
 - The ✓ button on a line marks all of it picked.
+- **One at a time**, where a phone or tablet starts (a computer opens on the list): one line, with a tally clicker under it. Each press of **+1** is a pick, and the − button takes one back. Dragging the ribbed wheel sideways picks several at once, and tapping the number types it. It stops at what the line asks for. **Next item** goes to the next line still to pick, and after the last one **Finish** says how many are still to pick, with **Complete pick list** right there. Lines with serial numbers are scanned or chosen as usual. **List** shows them all again.
 
 A line turns green once it's fully picked, and the progress at the top shows how far along the list is. You can't pick more than a line asks for. Picks are saved straight away, so someone else can pick up where you left off, but they need a connection.
 

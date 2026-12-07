@@ -5,8 +5,10 @@ import { Outbox } from "lib/outbox"
 import { KV } from "lib/kv"
 import { lookupCandidates, indexLines } from "lib/barcode_lookup"
 import { visitFromScript } from "lib/native_in_place"
-import { PER_PAGE, currentLines, linesFor, lineRow, emptyState, el, packMultiplier } from "lib/offline_count"
+import { PER_PAGE, currentLines, linesFor, lineRow, emptyState, el, packMultiplier, walkOrder, quantityText } from "lib/offline_count"
 import { warmScanner, serverReached } from "lib/pwa"
+import { SOUND_KEY, buzz, click, soundOn } from "lib/tactile"
+import { drawWheels } from "lib/wheels"
 
 // The counting screen. Every action (scan, typed quantity, +/-) becomes an
 // entry with a client UUID, is written to the device outbox first, then sent.
@@ -17,14 +19,26 @@ import { warmScanner, serverReached } from "lib/pwa"
 // place, search or page of the count, from its lines kept here (the snapshot)
 // with what's still waiting to be sent on top. The snapshot follows what's
 // counted, here and by others, so it's up to date when the connection goes.
+//
+// Counting one item at a time (the tally, design direction D) is drawn here too, from the same lines, online and
+// offline alike. Each tap is an entry like the list's − and +. Finishing works offline: "count.submit" goes into the
+// outbox after the count's entries (ADR-057).
+const MODE_KEY = "magpie:count-mode"
+// How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
+const RIB = 16
+
 export default class extends Controller {
-  static targets = ["row", "input", "location", "scanQuantity", "last", "sync", "list", "progress", "refused", "lotDialog", "lines", "icons"]
-  static values = { entriesUrl: String, snapshotUrl: String, countId: Number, countName: String, locationId: Number, org: String, user: Number }
+  static targets = ["row", "input", "location", "scanQuantity", "last", "sync", "list", "progress", "refused", "lotDialog", "lines", "icons",
+                    "modeBar", "modeButton", "soundButton", "tally", "tallyTemplate", "listView", "workspace", "finishedOffline", "finishedTemplate"]
+  static values = { entriesUrl: String, snapshotUrl: String, countId: Number, countName: String, locationId: Number, org: String, user: Number,
+                    mutationsUrl: String, finishedUrl: String }
 
   connect() {
     this.outbox = new Outbox(`${this.userValue}:${this.orgValue}`)
     this.kv = new KV(`${this.userValue}:${this.orgValue}`)
+    this.setupMode()
     this.loadSnapshot()
+    this.checkFinishedOffline()
     this.flush()
     this.timer = setInterval(() => this.flush(), 15000)
     // The camera's barcode reader, kept on the device in case it's needed offline (the native apps scan natively).
@@ -32,7 +46,8 @@ export default class extends Controller {
   }
 
   disconnect() {
-    clearInterval(this.timer); clearTimeout(this.retryTimer); clearTimeout(this.foundCodesTimer); clearTimeout(this.commitTimer)
+    this.audio?.close?.()
+    clearInterval(this.timer); clearTimeout(this.retryTimer); clearTimeout(this.foundCodesTimer); clearTimeout(this.commitTimer); clearTimeout(this.announceTimer)
     if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveSnapshot() }
   }
 
@@ -47,19 +62,22 @@ export default class extends Controller {
     const cached = await this.kv.get(this.snapshotKey)
     if (cached) this.useSnapshot(cached)
     if (cached && this.offlineView()) this.renderOffline()
+    else if (cached) this.renderTally()
     if (!navigator.onLine || !this.snapshotUrlValue) return
     try {
       const response = await fetch(this.snapshotUrlValue, { headers: { Accept: "application/json" }, credentials: "same-origin" })
-      if (!response.ok) return
+      if (!response.ok) return this.noTally()
       const snapshot = await response.json()
       await this.kv.set(this.snapshotKey, snapshot)
       this.useSnapshot(snapshot)
       this.reached()
       if (!cached && this.offlineView()) this.renderOffline()
+      else this.renderTally()
     } catch {
       // The device is online but the server can't be reached: carry on from the device.
       this.networkFailed = true
       this.renderOffline()
+      this.noTally()
     }
   }
 
@@ -113,6 +131,7 @@ export default class extends Controller {
   scanned(event) {
     const { code, symbology, mode } = event.detail || {}
     if (mode !== "count" || !code) return
+    if (this.finishedShown) { this.say("Counting is finished on this device.", false); return }
     const quantity = this.hasScanQuantityTarget ? (this.scanQuantityTarget.value || "1") : "1"
     const locationId = this.currentLocationId()
     if (!locationId) {
@@ -130,6 +149,7 @@ export default class extends Controller {
       }
       if (!navigator.onLine || this.networkFailed) { scanFeedback(true, row); this.say(`${line.item_name}: counted on this device`, true) }
       this.enqueue({ line_id: line.id, code, symbology, quantity, mode: "add", source: "scan" }, { row, label: line.item_name })
+        .then(() => this.tallyJump(line.id))
     } else {
       if (!navigator.onLine || this.networkFailed) this.say(`${code} saved — it will be matched when you're back online`, true)
       this.enqueue({ code, symbology, quantity, mode: "add", location_id: locationId, source: "scan" }, { label: code })
@@ -191,8 +211,14 @@ export default class extends Controller {
       if (active && this.inputTargets.includes(active)) this.commit({ target: active })
       await this.flush()
       const waiting = (await this.outbox.pending()).filter(op => op.countId === this.countIdValue)
-      if (waiting.length) {
-        this.say(`${waiting.length === 1 ? "1 count hasn't" : `${waiting.length} counts haven't`} been sent yet. Get back online, then press Done counting again.`, false)
+      if (waiting.length || this.offlineView()) {
+        // No connection: finished on this device, and sent after what's waiting (ADR-057). Asked as online, with
+        // what's counted on the device (the whole count's, when all of it is here).
+        const lines = this.lines ? await this.deviceLines() : []
+        if (lines.length && lines.length === this.snapshot?.progress?.total) this.syncCounts(lines.filter(l => l.status === "counted").length, lines.length)
+        const question = button.form.dataset.turboConfirm
+        if (question && !window.confirm(question)) return
+        await this.finishOffline()
         return
       }
       if (this.hasProgressTarget) this.syncCounts(Number(this.progressTarget.dataset.counted), Number(this.progressTarget.dataset.total))
@@ -281,7 +307,8 @@ export default class extends Controller {
     if (!navigator.onLine) { this.refreshSyncState(); return }
     await this.outbox.flush(
       // Entries that sat in the outbox use their device timestamp (skew-corrected on the server).
-      (op) => postJSON(op.url, { ...op.body, sent_at: new Date().toISOString(), source: (op.attempts > 0 || Date.now() - op.createdAt > 3000) ? "offline" : op.body.source }),
+      (op) => op.kind === "submit" ? this.sendSubmit(op)
+        : postJSON(op.url, { ...op.body, sent_at: new Date().toISOString(), source: (op.attempts > 0 || Date.now() - op.createdAt > 3000) ? "offline" : op.body.source }),
       (op, state, data) => this.applyResult(op, state, data)
     )
     this.refreshSyncState()
@@ -307,9 +334,11 @@ export default class extends Controller {
     if (state === "waiting") this.networkFailed = true
     if (state === "synced" || state === "conflict") { this.networkFailed = false; this.reached() }
     if (op.countId !== this.countIdValue) return
+    if (op.kind === "submit") return this.submitResult(state, data)
     if (state === "synced" && data) {
       if (data.line) this.rememberLine(data.line)
       if (data.progress) this.updateProgress(data.progress)
+      if (data.line) this.tallySynced(op, data.line)
       if (data.status === "ok" && data.line && op.body.lot_number && !this.findRow(data.line.id)) {
         // A lot new to this place: its line isn't on the page yet.
         this.showNewLine(`${data.line.item_name} · lot ${op.body.lot_number} · ${data.line.location_name}: ${data.line.display}`)
@@ -401,9 +430,10 @@ export default class extends Controller {
     }
 
     this.offlineLines = linesFor(lines, { filter, q, locationId })
+    this.renderTally()
     if (this.offlineLines.length === 0) {
       this.linesTarget.replaceChildren(
-        filter === "todo" && !q ? emptyState("Everything here is counted", "Check the list, then press Done counting.")
+        filter === "todo" && !q ? emptyState("Everything here is counted", "Nice. Check the list if you like, then press Done counting.", { magpie: true })
           : q || filter ? emptyState("Nothing matches", "Try a different search or filter.")
             : emptyState("Nothing to count here", "Items you scan that belong in this count will appear here."))
       return
@@ -444,6 +474,472 @@ export default class extends Controller {
     const hidden = this.element.querySelector("input[type='hidden'][name='location_id']")
     if (hidden) hidden.value = locationId
     if (this.hasLocationTarget && this.locationTarget.tagName === "SELECT") this.locationTarget.value = locationId
+  }
+
+  // ---- one item at a time, or the list ----------------------------------------
+
+  // Touch screens (phones, tablets) start with one item at a time and remember a switch to the list. A computer with
+  // a mouse or trackpad always opens on the list; one at a time is a click away.
+  setupMode() {
+    if (!this.hasTallyTemplateTarget || !this.hasTallyTarget) return
+    this.touch = !!window.matchMedia?.("(pointer: coarse)").matches
+    let stored = null
+    if (this.touch) try { stored = localStorage.getItem(MODE_KEY) } catch {}
+    this.mode = ["tally", "list"].includes(stored) ? stored : (this.touch ? "tally" : "list")
+    if (this.hasModeBarTarget) this.modeBarTarget.hidden = false
+    this.tallyScroll = true
+    this.drawSound()
+    this.applyMode()
+  }
+
+  // One at a time is drawn from the count's lines on the device. Without them (a first visit that couldn't fetch them),
+  // the list from the server, for now.
+  noTally() {
+    if (this.lines || this.mode !== "tally") return
+    this.mode = "list"
+    this.applyMode()
+  }
+
+  chooseMode(event) {
+    this.mode = event.currentTarget.dataset.mode
+    if (this.touch) try { localStorage.setItem(MODE_KEY, this.mode) } catch {}
+    this.tallyScroll = this.mode === "tally"
+    this.applyMode()
+    if (this.mode === "list" && this.lines && this.offlineView()) this.renderOffline() // taps made one at a time, offline
+  }
+
+  applyMode() {
+    const tally = this.mode === "tally"
+    this.modeButtonTargets.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === this.mode)))
+    if (this.hasListViewTarget) this.listViewTarget.hidden = tally
+    this.tallyTarget.hidden = !tally
+    if (this.hasSoundButtonTarget) this.soundButtonTarget.hidden = !tally
+    // The instructions under "How to count", unless a message has taken their place.
+    if (this.hasLastTarget) {
+      const { listText, tallyText } = this.lastTarget.dataset
+      if ([listText, tallyText].includes(this.lastTarget.textContent.trim())) this.lastTarget.textContent = tally ? tallyText : listText
+    }
+    this.renderTally()
+  }
+
+  // The lines as this device knows them: the snapshot with what's still waiting to be sent on top.
+  async deviceLines() {
+    const pending = (await this.outbox.pending()).filter(op => op.countId === this.countIdValue)
+    return currentLines(this.lines || [], pending)
+  }
+
+  async renderTally({ focus = false, keepNumber = false } = {}) {
+    if (this.mode !== "tally" || !this.hasTallyTarget || !this.lines) return
+    const lines = await this.deviceLines()
+    this.tallyOrder = walkOrder(lines, new URL(window.location.href).searchParams.get("location_id"))
+    if (!this.tallyItem) {
+      this.tallyTarget.replaceChildren(this.tallyTemplateTarget.content.cloneNode(true))
+      this.tallyItem = this.tallyTarget.querySelector("[data-role='tally-item']")
+      this.tallyDone = this.tallyTarget.querySelector("[data-role='tally-done']")
+      this.mirrorSync()
+      if (this.hasProgressTarget) this.syncCounts(Number(this.progressTarget.dataset.counted), Number(this.progressTarget.dataset.total))
+    }
+    if (this.tallyId === "end") return this.showTallyDone(focus)
+    let line = this.tallyOrder.find(l => String(l.id) === String(this.tallyId))
+    if (!line) line = this.tallyOrder.find(l => l.status !== "counted")
+    if (!line) return this.showTallyDone(focus)
+    const sameLine = this.tallyLine && String(this.tallyLine.id) === String(line.id)
+    this.tallyId = line.id
+    this.drawTally(line, { focus, keepNumber: keepNumber && sameLine })
+  }
+
+  drawTally(line, { focus = false, keepNumber = false } = {}) {
+    const part = role => this.tallyItem.querySelector(`[data-role='${role}']`)
+    const newLine = !this.tallyLine || String(this.tallyLine.id) !== String(line.id)
+    if (newLine) this.tallyUnit = "each"
+    this.tallyLine = line
+    this.tallyItem.hidden = false
+    this.tallyDone.hidden = true
+
+    this.drawPosition()
+    part("back").hidden = this.tallyOrder.indexOf(line) <= 0
+    const icon = this.hasIconsTarget ? this.iconsTarget.content.querySelector(`[data-icon="${line.equipment ? "wrench" : "package"}"] svg`)?.cloneNode(true) : null
+    part("thumb").replaceChildren(...(icon ? [icon] : []))
+    part("name").textContent = line.item_name
+    part("where").textContent = [line.location_path, line.lot_number ? `lot ${line.lot_number}` : null,
+      line.added ? "found during count" : null, line.status === "recount" ? "recount" : null].filter(Boolean).join(" · ")
+    const expected = part("expected")
+    const showExpected = !this.snapshot?.blind && line.expected_quantity !== undefined && line.expected_quantity !== null
+    expected.hidden = !showExpected
+    expected.textContent = showExpected ? `Expected ${quantityText(line.expected_quantity, line)} when counting began` : ""
+
+    // Packs (ADR-026): +1 counts one of the pack chosen here.
+    const packs = line.serialized ? [] : (line.packs || [])
+    if (!packs.some(pack => String(pack.id) === this.tallyUnit)) this.tallyUnit = "each"
+    part("units-wrap").hidden = packs.length === 0
+    // A slide switch: its knob sits under the unit chosen (--i of --n).
+    const units = [{ id: "each", label: line.unit ? `Each (${line.unit})` : "Each" }, ...packs]
+    const switcher = part("units")
+    switcher.style.setProperty("--n", units.length)
+    switcher.style.setProperty("--i", Math.max(0, units.findIndex(unit => String(unit.id) === this.tallyUnit)))
+    switcher.replaceChildren(...units.map(unit => el("button", { type: "button", "aria-pressed": String(String(unit.id) === this.tallyUnit),
+      "data-unit": unit.id, "data-action": "count-session#tallyUnitChosen" }, unit.label)))
+    const pack = this.tallyPack()
+    const plus = part("plus-label")
+    plus.textContent = pack ? `+1 ${pack.name}` : "+1"
+    plus.classList.toggle("text-[30px]", !pack)
+    plus.classList.toggle("text-[16px]", !!pack)
+    part("minus").setAttribute("aria-label", pack ? `One ${pack.name} less` : "One less")
+    for (const [role, sign] of [["plus-ten", "+"], ["minus-ten", "−"]]) {
+      if (pack) part(role).setAttribute("aria-label", `${sign}10 ${pack.name}`)
+      else part(role).removeAttribute("aria-label")
+    }
+    const total = part("type").querySelector("label")
+    total.textContent = `How many in all${line.unit ? ` (${line.unit})` : ""}?`
+    if (newLine) { this.tallyTypeClose(); part("message").textContent = "" }
+
+    if (!keepNumber) this.tallyShown = line.counted_quantity === null || line.counted_quantity === undefined ? null : parseFloat(line.counted_quantity)
+    this.drawNumber()
+    this.showTallyMoves(line.status === "counted" || this.tallyShown !== null)
+    if (focus) part("name").focus({ preventScroll: true })
+    this.placeTally(focus)
+  }
+
+  // On a phone the counter goes to the top of the screen, the first time it's shown and after Next or Back, so the
+  // number, the plunger and Next all fit above the tab bar. On a bigger screen it's only brought into view after a move.
+  placeTally(focus) {
+    const phone = window.innerWidth < 640
+    const first = this.tallyScroll && phone
+    this.tallyScroll = false
+    if (focus || first) this.tallyTarget.scrollIntoView({ block: phone ? "start" : "nearest" })
+  }
+
+  // "Item 3 of 15 · 12 to go", from the lines here as this device knows them.
+  drawPosition() {
+    const order = this.tallyOrder || []
+    const index = order.indexOf(this.tallyLine)
+    const left = order.filter(l => l.status !== "counted").length
+    this.tallyItem.querySelector("[data-role='position']").textContent =
+      `Item ${(index + 1).toLocaleString()} of ${order.length.toLocaleString()} · ${left.toLocaleString()} to go`
+  }
+
+  // Counted on this device: the item stops being one "to go" before the server has answered.
+  markTallied() {
+    if (!this.tallyLine) return
+    this.tallyLine.status = "counted"
+    this.drawPosition()
+    this.showTallyMoves(true)
+  }
+
+  // The window of digit wheels: each rolls to its digit, the zeros in front stay dark. A number with decimals, or
+  // past four digits, is shown as it is.
+  drawNumber() {
+    const wheels = this.tallyItem.querySelector("[data-role='wheels']")
+    const value = this.tallyShown ?? 0
+    wheels.dataset.value = this.tallyShown === null ? "" : this.format(value)
+    drawWheels(wheels, value, this.format(value), this.tallyShown !== null)
+    const packs = this.tallyLine?.serialized ? [] : (this.tallyLine?.packs || [])
+    const biggest = [...packs].sort((a, b) => parseFloat(b.quantity) - parseFloat(a.quantity))[0]
+    const breakdown = this.tallyItem.querySelector("[data-role='breakdown']")
+    if (this.tallyShown === null) breakdown.textContent = "Not counted yet"
+    else if (biggest && this.tallyShown >= parseFloat(biggest.quantity)) {
+      const size = parseFloat(biggest.quantity)
+      const whole = Math.floor(this.tallyShown / size)
+      const rest = Math.round((this.tallyShown - whole * size) * 10000) / 10000
+      breakdown.textContent = `${whole.toLocaleString()} × ${biggest.name}${rest ? ` + ${this.format(rest)} loose` : ""}`
+    } else breakdown.textContent = ""
+  }
+
+  showTallyMoves(counted) {
+    this.tallyItem.querySelector("[data-role='not-counted']").hidden = counted
+    this.tallyItem.querySelector("[data-role='next']").hidden = !counted
+  }
+
+  tallyPack() {
+    if (this.tallyUnit === "each" || !this.tallyLine) return null
+    return (this.tallyLine.packs || []).find(pack => String(pack.id) === this.tallyUnit) || null
+  }
+
+  tallyUnitChosen(event) {
+    this.tallyUnit = event.currentTarget.dataset.unit
+    this.drawTally(this.tallyLine, { keepNumber: true })
+    this.tallyItem.querySelector(`[data-unit="${this.tallyUnit}"]`)?.focus()
+  }
+
+  tallyPlus() { this.tallyStep(1) }
+  tallyMinus() { this.tallyStep(-1) }
+  tallyPlusTen() { this.tallyStep(1, 10) }
+  tallyMinusTen() { this.tallyStep(-1, 10) }
+
+  // One (or ten) of the unit chosen: each, or a pack. Ten less than there are goes to zero.
+  tallyStep(direction, times = 1, { quiet = false } = {}) {
+    const line = this.tallyLine
+    if (!line || this.finishedShown) return
+    const pack = this.tallyPack()
+    let step = (pack ? parseFloat(pack.quantity) : 1) * times
+    const current = this.tallyShown ?? 0
+    if (direction < 0 && current <= 0) return
+    if (direction < 0 && current < step) {
+      if (times === 1) { this.say(`That's less than one ${pack.name}. Switch to Each to take some off.`, false); return }
+      step = current
+    }
+    this.tallyShown = current + direction * step
+    this.drawNumber()
+    this.ribAt = (this.ribAt || 0) + direction * times * RIB
+    this.turnRibs(this.ribAt)
+    this.markTallied()
+    if (!quiet) this.buzz()
+    this.announceSoon()
+    const body = { line_id: line.id, quantity: this.format(direction * step), mode: "add", source: "manual" }
+    if (pack && direction > 0) body.packs = { [pack.id]: String(times) } // kept on the entry as "1 box"; the server works out the total
+    this.enqueue(body, { row: this.findRow(line.id), label: line.item_name })
+  }
+
+  // "None here": counted as zero, then on to the next.
+  async tallyNone() {
+    const line = this.tallyLine
+    if (!line) return
+    this.tallyShown = 0
+    this.markTallied()
+    await this.enqueue({ line_id: line.id, quantity: "0", mode: "set", source: "manual" }, { row: this.findRow(line.id), label: line.item_name })
+    this.tallyNext()
+  }
+
+  tallyTyped(event) {
+    event.preventDefault()
+    const line = this.tallyLine
+    const input = event.target.elements.quantity
+    const value = input.value.trim().replace(/,/g, "")
+    if (!line || value === "") return
+    if (!/^\d+(\.\d+)?$/.test(value)) { this.say("Enter a number like 12 or 2.5", false); input.focus(); return }
+    const before = this.tallyShown ?? 0
+    this.tallyShown = parseFloat(value)
+    this.drawNumber()
+    this.markTallied()
+    this.announceSoon()
+    this.tallyTypeClose()
+    this.enqueue({ line_id: line.id, quantity: value, mode: "set", source: "manual" }, { row: this.findRow(line.id), label: line.item_name })
+    this.tallyItem.querySelector("[data-role='next']").focus()
+  }
+
+  // Typing the number: from the keyboard key, or by tapping the number. Closing puts focus back on the key.
+  tallyTypeOpen() {
+    const form = this.tallyItem?.querySelector("[data-role='type']")
+    if (!form || !this.tallyLine) return
+    form.hidden = false
+    this.tallyItem.querySelector("[data-role='type-key']").setAttribute("aria-expanded", "true")
+    form.querySelector("input").focus()
+  }
+
+  tallyTypeClose(event) {
+    const form = this.tallyItem?.querySelector("[data-role='type']")
+    if (!form) return
+    form.hidden = true
+    form.querySelector("input").value = ""
+    const key = this.tallyItem.querySelector("[data-role='type-key']")
+    key.setAttribute("aria-expanded", "false")
+    if (event) key.focus()
+  }
+
+  // The thumbwheel, dragged: one step for each rib that passes under the finger, rolled into the number as it turns
+  // and sent as one entry when it's let go (one less than there are stops at zero). A drag the browser takes over for
+  // scrolling counts nothing. Pointer only: −1, +1, ±10 and typing do the same from the keyboard.
+  wheelGrab(event) {
+    if (!this.tallyLine || this.finishedShown || event.button > 0) return
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    const pack = this.tallyPack()
+    this.wheel = { x: event.clientX, steps: 0, shown: this.tallyShown, rib: this.ribAt || 0, size: pack ? parseFloat(pack.quantity) : 1 }
+  }
+
+  wheelDrag(event) {
+    const wheel = this.wheel
+    if (!wheel) return
+    const moved = event.clientX - wheel.x
+    const from = wheel.shown ?? 0
+    this.turnRibs(wheel.rib + moved, { dragging: true })
+    const steps = Math.max(Math.round(moved / RIB), -Math.ceil(from / wheel.size))
+    if (steps === wheel.steps) return
+    wheel.steps = steps
+    this.tallyShown = steps === 0 ? wheel.shown : Math.max(0, from + steps * wheel.size)
+    this.drawNumber()
+    this.buzz()
+  }
+
+  wheelLetGo() {
+    const wheel = this.wheel
+    if (!wheel) return
+    this.wheel = null
+    this.tallyShown = wheel.shown
+    if (wheel.steps) this.tallyStep(Math.sign(wheel.steps), Math.abs(wheel.steps), { quiet: true })
+    this.drawNumber()
+    this.turnRibs(this.ribAt || 0)
+  }
+
+  wheelCancel() {
+    if (!this.wheel) return
+    this.tallyShown = this.wheel.shown
+    this.wheel = null
+    this.drawNumber()
+    this.turnRibs(this.ribAt || 0)
+  }
+
+  turnRibs(px, { dragging = false } = {}) {
+    const ribs = this.tallyItem?.querySelector("[data-role='ribs']")
+    if (!ribs) return
+    ribs.classList.toggle("is-dragging", dragging)
+    ribs.style.setProperty("--ribs", `${px}px`)
+  }
+
+  // The next item still to count after this one, or the end of the list.
+  async tallyNext() {
+    const order = this.tallyOrder || []
+    const at = order.findIndex(l => String(l.id) === String(this.tallyId))
+    const next = order.slice(at + 1).find(l => l.status !== "counted" && String(l.id) !== String(this.tallyId))
+    this.tallyId = next ? next.id : "end"
+    await this.renderTally({ focus: true })
+  }
+
+  async tallyBack() {
+    const order = this.tallyOrder || []
+    const at = this.tallyId === "end" ? order.length : order.findIndex(l => String(l.id) === String(this.tallyId))
+    if (at <= 0) return
+    this.tallyId = order[at - 1].id
+    await this.renderTally({ focus: true })
+  }
+
+  // The items skipped on the way, from the first.
+  async tallySkipped() {
+    this.tallyId = null
+    await this.renderTally({ focus: true })
+  }
+
+  // A scan while counting one at a time goes to the item scanned.
+  tallyJump(lineId) {
+    if (this.mode !== "tally" || !lineId) return
+    this.tallyId = lineId
+    this.renderTally()
+  }
+
+  // The server's answer for a tap: kept as it is while more taps for the item are still on their way.
+  async tallySynced(op, line) {
+    if (this.mode !== "tally") return
+    if (op.body?.source === "scan") return this.tallyJump(line.id)
+    if (String(line.id) !== String(this.tallyId) || this.wheel) return
+    const waiting = (await this.outbox.pending()).some(p => p.countId === this.countIdValue && String(p.body?.line_id) === String(line.id))
+    if (!waiting) this.renderTally({ keepNumber: false })
+  }
+
+  showTallyDone(focus) {
+    this.tallyItem.hidden = true
+    this.tallyDone.hidden = false
+    const order = this.tallyOrder || []
+    const left = order.filter(l => l.status !== "counted").length
+    const part = role => this.tallyDone.querySelector(`[data-role='${role}']`)
+    if (order.length === 0) {
+      part("done-title").textContent = "Start scanning"
+      part("done-body").textContent = "Nothing is on the list here yet. Scan each item where it sits: new codes are saved with what you count."
+    } else if (left) {
+      part("done-title").textContent = "That's the end of the list"
+      part("done-body").textContent = `You skipped ${left === 1 ? "1 item" : `${left.toLocaleString()} items`}. Count ${left === 1 ? "it" : "them"} now, or press Done counting.`
+    } else {
+      part("done-title").textContent = "Everything here is counted"
+      part("done-body").textContent = "Check the list if you like, then press Done counting."
+    }
+    part("skipped").hidden = left === 0
+    part("skipped").textContent = left === 1 ? "Count the skipped item" : `Count the ${left.toLocaleString()} skipped`
+    if (focus) part("done-title").focus({ preventScroll: true })
+    this.placeTally(focus)
+  }
+
+  // A light tap in the hand with each count, and the click if it's on (lib/tactile).
+  buzz() { buzz() }
+
+  // The click: off until someone turns it on (a back room can be quiet), then remembered on this device.
+  get soundOn() {
+    if (this._soundOn === undefined) this._soundOn = soundOn()
+    return this._soundOn
+  }
+
+  toggleSound() {
+    this._soundOn = !this.soundOn
+    try { localStorage.setItem(SOUND_KEY, this._soundOn ? "on" : "off") } catch {}
+    this.drawSound()
+    this.click()
+  }
+
+  drawSound() {
+    if (!this.hasSoundButtonTarget) return
+    const button = this.soundButtonTarget
+    button.setAttribute("aria-pressed", String(this.soundOn))
+    button.querySelector("[data-role='sound-on']").hidden = !this.soundOn
+    button.querySelector("[data-role='sound-off']").hidden = this.soundOn
+  }
+
+  click() { click() }
+
+  // Screen readers hear the number once the tapping stops, not after every tap.
+  announceSoon() {
+    clearTimeout(this.announceTimer)
+    this.announceTimer = setTimeout(() => {
+      const announce = this.tallyItem?.querySelector("[data-role='announce']")
+      if (announce) announce.textContent = `${this.format(this.tallyShown ?? 0)} counted`
+    }, 700)
+  }
+
+  // ---- finishing offline (ADR-057) ----------------------------------------------
+
+  // Kept on the device after the count's entries and handed to the native app's queue too; sent as "count.submit".
+  async finishOffline() {
+    const id = uuid()
+    const recorded_at = new Date().toISOString()
+    const payload = { count_id: this.countIdValue }
+    await this.outbox.put({ id, kind: "submit", url: this.mutationsUrlValue, countId: this.countIdValue, countName: this.countNameValue,
+                            label: `Finish ${this.countNameValue}`, body: { type: "count.submit", payload, recorded_at } })
+    try { window.MagpieNative?.enqueue?.({ id, type: "count.submit", payload, recorded_at }) } catch {}
+    await this.showFinishedOffline()
+    this.refreshSyncState()
+    this.flush()
+  }
+
+  // The offline operations endpoint (Sync::Mutations), answered as the outbox expects an entry to be.
+  async sendSubmit(op) {
+    const response = await postJSON(op.url, { mutations: [{ id: op.id, type: op.body.type, payload: op.body.payload, recorded_at: op.body.recorded_at }],
+                                              sent_at: new Date().toISOString() })
+    const result = response.ok ? response.data?.results?.[0] : null
+    if (result?.status === "applied") return { ok: true, status: 200, data: { submitted: true } }
+    if (result && ["conflict", "rejected"].includes(result.status)) return { ok: false, status: 409, data: { message: result.message } }
+    return response.ok ? { ok: false, status: 503, data: null } : response
+  }
+
+  submitResult(state, data) {
+    if (state === "synced") {
+      window.Turbo.visit(this.finishedUrlValue, { action: "replace" })
+    } else if (state === "conflict") {
+      this.hideFinishedOffline()
+      this.say(data?.message || "Counting couldn't be finished.", false)
+    }
+  }
+
+  async checkFinishedOffline() {
+    if (!this.hasFinishedOfflineTarget) return
+    const waiting = (await this.outbox.pending()).some(op => op.kind === "submit" && op.countId === this.countIdValue)
+    if (waiting) this.showFinishedOffline()
+  }
+
+  async showFinishedOffline() {
+    if (!this.hasFinishedOfflineTarget || !this.hasFinishedTemplateTarget) return
+    this.finishedShown = true
+    this.finishedOfflineTarget.replaceChildren(this.finishedTemplateTarget.content.cloneNode(true))
+    const lines = this.lines ? await this.deviceLines() : []
+    const counted = lines.filter(line => line.status === "counted").length
+    const summary = this.finishedOfflineTarget.querySelector("[data-role='summary']")
+    if (summary && lines.length) summary.textContent = `${counted.toLocaleString()} of ${lines.length.toLocaleString()} counted.`
+    this.finishedOfflineTarget.hidden = false
+    if (this.hasWorkspaceTarget) this.workspaceTarget.hidden = true
+    this.element.querySelectorAll("form[data-count-done]").forEach(form => { form.hidden = true })
+    this.finishedOfflineTarget.querySelector("[data-role='title']")?.focus()
+  }
+
+  hideFinishedOffline() {
+    this.finishedShown = false
+    if (this.hasFinishedOfflineTarget) { this.finishedOfflineTarget.hidden = true; this.finishedOfflineTarget.replaceChildren() }
+    if (this.hasWorkspaceTarget) this.workspaceTarget.hidden = false
+    this.element.querySelectorAll("form[data-count-done]").forEach(form => { form.hidden = false })
   }
 
   // ---- lots -----------------------------------------------------------------
@@ -575,6 +1071,8 @@ export default class extends Controller {
       conflict: ["bg-danger", `${n} couldn't be saved`]
     }
     const [dot, text] = labels[state]
+    this.syncLabel = [dot, text]
+    this.mirrorSync()
     this.syncTarget.innerHTML = ""
     const dotEl = document.createElement("span"); dotEl.className = `size-2 rounded-full shrink-0 ${dot}`
     const textEl = document.createElement("span"); textEl.textContent = text
@@ -589,6 +1087,16 @@ export default class extends Controller {
       button.dataset.action = "count-session#toggleRefused"
       this.syncTarget.append(button)
     }
+  }
+
+  // The same status in the tally, so it's in view while counting one at a time.
+  mirrorSync() {
+    const slot = this.tallyItem?.querySelector("[data-role='sync']")
+    if (!slot || !this.syncLabel) return
+    const [dot, text] = this.syncLabel
+    const dotEl = document.createElement("span"); dotEl.className = `size-2 rounded-full shrink-0 ${dot}`
+    const textEl = document.createElement("span"); textEl.textContent = text
+    slot.replaceChildren(dotEl, textEl)
   }
 
   // ---- entries that couldn't be saved -----------------------------------------
@@ -637,6 +1145,7 @@ export default class extends Controller {
   }
 
   describeEntry(op) {
+    if (op.kind === "submit") return "Finishing counting"
     const { quantity, mode, code } = op.body || {}
     const name = op.label || code || "An entry"
     if (mode === "set") return `${name}: ${quantity}`
@@ -713,6 +1222,8 @@ export default class extends Controller {
 
   say(message, ok) {
     scanStatus(message, ok)
+    const shown = this.mode === "tally" && this.tallyItem?.querySelector("[data-role='message']")
+    if (shown) { shown.textContent = message; shown.classList.toggle("text-danger", !ok); shown.classList.toggle("text-muted", ok) }
     if (!this.hasLastTarget) return
     this.lastTarget.textContent = message
     this.lastTarget.classList.toggle("text-danger", !ok)

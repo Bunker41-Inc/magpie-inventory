@@ -40,7 +40,7 @@ class StockCountsFlowTest < ActionDispatch::IntegrationTest
     assert_equal "unknown", response.parsed_body["status"]
 
     post submit_stock_count_path(count, **org)
-    assert_redirected_to review_stock_count_path(count, **org)
+    assert_redirected_to finished_stock_count_path(count, **org)
     get review_stock_count_path(count, **org)
     assert_response :success
     assert_select "#review-summary"

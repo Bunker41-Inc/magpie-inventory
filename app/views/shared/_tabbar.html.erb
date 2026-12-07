@@ -3,9 +3,10 @@
     <%= tab_link_to "Home", dashboard_path, icon: "home", match: /\A#{Regexp.escape(dashboard_path)}\z/ %>
     <%= tab_link_to "Items", items_path, icon: "package", match: %r{/items} %>
     <div class="flex-1 flex items-center justify-center">
-      <button type="button" class="-mt-6 size-16 rounded-full bg-accent text-on-accent shadow-pop flex items-center justify-center active:scale-95 transition-transform"
+      <%# The scan trigger (direction E, ADR-058): a chrome ring around a teal button, pressed like a real one. %>
+      <button type="button" class="scan-trigger chrome -mt-6 size-16 rounded-full flex items-center justify-center active:scale-95 transition-transform"
               data-action="scanner#open" aria-label="Scan a barcode">
-        <%= icon("scan", class: "size-7") %>
+        <span class="size-12 rounded-full text-white flex items-center justify-center"><%= icon("scan", class: "size-6") %></span>
       </button>
     </div>
     <%= tab_link_to "Counts", stock_counts_path, icon: "clipboard-check", match: %r{/counts} %>

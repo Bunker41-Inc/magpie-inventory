@@ -1,8 +1,9 @@
 <% content_for :title, "You're offline" %>
 <div class="w-full max-w-md text-center" data-controller="saved-counts">
-  <div class="mx-auto mb-4 size-14 rounded-2xl bg-warning-soft text-warning flex items-center justify-center"><%= icon("wifi-off", class: "size-7") %></div>
   <h1 class="text-[26px] font-bold tracking-tight">You're offline</h1>
-  <p class="mt-2 text-muted">This page isn't available without a connection. Counts you opened recently and your items still work offline — what you change is saved on this device and syncs when you're back online.</p>
+  <%# The magpie explains (ADR-056). Static, like the rest of this page: the service worker keeps one copy for everyone. %>
+  <%= magpie_says("This page needs a connection. The counts you opened lately and your items still work: what you change stays on this device, and I'll send it when you're back online.",
+                  tape: "No signal", css: "mt-4 text-left") %>
   <%# Filled in on the device from the counts the service worker stored (saved_counts_controller.js): nothing personal is in this page. %>
   <section class="mt-6 text-left" aria-labelledby="saved-counts-heading" data-saved-counts-target="section" hidden>
     <h2 id="saved-counts-heading" class="font-semibold">Counts saved on this device</h2>

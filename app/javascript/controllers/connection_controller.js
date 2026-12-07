@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Shows an offline banner and lets other controllers react to connectivity.
+// Shows an offline banner and lets other controllers react to connectivity. The magpie says which it is: no signal, or
+// a weak one (the device is online but the page is its stored copy until the server answers).
 export default class extends Controller {
   static targets = ["banner", "message"]
+  static values = { offlineText: String, weakText: String }
 
   connect() {
     this.update = ({ announce = true } = {}) => {
@@ -11,6 +13,7 @@ export default class extends Controller {
       const offline = !navigator.onLine
       const banner = offline || document.body.hasAttribute("data-offline-copy")
       this.bannerTarget.hidden = !banner
+      if (banner && this.hasMessageTarget && this.offlineTextValue) this.messageTarget.textContent = offline ? this.offlineTextValue : this.weakTextValue
       document.documentElement.classList.toggle("is-offline", banner)
       if (announce) window.dispatchEvent(new CustomEvent(offline ? "app:offline" : "app:online"))
     }

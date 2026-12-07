@@ -59,7 +59,7 @@ A new item made this way is already marked to use its count, since naming it con
 ## Finish counting
 When everything is counted, tap **Done counting**. Magpie first sends anything still waiting on your device, then asks you to confirm and tells you how many lines haven't been counted yet.
 
-If your role lets you approve counts, you go straight on to review. If not, the count is marked **In review** and waits for someone who does; counting stops for everyone.
+Magpie shows how many items you counted and how long it took. If your role lets you approve counts, choose **Check the differences** to go on to review. If not, the count is marked **In review** and waits for someone who does; counting stops for everyone.
 
 ## Review the differences
 The review screen compares what was counted with what Magpie expected. The cards at the top show **Counted**, **Differences**, **Need a decision** and **Net difference value**. On a first count, expected numbers are zero unless you've already imported or entered quantities.

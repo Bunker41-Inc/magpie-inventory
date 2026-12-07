@@ -21,9 +21,10 @@ module Sync
   #   meanwhile is left as they made it, and reported back as a clash.
   # * A delivery can be checked in offline against its purchase order, a pick
   #   list picked and completed, and things lent out and back (ADR-051-053).
+  # * A count can be finished offline (count.submit, ADR-057), sent after its entries.
   class Mutations
     MAX_BATCH = 200
-    TYPES = %w[count_entry.create adjustment.create transfer.create item.create item.update purchase_order.receive
+    TYPES = %w[count_entry.create count.submit adjustment.create transfer.create item.create item.update purchase_order.receive
                pick.record pick_list.complete checkout.create checkout.return].freeze
     # What an offline edit can change (ADR-050). Each field is applied unless someone else changed it meanwhile.
     EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "folder_id" => "Folder",
@@ -90,6 +91,10 @@ module Sync
           packs: (p["packs"] if p["packs"].is_a?(Hash)), lot_number: p["lot_number"], lot_expires_on: p["lot_expires_on"]
         )
         { "entry_status" => r.status.to_s, "line_id" => r.line&.id, "counted_quantity" => Quantity.to_api(r.line&.reload&.counted_quantity), "message" => r.message }
+      when "count.submit"
+        count = @org.stock_counts.find(p.fetch("count_id"))
+        Counts::Workflow.submit!(count:, actor: @membership)
+        { "count_id" => count.id, "count_status" => count.reload.status }
       when "adjustment.create"
         item = find_item(p.fetch("item_id"))
         op = Inventory::Adjustment.new(p.slice("change", "quantity", "reason", "note", "expected_quantity", "lot_number", "lot_expires_on"))

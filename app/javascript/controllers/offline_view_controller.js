@@ -50,7 +50,7 @@ export default class extends Controller {
     const data = await new OfflineStore({ user: this.userValue, org: this.orgValue }).all()
     const options = { itemsUrl: this.itemsUrlValue, icon: this.icon, params: new URL(window.location.href).searchParams }
     if (!data) {
-      this.contentTarget.replaceChildren(emptyState("Nothing is kept on this device yet", "It's kept the next time Magpie opens with a connection."))
+      this.contentTarget.replaceChildren(emptyState("Nothing is kept on this device yet", "I keep it here the next time Magpie opens with a connection.", { magpie: true }))
     } else if (this.kindValue === "items") {
       drawItems(this.contentTarget, data, options)
       this.syncSearch(options.params)

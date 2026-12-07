@@ -4,11 +4,17 @@ module Counts
   module Workflow
     module_function
 
+    # Finishing counting. A count that's already finished is left as it is and answered as done: a second tap, or a
+    # finish made offline arriving from both the web app's outbox and the native app's queue (ADR-057).
     def submit!(count:, actor:)
       raise Authorization::NotAuthorized unless count.counter?(actor)
-      count.with_lock do
+      submitted = count.with_lock do
+        next false if count.in_review? || count.completed?
+        raise Conflict, "This count was cancelled." if count.voided?
         count.transition_to!(:in_review, submitted_at: Time.current)
+        true
       end
+      return count unless submitted
       AuditEvent.record("stock_count.submitted", organization: count.organization, user: actor.user, auditable: count)
       Alerts::Notifier.count_submitted(count, actor:)
       Counts::Broadcaster.count_updated(count)

@@ -72,7 +72,7 @@ module ApplicationHelper
     [
       { label: "Home", path: dashboard_path, icon: "home", match: /\A#{Regexp.escape(dashboard_path)}\z/ },
       ({ label: "Counts", path: stock_counts_path, icon: "clipboard-check", match: %r{/counts} } if %w[counts.perform counts.manage counts.approve].any? { |p| can?(p) }),
-      *crew_jobs.reject { |job| job.key == "find" }.map { |job| { label: job.label, path: job.path, icon: job.icon, match: /\A#{Regexp.escape(job.path.split("?").first)}\z/ } },
+      *crew_jobs.reject { |job| %w[find count].include?(job.key) }.map { |job| { label: job.label, path: job.path, icon: job.icon, match: /\A#{Regexp.escape(job.path.split("?").first)}\z/ } },
       { label: "Items", path: items_path, icon: "package", match: %r{/items} },
       approvals_navigation
     ].compact
@@ -214,8 +214,9 @@ module ApplicationHelper
                 (tag.span("Uses the simple crew screens.", class: "block") if role.crew_screens?) ].compact)
   end
 
-  def empty_state(title:, body: nil, icon: "inbox", &actions)
-    render "shared/empty_state", title:, body:, icon_name: icon, actions: (actions ? capture(&actions) : nil)
+  # magpie: the magpie in place of the icon, for the key empty states (direction D, ADR-056).
+  def empty_state(title:, body: nil, icon: "inbox", magpie: false, &actions)
+    render "shared/empty_state", title:, body:, icon_name: icon, magpie:, actions: (actions ? capture(&actions) : nil)
   end
 
   # Every data table goes in one of these. Wider than the screen, it scrolls

@@ -1,0 +1,85 @@
+<%# After "Done counting" (design direction D, ADR-056), printed as a receipt (direction E, ADR-058): what this person
+    counted, how long it took, and the differences in plain words, only where expected quantities may be shown (as
+    review's @show_expected). %>
+<% content_for :title, @approver ? "Counting finished" : "Sent for review" %>
+<% shown = 8 %>
+<% submitted = @count.submitted_at&.in_time_zone(current_organization.zone) %>
+<div class="max-w-md mx-auto">
+  <%= page_header(@approver ? "Counting finished" : "Sent for review", subtitle: "#{@count.name} · #{@count.reference}", back: { path: stock_counts_path, label: "Counts" }) %>
+
+  <div class="printer-slot mx-1" aria-hidden="true"></div>
+  <article class="receipt mx-4 px-5 pt-5 pb-4 text-[13px]" aria-labelledby="receipt-title">
+    <div class="flex items-center justify-center gap-2">
+      <%= brand_svg(:mark, decorative: true, class: "size-6") %>
+      <h2 id="receipt-title" class="text-[14px] font-bold uppercase tracking-[0.14em]">Count receipt</h2>
+    </div>
+    <div class="mt-2 text-center">
+      <p class="text-[16px] font-bold break-words"><%= @count.name %></p>
+      <p class="muted text-[12px]"><%= [ submitted&.strftime("%a %-d %b · %-l:%M %p"), current_user.name ].compact.join(" · ") %></p>
+    </div>
+    <div class="receipt-rule my-3" aria-hidden="true"></div>
+    <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
+      <dt>You counted</dt><dd class="font-bold text-right"><%= pluralize(number_with_delimiter(@counted_by_me), "item") %></dd>
+      <dt>Time</dt><dd class="font-bold text-right"><%= @minutes ? pluralize(number_with_delimiter(@minutes), "minute") : "—" %></dd>
+      <% if @show_expected %>
+        <dt>Differences</dt><dd class="font-bold text-right <%= 'fewer' if @differences.any? %>"><%= number_with_delimiter(@differences.size) %></dd>
+      <% end %>
+    </dl>
+
+    <% if @show_expected %>
+      <div class="receipt-rule my-3" aria-hidden="true"></div>
+      <section aria-labelledby="differences-heading">
+        <h3 id="differences-heading" class="muted text-[12px] font-bold uppercase tracking-[0.1em]">What's different</h3>
+        <% if @differences.empty? %>
+          <p class="mt-2">Everything counted matches what was expected.</p>
+        <% else %>
+          <ul class="mt-2 space-y-2.5">
+            <% @differences.first(shown).each do |row| %>
+              <% line, item = row.line, row.line.item %>
+              <% fewer = row.variance.negative? %>
+              <li class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-bold break-words"><%= item.name %></p>
+                  <p class="muted text-[12px] break-words">
+                    <%= line.location.path_name %><%= " · lot #{line.lot.number}" if line.lot %> ·
+                    counted <%= qty(line.counted_quantity, item) %>, expected <%= qty(row.book_at_count, item) %>
+                  </p>
+                </div>
+                <span class="shrink-0 font-bold whitespace-nowrap <%= fewer ? 'fewer' : 'more' %>"><%= qty(row.variance.abs, item, unit: false) %> <%= fewer ? "fewer" : "more" %></span>
+              </li>
+            <% end %>
+          </ul>
+          <% if @differences.size > shown %>
+            <p class="muted mt-2.5"><%= pluralize(@differences.size - shown, "more difference") %> on the full list.</p>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+
+    <div class="receipt-rule my-3" aria-hidden="true"></div>
+    <div class="flex items-center justify-between gap-3">
+      <p class="muted text-[12px] font-bold uppercase tracking-[0.1em]"><%= @approver ? "Next: check the differences" : "Sent for review" %></p>
+      <span class="stamp shrink-0" aria-hidden="true"><%= @approver ? "COUNTED" : "SENT" %></span>
+    </div>
+  </article>
+
+  <%
+    did = if @counted_by_me.positive?
+      "You counted #{pluralize(@counted_by_me, 'item')}#{" in #{pluralize(@minutes, 'minute')}" if @minutes}."
+    else
+      "Counting is closed on this one."
+    end
+    next_step = @approver ? "Next, check the differences before stock changes." : "Someone who approves counts checks it before stock changes."
+  %>
+  <%= magpie_says("#{did} #{next_step}", tape: (@counted_by_me.positive? ? "Nice work" : "All done"), css: "mt-9 mb-5") %>
+
+  <div class="flex flex-col sm:flex-row gap-3.5">
+    <% if @approver %>
+      <%= link_to review_stock_count_path(@count), class: "btn-primary btn-lg btn-key sm:flex-1" do %><%= icon("clipboard-check", class: "size-5") %> Check the differences<% end %>
+      <%= link_to "Back to Home", dashboard_path, class: "btn-secondary btn-lg btn-key" %>
+    <% else %>
+      <%= link_to dashboard_path, class: "btn-primary btn-lg btn-key sm:flex-1" do %><%= icon("home", class: "size-5") %> Back to Home<% end %>
+      <%= link_to "See the count", review_stock_count_path(@count), class: "btn-secondary btn-lg btn-key" %>
+    <% end %>
+  </div>
+</div>

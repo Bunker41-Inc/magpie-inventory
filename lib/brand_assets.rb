@@ -12,11 +12,11 @@ class BrandAssets
   PUBLIC = Rails.root.join("public")
   IOS_ASSETS = Rails.root.join("native/ios/Magpie/Resources/Assets.xcassets")
   ANDROID_RES = Rails.root.join("native/android/app/src/main/res")
-  CREAM = "#fdf4e4"
-  NIGHT = "#110f0d" # dark theme canvas
-  PAPER = "#faf6ef" # light theme canvas, behind the logo in emails
+  TILE = "#ffffff" # the app icon's tile and the light launch screens (ADR-056: no cream)
+  NIGHT = "#0a0d12" # dark theme canvas
+  PAPER = "#f2f4f7" # light theme canvas, behind the logo in emails
   # Logo colours on dark backgrounds (the --logo-* tokens in application.css).
-  DARK_FILLS = { "logo-body" => "#47454d", "logo-teal" => "#0e8a7d", "logo-text" => "#f5f2ec" }.freeze
+  DARK_FILLS = { "logo-body" => "#47454d", "logo-teal" => "#0e8a7d", "logo-text" => "#f3f6fa" }.freeze
   CANVAS = 1254 # the app icon's art is drawn on a 1254-unit square
   ICON_RADIUS = 276 # rounded-square corner (22%) for the "any" icons
   MASKABLE_SCALE = 0.7 # keeps the art inside the maskable safe zone (a circle of 40% radius)
@@ -68,7 +68,7 @@ class BrandAssets
       render logos.fetch(scheme), logo, logo_width unless File.exist?(logo)
       # A flat background and a few logo colours: a 64-colour palette looks
       # identical and is about a sixth of the size.
-      magick("-size", "#{width}x#{height}", "xc:#{scheme == :dark ? NIGHT : CREAM}", logo, "-gravity", "center", "-composite",
+      magick("-size", "#{width}x#{height}", "xc:#{scheme == :dark ? NIGHT : TILE}", logo, "-gravity", "center", "-composite",
              "-dither", "None", "-colors", "64", *png_options, "PNG8:#{dir.join(file)}")
     end
     @log.puts "public/splash: #{BrandHelper.splash_images.size} launch images (light and dark)"
@@ -102,12 +102,12 @@ class BrandAssets
     @log.puts "Android: ic_launcher_foreground, ic_launcher_monochrome, ic_splash (light and dark)"
   end
 
-  # The app icon's art on cream: a rounded square for browsers and desktops,
+  # The app icon's art on its white tile: a rounded square for browsers and desktops,
   # or a full square for platforms that apply their own mask.
   def icon_svg(rounded:, scale: 1)
     art = paths(File.read(SOURCE.join("mark.svg"))).map { |fill, transform, d| %(<path fill="#{fill}" transform="#{transform}" d="#{d}"/>) }.join
     art = %(<g transform="translate(#{CANVAS / 2} #{CANVAS / 2}) scale(#{scale}) translate(-#{CANVAS / 2} -#{CANVAS / 2})">#{art}</g>) unless scale == 1
-    %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 #{CANVAS} #{CANVAS}"><rect width="#{CANVAS}" height="#{CANVAS}"#{%( rx="#{ICON_RADIUS}") if rounded} fill="#{CREAM}"/>#{art}</svg>\n)
+    %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 #{CANVAS} #{CANVAS}"><rect width="#{CANVAS}" height="#{CANVAS}"#{%( rx="#{ICON_RADIUS}") if rounded} fill="#{TILE}"/>#{art}</svg>\n)
   end
 
   # Android vector drawable for the adaptive icon's 108dp foreground layer.
@@ -151,7 +151,7 @@ class BrandAssets
     end
   end
 
-  def render(svg, out, width, opaque: false, background: (CREAM if opaque))
+  def render(svg, out, width, opaque: false, background: (TILE if opaque))
     FileUtils.mkdir_p(File.dirname(out))
     png = File.join(@tmp, "render-#{File.basename(out.to_s)}")
     run "rsvg-convert", "-w", width.to_s, svg.to_s, "-o", png

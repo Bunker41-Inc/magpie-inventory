@@ -886,6 +886,96 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **3 seconds** is five times production's 99th percentile (under 600 ms for all pages over three days in December
   2026), so a healthy server doesn't trip it, and short enough that a crew member isn't left staring at the screen.
 
+## ADR-055 The iPhone app is version 2 of Magpie's existing App Store listing
+* **Context.** Before this app, Magpie was a separate iPhone and iPad app that kept each person's data on the device
+  and in their own iCloud, with no accounts and no server. It's on the App Store as "Magpie: Inventory & Stock"
+  (bundle id `com.simpleworks.beans`, last version 1.4.5, build 28). The store app built from this repository hadn't
+  been submitted yet and was set up as a new listing (`ca.bunker41.magpieinventory`). App names are unique on the App
+  Store, so a new listing couldn't use Magpie's name while the old one exists.
+* **Decision: ship this app as version 2.0.0 of the existing listing.** It takes the bundle id
+  `com.simpleworks.beans` (background sync task `com.simpleworks.beans.sync`, the offline queue's keychain service and
+  log subsystem to match), and its version and build start above 1.x's (2.0.0, build 29). The listing keeps its name,
+  and people who have 1.x get 2.0 as an ordinary update. It's signed by the same team as 1.x, so no app transfer.
+* **1.x's data isn't carried over.** The owner chose to go straight to 2.0 rather than ship a last 1.x with an export.
+  2.0 doesn't touch what 1.x left behind: its database stays in the app's container and in each person's iCloud, so an
+  importer could still be written if someone asks. Nothing 2.0 stores (Keychain service, Application Support file) has
+  a name 1.x used.
+* **Follows from it:** the app keeps iPad (1.x supported it, and an update can't drop a device family); the App ID
+  keeps 1.x's iCloud, App Groups and push capabilities, unused, and needs Associated Domains turned on; 1.x's
+  subscriptions come off sale before 2.0 is released; production's `APPLE_APP_IDS` names `<TEAMID>.com.simpleworks.beans`
+  so Universal Links verify. The Android app keeps `ca.bunker41.magpieinventory`: Google Play has no old listing.
+* **Rejected:** a new listing (needs another name, and 1.x's people would never hear of 2.0); a last 1.x release with
+  an export in this app's import format (owner's call: not worth a release for 1.x's use).
+
+## ADR-056 Design direction D: cool grey and teal, task first, everywhere
+* **Context.** In December 2026 a competitor's rewritten app turned out to look almost identical to Magpie's, whose
+  look (cream pages, warm greys, teal) every platform shares: the web screens are the apps' screens. The owner
+  compared four directions and chose D: white cards on a cool grey page with Magpie teal as the one accent, a
+  task-first Home, a tally counter for counting, the magpie as a character, a stock-health ring, and a Live Activity
+  with widgets on iPhone. Asked whether that needs a native rewrite, the owner chose to build it into this app, so
+  the web, the installed web app and both native apps change together.
+* **Decision.** The design tokens in `app/assets/tailwind/application.css` move to D's palette: light `--canvas`
+  `#f2f4f7`, `--surface` `#ffffff`, `--ink` `#0e1116`, `--accent` `#00675e`; a "Night Shift" dark theme of cool
+  blue-blacks with mint `#3ddbc3` as the accent fill. **No cream, paper or beige backgrounds**, anywhere: pages,
+  emails, launch screens, the browser bar. The app icon keeps its artwork on a white tile (owner's call), and
+  `bin/rails brand:assets` renders every icon and launch image from it. Headings and big numbers use
+  `--font-display` (`ui-rounded`: SF Pro Rounded on Apple devices, the system font elsewhere), so ADR-038's "no web
+  fonts" holds. Radii grow (cards 20 px) and large buttons are 56 px tall. The logo's own colours don't change.
+* **Follows from it:** every token pair was re-checked for WCAG AA (4.5:1 text, 3:1 fields, accent and focus) in
+  both themes, and the axe-core crawls stay the gate; screenshots on the public site, in help and in the stores are
+  re-captured; the native apps' launch colours, tint and icon change with their next build. The Home, counting,
+  magpie and widget parts of D follow in their own changes.
+* **Rejected:** a native SwiftUI rewrite to get the new look (months of work, iPhone only, and the web would keep the
+  look-alike); D for the iPhone app only (two looks for the same screens).
+
+## ADR-057 Counting one item at a time, and finishing a count offline
+* **Context.** Design D (ADR-056) counts with a tally: one item on screen, a big +1, then the next. Counting already
+  worked offline (ADR-047), but "Done counting" refused until every entry had been sent, so a count finished in a
+  basement waited for a signal. The owner approved finishing offline on 2026-12-06.
+* **Decision.** The count screen has two ways to count: **one at a time** (the default on touch screens, which
+  remember a switch to the list) and the **list** (where a computer with a mouse or trackpad always opens, as the
+  owner asked). One at a time is drawn on the device from the count's
+  lines (the snapshot plus what's waiting to be sent), online and offline alike, from one template
+  (`stock_counts/_tally`), so there's no second copy of the markup. Each tap is an ordinary entry with its own id, as
+  the list's − and + are; a pack chosen on screen is kept on the entry ("1 box"). **Finishing offline** is a new
+  offline operation, `count.submit` (Sync::Mutations), queued in the count's outbox *after* its entries and handed to
+  the native app's queue as well. `Counts::Workflow.submit!` answers a count that's already finished as done, and
+  `Counts::RecordEntry` answers an entry it already has before checking that counting is open, so whichever queue
+  sends first, nothing is refused or recorded twice. A cancelled count is a conflict the person sees. After "Done
+  counting" comes a finish screen: what this person counted and how long it took, and the differences in plain
+  words only for those who may see expected quantities (blind counts hide them from counters); approvers go on to
+  review from there.
+* **Rejected:** one-at-a-time as a separate page (two screens to keep offline); sending taps as one entry per item
+  when the person moves on (a lost phone would lose a half-counted shelf); finishing offline through the web app's
+  separate change outbox (it could reach the server before the count's entries).
+
+## ADR-058 Tactile pieces where hands are busy (direction E) on D's calm screens
+* **Context.** After D (ADR-056) the owner asked for the playful, physical feel of Not Boring's apps. A fifth direction,
+  E "Shiny" (magpies collect shiny things), drew it from things in a stockroom instead of copying anyone's look: a
+  hand tally clicker, a label maker, a receipt printer, a scan trigger, an analog gauge. Made everywhere, it would make
+  lists, settings and reports slower to read. The owner chose D's calm screens plus E's pieces where hands are busy.
+* **Decision.** Counting one at a time is a **tally clicker**: a chrome plunger for +1 that presses in, a window of
+  digit wheels that each roll to their digit, a knob for −1, a ribbed thumbwheel that drags one at a time (with keys
+  for ten at a time), and a slide switch for each or a pack; the body is brushed steel in light mode and graphite in
+  dark (`--device-*` tokens). It reads top to bottom: the number first, then the switch and thumbwheel, then −1, the
+  plunger and a keyboard key at the bottom, where a thumb rests, so a hand never covers the number. Tapping the number
+  types it too. On a phone the counter is scrolled to the top of the screen so the number, the plunger and Next fit
+  above the tab bar. A drag is sent as one entry when it's let go. An optional **click** (made on the spot with Web
+  Audio, no file) is off until turned on, with its switch beside One at a time and List, and remembered on the
+  device; the haptic stays on. The same clicker, one line at a time, is on **receiving** a delivery and **picking**
+  (`shared/_counter` with `counter_controller.js`, `shared/_walk_panel` with `walk_controller.js`; phones start there,
+  List shows the whole list): what's clicked goes into the receipt's boxes, sent with the form as before, or is
+  recorded as a pick (added, so quick presses can't land out of order), and picking stops at what's requested. A good
+  scan with the scanner open stamps "Scanned" on the picture for a moment. The finish screen is a **printed receipt** with a stamp (white paper in both themes, as paper is).
+  The magpie's gist is printed on **label-maker tape** above its sentence. In the browser and the installed web app
+  the tab bar's **scan trigger** is a chrome ring around a teal button, and the viewfinder has teal corner brackets and
+  a laser line; the native apps keep their own scanner and tab bar. Everything else stays as D drew it. Reduce Motion
+  stops the rolls, presses and laser; the number is read out once tapping stops.
+* **Rejected:** E on every screen (dense screens get harder to read and slower to scan); a 3D rendering engine (a
+  native rewrite, ADR-056); sound on by default (back rooms and shared spaces); the name "Not Boring", another
+  company's brand; a label preview drawn as label-maker tape (labels print on sheets, and the preview shows what
+  prints).
+
 ---
 
 ## Reversible product assumptions
@@ -901,6 +991,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Crew Home buttons | The business type's set until a role picks its own | Settings › Roles; `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
+| How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving and picking the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |
+| The tally clicker's click sound | Off until turned on; each device remembers it (the haptic is always on) | `count_session_controller.js` (`soundOn`) |
 | "Use these first" on crew Home | Lots expiring within 3 days | `Crew::Today::USE_FIRST_DAYS` |
 | "Not counted lately" / count freshness on the dashboard | 90 days (buckets 7 / 30 / 90 / over 90 / never) | `Counts::Freshness::STALE_DAYS` and `BUCKETS`; any number of days on the new-count form |
 | Over-receiving POs | Not allowed | `allow_over_receipt` |

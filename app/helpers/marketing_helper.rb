@@ -45,6 +45,7 @@ module MarketingHelper
   def marketing_crew_buttons(preset)
     preset.crew_jobs.map do |key|
       case key
+      when "count" then [ "Count", "clipboard-check" ]
       when "waste" then [ preset.write_off_profile[:label], "trash" ]
       when "use" then [ preset.use_profile[:label], CrewHelper::USE_ICONS.fetch(preset.use) ]
       when "pick" then [ "Pick an order", "list-checks" ]

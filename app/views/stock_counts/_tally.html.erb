@@ -1,0 +1,79 @@
+<%# One item at a time (design direction D, ADR-056), as a hand tally clicker (direction E, ADR-058). One body, read
+    top to bottom: the window of digit wheels (tap it to type the number), each or a pack, a thumbwheel (drag it, or
+    ten at a time), then −1, the plunger for +1 and the keyboard, at the bottom where a thumb rests, so it never
+    covers the number. count-session#renderTally fills this in from the count's lines on the device, online and offline
+    alike, so it's the only copy of this markup. Each tap is an entry like the list's − and + (sent at once, or kept
+    on the device until there's a connection). Blind counts: the snapshot leaves the expected quantity out, so its
+    slot stays hidden. Locals: count, remaining, approver %>
+<div class="card p-4 sm:p-6" data-role="tally-item">
+  <div class="flex items-center justify-between gap-3 text-[13px] text-muted">
+    <p class="tabular-nums" data-role="position"></p>
+    <button type="button" class="link inline-flex items-center gap-0.5 min-h-11 -my-2.5" data-action="count-session#tallyBack" data-role="back"><%= icon("chevron-left", class: "size-4") %> Back</button>
+  </div>
+  <div class="mt-1.5 flex items-start gap-3">
+    <span class="size-12 rounded-xl bg-fill text-faint flex items-center justify-center shrink-0 [&>svg]:size-6" data-role="thumb" aria-hidden="true"></span>
+    <div class="min-w-0 flex-1">
+      <h2 class="font-display text-[21px] font-bold leading-tight break-words focus:outline-none" tabindex="-1" data-role="name"></h2>
+      <p class="text-[14px] text-muted break-words" data-role="where"></p>
+      <p class="text-[14px] text-muted" data-role="expected" hidden></p>
+    </div>
+  </div>
+
+  <div class="device mt-3.5 mx-auto w-full max-w-[22rem] px-3.5 pt-3.5 pb-4 flex flex-col items-stretch gap-3">
+    <%# The number, rolled into place digit by digit (count-session#drawNumber), read out by "announce" below. Tapping
+        it opens typing, a shortcut for the keyboard key at the bottom (the key is the one in the tab order). %>
+    <div class="cursor-pointer" data-action="click->count-session#tallyTypeOpen">
+      <div class="wheels" data-role="wheels" aria-hidden="true"></div>
+      <p class="mt-1.5 text-center text-[13px] font-medium text-muted min-h-5" data-role="breakdown"></p>
+    </div>
+    <p class="sr-only" aria-live="polite" data-role="announce"></p>
+
+    <form class="flex gap-2 items-end text-left" data-role="type" data-action="submit->count-session#tallyTyped keydown.esc->count-session#tallyTypeClose" hidden>
+      <div class="field flex-1">
+        <label class="label" for="tally-typed">How many are there?</label>
+        <input id="tally-typed" name="quantity" type="text" inputmode="decimal" autocomplete="off" class="input h-12 text-lg tabular-nums">
+      </div>
+      <button type="submit" class="btn-primary h-12">Set</button>
+      <button type="button" class="btn-icon btn-outline h-12" data-action="count-session#tallyTypeClose" aria-label="Close"><%= icon("x") %></button>
+    </form>
+
+    <div data-role="units-wrap" hidden>
+      <div class="slide-switch" role="group" aria-label="Count in" data-role="units"></div>
+    </div>
+
+    <%# Drag the ribs for one at a time (pointer only: the keys, plunger and typing do the same), or ten at a time. %>
+    <div class="grid grid-cols-[4rem_1fr_4rem] gap-2 items-center">
+      <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyMinusTen" data-role="minus-ten">−10</button>
+      <div class="thumbwheel" data-role="ribs" aria-hidden="true"
+           data-action="pointerdown->count-session#wheelGrab pointermove->count-session#wheelDrag pointerup->count-session#wheelLetGo pointercancel->count-session#wheelCancel"></div>
+      <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyPlusTen" data-role="plus-ten">+10</button>
+    </div>
+
+    <div class="mt-1 flex items-center justify-center gap-6">
+      <button type="button" class="knob chrome" data-action="count-session#tallyMinus" data-role="minus" aria-label="One less"><%= icon("minus", class: "size-6") %></button>
+      <button type="button" class="plunger chrome" data-action="count-session#tallyPlus" data-role="plus">
+        <span class="plunger-cap font-display font-bold text-[30px]" data-role="plus-label">+1</span>
+      </button>
+      <button type="button" class="knob chrome" data-action="count-session#tallyTypeOpen" data-role="type-key" aria-label="Type a number" aria-expanded="false"><%= icon("keyboard", class: "size-6") %></button>
+    </div>
+  </div>
+
+  <div class="mt-4 grid grid-cols-2 gap-3" data-role="not-counted">
+    <button type="button" class="btn-outline h-12" data-action="count-session#tallyNone">None here</button>
+    <button type="button" class="btn-outline h-12" data-action="count-session#tallyNext">Skip for now</button>
+  </div>
+  <button type="button" class="btn-primary btn-lg btn-key w-full mt-4" data-action="count-session#tallyNext" data-role="next" hidden>Next item <%= icon("chevron-right") %></button>
+  <%# What the status line under "How to count" says (read out there), here too so it's in view. %>
+  <p class="mt-3 text-[14px] text-center font-medium empty:hidden" data-role="message"></p>
+  <p class="mt-2 flex items-center justify-center gap-1.5 text-[13px] text-muted" data-role="sync"></p>
+</div>
+
+<div class="card card-pad text-center py-10" data-role="tally-done" hidden>
+  <span class="mx-auto size-14 rounded-full bg-success-soft text-success flex items-center justify-center" aria-hidden="true"><%= icon("check", class: "size-7") %></span>
+  <h2 class="mt-3 font-display text-[22px] font-bold focus:outline-none" tabindex="-1" data-role="done-title"></h2>
+  <p class="mt-1 text-muted max-w-sm mx-auto" data-role="done-body"></p>
+  <div class="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
+    <button type="button" class="btn-outline" data-action="count-session#tallySkipped" data-role="skipped" hidden></button>
+    <%= render "stock_counts/done_button", count:, remaining:, approver: %>
+  </div>
+</div>

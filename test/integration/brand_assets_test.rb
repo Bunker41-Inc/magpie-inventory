@@ -12,10 +12,11 @@ class BrandAssetsTest < ActionDispatch::IntegrationTest
   # PNG colour type: 2 = RGB, 6 = RGBA.
   def png_color_type(path) = File.binread(path, 1, 25).unpack1("C")
 
-  test "the manifest's icons exist at the sizes it declares, with a cream launch screen" do
+  test "the manifest's icons exist at the sizes it declares, with a white launch screen" do
     get pwa_manifest_path(format: :json)
     manifest = response.parsed_body
     assert_equal Brand.background_color, manifest["background_color"]
+    assert_equal "#ffffff", manifest["background_color"], "no cream (ADR-056)"
     assert manifest["icons"].any? { _1["purpose"] == "maskable" }
     manifest["icons"].each do |icon|
       file = public_file(icon["src"])

@@ -1259,12 +1259,13 @@ components:
       required: [ id, type, payload ]
       properties:
         id: { type: string, maxLength: 100, description: Made by the device; the operation's idempotency key. }
-        type: { type: string, enum: [ count_entry.create, adjustment.create, transfer.create ] }
+        type: { type: string, enum: [ count_entry.create, count.submit, adjustment.create, transfer.create ] }
         recorded_at: { type: string, format: date-time }
         payload:
           description: The operation, by `type`.
           anyOf:
             - $ref: "#/components/schemas/CountEntryPayload"
+            - $ref: "#/components/schemas/CountSubmitPayload"
             - $ref: "#/components/schemas/AdjustmentPayload"
             - $ref: "#/components/schemas/TransferPayload"
     CountEntryPayload:
@@ -1281,6 +1282,14 @@ components:
         packs: { type: object, additionalProperties: { $ref: "#/components/schemas/QuantityInput" } }
         lot_number: { type: string }
         lot_expires_on: { type: string, format: date }
+    CountSubmitPayload:
+      type: object
+      description: >
+        Finishes counting, as "Done counting" does (ADR-057). Send it after the count's entries. A count that's already
+        finished is answered as applied; a cancelled one is a conflict.
+      required: [ count_id ]
+      properties:
+        count_id: { type: integer }
     AdjustmentPayload:
       type: object
       required: [ item_id, location_id, change, quantity ]

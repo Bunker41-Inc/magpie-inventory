@@ -21,7 +21,7 @@ class OfflineCountingTest < ApplicationSystemTestCase
     go_offline
     page.execute_script("location.reload()")
 
-    assert_text "You're offline. What you record is saved on this device"
+    assert_text "No signal. I'm keeping what you record on this device"
     input = find("input[aria-label^='Counted quantity of Gloves']")
     input.fill_in with: "4"
     input.send_keys(:enter)
@@ -54,7 +54,7 @@ class OfflineCountingTest < ApplicationSystemTestCase
     go_offline
     page.execute_script("location.reload()")
 
-    assert_text "You're offline. What you record is saved on this device"
+    assert_text "No signal. I'm keeping what you record on this device"
     assert_input "input[aria-label^='Counted quantity of Gloves']", "7"
     assert_selector "a", text: "To count (0)"
   end
@@ -109,7 +109,7 @@ class OfflineCountingTest < ApplicationSystemTestCase
     find("a[href$='/counts/#{@count.id}']", match: :first).click
     assert_selector "input[aria-label^='Counted quantity of Gloves']"
     assert page.evaluate_script("window.stillHere === true"), "Turbo showed the stored copy; the page wasn't loaded again"
-    assert_text "You're offline. What you record is saved on this device"
+    assert_text "No signal. I'm keeping what you record on this device"
   end
 
   test "without a built-in barcode reader, a count screen keeps the camera's reader on the device for scanning offline" do
@@ -144,6 +144,32 @@ class OfflineCountingTest < ApplicationSystemTestCase
     assert_no_text "Counts saved on this device"
   end
 
+  test "finishing offline: kept on the device through a reload, then sent after what was counted" do
+    open_count_by_tapping
+    go_offline
+    input = find("input[aria-label^='Counted quantity of Gloves']")
+    input.fill_in with: "4"
+    input.send_keys(:enter)
+    assert_selector "[data-count-session-target='sync']", text: "1 saved offline — will sync"
+
+    message = accept_confirm(wait: 10) { click_on "Done counting" }
+    assert_equal "Finish counting? Next you'll check any differences before stock changes.", message
+    assert_text "You're offline, so this is kept on this device. I'll send it the moment we're back online."
+    assert_text "1 of 1 counted."
+    assert_no_selector "input[aria-label^='Counted quantity of Gloves']"
+    assert @count.reload.in_progress?
+
+    page.execute_script("location.reload()") # still finished on this device
+    assert_text "You're offline, so this is kept on this device."
+    assert_no_button "Done counting"
+
+    go_online
+    assert_selector "h1", text: "Counting finished", wait: 20
+    assert @count.reload.in_review?
+    assert_equal 4, @count.lines.sole.counted_quantity
+    assert_equal 1, AuditEvent.where(action: "stock_count.submitted", auditable: @count).count
+  end
+
   private
 
   # As on a phone: the app is already open (and its service worker in charge) when someone taps into the count.
@@ -153,6 +179,19 @@ class OfflineCountingTest < ApplicationSystemTestCase
     forget_other_tests_counts
     find("a[href$='/counts/#{@count.id}']", match: :first).click
     assert_selector "[data-count-session-target='sync']", text: "Saved"
+    wait_for_count_on_device
+  end
+
+  # The count's lines kept on the device (count-session#loadSnapshot), which counting offline works from. "Saved"
+  # shows as the page opens, before they're in: going offline sooner, a slow machine (CI) finished with the page
+  # load's numbers ("1 of 1 not counted yet").
+  def wait_for_count_on_device
+    Timeout.timeout(10) do
+      sleep 0.1 until page.evaluate_async_script(<<~JS, "#{@user.id}:#{@org.slug}", "count:#{@count.id}")
+        const [scope, key, done] = arguments
+        import("lib/kv").then(({ KV }) => new KV(scope).get(key)).then(snapshot => done(!!snapshot?.lines), () => done(false))
+      JS
+    end
   end
 
   # Waits for it: offline, the list is drawn again once the lines on the device are read.

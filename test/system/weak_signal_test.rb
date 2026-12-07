@@ -23,7 +23,7 @@ class WeakSignalTest < ApplicationSystemTestCase
     # Well before the server's answer, which takes 8 seconds.
     assert_text "No connection: this is what's kept on this device", wait: 6
     assert_selector "h1", text: "Oat milk"
-    assert_selector "#offline-banner", visible: true
+    assert_selector "#offline-banner", visible: true, text: "Weak signal. This is the copy on this device."
 
     strong_signal
     page.execute_script("Turbo.visit('#{in_org(@org, "/items")}')")

@@ -55,7 +55,7 @@
   <% if only_stock_filter && %w[low out at_risk].include?(@filters[:stock]) %>
     <%# Nothing low yet usually means no minimums yet: say what makes an item "low". %>
     <% no_min = current_organization.items.active.where(min_quantity: nil).count %>
-    <%= empty_state(title: "Nothing is low", body: "An item is low when its stock is at or below its minimum (its reorder point or par level).#{" #{pluralize(no_min, 'item')} #{no_min == 1 ? "doesn't" : "don't"} have a minimum yet." if no_min.positive?} Set one in an item's More details, or tick several items here and use Set minimum.", icon: "check") do %>
+    <%= empty_state(title: "Nothing is low", body: "An item is low when its stock is at or below its minimum (its reorder point or par level).#{" #{pluralize(no_min, 'item')} #{no_min == 1 ? "doesn't" : "don't"} have a minimum yet." if no_min.positive?} Set one in an item's More details, or tick several items here and use Set minimum.", icon: "check", magpie: true) do %>
       <%= link_to "See all items", items_path, class: "btn-secondary", data: in_place_visit %>
       <% if no_min.positive? %><%= link_to "Items with no minimum", items_path(stock: "no_min"), class: "btn-ghost", data: in_place_visit %><% end %>
     <% end %>
@@ -64,7 +64,7 @@
       <%= link_to "Clear filters", items_path(folder: @folder&.id), class: "btn-secondary", data: in_place_visit %>
     <% end %>
   <% else %>
-    <%= empty_state(title: @folder ? "This folder is empty" : "Add your first item", body: "Items are the things you keep track of — parts, tools, products or supplies.", icon: "package") do %>
+    <%= empty_state(title: @folder ? "This folder is empty" : "Add your first item", body: "Items are the things you keep track of — parts, tools, products or supplies.", icon: "package", magpie: @folder.nil?) do %>
       <% if can?("items.manage") %>
         <%= link_to "Add item", new_item_path(folder_id: @folder&.id), class: "btn-primary" %>
         <%# Have a spreadsheet already? Bring it in instead of typing (places in it are created too). %>

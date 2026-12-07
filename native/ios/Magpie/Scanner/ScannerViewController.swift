@@ -286,7 +286,7 @@ enum Torch {
 /// AVFoundation fallback. The session is only touched from `queue` after configuration.
 final class AVScanSession: NSObject, AVCaptureMetadataOutputObjectsDelegate, @unchecked Sendable {
     let session = AVCaptureSession()
-    private let queue = DispatchQueue(label: "ca.bunker41.magpieinventory.scanner-session")
+    private let queue = DispatchQueue(label: "com.simpleworks.beans.scanner-session")
     private var onCode: (@MainActor (String, AVMetadataObject.ObjectType) -> Void)?
 
     func configure(onCode: @escaping @MainActor (String, AVMetadataObject.ObjectType) -> Void) -> Bool {

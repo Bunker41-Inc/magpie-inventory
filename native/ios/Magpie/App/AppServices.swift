@@ -13,7 +13,7 @@ final class AppServices {
         let url = (try? QueueFileStore.defaultURL()) ?? FileManager.default.temporaryDirectory.appendingPathComponent("offline-queue.json")
         queue = OfflineQueueService(
             store: QueueFileStore(fileURL: url),
-            secrets: KeychainSecretStore(service: "ca.bunker41.magpieinventory.offline-queue"),
+            secrets: KeychainSecretStore(service: "com.simpleworks.beans.offline-queue"),
             session: URLSession(configuration: .default),
             baseURL: AppConfig.baseURL
         )

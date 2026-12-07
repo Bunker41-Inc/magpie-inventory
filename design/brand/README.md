@@ -19,7 +19,7 @@ these clean-ups:
 
 - Edges smoothed. The source images had compression noise.
 - The white outline around the box was rebuilt as an even 33-unit gap where
-  the box overlaps the bird. White on cream was too faint in the source to
+  the box overlaps the bird. White on the source's cream was too faint to
   trace reliably.
 - The logo uses the app icon's bird, which is the same drawing in slightly
   different proportions, and drops the soft white glow around the box in the
@@ -31,12 +31,22 @@ logo in dark mode.
 
 ## Colours
 
+Design direction D (ADR-056): white cards on a cool grey page, Magpie teal as
+the one accent, never cream, paper or beige.
+
 | Token | Light | Dark | From |
 |---|---|---|---|
-| `--brand-ink` / `--ink` | `#121115` | `#f5f2ec` (text) | the magpie's body |
-| `--brand-teal` / `--accent` | `#055c54` | `#72cfc2` (buttons with dark text, links) | the box and tail |
-| `--brand-cream` | `#fdf4e4` | | the app icon background |
-| `--canvas` | `#faf6ef` | `#110f0d` | cream, softened for large areas; dark greys are warmed to match |
+| `--brand-ink` | `#121115` | | the magpie's body (the logo keeps it) |
+| `--brand-teal` | `#055c54` | | the box and tail (the logo keeps it) |
+| `--ink` | `#0e1116` | `#f3f6fa` | text |
+| `--accent` | `#00675e` | `#3ddbc3` (buttons with dark text, links) | the box's teal, a touch brighter on screens |
+| `--canvas` | `#f2f4f7` | `#0a0d12` | cool grey page; blue-black at night ("Night Shift") |
+| `--surface` | `#ffffff` | `#141922` | cards, sheets, fields |
+| App icon tile | `#ffffff` | | the icon, favicon and light launch screens |
+
+Headings, big numbers and the public site's display type use
+`--font-display`: SF Pro Rounded (`ui-rounded`) on Apple devices and the
+system font elsewhere. No web fonts are loaded (ADR-038).
 
 Teal is the only accent. It fills primary buttons and progress bars, and
 marks in-progress statuses (counting, picking, importing), checkboxes and
@@ -45,7 +55,7 @@ banners, and things checked out or on order. Amber, red and green are
 warnings, problems and success.
 
 Hovered rows and cards turn a pale teal (`--hover`) so they stand apart
-from the cream page. Field borders (`--line-field`) are darker than the
+from the grey page. Field borders (`--line-field`) are darker than the
 lines around cards and tables.
 
 All text colour pairs meet WCAG 2.2 AA (4.5:1) in both themes, including on
@@ -53,6 +63,9 @@ hovered rows. The accent, focus ring and field borders are at least 3:1
 against every background. On dark
 backgrounds the logo's body turns charcoal (`--logo-body: #47454d`) and the
 teal lightens so the magpie stays visible.
+
+The magpie also talks in the app: its lines, the rules behind them and a brief for an illustration set are in
+[MAGPIE_VOICE.md](MAGPIE_VOICE.md).
 
 ## Where it appears
 
@@ -64,18 +77,18 @@ teal lightens so the magpie stays visible.
   `favicon.ico`.
 - PWA launch screen: iOS ignores the manifest, so `public/splash/` holds an
   image for each iPhone and iPad size in both orientations
-  (`BrandHelper::SPLASH_SCREENS`): the logo on cream, and on the dark canvas
+  (`BrandHelper::SPLASH_SCREENS`): the logo on white, and on the dark canvas
   for dark mode. Apple doesn't document `prefers-color-scheme` for launch
   images (other sites rely on it), so the dark links come after the light
-  ones: if iOS ignores the query, the cream image still shows. iOS caches the
+  ones: if iOS ignores the query, the white image still shows. iOS caches the
   launch image when the app is added to the home screen, so a later theme
   change may not show until it's re-added. On Android the browser builds the
   launch screen from the manifest's `background_color` and icon. Shipped
-  browsers have no dark-mode variant of that, so it stays cream.
+  browsers have no dark-mode variant of that, so it stays white.
 - Native apps: the iOS `AppIcon`, `LaunchLogo` (with a dark-mode image),
-  `LaunchBackground` (cream, dark canvas in dark mode) and `AccentColor`;
+  `LaunchBackground` (white, dark canvas in dark mode) and `AccentColor`;
   the Android adaptive icon (`ic_launcher_foreground`,
-  `ic_launcher_monochrome`, cream background) and the Android 12 launch
+  `ic_launcher_monochrome`, white background) and the Android 12 launch
   screen (`ic_splash` and `splash_background`, with night variants).
 - Emails: the logo above a white card (`layouts/mailer.html.erb`), loaded
   from the app's host (`config.action_mailer.asset_host`). It's an opaque

@@ -25,7 +25,7 @@ While you have a connection, Magpie keeps a copy of the items, places and stock 
 
 A weak signal counts as none: if a screen that works offline doesn't load within a few seconds, Magpie shows the copy on your device instead of waiting.
 
-A banner says *You're offline. What you record is saved on this device and sent when you reconnect.* Once you save a change, what your device shows already includes it: after a move, both places show the new quantities.
+A blue banner with the magpie says *No signal. I'm keeping what you record on this device and I'll send it when you're back online.* With a weak signal it says *Weak signal* instead: the page is the copy kept on your device until Magpie answers. Once you save a change, what your device shows already includes it: after a move, both places show the new quantities.
 
 Magpie still checks what it can before saving: that there's enough at the place you're taking from, as far as your device knows, that you chose a lot for lot-tracked items, and that **Set to** has a note saying why.
 
