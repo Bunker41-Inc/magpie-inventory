@@ -961,14 +961,19 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   types it too. On a phone the counter is scrolled to the top of the screen so the number, the plunger and Next fit
   above the tab bar. A drag is sent as one entry when it's let go. An optional **click** (made on the spot with Web
   Audio, no file) is off until turned on, with its switch beside One at a time and List, and remembered on the
-  device; the haptic stays on. The finish screen is a **printed receipt** with a stamp (white paper in both themes, as paper is).
+  device; the haptic stays on. The same clicker, one line at a time, is on **receiving** a delivery and **picking**
+  (`shared/_counter` with `counter_controller.js`, `shared/_walk_panel` with `walk_controller.js`; phones start there,
+  List shows the whole list): what's clicked goes into the receipt's boxes, sent with the form as before, or is
+  recorded as a pick (added, so quick presses can't land out of order), and picking stops at what's requested. A good
+  scan with the scanner open stamps "Scanned" on the picture for a moment. The finish screen is a **printed receipt** with a stamp (white paper in both themes, as paper is).
   The magpie's gist is printed on **label-maker tape** above its sentence. In the browser and the installed web app
   the tab bar's **scan trigger** is a chrome ring around a teal button, and the viewfinder has teal corner brackets and
   a laser line; the native apps keep their own scanner and tab bar. Everything else stays as D drew it. Reduce Motion
   stops the rolls, presses and laser; the number is read out once tapping stops.
 * **Rejected:** E on every screen (dense screens get harder to read and slower to scan); a 3D rendering engine (a
   native rewrite, ADR-056); sound on by default (back rooms and shared spaces); the name "Not Boring", another
-  company's brand.
+  company's brand; a label preview drawn as label-maker tape (labels print on sheets, and the preview shows what
+  prints).
 
 ---
 

@@ -48,7 +48,15 @@ export default class extends Controller {
     const rows = item ? this.rowTargets.filter(r => r.dataset.itemId === String(item.id)) : []
     const row = rows.find(r => !this.isDone(r)) || rows[0]
     if (!row) { this.say(`${code} isn't on this pick list, as far as this device knows.`, false); scanFeedback(false); return }
-    this.queue({ line_id: row.dataset.lineId, quantity: "1", mode: "add" }, row)
+    await this.queue({ line_id: row.dataset.lineId, quantity: "1", mode: "add" }, row)
+    this.dispatch("sent", { prefix: "walk", detail: { lineId: row.dataset.lineId, own: false } })
+  }
+
+  // One line at a time (walk_controller): each press of the clicker is a pick, added (or, typed, set) like a scan.
+  walked(event) {
+    const row = event.target.closest("[data-line-id]")
+    const { value, delta, mode } = event.detail
+    this.send({ line_id: row.dataset.lineId, quantity: String(mode === "set" ? value : delta), mode }, row, { own: true })
   }
 
   set(event) {
@@ -86,7 +94,13 @@ export default class extends Controller {
     this.send({ line_id: row.dataset.lineId, unit_id: String(event.params.unitId), mode: "remove" }, row)
   }
 
-  async send(body, row = null) {
+  // Recorded, then told to one line at a time (walk_controller), which shows what was recorded and follows a scan.
+  async send(body, row = null, { own = false } = {}) {
+    const lineId = await this.record(body, row)
+    this.dispatch("sent", { prefix: "walk", detail: { lineId: lineId ?? body.line_id, own } })
+  }
+
+  async record(body, row) {
     if (this.offline() && !body.code) return this.queue(body, row)
     let failed = false
     const { ok, data } = await postJSON(this.urlValue, body).catch(() => { failed = true; return { ok: false, data: { message: "You're offline — picks need a connection." } } })
@@ -111,6 +125,7 @@ export default class extends Controller {
       const what = [data.line.item_name, data.line.serial, data.line.lot && `lot ${data.line.lot}`].filter(Boolean).join(" · ")
       this.say(`${what}: ${data.line.picked} of ${data.line.requested}${data.line.done ? " ✓" : ""}`, true)
       scanFeedback(true, target)
+      return data.line.id
     } else {
       this.say(data?.message || "Couldn't record that pick.", false)
       scanFeedback(false, row)

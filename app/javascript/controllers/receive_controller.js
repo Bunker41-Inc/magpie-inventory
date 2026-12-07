@@ -17,8 +17,14 @@ export default class extends Controller {
     this.say(null)
   }
 
+  // One line at a time (walk_controller): a scan with no line goes to the line on screen.
+  walkedTo(event) { this.lineId = String(event.detail.id) }
+
   // Serial-numbered lines fill in from the serial numbers instead.
-  fillAll() { this.quantityTargets.filter(i => i.dataset.serialized !== "true").forEach(input => { input.value = input.dataset.outstanding }) }
+  fillAll() {
+    this.quantityTargets.filter(i => i.dataset.serialized !== "true").forEach(input => { input.value = input.dataset.outstanding })
+    this.dispatch("refresh", { prefix: "walk" })
+  }
 
   scanned(event) {
     const { code, mode, context } = event.detail || {}

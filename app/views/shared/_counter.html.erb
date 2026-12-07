@@ -1,0 +1,40 @@
+<%# The hand tally clicker (direction E, ADR-058) for entering one number by hand outside counting, one line at a time
+    (shared/_walk_panel): counter_controller.js. Read top to bottom: the number (tap it to type), a line of detail the
+    page fills in, a thumbwheel to drag with keys for ten at a time, then −1, the +1 plunger and the keyboard key at the
+    bottom, where a thumb rests. Every button is type="button" and typing isn't a form, so it can sit inside the page's
+    own form. Locals: type_label %>
+<div class="device mx-auto w-full max-w-[22rem] px-3.5 pt-3.5 pb-4 flex flex-col items-stretch gap-3"
+     data-controller="counter" data-counter-value-value="" data-counter-max-value="" data-counter-max-text-value="">
+  <%# Tapping the number opens typing, a shortcut for the keyboard key (the key is the one in the tab order). %>
+  <div class="cursor-pointer" data-action="click->counter#typeOpen">
+    <div class="wheels" data-counter-target="wheels" aria-hidden="true"></div>
+    <p class="mt-1.5 text-center text-[13px] font-medium text-muted min-h-5" data-counter-target="detail"></p>
+  </div>
+  <p class="sr-only" aria-live="polite" data-counter-target="announce"></p>
+  <p class="text-center text-[14px] font-medium empty:hidden" role="status" data-counter-target="note"></p>
+
+  <div class="flex gap-2 items-end" data-counter-target="type" hidden>
+    <div class="field flex-1">
+      <label class="label" for="counter-typed"><%= type_label %></label>
+      <input id="counter-typed" type="text" inputmode="decimal" autocomplete="off" class="input h-12 text-lg tabular-nums"
+             data-counter-target="typeInput" data-action="keydown.enter->counter#typed keydown.esc->counter#typeClose">
+    </div>
+    <button type="button" class="btn-primary h-12" data-action="counter#typed">Set</button>
+    <button type="button" class="btn-icon btn-outline h-12" data-action="counter#typeClose" aria-label="Close"><%= icon("x") %></button>
+  </div>
+
+  <div class="grid grid-cols-[4rem_1fr_4rem] gap-2 items-center">
+    <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="counter#minusTen">−10</button>
+    <div class="thumbwheel" data-counter-target="ribs" aria-hidden="true"
+         data-action="pointerdown->counter#wheelGrab pointermove->counter#wheelDrag pointerup->counter#wheelLetGo pointercancel->counter#wheelCancel"></div>
+    <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="counter#plusTen">+10</button>
+  </div>
+
+  <div class="mt-1 flex items-center justify-center gap-6">
+    <button type="button" class="knob chrome" data-action="counter#minus" aria-label="One less"><%= icon("minus", class: "size-6") %></button>
+    <button type="button" class="plunger chrome" data-action="counter#plus">
+      <span class="plunger-cap font-display font-bold text-[30px]">+1</span>
+    </button>
+    <button type="button" class="knob chrome" data-counter-target="typeKey" data-action="counter#typeOpen" aria-label="Type a number" aria-expanded="false"><%= icon("keyboard", class: "size-6") %></button>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<%# Under the current line, one at a time (walk_controller.js): where we are, the tally clicker (or a note for a line
+    with no number to tap) and Next; past the last line, what's left and the page's finishing button. Locals: type_label %>
+<div class="py-3">
+  <div class="flex items-center justify-between gap-3 text-[13px] text-muted">
+    <p class="tabular-nums focus:outline-none" tabindex="-1" data-walk-target="position"></p>
+    <button type="button" class="link inline-flex items-center gap-0.5 min-h-11 -my-2.5" data-walk-target="back" data-action="walk#back"><%= icon("chevron-left", class: "size-4") %> Back</button>
+  </div>
+  <div class="mt-2" data-walk-target="counter"><%= render "shared/counter", type_label: %></div>
+  <p class="mt-2 rounded-xl bg-fill px-4 py-3 text-[14px]" data-walk-target="plain" hidden></p>
+  <%# Past the last line: what's left, and the page's own finishing button (walk#finish). %>
+  <div class="mt-2 text-center" data-walk-target="end" hidden>
+    <span class="mx-auto size-14 rounded-full bg-success-soft text-success flex items-center justify-center" aria-hidden="true"><%= icon("check", class: "size-7") %></span>
+    <h2 class="mt-3 font-display text-[21px] font-bold focus:outline-none" tabindex="-1" data-walk-target="endTitle"></h2>
+    <p class="mt-1 text-[14px] text-muted max-w-sm mx-auto" data-walk-target="endBody"></p>
+    <button type="button" class="btn-outline mt-4" data-walk-target="endLeft" data-action="walk#firstLeft" hidden></button>
+  </div>
+  <button type="button" class="btn-primary btn-lg btn-key w-full mt-4" data-walk-target="next" data-action="walk#next"><span data-role="label">Next item</span> <%= icon("chevron-right") %></button>
+  <button type="button" class="btn-primary btn-lg btn-key w-full mt-5" data-walk-target="finishButton" data-action="walk#submit" hidden></button>
+</div>
