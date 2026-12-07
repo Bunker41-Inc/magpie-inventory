@@ -5,6 +5,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* One name for one thing: the people who borrow equipment are **Borrowers** (your team stays in Settings › People),
+  checking in a delivery is **Receive** (Check in is for tools coming back), and Locations' button to compare sites is
+  **Every site**, like the page it opens.
 * Each business sees what it uses (ADR-062). Reports lists the six most teams use first, the purchase order, check-out
   and job reports only when those are on, and the rest under More reports. Settings is four groups, with a section
   menu on phones. Help shows the guides for the modules you use, and the crew screens get their own guides first.

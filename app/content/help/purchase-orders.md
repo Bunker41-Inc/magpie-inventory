@@ -127,7 +127,7 @@ Items tracked by lot have a **Lot number** box, and an **Expiry date** box if th
 Items with serial numbers need one serial number for each unit, in **Serial numbers, one per line**. Type them, use a hand scanner, or choose **Scan** to use the camera; a count below the box shows how many you've entered. A hand scanner adds to the box you last clicked in or chose **Scan** beside, even with the cursor somewhere else on the page. When each package holds one unit, the arrived quantity fills in from the serial numbers. A serial number that's already in use (in stock, for example) or entered twice is refused.
 
 ### Receiving on crew screens
-Staff on the simple crew screens receive from **Delivery arrived** on their Home. It lists orders on their way to their places; **Check in** opens the same receiving screen. See [Crew screens](/help/crew-screens).
+Staff on the simple crew screens receive from **Delivery arrived** on their Home. It lists orders on their way to their places; **Receive** opens the same receiving screen. See [Crew screens](/help/crew-screens).
 
 ## Deliveries that come up short
 Sometimes the rest of an order is never coming. You can finish it two ways:

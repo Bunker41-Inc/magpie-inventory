@@ -36,9 +36,9 @@ class OfflinePicksTest < ApplicationSystemTestCase
     click_on "#{@list.reference} · Van kit"
     find("input[aria-label='Picked quantity of Tape']").fill_in with: "3"
     find("input[aria-label='Picked quantity of Tape']").send_keys(:enter)
-    assert_text "Saved on this device: Tape: 3 of 3."
+    assert_text "Saved on this device: Tape: 3 of 3.", wait: 10 # written to the device first; slow on a busy machine
     2.times { page.execute_script("dispatchEvent(new CustomEvent('scanner:scanned', { detail: { code: 'GLOVE-1', mode: 'pick' } }))") }
-    assert_text "Saved on this device: Gloves: 2 of 2."
+    assert_text "Saved on this device: Gloves: 2 of 2.", wait: 10 # written to the device first; slow on a busy machine
     assert_selector "[data-pick-session-target='progress']", text: "100"
 
     page.execute_script("location.reload()") # opened again offline: as it was left

@@ -196,12 +196,12 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
 
   test "deliveries: orders on their way to this store to check in, and anything else added item by item" do
     vendor = @org.vendors.create!(name: "Dairy Co")
-    here = @org.purchase_orders.create!(vendor:, ship_to_location: @cafe, status: "ordered")
+    here = @org.purchase_orders.create!(vendor:, ship_to_location: @cafe, status: "ordered", expected_on: Date.current - 2)
     @org.purchase_orders.create!(vendor: @org.vendors.create!(name: "Elsewhere Ltd"), ship_to_location: @other, status: "ordered")
     sign_in @crew_user
 
     get deliveries_path(org)
-    assert_select "a[href=?]", new_purchase_order_receipt_path(here, **org), text: /Dairy Co.*Check in/m
+    assert_select "a[href=?]", new_purchase_order_receipt_path(here, **org), text: /Dairy Co.*expected .*, late.*Receive/m, message: "Check in is for tools"
     assert_no_match "Elsewhere Ltd", response.body, "kept to their own store"
     assert_select "a[href=?]", new_adjustment_path(**org, change: "add", return_to: "deliveries"), text: /Add an item/
 

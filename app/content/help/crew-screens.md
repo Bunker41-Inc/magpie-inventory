@@ -79,7 +79,7 @@ Logged something by mistake? A manager can reverse it from [Activity](/help/acti
 ![The Log waste form on a phone, with the reasons Expired, Went bad, Spilled or dropped and Made wrong, a quantity and a lot](crew-waste-phone "Log waste")
 
 ## Delivery arrived
-- **On the way**: purchase orders that have been ordered and haven't all arrived, soonest expected first, with the vendor, order number, destination and "partly here" when some has come. **Check in** opens the receiving screen ([Purchase orders and receiving](/help/purchase-orders)). This shows when purchase orders are turned on and the person can receive. Someone kept to certain places sees only orders going there.
+- **On the way**: purchase orders that have been ordered and haven't all arrived, soonest expected first, with the vendor, order number, destination and "partly here" when some has come, and "late" once it's past the day it was expected. **Receive** opens the receiving screen ([Purchase orders and receiving](/help/purchase-orders)). This shows when purchase orders are turned on and the person can receive. Someone kept to certain places sees only orders going there.
 - **Came without an order?** (or **Add what came in** when there's no list of orders): tap **Add an item**, choose the item and enter how many came, with lot numbers and expiry dates when the item has them. It's added as **Received**, and you come back here for the next one. This needs permission to add stock.
 - **Came in today**: everything received at their places today, by whom and when.
 
