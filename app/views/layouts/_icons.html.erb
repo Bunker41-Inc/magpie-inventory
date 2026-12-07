@@ -1,10 +1,10 @@
 <%# Icons, browser colour and launch images, from the artwork in
     app/assets/images/brand (bin/rails brand:assets renders the files). %>
 <% if theme_attribute %>
-  <meta name="theme-color" content="<%= theme_attribute == "dark" ? "#110f0d" : "#faf6ef" %>">
+  <meta name="theme-color" content="<%= theme_attribute == "dark" ? "#0a0d12" : "#f2f4f7" %>">
 <% else %>
-  <meta name="theme-color" content="#faf6ef" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#110f0d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0d12" media="(prefers-color-scheme: dark)">
 <% end %>
 <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 <link rel="icon" href="/favicon.ico" sizes="32x32">

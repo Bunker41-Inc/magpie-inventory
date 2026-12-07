@@ -10,8 +10,8 @@ class BrandAssets
     SCREENS = Rails.root.join("tmp/store/screens")
     OUT = Rails.root.join("design/store")
     FONT = "Avenir Next, Avenir, Helvetica Neue, Arial, sans-serif"
-    INK = "#121115"
-    MUTED = "#5c574f"
+    INK = "#0e1116"
+    MUTED = "#4a5361"
 
     # Capture name, caption, supporting line. Every claim is something the
     # app does.
@@ -87,11 +87,11 @@ class BrandAssets
             <clipPath id="screen"><rect x="#{x}" y="#{y}" width="#{frame_w}" height="#{frame_h}" rx="#{r}"/></clipPath>
             <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="#{(w * 0.01).round}" stdDeviation="#{(w * 0.02).round}" flood-color="#{INK}" flood-opacity="0.14"/></filter>
           </defs>
-          <rect width="#{w}" height="#{h}" fill="#{BrandAssets::CREAM}"/>
+          <rect width="#{w}" height="#{h}" fill="#{BrandAssets::PAPER}"/>
           #{text.join("\n  ")}
           <rect x="#{x}" y="#{y}" width="#{frame_w}" height="#{frame_h}" rx="#{r}" fill="#ffffff" filter="url(#shadow)"/>
           <image x="#{x}" y="#{y}" width="#{frame_w}" height="#{frame_h}" xlink:href="#{shot.relative_path_from(SCREENS.parent)}" clip-path="url(#screen)" preserveAspectRatio="xMidYMin slice"/>
-          <rect x="#{x}" y="#{y}" width="#{frame_w}" height="#{frame_h}" rx="#{r}" fill="none" stroke="#e7e1d7" stroke-width="#{(w / 600.0).round(1)}"/>
+          <rect x="#{x}" y="#{y}" width="#{frame_w}" height="#{frame_h}" rx="#{r}" fill="none" stroke="#e3e7ed" stroke-width="#{(w / 600.0).round(1)}"/>
         </svg>
       SVG
     end
@@ -117,9 +117,9 @@ class BrandAssets
       lines = [ "Count everything", "you have, together." ]
       svg = <<~SVG
         <svg xmlns="http://www.w3.org/2000/svg" width="#{w}" height="#{h}" viewBox="0 0 #{w} #{h}">
-          <rect width="#{w}" height="#{h}" fill="#{BrandAssets::CREAM}"/>
+          <rect width="#{w}" height="#{h}" fill="#{BrandAssets::PAPER}"/>
           <g transform="translate(76 #{((h - logo_h) / 2).round(2)}) scale(#{scale.round(5)}) translate(#{-view_box[0]} #{-view_box[1]})">#{inner}</g>
-          <rect x="482" y="160" width="4" height="180" rx="2" fill="#e7dcc8"/>
+          <rect x="482" y="160" width="4" height="180" rx="2" fill="#c9d0da"/>
           #{lines.each_with_index.map { |t, i| %(<text x="524" y="#{224 + i * 52}" font-family="#{FONT}" font-weight="700" font-size="42" fill="#{INK}">#{CGI.escapeHTML(t)}</text>) }.join("\n  ")}
           <text x="524" y="#{224 + lines.size * 52 + 4}" font-family="#{FONT}" font-weight="500" font-size="22" fill="#{MUTED}">Stocktakes for teams, on any device.</text>
         </svg>
@@ -158,7 +158,7 @@ class BrandAssets
       source = svg.is_a?(Pathname) ? svg.to_s : SCREENS.parent.join("slide.svg").tap { File.write(it, svg) }.to_s
       png = SCREENS.parent.join("render.png").to_s
       system("rsvg-convert", "-w", width.to_s, source, "-o", png, exception: true)
-      flatten = format ? [] : [ "-background", BrandAssets::CREAM, "-alpha", "remove", "-alpha", "off" ]
+      flatten = format ? [] : [ "-background", BrandAssets::TILE, "-alpha", "remove", "-alpha", "off" ]
       system("magick", png, *flatten, "-strip", "-define", "png:compression-level=9", "#{format ? "#{format}:" : ''}#{out}", exception: true)
     end
   end

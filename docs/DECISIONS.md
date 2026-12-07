@@ -907,6 +907,27 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** a new listing (needs another name, and 1.x's people would never hear of 2.0); a last 1.x release with
   an export in this app's import format (owner's call: not worth a release for 1.x's use).
 
+## ADR-056 Design direction D: cool grey and teal, task first, everywhere
+* **Context.** In December 2026 a competitor's rewritten app turned out to look almost identical to Magpie's, whose
+  look (cream pages, warm greys, teal) every platform shares: the web screens are the apps' screens. The owner
+  compared four directions and chose D: white cards on a cool grey page with Magpie teal as the one accent, a
+  task-first Home, a tally counter for counting, the magpie as a character, a stock-health ring, and a Live Activity
+  with widgets on iPhone. Asked whether that needs a native rewrite, the owner chose to build it into this app, so
+  the web, the installed web app and both native apps change together.
+* **Decision.** The design tokens in `app/assets/tailwind/application.css` move to D's palette: light `--canvas`
+  `#f2f4f7`, `--surface` `#ffffff`, `--ink` `#0e1116`, `--accent` `#00675e`; a "Night Shift" dark theme of cool
+  blue-blacks with mint `#3ddbc3` as the accent fill. **No cream, paper or beige backgrounds**, anywhere: pages,
+  emails, launch screens, the browser bar. The app icon keeps its artwork on a white tile (owner's call), and
+  `bin/rails brand:assets` renders every icon and launch image from it. Headings and big numbers use
+  `--font-display` (`ui-rounded`: SF Pro Rounded on Apple devices, the system font elsewhere), so ADR-038's "no web
+  fonts" holds. Radii grow (cards 20 px) and large buttons are 56 px tall. The logo's own colours don't change.
+* **Follows from it:** every token pair was re-checked for WCAG AA (4.5:1 text, 3:1 fields, accent and focus) in
+  both themes, and the axe-core crawls stay the gate; screenshots on the public site, in help and in the stores are
+  re-captured; the native apps' launch colours, tint and icon change with their next build. The Home, counting,
+  magpie and widget parts of D follow in their own changes.
+* **Rejected:** a native SwiftUI rewrite to get the new look (months of work, iPhone only, and the web would keep the
+  look-alike); D for the iPhone app only (two looks for the same screens).
+
 ---
 
 ## Reversible product assumptions

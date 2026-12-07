@@ -22,7 +22,7 @@
     </div>
   </fieldset>
   <div class="field sm:w-60"><%= f.label :status, class: "label" %><%= f.select :status, [["Active", "active"], ["Suspended", "suspended"]], {}, class: "input" %></div>
-  <div class="flex justify-between">
+  <div class="flex flex-wrap justify-between gap-2">
     <%= link_to "Remove from organization", settings_member_path(@membership), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Remove #{@membership.name}? They'll lose access immediately." } %>
     <%= f.submit "Save", class: "btn-primary" %>
   </div>
