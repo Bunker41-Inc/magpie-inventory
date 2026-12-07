@@ -102,6 +102,8 @@ When a delivery arrives, open the order and choose **Receive**. You can receive 
 
 On a phone, receiving opens **One at a time**: one line, with a tally clicker under it. Press **+1** for each one that arrived. The − button takes one off, **+10** and **−10** count ten at a time, and dragging the ribbed wheel sideways counts up or down one at a time. To type the number instead, tap it or the keyboard button. Then choose **Next item**. After the last line, **Finish** says how many lines are still empty, with a way back to them, and puts **Add to stock** right there; the notes are just below it. Lines with serial numbers show their serial number box instead of the clicker. **List** shows every line in a table, and a phone remembers the one you chose. On a computer, receiving opens on the list.
 
+![Receiving on a phone, one line at a time: thread locker with its lot number and expiry date fields, and the tally clicker under it showing Still expected 20 ea](po-receive-phone "Purchase order › Receive on a phone")
+
 The stock goes up at that place straight away. Receiving doesn't wait for stock change approval, even when stock changes need approval.
 
 ![Receiving an order, with arrived quantities and lot number and expiry date fields](po-receive "Purchase order › Receive")

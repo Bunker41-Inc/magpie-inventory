@@ -37,14 +37,14 @@ To count only part of your stock, go to **Counts › New count** instead. Choose
 The counting screen shows how many lines are counted so far. A line is one item in one place.
 
 1. If the count covers more than one place, choose yours under **Counting at**. You can also scan a place's label, and the screen says **Now counting at** that place.
-2. Type how many you see on each line, or use **−** and **+**. Everything saves as you go, and the status beside the instructions says **Saved**.
+2. On a phone, the count opens **One at a time**: press **+1** for each one you see (or tap the number to type it), then **Next item**. On a computer, or after choosing **List**, type how many you see on each line, or use **−** and **+**. Everything saves as you go, and the status says **Saved**.
 3. For things with barcodes, open **Have barcodes? Scan them** and tap **Scan to count**. Each scan adds the number in **Each scan counts** (1 unless you change it). The round **Scan** button on a phone and a hand-held scanner count on this screen too.
 
 To count a box of 24 identical things, type 24 on the line or set **Each scan counts** to 24 before you scan it. After the camera reads a code it ignores that same code for about a second and a half, then counts it again if it's still in view, so move on to the next label after each beep.
 
 Several people can count the same count at once, and the progress updates for everyone. **To count** and **Counted** filter the list, and **Find an item** searches it. On a count of everything that starts with no items, the screen says **Start scanning**: scan each thing where it sits.
 
-![The counting screen on a phone: 4 of 15 counted, a New codes found panel with one code waiting to be named, and lines with − and + buttons](getting-started-count-phone "A count in progress")
+![The counting screen on a phone: 4 of 15 counted, One at a time chosen, and the tally clicker for a claw hammer, with its number at the top and +1 at the bottom](getting-started-count-phone "A count in progress")
 
 ## Name the new codes
 A barcode that doesn't match any item is listed under **New codes found**, with how many were counted, where and by whom. For each one:

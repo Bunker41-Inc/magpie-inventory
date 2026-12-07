@@ -76,6 +76,8 @@ Each press gives a small buzz on phones that have one. The speaker button beside
 - At the end of the list, Magpie says how many you skipped and takes you back to them, or you choose **Done counting**.
 - Scanning a barcode goes straight to that item and counts it.
 
+![Counting on a phone, one item at a time: the progress card, the One at a time switch, and the tally clicker for an axle shaft, with its number at the top and +1 at the bottom](counts-counting-phone "Counts › Spot check")
+
 Every tap is saved as you go, and works without a connection too.
 
 ### Type what you see
@@ -91,8 +93,6 @@ Open **Have barcodes? Scan them**, set **Each scan counts** (1 to start with), a
 
 ### Lots
 Each lot with stock at a place has its own line, so type each lot's count on its line. If you find a lot that isn't on the list at that place, choose **Another lot here** under any line for that item. Enter the **Lot number**, **How many**, and, for a lot that's new to Magpie, its **Expires** date if you have it, then choose **Count it**. The lot gets its own line, marked *found during count*. A new lot is added to the item straight away, but its stock only arrives when the count is finished.
-
-![Counting on a phone: the progress card, the place being counted, and lines with minus and plus buttons and a tick on the ones already counted](counts-counting-phone "Counts › Spot check")
 
 ### Count in packs
 If an item comes in packs, such as a *Case* of 12 (set on the item's page under **Packs**; see [Units and packs](/help/units-and-packs)), tap **Count in packs** on its line. Enter the full packs and any loose ones and choose **Set count**: 3 cases and 2 loose count as 38. A barcode printed on the case counts the whole case each time you scan it. Stock is always kept in single units.
