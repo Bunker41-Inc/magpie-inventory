@@ -1,26 +1,35 @@
-<%# Stock health (Items::Health): every item in one group; each opens the item list filtered to it. Locals: health %>
-<% counts, total = health.counts, health.total %>
-<% tones = { "healthy" => "bg-success", "low" => "bg-warning", "out" => "bg-danger", "no_min" => "bg-line-strong" } %>
+<%# Stock health (Items::Health) as a ring (design direction D): every item in one group; each opens the item list
+    filtered to it. Locals: health %>
+<% counts = health.counts %>
 <section class="card card-pad" aria-labelledby="stock-health">
   <div class="flex items-baseline justify-between gap-2">
     <h2 id="stock-health" class="font-semibold">Stock health</h2>
     <span class="text-[13px] text-muted"><%= health.at_risk_percent %>% at risk</span>
   </div>
-  <div class="mt-3 flex h-2 rounded-full overflow-hidden bg-fill" aria-hidden="true">
-    <% Items::Health::GROUPS.each_key do |group| %>
-      <% next if counts[group].zero? %>
-      <span class="<%= tones[group] %>" style="width: <%= (counts[group] * 100.0 / total).round(2) %>%"></span>
-    <% end %>
-  </div>
-  <ul class="mt-3 space-y-0.5 text-[14px]">
-    <% Items::Health::GROUPS.each do |group, label| %>
-      <li>
-        <%= link_to items_path(stock: group), class: "flex items-center gap-2 rounded-lg -mx-2 px-2 py-1.5 hover:bg-fill" do %>
-          <span class="size-2.5 shrink-0 rounded-full <%= tones[group] %>" aria-hidden="true"></span>
-          <span class="flex-1"><%= label %></span>
-          <span class="tabular-nums font-medium"><%= number_with_delimiter(counts[group]) %></span>
+  <div class="mt-3 flex items-center gap-5">
+    <div class="relative size-28 shrink-0">
+      <svg viewBox="0 0 108 108" class="size-28 -rotate-90" aria-hidden="true">
+        <circle cx="54" cy="54" r="44" fill="none" class="stroke-fill" stroke-width="12"/>
+        <% health_ring_segments(health).each do |segment| %>
+          <circle cx="54" cy="54" r="44" fill="none" class="<%= segment[:tone] %>" stroke-width="12"
+                  stroke-dasharray="<%= segment[:dash] %>" stroke-dashoffset="<%= segment[:offset] %>"/>
         <% end %>
-      </li>
-    <% end %>
-  </ul>
+      </svg>
+      <span class="absolute inset-0 flex flex-col items-center justify-center">
+        <span class="font-display text-[26px] font-bold leading-none tabular-nums"><%= health_percent(health) %>%</span>
+        <span class="text-[12px] text-muted mt-0.5">healthy</span>
+      </span>
+    </div>
+    <ul class="flex-1 min-w-0 space-y-0.5 text-[14px]">
+      <% Items::Health::GROUPS.each do |group, label| %>
+        <li>
+          <%= link_to items_path(stock: group), class: "flex items-center gap-2 rounded-lg -mx-2 px-2 py-1.5 min-h-9 hover:bg-fill" do %>
+            <span class="size-2.5 shrink-0 rounded-full <%= HomeHelper::RING_DOTS[group] %>" aria-hidden="true"></span>
+            <span class="flex-1 min-w-0 truncate"><%= label %></span>
+            <span class="tabular-nums font-semibold"><%= number_with_delimiter(counts[group]) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
 </section>

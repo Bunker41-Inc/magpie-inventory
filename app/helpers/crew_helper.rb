@@ -14,6 +14,7 @@ module CrewHelper
   def crew_job(key)
     preset = current_organization.preset
     case key
+    when "count" then CrewJob.new(key, "Count", "What's on the shelf", "clipboard-check", crew_count_path)
     when "waste" then profile = preset.write_off_profile; CrewJob.new(key, profile[:label], profile[:hint], "trash", waste_path)
     when "use" then profile = preset.use_profile; CrewJob.new(key, profile[:label], profile[:hint], USE_ICONS.fetch(preset.use), usage_path)
     when "pick" then CrewJob.new(key, "Pick an order", "Gather what's on a pick list", "list-checks", pick_lists_path(mine: 1))
@@ -27,6 +28,12 @@ module CrewHelper
   end
 
   def crew_job?(key) = crew_jobs.any? { |job| job.key == key }
+
+  # Straight into the count when there's one to do; otherwise the list of counts.
+  def crew_count_path
+    to_do = Crew::Today.new(organization: current_organization, membership: current_membership).counts_to_do
+    to_do.one? ? stock_count_path(to_do.first) : stock_counts_path
+  end
 
   # Deliveries: purchase orders to check in, or stock added by hand.
   def crew_deliveries? = Crew::Jobs.available?("deliveries", current_membership)
@@ -45,12 +52,13 @@ module CrewHelper
 
   def expired_or_today?(date) = date <= current_organization.zone.today
 
-  # One of the big everyday buttons on the crew Home.
-  def crew_tile(job)
-    link_to job.path, class: "card flex flex-col gap-2 p-4 min-h-28 hover:bg-fill active:scale-[0.98] transition-transform" do
-      safe_join([ tag.span(icon(job.icon), class: "size-11 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center", aria: { hidden: true }),
-                  tag.span(job.label, class: "text-[17px] font-semibold leading-tight"),
-                  tag.span(job.hint, class: "text-[13px] text-muted leading-snug") ])
+  # One of the big everyday buttons on the crew Home (design direction D: the first, counting, in teal).
+  def crew_tile(job, primary: false)
+    surface = primary ? "bg-accent text-on-accent hover:bg-accent-hover" : "card hover:bg-hover"
+    link_to job.path, class: "flex flex-col gap-2 p-4 min-h-32 rounded-2xl active:scale-[0.98] transition #{surface}" do
+      safe_join([ tag.span(icon(job.icon), class: "size-11 rounded-xl flex items-center justify-center #{primary ? 'bg-on-accent/15' : 'bg-accent-soft text-accent-ink'}", aria: { hidden: true }),
+                  tag.span(job.label, class: "mt-auto font-display text-[19px] font-bold leading-tight"),
+                  tag.span(job.hint, class: "text-[13px] leading-snug #{'text-muted' unless primary}") ])
     end
   end
 end
