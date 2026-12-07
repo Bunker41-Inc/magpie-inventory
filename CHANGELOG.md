@@ -5,22 +5,24 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
-* One name for one thing: the people who borrow equipment are **Borrowers** (your team stays in Settings › People),
-  checking in a delivery is **Receive** (Check in is for tools coming back), and Locations' button to compare sites is
-  **Every site**, like the page it opens.
-* Each business sees what it uses (ADR-062). Reports lists the six most teams use first, the purchase order, check-out
-  and job reports only when those are on, and the rest under More reports. Settings is four groups, with a section
-  menu on phones. Help shows the guides for the modules you use, and the crew screens get their own guides first.
-  Till sales imports and sizes and colours are offered where the business sells over a counter. Kits give examples in
-  your business's words, and Archived items is for people who manage items.
-* The public site leads with "your first count is your setup", and Open source and What's new move to the footer.
-* iPhone and iPad app (next App Store version): on an iPad in landscape the tabs are a sidebar, as on a computer;
-  in portrait and Split View they're the bar along the top (ADR-061).
+## 1.10.0 (2026-12-07)
+
 * Home says what needs you (ADR-060). Under the job buttons, **Needs you** lists counts to review, counts left open a
   week or more or past due, stock changes and orders waiting for approval, late deliveries, overdue check-outs and pick
   lists, and how many items are low or out, each with how long it has waited. Beside it, stock health with Items and
   inventory value. How counting is going (the last count, count freshness, the next schedule) moved to Counts; your
   favorites are a filter on Items and, with recently viewed items, on Search before you type.
+* Every site now agrees with Home about what's low. A site with no minimums of its own says "No minimums here"
+  instead of a green "Nothing below a minimum"; a line above the sites gives the same low and out totals as Home; and
+  the Total column flags items that are low against their own minimum. An item's page says its own minimum is for all
+  locations together.
+* Each business sees what it uses (ADR-062). Reports lists the six most teams use first, the purchase order, check-out
+  and job reports only when those are on, and the rest under More reports. Settings is four groups, with a section
+  menu on phones. Help shows the guides for the modules you use, and the crew screens get their own guides first.
+  Till sales imports and sizes and colours are offered where the business sells over a counter. Kits give examples in
+  your business's words, and Archived items is for people who manage items.
+* Receiving lists only what's still expected, and one at a time walks only those lines. Lines already here in full are
+  folded under "Already received", for anything extra; an order with nothing left says so.
 * Late purchase orders, deliveries and pick lists are marked as late, and purchase orders have a Late filter. Counts
   left open a week or more say when they started.
 * "Done counting" stays a quiet button until everything is counted, and counting one at a time no longer shows
@@ -29,15 +31,15 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   marked read for everyone.
 * Crew Home: the Count button stands out only when there's a count to do, and expired lots are listed under "Use or
   throw out first".
-* Every site now agrees with Home about what's low. A site with no minimums of its own says "No minimums here"
-  instead of a green "Nothing below a minimum"; a line above the sites gives the same low and out totals as Home; and
-  the Total column flags items that are low against their own minimum. An item's page says its own minimum is for all
-  locations together.
-* Receiving lists only what's still expected, and one at a time walks only those lines. Lines already here in full are
-  folded under "Already received", for anything extra; an order with nothing left says so.
+* One name for one thing: the people who borrow equipment are **Borrowers** (your team stays in Settings › People),
+  checking in a delivery is **Receive** (Check in is for tools coming back), and Locations' button to compare sites is
+  **Every site**, like the page it opens.
+* The public site leads with "your first count is your setup", and Open source and What's new move to the footer.
 * The public site and the "Phones, tablets and computers" guide say the iPhone app is on the App Store (Android isn't on
   Google Play yet). Crew-button lists include Count. Someone signed in sees "Open the app" instead of "Start free", and
   the demo buttons open the shared demo account where there's no demo site.
+* iPhone and iPad app (next App Store version): on an iPad in landscape the tabs are a sidebar, as on a computer;
+  in portrait and Split View they're the bar along the top (ADR-061).
 * Fixes: a raw `{"…" => "…"}` in the Reports guide; folder names breaking mid-word on Items; tag names squeezed on a
   phone; long item names clipped on Use stock and Log waste; the count review's filters wrapping on a phone; Save
   settings covering text; API paths breaking mid-word; reports lighting up two sidebar entries; Activity's location
