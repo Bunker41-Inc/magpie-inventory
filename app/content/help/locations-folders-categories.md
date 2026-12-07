@@ -9,6 +9,7 @@ learn:
   - How to move or archive a place.
   - How to manage folders, categories and tags.
 keywords: [location, place, site, warehouse, store, room, shelf, bin, aisle, van, truck, vehicle, job site, sublocation, nested, hierarchy, folder, subfolder, category, tag, label, organize, structure, archive location]
+audience: managers
 ---
 Magpie gives you four ways to organize. Only locations say where stock physically is. The other three organize your item list and reports, and none of them changes stock.
 

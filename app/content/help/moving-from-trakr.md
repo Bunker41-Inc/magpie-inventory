@@ -9,6 +9,7 @@ learn:
   - How to bring several Trakr locations across.
   - How to get your quantities in, since Trakr's export doesn't include them.
 keywords: [trakr, trakrsuite, migrate, migration, switch, switching, move, export, product catalog, count type, storage path, storage paths, msl, msl1, uom, is asset]
+audience: managers
 ---
 A Trakr product export imports as it is: Magpie recognizes its columns, turns count types into packs and storage paths into places, and adds every barcode. This guide covers what's particular to Trakr; [Importing from a spreadsheet](/help/importing) covers every option.
 

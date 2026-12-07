@@ -9,6 +9,7 @@ learn:
   - How to review the differences and update stock.
   - What to do once your first count is finished.
 keywords: [start, setup, begin, onboarding, first count, stocktake, stock take, initial count, opening stock, starting quantities, new barcodes, unknown barcode]
+audience: managers
 ---
 The quickest way in is to count what's already on your shelves. You don't need an item list first: barcodes Magpie doesn't know are saved with what you counted, and naming them builds your list as you go. Nothing changes in stock until you've reviewed the count.
 

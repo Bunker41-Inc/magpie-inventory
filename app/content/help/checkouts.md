@@ -10,6 +10,7 @@ learn:
   - When Magpie tells you something is overdue, and who hears about it.
   - How to keep a list of the people you lend to, including contractors.
 keywords: [checkout, check out, check-out, check in, check-in, return, borrow, lend, loan, overdue, due date, due back, tool crib, tool tracking, equipment, asset tracking, custody, contractor, lost tool, condition, who has it]
+features: [checkouts]
 ---
 Check-outs are for things that leave the shelf and are expected back: tools, meters, ladders, radios, loaner equipment. Magpie records who took each one, where it came from and when it's due, and keeps it on the list until it's returned or written off as lost.
 

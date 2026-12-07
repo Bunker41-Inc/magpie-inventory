@@ -10,6 +10,7 @@ learn:
   - What approving does when stock changed while the request waited.
   - What approvals don't cover.
 keywords: [approval, approvals, approve, reject, request, adjustment request, waiting, pending, review, manager, sign off, threshold, limit, permission, bulk, select all, withdraw, cancel, self-approval, four eyes, shrinkage control]
+audience: managers
 ---
 With approvals on, a stock change by someone without approval permission doesn't apply straight away. It waits as a request, and stock only changes once someone who can approve says yes. Use it when you want a second pair of eyes on write-offs and corrections, or on anything over a certain size.
 

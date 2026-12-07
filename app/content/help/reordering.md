@@ -9,6 +9,7 @@ learn:
   - How What to reorder works out each amount, after what's on order and what another place can spare.
   - How to make draft purchase orders from the suggestions, or from a finished count.
 keywords: [minimum, min, min qty, reorder, reorder point, reorder level, par, par level, low stock, out of stock, restock, replenish, what to reorder, suggested order, stock health, at risk, safety stock, order what's low]
+audience: managers
 ---
 A minimum is the stock level where it's time to order more. Magpie uses minimums to show what's running low, to warn you about it, and to suggest what to buy.
 

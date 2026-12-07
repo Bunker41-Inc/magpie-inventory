@@ -9,6 +9,7 @@ learn:
   - How tools sent out, materials used and parts returned are linked to a job.
   - How Magpie works out what a job's materials cost, and who can see it.
 keywords: [job, jobs, project, projects, work order, wo, job costing, job cost, materials, reserve, reservation, allocate, job site, client, vehicle, vin, repair order]
+features: [jobs]
 ---
 A job collects everything your inventory does for one piece of work: a repair, a renovation, a work order, a service visit. It isn't a project-management tool. It answers "what did this job take, what's still out, and what did it cost?"
 

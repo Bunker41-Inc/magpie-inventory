@@ -9,6 +9,8 @@ learn:
   - How to receive a delivery, including partial deliveries, lot numbers and serial numbers.
   - What happens to stock and costs when an order arrives, comes up short or is closed.
 keywords: [purchase order, po, order, vendor, supplier, receive, receiving, delivery, check in, approval, approve, partial delivery, backorder, short, close, cancel, pdf, packing slip]
+features: [purchasing]
+audience: managers
 ---
 A purchase order records what you've asked a vendor for, and receiving it is what adds the stock. Each order moves through a few steps, so everyone can see what's been approved, what's on the way and what didn't arrive.
 

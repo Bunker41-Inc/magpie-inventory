@@ -9,6 +9,7 @@ learn:
   - How to add packs to an item, put barcodes on them, and count in them.
   - How packs carry through to what to reorder and purchase orders.
 keywords: [unit, unit of measure, uom, each, ea, kilogram, kg, pound, litre, liter, metre, meter, foot, gallon, decimal, fraction, pack, case, box, carton, bag, pallet, inner, case quantity, pack size, units per case, count type, count in cases, order in cases]
+audience: managers
 ---
 Every item is counted in one unit, like *each*, *kilograms* or *metres*. Stock, minimums, costs and counts are all kept in that unit. A **pack** is how the item comes packaged, like a *case of 12*. Packs let you count, scan and order in cases without changing the unit: stock is always kept in single units.
 

@@ -9,6 +9,7 @@ learn:
   - How custom field values show on items and travel through imports and exports.
   - How to hide a field and show it again without losing values.
 keywords: [custom field, custom attribute, extra field, additional field, attribute, property, metadata, dropdown, picklist, checkbox, date field, warranty, serial, url, link, phone, email, required field, hide field]
+audience: managers
 ---
 Custom fields add your own details to every item: a warranty date, a criticality rating, a supplier's web page. They sit with the item's other details and come along in imports and exports.
 

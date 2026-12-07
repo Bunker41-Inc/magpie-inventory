@@ -9,6 +9,7 @@ learn:
   - Why Sortly folders become places, and what to do if yours aren't places.
   - What to do once your items are across.
 keywords: [sortly, migrate, migration, switch, switching, move, export, folders, subfolders, sid, entry name, min level, barcode/qr]
+audience: managers
 ---
 A Sortly export imports as it is: Magpie recognizes its columns, turns its folders into places and keeps your quantities. You see every match and a preview with totals before anything is added. This guide covers what's particular to Sortly; [Importing from a spreadsheet](/help/importing) covers every option.
 

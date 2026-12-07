@@ -9,6 +9,7 @@ learn:
   - How to add a webhook and choose its events.
   - How to check that a webhook really came from Magpie, and what happens when deliveries fail.
 keywords: [api, rest, json, token, tokens, api key, key, integration, integrations, webhook, webhooks, zapier, make, erp, shopify, accounting, sync, developer, developers, hmac, signature, bearer]
+audience: managers
 ---
 The API lets your own systems read and change your inventory, and webhooks tell them when something happens. Both are set up under **Settings › API & webhooks**, by people whose role lets them manage API tokens and webhooks (owners and admins).
 

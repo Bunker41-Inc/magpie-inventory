@@ -9,6 +9,7 @@ learn:
   - How to type stock into the grid, and what gets recorded.
   - How to add a new size or colour later, rename a product, or import one.
 keywords: [size, colour, color, variant, variation, option, matrix, grid, size run, style, handle, product, apparel, clothing, shoes, width, sku, shopify]
+audience: managers
 ---
 A product that comes in sizes or colours is a set of ordinary items, one for each combination, grouped as one product. Each one, like *Classic tee – M / Black*, has its own SKU, barcodes, stock, minimum and count lines. The product ties them together so you can make them in one go and see their stock side by side.
 

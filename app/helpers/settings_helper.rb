@@ -1,23 +1,33 @@
 module SettingsHelper
-  def settings_navigation
-    nav = []
-    # The third value is what counts as being on that page: a path prefix, or several.
-    nav << [ "General", settings_organization_path, [ settings_organization_path, /\A#{Regexp.escape(settings_root_path)}\/?\z/ ] ] if can?("settings.manage")
-    nav << [ "People", settings_members_path, [ "/o/#{current_organization.slug}/settings/members", "/o/#{current_organization.slug}/settings/invitations" ] ] if can?("members.manage")
-    nav << [ "Roles", settings_roles_path, settings_roles_path ] if can?("members.manage")
-    if can?("settings.manage")
-      nav << [ "Custom fields", settings_custom_fields_path, settings_custom_fields_path ]
-      nav << [ "Units of measure", settings_units_path, settings_units_path ]
-      nav << [ "Categories", settings_categories_path, settings_categories_path ]
-      nav << [ "Tags", settings_tags_path, settings_tags_path ]
-    end
-    nav << [ "Vendors", settings_vendors_path, settings_vendors_path ]
-    nav << [ "API & webhooks", settings_developers_path, settings_developers_path ] if can?("api.manage")
-    nav << [ "Plan & billing", settings_billing_path, settings_billing_path ] if can?("billing.manage")
-    nav << [ "Import", imports_path, "/o/#{current_organization.slug}/imports" ] if can?("data.import")
-    nav << [ "Support access", settings_support_access_path, settings_support_access_path ] if current_membership.owner?
-    nav
+  # Settings in four groups (ADR-062): [[group, [[label, path, match], …]], …], leaving out what this person can't use.
+  # The match is what counts as being on that page: a path prefix, or several.
+  def settings_navigation_groups
+    org = "/o/#{current_organization.slug}"
+    [
+      [ "Organization", [
+        ([ "General", settings_organization_path, [ settings_organization_path, /\A#{Regexp.escape(settings_root_path)}\/?\z/ ] ] if can?("settings.manage")),
+        ([ "Plan & billing", settings_billing_path, settings_billing_path ] if can?("billing.manage")),
+        ([ "Support access", settings_support_access_path, settings_support_access_path ] if current_membership.owner?)
+      ] ],
+      [ "Team", [
+        ([ "People", settings_members_path, [ "#{org}/settings/members", "#{org}/settings/invitations" ] ] if can?("members.manage")),
+        ([ "Roles", settings_roles_path, settings_roles_path ] if can?("members.manage"))
+      ] ],
+      [ "Items", [
+        ([ "Custom fields", settings_custom_fields_path, settings_custom_fields_path ] if can?("settings.manage")),
+        ([ "Units of measure", settings_units_path, settings_units_path ] if can?("settings.manage")),
+        ([ "Categories", settings_categories_path, settings_categories_path ] if can?("settings.manage")),
+        ([ "Tags", settings_tags_path, settings_tags_path ] if can?("settings.manage")),
+        [ "Vendors", settings_vendors_path, settings_vendors_path ]
+      ] ],
+      [ "Data", [
+        ([ "Import", imports_path, [ "#{org}/imports", "#{org}/sales_imports" ] ] if can?("data.import")),
+        ([ "API & webhooks", settings_developers_path, settings_developers_path ] if can?("api.manage"))
+      ] ]
+    ].map { |group, entries| [ group, entries.compact ] }.reject { |_, entries| entries.empty? }
   end
+
+  def settings_navigation = settings_navigation_groups.flat_map(&:last)
 
   # Where the Settings link goes: the first section this person can use, or
   # nil when that's only the vendor list everyone can read.
