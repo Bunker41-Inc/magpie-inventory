@@ -78,7 +78,7 @@ class OfflineStockTest < ApplicationSystemTestCase
     assert_equal 5, quantity(@gloves, @shop)
     assert_text "Nothing waiting to send", wait: 5
     assert_no_selector "[data-offline-changes-target=status]"
-    assert_no_text "You're offline"
+    assert_no_text "No signal"
     assert_equal 1, StockMovement.where(item: @gloves, reason: "damage").count, "sent once"
   end
 

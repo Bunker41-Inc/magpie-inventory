@@ -1,5 +1,9 @@
 <div class="card card-pad text-center py-12 px-6">
-  <div class="mx-auto mb-4 size-14 rounded-2xl bg-accent-soft text-accent-ink flex items-center justify-center"><%= icon(icon_name, class: "size-7") %></div>
+  <% if local_assigns[:magpie] %>
+    <div class="mx-auto mb-4 size-16 rounded-full bg-surface ring-1 ring-line shadow-card flex items-center justify-center" aria-hidden="true"><%= brand_svg(:mark, decorative: true, class: "size-10") %></div>
+  <% else %>
+    <div class="mx-auto mb-4 size-14 rounded-2xl bg-accent-soft text-accent-ink flex items-center justify-center"><%= icon(icon_name, class: "size-7") %></div>
+  <% end %>
   <h2 class="text-lg font-semibold"><%= title %></h2>
   <% if body %><p class="mt-1.5 text-muted max-w-sm mx-auto"><%= body %></p><% end %>
   <% if actions %><div class="mt-5 flex flex-wrap justify-center gap-2"><%= actions %></div><% end %>

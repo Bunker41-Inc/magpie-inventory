@@ -214,8 +214,9 @@ module ApplicationHelper
                 (tag.span("Uses the simple crew screens.", class: "block") if role.crew_screens?) ].compact)
   end
 
-  def empty_state(title:, body: nil, icon: "inbox", &actions)
-    render "shared/empty_state", title:, body:, icon_name: icon, actions: (actions ? capture(&actions) : nil)
+  # magpie: the magpie in place of the icon, for the key empty states (direction D, ADR-056).
+  def empty_state(title:, body: nil, icon: "inbox", magpie: false, &actions)
+    render "shared/empty_state", title:, body:, icon_name: icon, magpie:, actions: (actions ? capture(&actions) : nil)
   end
 
   # Every data table goes in one of these. Wider than the screen, it scrolls

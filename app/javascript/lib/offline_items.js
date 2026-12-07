@@ -82,7 +82,7 @@ export function drawItems(container, data, { params, itemsUrl, icon }) {
   if (shown.length === 0) {
     container.replaceChildren(filtered
       ? emptyState("No matching items", "Try a different search or clear the filters. Only what's kept on this device can be searched offline.")
-      : emptyState("No items on this device yet", "They're kept here the next time Magpie opens with a connection."))
+      : emptyState("No items on this device yet", "I keep them here the next time Magpie opens with a connection.", { magpie: true }))
     return
   }
   const list = el("div", { class: "divide-line" })

@@ -7,7 +7,7 @@
 <% end %>
 
 <% if @active.empty? && @finished.empty? %>
-  <%= empty_state(title: "No counts yet", body: "A count compares what's really on the shelves with what the system thinks is there. Start with one shelf or count everything.", icon: "clipboard-check") do %>
+  <%= empty_state(title: "No counts yet", body: "A count compares what's really on the shelves with what the system thinks is there. Start with one shelf or count everything.", icon: "clipboard-check", magpie: true) do %>
     <% if can?("counts.manage") %><%= link_to "Start a count", new_stock_count_path, class: "btn-primary" %><% end %>
   <% end %>
 <% else %>
