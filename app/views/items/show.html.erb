@@ -55,7 +55,7 @@
           <% if can?("stock.view_cost") && @item.cost %>
             <p class="mt-1 text-[14px] text-muted"><%= money(@item.cost) %> each<%= " · worth #{money(@item.value)}" if @item.value %></p>
           <% end %>
-          <% if @item.min_quantity %><p class="mt-1 text-[14px] text-muted">Minimum <%= qty(@item.min_quantity, @item) %><%= " across all locations" if @show_minimums %><%= " · reorder #{qty(@item.reorder_quantity, @item)}" if @item.reorder_quantity %></p><% end %>
+          <% if @item.min_quantity %><p class="mt-1 text-[14px] text-muted">Minimum <%= qty(@item.min_quantity, @item) %><%= " for all locations together" if @show_minimums %><%= " · reorder #{qty(@item.reorder_quantity, @item)}" if @item.reorder_quantity %></p><% end %>
           <% if @item.active? %>
             <div class="mt-5 flex flex-wrap gap-2">
               <% if can?("stock.adjust") %><%= link_to new_adjustment_path(item_id: @item.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Update stock<% end %><% end %>

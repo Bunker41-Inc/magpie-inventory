@@ -8,5 +8,5 @@
                                      current ? "ring-2 ring-accent bg-accent-soft" : "hover:bg-hover"),
                   aria: { current: ("page" if current) }, data: (in_place ? in_place_visit : {}) do %>
   <span class="size-10 rounded-xl flex items-center justify-center shrink-0 <%= current ? "bg-accent text-on-accent" : "bg-accent-soft text-accent-ink" %>"><%= icon(icon_name) %></span>
-  <span class="min-w-0"><span class="block font-medium line-clamp-2 break-words"><%= name %></span><span class="block text-[13px] text-muted"><%= pluralize(number_with_delimiter(count), "item") %></span></span>
+  <span class="min-w-0"><span class="block font-medium line-clamp-2 break-words hyphens-auto"><%= name %></span><span class="block text-[13px] text-muted"><%= pluralize(number_with_delimiter(count), "item") %></span></span>
 <% end %>

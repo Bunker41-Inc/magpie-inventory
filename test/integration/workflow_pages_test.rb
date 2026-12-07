@@ -92,6 +92,29 @@ class WorkflowPagesTest < ActionDispatch::IntegrationTest
     assert_equal 8, level(@item, @shop)
   end
 
+  test "receiving lists only what's still expected; lines already here are folded away and not walked" do
+    bolts = create_item(@org, name: "Bolts")
+    post purchase_orders_path(org), params: { purchase_order: { vendor_id: @vendor.id, ship_to_location_id: @shop.id,
+                                                                lines_attributes: { "0" => { item_id: @item.id, quantity_ordered: "5", unit_cost: "12", units_per_package: "1" },
+                                                                                    "1" => { item_id: bolts.id, quantity_ordered: "4", unit_cost: "1", units_per_package: "1" } } } }
+    po = @org.purchase_orders.last
+    post submit_purchase_order_path(po, **org)
+    post mark_ordered_purchase_order_path(po, **org)
+    first = po.lines.find_by(item: @item)
+    post purchase_order_receipts_path(po, **org), params: { idempotency_key: "r1", location_id: @shop.id, quantities: { first.id => "5" } }
+
+    get new_purchase_order_receipt_path(po, **org)
+    assert_select "[data-walk-step]", 1
+    assert_select "[data-walk-step][data-walk-name=Bolts]"
+    assert_select "details summary", text: /Already received \(1\)/
+    assert_select "details input[name='quantities[#{first.id}]']", 1, "an extra delivery of a finished line can still be added"
+
+    post purchase_order_receipts_path(po, **org), params: { idempotency_key: "r2", location_id: @shop.id, quantities: { po.lines.find_by(item: bolts).id => "4" } }
+    get new_purchase_order_receipt_path(po, **org)
+    assert_select "h2, h3, p", text: "Everything on this order is here"
+    assert_select "[data-walk-step]", 0
+  end
+
   test "scan to pick records picks without changing stock" do
     list = @org.pick_lists.create!(name: "PL")
     list.lines.create!(item: @item, location: @shop, quantity_requested: 2)

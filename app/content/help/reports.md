@@ -7,7 +7,7 @@ learn:
   - What each report answers, and which filters it has.
   - How to filter a report and save the view for yourself or your team.
   - How CSV, Excel and PDF downloads work, including big ones.
-  - How to export everything: every record, photo and file, in one ZIP file.
+  - How to export everything (every record, photo and file) in one ZIP file.
   - What decides who can see reports, costs and exports.
 keywords: [report, reports, export, csv, excel, xlsx, pdf, valuation, inventory value, stock value, history, usage, consumption, dead stock, slow moving, waste, shrinkage, write-off, accuracy, variance, analytics, download, backup, saved view, filter]
 ---

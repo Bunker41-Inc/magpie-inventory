@@ -7,8 +7,8 @@
     <h2 id="closing-heading" class="display-lg mt-6">Start with your first count</h2>
     <p class="mt-4 lede max-w-xl mx-auto">Scan what's on the shelves today. New barcodes keep their counts until you name them, so the count builds your item list.</p>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <%= link_to "Start free", marketing_signup_path(use_case), class: "btn-primary btn-lg" %>
-      <% if demo %><%= link_to "Try the demo", demo, class: "btn-outline btn-lg" %><% end %>
+      <%= marketing_start_link(use_case, class: "btn-primary btn-lg") %>
+      <% if demo %><%= link_to marketing_demo_label, demo, class: "btn-outline btn-lg" %><% end %>
     </div>
     <p class="mt-5 text-[14px] text-muted"><%= Beta.enabled? ? "Free during the beta. No credit card." : "No credit card." %></p>
   </div>

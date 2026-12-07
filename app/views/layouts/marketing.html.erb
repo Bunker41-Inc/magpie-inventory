@@ -51,7 +51,7 @@
           <% if user_signed_in? %>
             <%= link_to "Open the app", root_path, class: "btn-primary btn-sm" %>
           <% else %>
-            <% if (demo = marketing_demo_url) %><%= link_to "Try the demo", demo, class: "btn-ghost btn-sm" %><% end %>
+            <% if (demo = marketing_demo_url) %><%= link_to marketing_demo_label, demo, class: "btn-ghost btn-sm" %><% end %>
             <%= link_to "Sign in", new_user_session_path, class: "btn-ghost btn-sm" %>
             <%= link_to marketing_signup_path(@industry&.use_case), class: "btn-primary btn-sm group" do %>Start free <%= icon("chevron-right", class: "size-4 transition-transform group-hover:translate-x-0.5") %><% end %>
           <% end %>
@@ -72,7 +72,7 @@
               <% if user_signed_in? %>
                 <%= link_to "Open the app", root_path, class: "btn-primary w-full mt-2" %>
               <% else %>
-                <% if (demo = marketing_demo_url) %><%= link_to "Try the demo", demo, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %><% end %>
+                <% if (demo = marketing_demo_url) %><%= link_to marketing_demo_label, demo, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %><% end %>
                 <%= link_to "Sign in", new_user_session_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
                 <%= link_to "Start free", marketing_signup_path(@industry&.use_case), class: "btn-primary w-full mt-2" %>
               <% end %>
@@ -101,7 +101,7 @@
             <li><%= link_to "Compared with Sortly and Trakr", compare_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Open source", open_source_path, class: "text-muted hover:text-ink" %></li>
             <% if Beta.enabled? %><li><%= link_to "The beta", beta_path, class: "text-muted hover:text-ink" %></li><% end %>
-            <% if (demo = marketing_demo_url) %><li><%= link_to "Try the demo", demo, class: "text-muted hover:text-ink" %></li><% end %>
+            <% if (demo = marketing_demo_url) %><li><%= link_to marketing_demo_label, demo, class: "text-muted hover:text-ink" %></li><% end %>
             <li><%= link_to "Help", help_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "What's new", releases_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Sign in", new_user_session_path, class: "text-muted hover:text-ink" %></li>

@@ -10,7 +10,7 @@
     <h1 class="display-xl mt-3 max-w-4xl">Everything <%= Brand.name %> does today</h1>
     <p class="lede mt-5 max-w-2xl"><%= total %> features in <%= Marketing::FEATURE_GROUPS.size %> areas, in the browser on any phone, tablet or computer. Only what's shipped: nothing planned or half-built is listed.</p>
     <div class="mt-8 flex flex-wrap gap-3">
-      <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-lg" %>
+      <%= marketing_start_link(class: "btn-primary btn-lg") %>
       <%= link_to "Compare with Sortly and Trakr", compare_path, class: "btn-outline btn-lg" %>
     </div>
   </div>

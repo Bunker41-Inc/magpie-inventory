@@ -32,13 +32,27 @@ module MarketingHelper
   end
 
   # The demo site's business picker, at one business's card. Nil when there's no demo site to link to.
+  # The demo site's businesses when there is one, otherwise the shared demo account on the sign-in page (ADR-046).
   def marketing_demo_url(business = nil)
     base = Demo.enabled? ? "" : ENV["DEMO_SITE_URL"].presence&.chomp("/")
-    return if base.nil?
-    "#{base}/users/sign_in#{"#demo-#{business}" if business}"
+    return "#{base}/users/sign_in#{"#demo-#{business}" if business}" if base
+    new_user_session_path(anchor: "demo-account-heading") if Demo::Account.enabled? && !user_signed_in?
+  end
+
+  # What a demo link says: one business by name on the demo site, or the one shared demo account.
+  def marketing_demo_label(business = nil)
+    return "Try the demo account" unless Demo.enabled? || ENV["DEMO_SITE_URL"].present?
+    "Try #{business&.name || 'the demo'}"
   end
 
   def marketing_signup_path(use_case = nil) = new_user_registration_path(**(use_case ? { use_case: } : {}))
+
+  # "Start free" on the public pages; someone already signed in gets back into the app instead of a sign-up page
+  # that would only turn them away.
+  def marketing_start_link(use_case = nil, label: "Start free", **html, &block)
+    return link_to("Open the app", root_path, **html) if user_signed_in?
+    block ? link_to(marketing_signup_path(use_case), **html, &block) : link_to(label, marketing_signup_path(use_case), **html)
+  end
 
   # What a business type starts with (Organizations::Presets), for its page:
   # the big buttons on its frontline staff's Home, in its own words.
