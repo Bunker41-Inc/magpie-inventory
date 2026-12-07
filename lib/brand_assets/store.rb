@@ -16,11 +16,11 @@ class BrandAssets
     # Capture name, caption, supporting line. Every claim is something the
     # app does.
     SLIDES = [
-      [ "counting", "Count everything you have, together", "Everyone scans into one count and sees it fill up live." ],
+      [ "counting", "Count everything you have, together", "Press +1 for each one you see. Everyone fills one count." ],
       [ "new-codes", "Start before your item list exists", "New barcodes keep their counts until you name them." ],
       [ "review", "Review every difference", "Stock only changes when you approve it." ],
       [ "accuracy", "See how accurate your records are", "Each count records what it found and what it changed." ],
-      [ "home", "Know what needs counting", "Counts under way, last results and stock not counted lately." ],
+      [ "home", "Start with what needs doing", "Count, move, receive or use stock, and see stock health." ],
       [ "items", "Every item, in every place", "Folders, barcodes and stock levels by location." ]
     ].freeze
 
@@ -61,7 +61,7 @@ class BrandAssets
       @log.puts "design/store/#{folder}: #{SLIDES.size} screenshots (#{spec[:width]}x#{spec[:height]})"
     end
 
-    # Cream background, caption on top, the capture below in a rounded frame
+    # Cool-grey background, caption on top, the capture below in a rounded frame
     # that runs off the bottom edge.
     def slide_svg(spec, shot, title, line)
       w, h = spec[:width], spec[:height]

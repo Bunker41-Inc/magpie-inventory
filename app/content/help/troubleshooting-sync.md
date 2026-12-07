@@ -29,14 +29,14 @@ The status sits at the top of the counting screen, beside the instructions:
 | **3 saved offline — will sync** | Entries are stored on this device, waiting for a connection. | Keep counting. They're sent when you reconnect. Don't sign out. |
 | **2 couldn't be saved** | Magpie refused those entries. **See why** lists them, with the reason for each. | See [When entries are refused](/help/troubleshooting-sync#when-entries-are-refused). |
 
-On each line, a pulsing dot means that line is being saved, and a tick means it's counted. When your device loses its connection, a bar across the top says **You're offline. What you record is saved on this device and sent when you reconnect.**
+On each line, a pulsing dot means that line is being saved, and a tick means it's counted. When your device loses its connection, a blue bar across the top says **No signal. I'm keeping what you record on this device and I'll send it when you're back online.**
 
 ![The top of a count on a phone: the progress card, and the instructions with the status Saved beside a green dot](sync-saved-phone "The saving status on a count")
 
 ## Counting without a connection
 A count keeps working offline if you opened it on this device while you were online. Scans of codes already in the count are counted on the device straight away. A code it doesn't know yet is kept and matched once you're back online. See [Counting without a connection](/help/counting-offline). Items, moving stock, waste, using stock and restocking work offline too, and their changes wait under **Waiting to send**: see [Working without a connection](/help/working-offline). Other pages show **You're offline** until the connection returns, with links to the counts and items saved on this device.
 
-![A count on a phone with no connection: the bar at the top says You're offline and that counts are saved on this device](sync-offline-phone "Counting offline")
+![A count on a phone with no connection: the blue bar at the top says No signal and that what you record is kept on this device, above the count, one item at a time](sync-offline-phone "Counting offline")
 
 ## When entries are refused
 Magpie refuses an entry when it can't be applied. When that happens, the instructions at the top of the counting screen are replaced by the reason, in red, until your next scan or entry. The status then says how many **couldn't be saved**. Choose **See why** beside it for the list: each entry shows what you counted and when, the count it was for when that's a different count, and why it was refused. The reasons are:

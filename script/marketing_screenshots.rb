@@ -23,7 +23,8 @@ DARK = ENV["THEME"] == "dark"
 PHONE = { width: 390, height: 844, mobile: true }.freeze
 DESKTOP = { width: 1280, height: 800, mobile: false }.freeze
 
-# name, login, size, path (after /o/<slug>; "KESTREL" uses Kestrel Steel), optional step
+# name, login, size, path (after /o/<slug>; "KESTREL" uses Kestrel Steel), optional step, and optionally
+# { scroll: false } to keep where the page put itself (a count on a phone brings its counter to the top)
 SHOTS = [
   [ "dashboard", "demo@example.com", DESKTOP, "KESTREL/" ],
   [ "reorder", "demo@example.com", DESKTOP, "KESTREL/purchase_orders/reorder" ],
@@ -31,7 +32,7 @@ SHOTS = [
   [ "accuracy", "demo@example.com", DESKTOP, "KESTREL/reports/accuracy_trend" ],
   [ "purchase-orders", "demo@example.com", DESKTOP, "KESTREL/purchase_orders" ],
   [ "checkouts", "demo@example.com", DESKTOP, "KESTREL/checkouts" ],
-  [ "count-phone", "demo@example.com", PHONE, "KESTREL/counts", ->(s) { s.first("a[href*='/counts/']", text: /Spot check/).click } ],
+  [ "count-phone", "demo@example.com", PHONE, "KESTREL/counts", ->(s) { s.first("a[href*='/counts/']", text: /Spot check/).click }, { scroll: false } ],
   [ "item-phone", "demo@example.com", PHONE, "KESTREL/items", ->(s) { s.first("a[href*='/items/']:not([href$='/new']):not([href*='archived'])").click } ],
   [ "cafe-today", "cafe.crew@example.com", PHONE, "/" ],
   [ "cafe-waste", "cafe.crew@example.com", PHONE, "/waste", ->(s) { s.first("a[href*='item_id']")&.click || s.find("input[name=q]").send_keys("oat") } ],
@@ -88,9 +89,11 @@ def sign_in(session, email)
 end
 
 Dir.mktmpdir do |tmp|
-  SHOTS.each do |name, email, size, path, step|
+  SHOTS.each do |name, email, size, path, step, options = {}|
     next if ONLY && !ONLY.include?(name)
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: size[:width], height: size[:height], deviceScaleFactor: 2, mobile: size[:mobile])
+    # A phone is a touch screen, which is what starts counting one at a time.
+    browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: size[:mobile], maxTouchPoints: size[:mobile] ? 5 : 1)
     if signed_in != email
       sign_in(session, email)
       signed_in = email
@@ -98,10 +101,12 @@ Dir.mktmpdir do |tmp|
     prefix = session.current_url[%r{/o/[^/]+}]
     target = path.sub("KESTREL/", "/o/kestrel-steel/").sub("HARDWARE/", "/o/demo-hardware-co/")
     target = "#{prefix}#{path}".sub(%r{/\z}, "/") unless target.start_with?("/o/")
+    session.execute_script("try { Object.keys(localStorage).filter(k => /^magpie:(count|walk)-mode/.test(k)).forEach(k => localStorage.removeItem(k)) } catch {}")
     session.visit target
     step&.call(session)
     sleep 1
-    session.execute_script("document.getElementById('flash')?.remove(); window.scrollTo(0, 0)")
+    session.execute_script("document.getElementById('flash')?.remove()")
+    session.execute_script("window.scrollTo(0, 0)") unless options[:scroll] == false
     png = File.join(tmp, "#{name}.png")
     session.save_screenshot(png)
     file = "#{name}#{'-dark' if DARK}.webp"
