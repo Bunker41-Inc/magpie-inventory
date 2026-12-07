@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_background">#110F0D</color>
-    <color name="md_primary">#80D5CA</color>
-    <color name="md_on_primary">#003732</color>
+    <color name="splash_background">#0A0D12</color>
+    <color name="md_primary">#3DDBC3</color>
+    <color name="md_on_primary">#04201C</color>
     <color name="md_primary_container">#005049</color>
     <color name="md_on_primary_container">#9CF2E6</color>
     <color name="md_secondary">#B1CCC6</color>
@@ -17,7 +17,7 @@
     <color name="md_on_error">#690005</color>
     <color name="md_error_container">#93000A</color>
     <color name="md_on_error_container">#FFDAD6</color>
-    <color name="md_surface">#0E1514</color>
+    <color name="md_surface">#0A0D12</color>
     <color name="md_on_surface">#DDE4E2</color>
     <color name="md_surface_variant">#3F4947</color>
     <color name="md_on_surface_variant">#BEC9C6</color>
@@ -30,5 +30,5 @@
     <color name="md_surface_container_highest">#2F3635</color>
     <color name="md_inverse_surface">#DDE4E2</color>
     <color name="md_inverse_on_surface">#2B3230</color>
-    <color name="md_inverse_primary">#055C54</color>
+    <color name="md_inverse_primary">#00675E</color>
 </resources>

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand (design/brand): box teal and app icon cream. Light scheme; dark scheme in values-night. -->
-    <color name="brand_teal">#055C54</color>
-    <color name="brand_cream">#FDF4E4</color>
+    <!-- The app's teal and the app icon's white tile (ADR-056). Light scheme; dark scheme in values-night. -->
+    <color name="brand_teal">#00675E</color>
+    <color name="brand_tile">#FFFFFF</color>
     <!-- Android 12+ launch screen (values-v31/themes.xml); dark in values-night. -->
-    <color name="splash_background">#FDF4E4</color>
+    <color name="splash_background">#FFFFFF</color>
 
-    <color name="md_primary">#055C54</color>
+    <color name="md_primary">#00675E</color>
     <color name="md_on_primary">#FFFFFF</color>
     <color name="md_primary_container">#A6F2E7</color>
     <color name="md_on_primary_container">#00201D</color>
@@ -22,7 +22,7 @@
     <color name="md_on_error">#FFFFFF</color>
     <color name="md_error_container">#FFDAD6</color>
     <color name="md_on_error_container">#410002</color>
-    <color name="md_surface">#F4FBF9</color>
+    <color name="md_surface">#F2F4F7</color>
     <color name="md_on_surface">#161D1C</color>
     <color name="md_surface_variant">#DAE5E1</color>
     <color name="md_on_surface_variant">#3F4947</color>
@@ -35,7 +35,7 @@
     <color name="md_surface_container_highest">#DDE4E2</color>
     <color name="md_inverse_surface">#2B3230</color>
     <color name="md_inverse_on_surface">#ECF2F0</color>
-    <color name="md_inverse_primary">#80D5CA</color>
+    <color name="md_inverse_primary">#3DDBC3</color>
 
     <color name="scanner_scrim">#99000000</color>
     <color name="scanner_frame">#FFFFFFFF</color>

@@ -9,15 +9,15 @@ enum AppConfig {
 
     static let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     static let userAgentPrefix = "Magpie iOS/\(appVersion);"
-    /// AccentColor in the asset catalog: box teal #055c54, lighter #72cfc2 in dark mode.
-    static let themeColor = UIColor(named: "AccentColor") ?? UIColor(red: 5 / 255, green: 92 / 255, blue: 84 / 255, alpha: 1)
+    /// AccentColor in the asset catalog: teal #00675e, mint #3ddbc3 in dark mode (ADR-056).
+    static let themeColor = UIColor(named: "AccentColor") ?? UIColor(red: 0 / 255, green: 103 / 255, blue: 94 / 255, alpha: 1)
 
     /// The pages' background (`--canvas` in application.css), behind every web view and screen,
     /// so moving between pages never flashes white.
     static let canvasColor = UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x11 / 255, green: 0x0F / 255, blue: 0x0D / 255, alpha: 1)
-            : UIColor(red: 0xFA / 255, green: 0xF6 / 255, blue: 0xEF / 255, alpha: 1)
+            ? UIColor(red: 0x0A / 255, green: 0x0D / 255, blue: 0x12 / 255, alpha: 1)
+            : UIColor(red: 0xF2 / 255, green: 0xF4 / 255, blue: 0xF7 / 255, alpha: 1)
     }
 
     static var pathConfigurationURL: URL { baseURL.appendingPathComponent("configurations/ios_v1.json") }

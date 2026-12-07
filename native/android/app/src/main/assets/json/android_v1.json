@@ -1,7 +1,7 @@
 {
   "settings": {
     "feature_flags": [],
-    "brand": { "name": "Magpie", "theme_color": "#055c54" }
+    "brand": { "name": "Magpie", "theme_color": "#00675e" }
   },
   "rules": [
     {

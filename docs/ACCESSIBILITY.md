@@ -21,7 +21,10 @@ imports, API tokens, webhooks…) so the crawl reaches nearly every screen. Full
 `tmp/accessibility/crawl.txt`, `tmp/accessibility/phone-dark.txt`.
 
 Colour tokens were also checked pairwise: every text colour on every background it can sit on, in both themes, is
-at least 4.5:1, and the accent fill, focus ring and field borders are at least 3:1 (WCAG 1.4.11).
+at least 4.5:1, and the accent fill, focus ring and field borders are at least 3:1 (WCAG 1.4.11). Re-checked for design
+direction D (ADR-056, December 2026): light canvas `#f2f4f7`, ink `#0e1116` (17:1), muted `#4a5361` (6.9:1 on fill),
+field borders `#7a8494` (3.8:1 on white); dark canvas `#0a0d12`, muted `#a3aebf` (6.5:1 on fill), field borders
+`#7a869a` (≥3:1 on every dark surface).
 
 **Rule exceptions:** `target-size` is switched off only while a menu is open, because an open menu covers the
 controls behind it on purpose. No other rules are disabled.
