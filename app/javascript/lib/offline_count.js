@@ -143,9 +143,19 @@ function packsPanel(line, place) {
       el("span", { class: "text-[13px] text-muted tabular-nums", "data-role": "pack-total", "aria-live": "polite" })))
 }
 
-// shared/_empty_state.html.erb, without its icon.
-export function emptyState(title, body) {
+// The magpie's mark, borrowed from the offline banner (shared/_offline_banner), which every page has: drawn on the
+// device, a screen gets the same bird without a second copy of the artwork.
+export function magpieMark(className = "size-10") {
+  const svg = document.querySelector("#offline-banner [data-magpie-mark] svg")?.cloneNode(true)
+  if (svg) svg.setAttribute("class", className)
+  return svg || null
+}
+
+// shared/_empty_state.html.erb: without its icon, or with the magpie (`magpie: true`).
+export function emptyState(title, body, { magpie = false } = {}) {
+  const mark = magpie ? magpieMark() : null
   return el("div", { class: "card card-pad text-center py-12 px-6" },
+    mark ? el("div", { class: "mx-auto mb-4 size-16 rounded-full bg-surface ring-1 ring-line shadow-card flex items-center justify-center", "aria-hidden": "true" }, mark) : null,
     el("h2", { class: "text-lg font-semibold" }, title),
     el("p", { class: "mt-1.5 text-muted max-w-sm mx-auto" }, body))
 }

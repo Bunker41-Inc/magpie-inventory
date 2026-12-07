@@ -430,7 +430,7 @@ export default class extends Controller {
     this.renderTally()
     if (this.offlineLines.length === 0) {
       this.linesTarget.replaceChildren(
-        filter === "todo" && !q ? emptyState("Everything here is counted", "Check the list, then press Done counting.")
+        filter === "todo" && !q ? emptyState("Everything here is counted", "Nice. Check the list if you like, then press Done counting.", { magpie: true })
           : q || filter ? emptyState("Nothing matches", "Try a different search or filter.")
             : emptyState("Nothing to count here", "Items you scan that belong in this count will appear here."))
       return

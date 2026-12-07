@@ -16,7 +16,7 @@ Stockrooms, walk-in coolers, basements and vans often have no signal. The counti
 Open the count once while you still have a connection. Magpie saves the count on your device, with every line, place and barcode, so it opens again without a connection and scans can be matched there. Choose **Counting at**, the place you're about to count, before you scan: scans need a place.
 
 ## While you're offline
-A banner says *You're offline. What you record is saved on this device and sent when you reconnect.* On the count you can still:
+A blue banner with the magpie says *No signal. I'm keeping what you record on this device and I'll send it when you're back online.* With a weak signal it says *Weak signal* instead: the page is the copy kept on your device until Magpie answers. On the count you can still:
 
 - type quantities and use − and +;
 - change **Counting at**, search, and switch between **All**, **To count** and **Counted**. Every line of the count is there, a hundred at a time with **Show more**, showing what you've counted on this device;
@@ -36,7 +36,7 @@ Naming new codes needs a connection, so wait until you're back online for that. 
 
 > Note: If the app opens without a connection on a page that isn't kept on your device, you see a *You're offline* page. It lists the counts saved on this device, and your items: tap a count to carry on. A count is listed once you've opened it on this device with a connection, until its counting finishes. Items, moves, waste and more work offline too: see [Working without a connection](/help/working-offline).
 
-![The You're offline page on a phone, explaining that counts saved on the device sync when the connection is back](counts-offline-page-phone "You're offline")
+![The You're offline page on a phone, where the magpie explains that counts saved on the device sync when the connection is back](counts-offline-page-phone "You're offline")
 
 ![The counting toolbar on a phone, with the place being counted and the save status](counts-offline-toolbar-phone "Counts › The save status")
 

@@ -134,7 +134,7 @@
     <div data-count-session-target="lines">
       <% if @page.empty? %>
         <% if params[:filter] == "todo" && params[:q].blank? %>
-          <%= empty_state(title: "Everything here is counted", body: "Check the list, then press Done counting.", icon: "check") do %>
+          <%= empty_state(title: "Everything here is counted", body: "Nice. Check the list if you like, then press Done counting.", icon: "check", magpie: true) do %>
             <% if @count.in_progress? && @counter %><%= render "stock_counts/done_button", count: @count, remaining: @remaining, approver: @approver %><% end %>
           <% end %>
         <% elsif params[:q].present? || params[:filter].present? %>

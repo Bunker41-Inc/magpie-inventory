@@ -1,7 +1,12 @@
+<%# The magpie says what's going on with the connection (ADR-056): no signal, or a weak one (the page is the copy kept on
+    this device until Magpie answers). Calm blue, not a warning: working offline is normal here. Offline screens drawn
+    on the device borrow its mark (lib/offline_count.js#magpieMark). %>
 <div id="offline-banner" hidden data-controller="connection" data-connection-target="banner"
-     class="sticky top-0 z-40 flex items-center justify-center gap-2 bg-warning-soft text-warning text-sm font-medium px-4 py-2 safe-top" role="status">
-  <%= icon("wifi-off", class: "size-4") %>
-  <span data-connection-target="message">You're offline. What you record is saved on this device and sent when you reconnect.</span>
+     data-connection-offline-text-value="No signal. I'm keeping what you record on this device and I'll send it when you're back online."
+     data-connection-weak-text-value="Weak signal. This is the copy on this device. What you record waits here until Magpie answers."
+     class="sticky top-0 z-40 flex items-center justify-center gap-2.5 bg-info-soft text-info text-sm font-medium px-4 py-2 safe-top" role="status">
+  <span class="size-7 shrink-0 rounded-full bg-surface flex items-center justify-center" aria-hidden="true" data-magpie-mark><%= brand_svg(:mark, decorative: true, class: "size-5") %></span>
+  <span data-connection-target="message">No signal. I'm keeping what you record on this device and I'll send it when you're back online.</span>
 </div>
 <% if tenant_request? && current_membership %>
   <%# Stock changes made offline, waiting to be sent or refused (offline_changes_controller.js, ADR-049). %>

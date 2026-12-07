@@ -64,6 +64,9 @@ against every background. On dark
 backgrounds the logo's body turns charcoal (`--logo-body: #47454d`) and the
 teal lightens so the magpie stays visible.
 
+The magpie also talks in the app: its lines, the rules behind them and a brief for an illustration set are in
+[MAGPIE_VOICE.md](MAGPIE_VOICE.md).
+
 ## Where it appears
 
 - Sidebar and sign-in header: app icon tile plus the "Magpie" wordmark

@@ -21,7 +21,7 @@ class OfflineCountingTest < ApplicationSystemTestCase
     go_offline
     page.execute_script("location.reload()")
 
-    assert_text "You're offline. What you record is saved on this device"
+    assert_text "No signal. I'm keeping what you record on this device"
     input = find("input[aria-label^='Counted quantity of Gloves']")
     input.fill_in with: "4"
     input.send_keys(:enter)
@@ -54,7 +54,7 @@ class OfflineCountingTest < ApplicationSystemTestCase
     go_offline
     page.execute_script("location.reload()")
 
-    assert_text "You're offline. What you record is saved on this device"
+    assert_text "No signal. I'm keeping what you record on this device"
     assert_input "input[aria-label^='Counted quantity of Gloves']", "7"
     assert_selector "a", text: "To count (0)"
   end
@@ -109,7 +109,7 @@ class OfflineCountingTest < ApplicationSystemTestCase
     find("a[href$='/counts/#{@count.id}']", match: :first).click
     assert_selector "input[aria-label^='Counted quantity of Gloves']"
     assert page.evaluate_script("window.stillHere === true"), "Turbo showed the stored copy; the page wasn't loaded again"
-    assert_text "You're offline. What you record is saved on this device"
+    assert_text "No signal. I'm keeping what you record on this device"
   end
 
   test "without a built-in barcode reader, a count screen keeps the camera's reader on the device for scanning offline" do

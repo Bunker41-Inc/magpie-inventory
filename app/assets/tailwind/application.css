@@ -73,6 +73,8 @@
   --device-highlight: #ffffff;
   --device-engrave: #4a5361;
   --key-edge: #00403a;
+  --tape-top: #1b2230;
+  --tape-bottom: #0e1116;
 }
 
 /* Dark ("Night Shift"): cool blue-blacks, and bright mint as the accent
@@ -131,6 +133,8 @@
     --device-highlight: rgb(255 255 255 / 0.16);
     --device-engrave: #a3aebf;
     --key-edge: #1a8f80;
+    --tape-top: #4a5466;
+    --tape-bottom: #343c4b;
   }
 }
 
@@ -186,6 +190,8 @@
   --device-highlight: rgb(255 255 255 / 0.16);
   --device-engrave: #a3aebf;
   --key-edge: #1a8f80;
+  --tape-top: #4a5466;
+  --tape-bottom: #343c4b;
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -362,7 +368,7 @@
 
 /* The magpie's label-maker tape (shared/_magpie_says): raised white letters on black tape. */
 .label-tape { display: inline-block; transform: rotate(-1.2deg); padding: 0.375rem 0.75rem; border-radius: 3px;
-  background: linear-gradient(180deg, #1b2230 0%, #0e1116 100%); color: #ffffff;
+  background: linear-gradient(180deg, var(--tape-top) 0%, var(--tape-bottom) 100%); color: #ffffff;
   font: 700 0.8125rem/1.3 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase;
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.3), 0 -1px 0 rgb(0 0 0 / 0.8); box-shadow: 0 3px 6px -1px hsl(var(--shadow-color) / 0.3); }
 
