@@ -341,7 +341,6 @@
 .plunger-cap { width: 5rem; height: 5rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; text-align: center;
   background: radial-gradient(circle at 40% 30%, #138a7c 0%, #00675e 72%); color: #ffffff; line-height: 1.05;
   box-shadow: inset 0 3px 4px rgb(255 255 255 / 0.45), inset 0 -4px 8px rgb(0 0 0 / 0.35); text-shadow: 0 1px 0 rgb(0 0 0 / 0.3); }
-.plunger-stem { width: 2.125rem; height: 1rem; margin-top: -2px; background: linear-gradient(90deg, #6b7582 0%, #e5e9ee 45%, #7d8794 100%); }
 .knob { width: 3.25rem; height: 3.25rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: #0e1116;
   box-shadow: 0 3px 0 #4a5361, 0 6px 10px -2px rgb(0 0 0 / 0.3); transition: transform 70ms ease-out; }
 .knob:active { transform: scale(0.94); }
@@ -349,7 +348,16 @@
 .thumbwheel { height: 2.75rem; border-radius: 0.625rem; background-color: #1b2028;
   background-image: repeating-linear-gradient(90deg, #0b0e13 0, #0b0e13 2px, #3a4352 3px, #59636f 5px, #3a4352 7px, #0b0e13 8px);
   background-position: var(--ribs, 0px) 0; transition: background-position 300ms cubic-bezier(0.25, 1.5, 0.4, 1);
-  box-shadow: inset 0 8px 10px rgb(0 0 0 / 0.65), inset 0 -8px 10px rgb(0 0 0 / 0.65); }
+  box-shadow: inset 0 8px 10px rgb(0 0 0 / 0.65), inset 0 -8px 10px rgb(0 0 0 / 0.65);
+  /* Dragged sideways (count-session#wheelDrag); an up-and-down swipe still scrolls the page. */
+  touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.thumbwheel.is-dragging { transition: none; }
+/* A short screen (a small phone with the browser's bars showing): a smaller window and plunger, so Next still fits. */
+@media (max-height: 640px) {
+  .wheels { --wheel-h: 3.75rem; }
+  .plunger { width: 6.75rem; height: 6.75rem; }
+  .plunger-cap { width: 4.5rem; height: 4.5rem; }
+}
 /* A slide switch: the knob slides to the option chosen (--i of --n). */
 .slide-switch { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0.25rem;
   border-radius: 0.875rem; background: #0e1116; box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.7), 0 1px 0 var(--device-highlight); }

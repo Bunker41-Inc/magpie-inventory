@@ -66,9 +66,9 @@ There are two ways to count, and the switch at the top changes between them: **O
 **Counting at** lets you show one place at a time, or **All locations in this count**. Lines are listed in the order of your places, with what's still to count first. In the list, use **Find an item** to search, and **All**, **To count** and **Counted** to filter.
 
 ### One at a time
-You see one item, where it is, and the expected quantity unless it's a blind count. Counting works like a hand tally clicker: press the big **+1** for each one you see, and the number rolls up. The − knob takes one away, and **+10** and **−10** count ten at a time. To enter the number instead, choose **Type a number instead**. Then choose **Next item**. Items come in the order of your places, so you walk the shelves once.
+You see one item, where it is, and the expected quantity unless it's a blind count. Counting works like a hand tally clicker, with the number at the top and the buttons at the bottom where your thumb is: press the big **+1** for each one you see, and the number rolls up. The − knob takes one away. Drag the ribbed wheel sideways to count up or down one at a time, or use **+10** and **−10** for ten at a time. To enter the number instead, tap the number or the keyboard button beside **+1**. Then choose **Next item**. Items come in the order of your places, so you walk the shelves once.
 
-Each press gives a small buzz on phones that have one. The speaker knob on the counter turns a click sound on or off; it starts off, and each phone or computer remembers your choice.
+Each press gives a small buzz on phones that have one. The speaker button beside **One at a time** and **List** turns a click sound on or off; it starts off, and each phone or computer remembers your choice.
 
 - **None here** counts the item as zero and goes on. **Skip for now** leaves it to count later.
 - **Back** goes to the item before, to put a count right.

@@ -23,10 +23,12 @@ import { warmScanner, serverReached } from "lib/pwa"
 // outbox after the count's entries (ADR-057).
 const MODE_KEY = "magpie:count-mode"
 const SOUND_KEY = "magpie:count-sound"
+// How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
+const RIB = 16
 
 export default class extends Controller {
   static targets = ["row", "input", "location", "scanQuantity", "last", "sync", "list", "progress", "refused", "lotDialog", "lines", "icons",
-                    "modeBar", "modeButton", "tally", "tallyTemplate", "listView", "workspace", "finishedOffline", "finishedTemplate"]
+                    "modeBar", "modeButton", "soundButton", "tally", "tallyTemplate", "listView", "workspace", "finishedOffline", "finishedTemplate"]
   static values = { entriesUrl: String, snapshotUrl: String, countId: Number, countName: String, locationId: Number, org: String, user: Number,
                     crew: Boolean, mutationsUrl: String, finishedUrl: String }
 
@@ -483,6 +485,8 @@ export default class extends Controller {
     const phone = window.matchMedia?.("(pointer: coarse)").matches || window.innerWidth < 640
     this.mode = ["tally", "list"].includes(stored) ? stored : (phone || this.crewValue ? "tally" : "list")
     if (this.hasModeBarTarget) this.modeBarTarget.hidden = false
+    this.tallyScroll = true
+    this.drawSound()
     this.applyMode()
   }
 
@@ -497,6 +501,7 @@ export default class extends Controller {
   chooseMode(event) {
     this.mode = event.currentTarget.dataset.mode
     try { localStorage.setItem(MODE_KEY, this.mode) } catch {}
+    this.tallyScroll = this.mode === "tally"
     this.applyMode()
     if (this.mode === "list" && this.lines && this.offlineView()) this.renderOffline() // taps made one at a time, offline
   }
@@ -506,6 +511,7 @@ export default class extends Controller {
     this.modeButtonTargets.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === this.mode)))
     if (this.hasListViewTarget) this.listViewTarget.hidden = tally
     this.tallyTarget.hidden = !tally
+    if (this.hasSoundButtonTarget) this.soundButtonTarget.hidden = !tally
     // The instructions under "How to count", unless a message has taken their place.
     if (this.hasLastTarget) {
       const { listText, tallyText } = this.lastTarget.dataset
@@ -529,7 +535,6 @@ export default class extends Controller {
       this.tallyItem = this.tallyTarget.querySelector("[data-role='tally-item']")
       this.tallyDone = this.tallyTarget.querySelector("[data-role='tally-done']")
       this.mirrorSync()
-      this.drawSound()
       if (this.hasProgressTarget) this.syncCounts(Number(this.progressTarget.dataset.counted), Number(this.progressTarget.dataset.total))
     }
     if (this.tallyId === "end") return this.showTallyDone(focus)
@@ -584,12 +589,22 @@ export default class extends Controller {
     }
     const total = part("type").querySelector("label")
     total.textContent = `How many in all${line.unit ? ` (${line.unit})` : ""}?`
-    if (newLine) { part("type").querySelector("input").value = ""; part("type").open = false; part("message").textContent = "" }
+    if (newLine) { this.tallyTypeClose(); part("message").textContent = "" }
 
     if (!keepNumber) this.tallyShown = line.counted_quantity === null || line.counted_quantity === undefined ? null : parseFloat(line.counted_quantity)
     this.drawNumber()
     this.showTallyMoves(line.status === "counted" || this.tallyShown !== null)
-    if (focus) { part("name").focus(); this.tallyTarget.scrollIntoView({ block: "nearest" }) }
+    if (focus) part("name").focus({ preventScroll: true })
+    this.placeTally(focus)
+  }
+
+  // On a phone the counter goes to the top of the screen, the first time it's shown and after Next or Back, so the
+  // number, the plunger and Next all fit above the tab bar. On a bigger screen it's only brought into view after a move.
+  placeTally(focus) {
+    const phone = window.innerWidth < 640
+    const first = this.tallyScroll && phone
+    this.tallyScroll = false
+    if (focus || first) this.tallyTarget.scrollIntoView({ block: phone ? "start" : "nearest" })
   }
 
   // "Item 3 of 15 · 12 to go", from the lines here as this device knows them.
@@ -610,7 +625,7 @@ export default class extends Controller {
   }
 
   // The window of digit wheels: each rolls to its digit, the zeros in front stay dark. A number with decimals, or
-  // past four digits, is shown as it is. The thumbwheel's ribs turn with it.
+  // past four digits, is shown as it is.
   drawNumber() {
     const wheels = this.tallyItem.querySelector("[data-role='wheels']")
     const value = this.tallyShown ?? 0
@@ -630,7 +645,6 @@ export default class extends Controller {
         wheel.toggleAttribute("data-lead", i < 4 - shown)
       })
     }
-    this.tallyItem.querySelector("[data-role='ribs']").style.setProperty("--ribs", `${Math.round(value * 7)}px`)
     const packs = this.tallyLine?.serialized ? [] : (this.tallyLine?.packs || [])
     const biggest = [...packs].sort((a, b) => parseFloat(b.quantity) - parseFloat(a.quantity))[0]
     const breakdown = this.tallyItem.querySelector("[data-role='breakdown']")
@@ -665,7 +679,7 @@ export default class extends Controller {
   tallyMinusTen() { this.tallyStep(-1, 10) }
 
   // One (or ten) of the unit chosen: each, or a pack. Ten less than there are goes to zero.
-  tallyStep(direction, times = 1) {
+  tallyStep(direction, times = 1, { quiet = false } = {}) {
     const line = this.tallyLine
     if (!line || this.finishedShown) return
     const pack = this.tallyPack()
@@ -678,8 +692,10 @@ export default class extends Controller {
     }
     this.tallyShown = current + direction * step
     this.drawNumber()
+    this.ribAt = (this.ribAt || 0) + direction * times * RIB
+    this.turnRibs(this.ribAt)
     this.markTallied()
-    this.buzz()
+    if (!quiet) this.buzz()
     this.announceSoon()
     const body = { line_id: line.id, quantity: this.format(direction * step), mode: "add", source: "manual" }
     if (pack && direction > 0) body.packs = { [pack.id]: String(times) } // kept on the entry as "1 box"; the server works out the total
@@ -708,9 +724,77 @@ export default class extends Controller {
     this.drawNumber()
     this.markTallied()
     this.announceSoon()
-    event.target.closest("details").open = false
+    this.tallyTypeClose()
     this.enqueue({ line_id: line.id, quantity: value, mode: "set", source: "manual" }, { row: this.findRow(line.id), label: line.item_name })
     this.tallyItem.querySelector("[data-role='next']").focus()
+  }
+
+  // Typing the number: from the keyboard key, or by tapping the number. Closing puts focus back on the key.
+  tallyTypeOpen() {
+    const form = this.tallyItem?.querySelector("[data-role='type']")
+    if (!form || !this.tallyLine) return
+    form.hidden = false
+    this.tallyItem.querySelector("[data-role='type-key']").setAttribute("aria-expanded", "true")
+    form.querySelector("input").focus()
+  }
+
+  tallyTypeClose(event) {
+    const form = this.tallyItem?.querySelector("[data-role='type']")
+    if (!form) return
+    form.hidden = true
+    form.querySelector("input").value = ""
+    const key = this.tallyItem.querySelector("[data-role='type-key']")
+    key.setAttribute("aria-expanded", "false")
+    if (event) key.focus()
+  }
+
+  // The thumbwheel, dragged: one step for each rib that passes under the finger, rolled into the number as it turns
+  // and sent as one entry when it's let go (one less than there are stops at zero). A drag the browser takes over for
+  // scrolling counts nothing. Pointer only: −1, +1, ±10 and typing do the same from the keyboard.
+  wheelGrab(event) {
+    if (!this.tallyLine || this.finishedShown || event.button > 0) return
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    const pack = this.tallyPack()
+    this.wheel = { x: event.clientX, steps: 0, shown: this.tallyShown, rib: this.ribAt || 0, size: pack ? parseFloat(pack.quantity) : 1 }
+  }
+
+  wheelDrag(event) {
+    const wheel = this.wheel
+    if (!wheel) return
+    const moved = event.clientX - wheel.x
+    const from = wheel.shown ?? 0
+    this.turnRibs(wheel.rib + moved, { dragging: true })
+    const steps = Math.max(Math.round(moved / RIB), -Math.ceil(from / wheel.size))
+    if (steps === wheel.steps) return
+    wheel.steps = steps
+    this.tallyShown = steps === 0 ? wheel.shown : Math.max(0, from + steps * wheel.size)
+    this.drawNumber()
+    this.buzz()
+  }
+
+  wheelLetGo() {
+    const wheel = this.wheel
+    if (!wheel) return
+    this.wheel = null
+    this.tallyShown = wheel.shown
+    if (wheel.steps) this.tallyStep(Math.sign(wheel.steps), Math.abs(wheel.steps), { quiet: true })
+    this.drawNumber()
+    this.turnRibs(this.ribAt || 0)
+  }
+
+  wheelCancel() {
+    if (!this.wheel) return
+    this.tallyShown = this.wheel.shown
+    this.wheel = null
+    this.drawNumber()
+    this.turnRibs(this.ribAt || 0)
+  }
+
+  turnRibs(px, { dragging = false } = {}) {
+    const ribs = this.tallyItem?.querySelector("[data-role='ribs']")
+    if (!ribs) return
+    ribs.classList.toggle("is-dragging", dragging)
+    ribs.style.setProperty("--ribs", `${px}px`)
   }
 
   // The next item still to count after this one, or the end of the list.
@@ -747,7 +831,7 @@ export default class extends Controller {
   async tallySynced(op, line) {
     if (this.mode !== "tally") return
     if (op.body?.source === "scan") return this.tallyJump(line.id)
-    if (String(line.id) !== String(this.tallyId)) return
+    if (String(line.id) !== String(this.tallyId) || this.wheel) return
     const waiting = (await this.outbox.pending()).some(p => p.countId === this.countIdValue && String(p.body?.line_id) === String(line.id))
     if (!waiting) this.renderTally({ keepNumber: false })
   }
@@ -770,7 +854,8 @@ export default class extends Controller {
     }
     part("skipped").hidden = left === 0
     part("skipped").textContent = left === 1 ? "Count the skipped item" : `Count the ${left.toLocaleString()} skipped`
-    if (focus) { part("done-title").focus(); this.tallyTarget.scrollIntoView({ block: "nearest" }) }
+    if (focus) part("done-title").focus({ preventScroll: true })
+    this.placeTally(focus)
   }
 
   // A light tap in the hand with each count: the native apps' haptics, or a short buzz where the browser has one, and
@@ -799,11 +884,11 @@ export default class extends Controller {
   }
 
   drawSound() {
-    const knob = this.tallyItem?.querySelector("[data-role='sound']")
-    if (!knob) return
-    knob.setAttribute("aria-pressed", String(this.soundOn))
-    knob.querySelector("[data-role='sound-on']").hidden = !this.soundOn
-    knob.querySelector("[data-role='sound-off']").hidden = this.soundOn
+    if (!this.hasSoundButtonTarget) return
+    const button = this.soundButtonTarget
+    button.setAttribute("aria-pressed", String(this.soundOn))
+    button.querySelector("[data-role='sound-on']").hidden = !this.soundOn
+    button.querySelector("[data-role='sound-off']").hidden = this.soundOn
   }
 
   // A short mechanical click, made on the spot (no sound file to download or keep offline).

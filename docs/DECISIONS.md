@@ -954,10 +954,14 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   hand tally clicker, a label maker, a receipt printer, a scan trigger, an analog gauge. Made everywhere, it would make
   lists, settings and reports slower to read. The owner chose D's calm screens plus E's pieces where hands are busy.
 * **Decision.** Counting one at a time is a **tally clicker**: a chrome plunger for +1 that presses in, a window of
-  digit wheels that each roll to their digit, a knob for −1, a ribbed thumbwheel for ten at a time, and a slide switch
-  for each or a pack; the body is brushed steel in light mode and graphite in dark (`--device-*` tokens). An optional
-  **click** (made on the spot with Web Audio, no file) is off until turned on and remembered on the device; the
-  haptic stays on. The finish screen is a **printed receipt** with a stamp (white paper in both themes, as paper is).
+  digit wheels that each roll to their digit, a knob for −1, a ribbed thumbwheel that drags one at a time (with keys
+  for ten at a time), and a slide switch for each or a pack; the body is brushed steel in light mode and graphite in
+  dark (`--device-*` tokens). It reads top to bottom: the number first, then the switch and thumbwheel, then −1, the
+  plunger and a keyboard key at the bottom, where a thumb rests, so a hand never covers the number. Tapping the number
+  types it too. On a phone the counter is scrolled to the top of the screen so the number, the plunger and Next fit
+  above the tab bar. A drag is sent as one entry when it's let go. An optional **click** (made on the spot with Web
+  Audio, no file) is off until turned on, with its switch beside One at a time and List, and remembered on the
+  device; the haptic stays on. The finish screen is a **printed receipt** with a stamp (white paper in both themes, as paper is).
   The magpie's gist is printed on **label-maker tape** above its sentence. In the browser and the installed web app
   the tab bar's **scan trigger** is a chrome ring around a teal button, and the viewfinder has teal corner brackets and
   a laser line; the native apps keep their own scanner and tab bar. Everything else stays as D drew it. Reduce Motion

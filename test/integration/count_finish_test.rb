@@ -33,7 +33,7 @@ class CountFinishTest < ActionDispatch::IntegrationTest
     assert_select "[data-count-session-target=modeBar] button[data-mode=list]", "List"
     template = css_select("template[data-count-session-target=tallyTemplate]").first
     assert template, "the tally's markup, filled in on the device"
-    assert_includes template.inner_html, "Type a number instead"
+    assert_includes template.inner_html, 'aria-label="Type a number"'
     assert_includes template.inner_html, "None here"
     assert_includes template.inner_html, "Done counting"
     assert_select "[data-count-session-crew-value=false]"
