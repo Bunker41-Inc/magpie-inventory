@@ -233,6 +233,7 @@ Rails.application.routes.draw do
       member do
         post :start
         post :submit
+        get :finished
         post :void
         get :review
         post :complete

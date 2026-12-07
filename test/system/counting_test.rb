@@ -38,7 +38,9 @@ class CountingSystemTest < ApplicationSystemTestCase
     # an owner finishes the count themselves.
     message = accept_confirm(wait: 10) { click_on "Done counting" } # sends anything waiting first, then asks
     assert_equal "Finish counting? Next you'll check any differences before stock changes.", message
-    assert_text "Counting finished. Check the differences, then update stock."
+    assert_text "Counting finished"
+    assert_text "Nice work. You counted 1 item"
+    click_on "Check the differences"
     assert_text "To decide (1)"
     click_on "Use count"
     assert_text "Ready to update stock"
@@ -118,6 +120,7 @@ class CountingSystemTest < ApplicationSystemTestCase
 
     accept_confirm(wait: 10) { click_on "Done counting" } # sends anything waiting first, then asks
     assert_text "Counting finished"
+    click_on "Check the differences"
     accept_confirm { click_on "Finish and update stock", match: :first }
     assert_text "Count completed"
     assert_equal 2, level(item, shop)
@@ -160,5 +163,85 @@ class CountingSystemTest < ApplicationSystemTestCase
     assert_equal "Gloves", picker.value
     assert_equal @item.id.to_s, all("input[type=hidden][name$='[item_id]']", visible: false).last.value
     assert_equal "12", all("input[name$='[units_per_package]']").last.value
+  end
+
+  test "one item at a time: tap +1, type a number, skip, come back, and finish" do
+    tape = create_item(@org, name: "Tape")
+    box = tape.item_packs.create!(organization: @org, name: "Box", quantity: 12)
+    stock!(tape, @shelf, 30, actor: @owner)
+    count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+    visit in_org(@org, "/counts/#{count.id}")
+    assert_selector "[data-count-session-target='sync']", text: "Saved"
+    click_on "One at a time"
+    assert_selector "button[aria-pressed='true']", text: "One at a time"
+    assert_no_selector "input[aria-label^='Counted quantity of Gloves']" # the list is put away
+
+    # Shelf order, then by name: Gloves first. Three taps, sent one by one.
+    assert_selector "h2", text: "Gloves"
+    assert_text "Item 1 of 2 · 2 to go"
+    assert_text "Not counted yet"
+    3.times { click_on "+1" }
+    assert_selector "[data-role='number']", text: "3"
+    gloves = count.lines.find_by!(item: @item)
+    Timeout.timeout(5) { sleep 0.05 until gloves.reload.counted_quantity == 3 }
+    assert_text "Item 1 of 2 · 1 to go"
+    click_on "Next item"
+
+    # Tape comes in boxes of 12: one box and two loose.
+    assert_selector "h2", text: "Tape"
+    click_on "Box (12 ea)"
+    click_on "+1 Box"
+    assert_selector "[data-role='number']", text: "12"
+    click_on "Each (ea)"
+    2.times { click_on "+1" }
+    assert_selector "[data-role='number']", text: "14"
+    assert_text "1 × Box + 2 loose"
+    tape_line = count.lines.find_by!(item: tape)
+    Timeout.timeout(5) { sleep 0.05 until tape_line.reload.counted_quantity == 14 }
+    assert_equal({ box.id.to_s => "1" }, tape_line.entries.order(:id).first.packs)
+
+    # Back to Gloves to fix it by typing.
+    click_on "Back"
+    assert_selector "h2", text: "Gloves"
+    assert_selector "[data-role='number']", text: "3"
+    find("summary", text: "Type a number instead").click
+    fill_in "How many in all (ea)?", with: "9"
+    click_on "Set"
+    Timeout.timeout(5) { sleep 0.05 until gloves.reload.counted_quantity == 9 }
+    click_on "Next item"
+    assert_text "Everything here is counted"
+
+    # Done counting from the end of the list: the finish screen.
+    accept_confirm(wait: 10) { click_on "Done counting", match: :first }
+    assert_selector "h1", text: "Counting finished"
+    assert_text "Nice work. You counted 2 items"
+    assert count.reload.in_review?
+  ensure
+    page.execute_script("localStorage.removeItem('magpie:count-mode')") rescue nil
+  end
+
+  test "one item at a time: skipping leaves an item to count, and None here counts it as zero" do
+    tape = create_item(@org, name: "Tape")
+    stock!(tape, @shelf, 3, actor: @owner)
+    count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+    visit in_org(@org, "/counts/#{count.id}")
+    click_on "One at a time"
+    assert_selector "h2", text: "Gloves"
+    click_on "Skip for now"
+    assert_selector "h2", text: "Tape"
+    click_on "None here"
+    assert_text "That's the end of the list"
+    assert_text "You skipped 1 item."
+    tape_line = count.lines.find_by!(item: tape)
+    Timeout.timeout(5) { sleep 0.05 until tape_line.reload.counted? }
+    assert_equal 0, tape_line.counted_quantity
+    click_on "Count the skipped item"
+    assert_selector "h2", text: "Gloves"
+
+    click_on "List" # the list again, as it was
+    assert_selector "input[aria-label^='Counted quantity of Gloves']"
+    assert_equal "list", page.evaluate_script("localStorage.getItem('magpie:count-mode')")
+  ensure
+    page.execute_script("localStorage.removeItem('magpie:count-mode')") rescue nil
   end
 end

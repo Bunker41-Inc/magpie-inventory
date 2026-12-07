@@ -53,9 +53,19 @@ function matches(line, q) {
   return (line.barcodes || []).some(barcode => lookupCandidates(barcode).some(c => candidates.has(c)))
 }
 
+// One item at a time (count-session's tally): every line at the place, in the walk's order, counted or not, so each
+// keeps its place as it's counted.
+export function walkOrder(lines, locationId) {
+  const here = locationId ? lines.filter(line => String(line.location_id) === String(locationId) || (line.location_ancestor_ids || []).some(id => String(id) === String(locationId))) : lines
+  return [...here].sort(compareWalk)
+}
+
 function compare(a, b) {
   const counted = (a.status === "counted") - (b.status === "counted")
-  if (counted) return counted
+  return counted || compareWalk(a, b)
+}
+
+function compareWalk(a, b) {
   const walkA = [...(a.location_ancestor_ids || []), a.location_id]
   const walkB = [...(b.location_ancestor_ids || []), b.location_id]
   for (let i = 0; i < Math.min(walkA.length, walkB.length); i++) if (walkA[i] !== walkB[i]) return walkA[i] - walkB[i]

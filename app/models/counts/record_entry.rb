@@ -44,6 +44,9 @@ module Counts
       if (existing = replay)
         return existing
       end
+      # After the replay: an entry already saved is answered as saved even once counting has closed, as when the
+      # native app's queue sent it and then finished the count before the web app's outbox sent the same entry.
+      raise Conflict, conflict_message unless @count.in_progress?
 
       resolve_code! if @code.present? && @line.nil? && @item.nil?
       return @unknown_result if @unknown_result
@@ -79,7 +82,6 @@ module Counts
 
     def validate_request!
       raise ArgumentError, "client_uuid required" if @client_uuid.blank? || @client_uuid.length > 100
-      raise Conflict, conflict_message unless @count.in_progress?
       raise Authorization::NotAuthorized, "You're not assigned to this count" unless @count.counter?(@actor)
       raise ArgumentError, "Unknown mode" unless %w[add set].include?(@mode)
     end

@@ -32,7 +32,7 @@ The status at the top of the count shows where things stand:
 | **3 saved offline — will sync** | That many entries are on this device, waiting for a connection. Keep counting. |
 | **1 couldn't be saved** | Magpie refused an entry. See below. |
 
-These need a connection, so wait until you're back online: naming new codes, and **Done counting**.
+Naming new codes needs a connection, so wait until you're back online for that. **Done counting** works offline: see [Finishing the count](#finishing-the-count).
 
 > Note: If the app opens without a connection on a page that isn't kept on your device, you see a *You're offline* page. It lists the counts saved on this device, and your items: tap a count to carry on. A count is listed once you've opened it on this device with a connection, until its counting finishes. Items, moves, waste and more work offline too: see [Working without a connection](/help/working-offline).
 
@@ -53,7 +53,9 @@ Sometimes Magpie refuses an entry when it arrives: counting finished on that cou
 If counting finished before your entries arrived, ask someone who approves counts to send those lines back for a recount (see [Counting your inventory](/help/counting#ask-for-a-recount)), then count them again. For more help, see [Counts are waiting to sync](/help/troubleshooting-sync).
 
 ## Finishing the count
-**Done counting** first sends anything still waiting on your device. If some entries can't be sent yet, it stops and says how many: get back online and press **Done counting** again. That way no one's counts arrive after counting has closed.
+**Done counting** first sends anything still waiting on your device. Without a connection, it asks you to confirm as usual, then keeps the finish on your device too: the count says it's finished and will be sent when you're back online. Once you're connected, Magpie sends your entries first and then finishes the count, so nothing you counted arrives after counting has closed. You see the finish screen as soon as it's sent.
+
+If the count was cancelled while you were offline, Magpie says so and the finish isn't sent.
 
 ## Signing out and shared devices
 What's waiting on a device belongs to the person who counted it, in that organization. It's never sent under someone else's account.

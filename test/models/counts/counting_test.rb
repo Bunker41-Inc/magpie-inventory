@@ -209,7 +209,8 @@ class Counts::CountingTest < ActiveSupport::TestCase
     assert_raises(Counts::Error) { Counts::Workflow.void!(count:, actor: @owner, reason: "") }
     Counts::Workflow.void!(count:, actor: @owner, reason: "Started by mistake")
     assert count.reload.voided?
-    assert_raises(Counts::InvalidTransition) { Counts::Workflow.submit!(count:, actor: @owner) }
+    error = assert_raises(Counts::Conflict) { Counts::Workflow.submit!(count:, actor: @owner) } # a conflict offline (ADR-057)
+    assert_equal "This count was cancelled.", error.message
   end
 
   test "offline entries use skew-corrected device time" do
