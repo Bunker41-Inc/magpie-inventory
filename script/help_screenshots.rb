@@ -41,7 +41,8 @@ SHOTS = [
   { name: "overview-more-phone", path: "KESTREL/",
     step: ->(s) { s.find("nav[aria-label='Primary'] a[href='#more']").click; s.assert_selector("#more-menu .sheet-panel", visible: true) } },
   { name: "getting-started-home", login: "plumbing.owner@example.com", path: "/", crop: "main" },
-  { name: "getting-started-count-phone", path: "HARDWARE/counts", step: ->(s) { s.click_on("Full count", match: :first) } },
+  { name: "getting-started-count-phone", path: "HARDWARE/counts", step: ->(s) { s.click_on("Full count", match: :first) },
+    crop: [ "[data-count-session-target='progress']", "[data-count-session-target='tally']" ] }, # one at a time, as a phone opens it
   { name: "getting-started-finished", path: "HARDWARE/counts", crop: "main",
     step: ->(s) { s.click_on("Shop count", match: :first); s.find("a", text: /\ADifferences/).click } },
   { name: "setup-organization", path: "/organizations/new", tenant: false, crop: "main" },
@@ -112,7 +113,7 @@ SHOTS = [
 
   # Counting
   { name: "counts-new", path: "KESTREL/counts/new", crop: "main", step: ->(s) { s.find("summary", text: "Options").click } },
-  { name: "counts-counting-phone", path: "KESTREL/counts/74" }, # SC-000010, in progress
+  { name: "counts-counting-phone", path: "KESTREL/counts/74", crop: [ "[data-count-session-target='progress']", "[data-count-session-target='tally']" ] }, # SC-000010, in progress, one at a time
   { name: "counts-review", path: "KESTREL/counts/74/review?filter=variances", crop: "main" },
   { name: "counts-completed", path: "KESTREL/counts/73/review", crop: "main" }, # SC-000009
   { name: "count-schedules-list", path: "KESTREL/counts/schedules", crop: "main" },
@@ -129,6 +130,7 @@ SHOTS = [
   { name: "po-form", path: "KESTREL/purchase_orders/247/edit", crop: "main" }, # PO-000042, a draft
   { name: "po-approval", path: "KESTREL/purchase_orders/249", crop: "main" }, # PO-000044, waiting for approval
   { name: "po-receive", path: "KESTREL/purchase_orders/245/receipts/new", crop: "main" }, # PO-000040, ordered
+  { name: "po-receive-phone", path: "KESTREL/purchase_orders/245/receipts/new", crop: "main section.overflow-x-auto" }, # one line at a time
   { name: "vendors-list", path: "KESTREL/settings/vendors", crop: "main" },
   { name: "vendors-show", path: "KESTREL/settings/vendors/133", crop: "main" }, # Northern Filtration Supply
   { name: "sales-import-new", login: "clothing.owner@example.com", path: "/sales_imports/new", crop: "main" },
@@ -146,7 +148,7 @@ SHOTS = [
   { name: "jobs-reserved", path: "KESTREL/jobs/207", crop: "main aside" }, # J-00027, planned
   { name: "pick-lists-list", path: "KESTREL/pick_lists", crop: "main" },
   { name: "pick-lists-new", path: "KESTREL/pick_lists/new", crop: "main" },
-  { name: "pick-lists-picking-phone", path: "KESTREL/pick_lists/253", crop: "main" }, # PL-00039, half picked
+  { name: "pick-lists-picking-phone", path: "KESTREL/pick_lists/254", crop: [ "main section.card", "main div.divide-line" ] }, # PL-00040, ready to pick
   { name: "pick-lists-completed", path: "KESTREL/pick_lists/220", crop: "main" }, # PL-00006, one line short
 
   # Frontline staff
@@ -206,7 +208,7 @@ SHOTS = [
   # Troubleshooting
   { name: "camera-no-camera-phone", path: "KESTREL/", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
     step: ->(s) { s.find("[aria-label='Scan a barcode']", match: :first).click; s.assert_no_text("Starting camera", wait: 10) } },
-  { name: "sync-saved-phone", path: "HARDWARE/counts", step: ->(s) { s.click_on("Full count", match: :first) } },
+  { name: "sync-saved-phone", path: "HARDWARE/counts", step: ->(s) { s.click_on("Full count", match: :first); s.click_on("List") } }, # the status at the top
   { name: "sync-offline-phone", path: "HARDWARE/counts", offline: true, step: ->(s) { s.click_on("Full count", match: :first) } }
 ].freeze
 
@@ -328,6 +330,8 @@ Dir.mktmpdir do |tmp|
     session = sessions[shot[:camera] == true]
     browser = session.driver.browser
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: size[:width], height: size[:height], deviceScaleFactor: 2, mobile: size[:mobile])
+    # A phone is a touch screen, which is what starts counting, receiving and picking one at a time.
+    browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: size[:mobile], maxTouchPoints: size[:mobile] ? 5 : 1)
     login = shot.fetch(:login, DEMO)
     if signed_in[session] != login
       sign_in(session, login)
@@ -340,6 +344,8 @@ Dir.mktmpdir do |tmp|
       target = "#{session.current_url[%r{/o/[^/]+}]}#{path}"
     end
     begin
+      # A phone remembers List if a shot chose it; each shot starts as a phone or computer opens it.
+      session.execute_script("try { Object.keys(localStorage).filter(k => /^magpie:(count|walk)-mode/.test(k)).forEach(k => localStorage.removeItem(k)) } catch {}")
       session.visit target
       shot[:step]&.call(session)
       if shot[:offline]

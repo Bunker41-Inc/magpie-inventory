@@ -31,7 +31,7 @@ Two permissions are involved:
 
 The **Pick lists** screen opens on **Open** lists (draft, ready and being picked), newest first. **Mine** shows the open lists assigned to you, and **Completed** and **Cancelled** show finished ones. Each row shows the reference (like PL-00012), the name, how many items, the picker and the due date, with how far along it is while it's being picked.
 
-![The Pick lists screen on the Open tab, with one list being picked at 50%, one ready to pick and one draft, each with its picker and due date](pick-lists-list "Pick lists")
+![The Pick lists screen on the Open tab, with one list ready to pick and one draft, each with its picker and due date](pick-lists-list "Pick lists")
 
 ## Create a pick list
 Choose **New pick list**, or **Pick list** on a job's page to start one for that job. Fill in the top of the form:
@@ -69,7 +69,7 @@ There are several ways to record a pick:
 
 A line turns green once it's fully picked, and the progress at the top shows how far along the list is. You can't pick more than a line asks for. Picks are saved straight away, so someone else can pick up where you left off, but they need a connection.
 
-![A pick list being picked on a phone, at 50% picked, with the Scan to pick button and lines of filters, some fully picked and shown in green](pick-lists-picking-phone "Picking a list")
+![A pick list on a phone, one line at a time: 0% picked, the Scan to pick button, an air filter with where to pick it and how many are there, and the tally clicker under it with 1 ea to pick](pick-lists-picking-phone "Picking a list")
 
 ### Items with serial numbers
 Pick each one by its serial number: scan the serial number's label, or choose it from the **Serial** list on the line. Only serial numbers in stock at that place, and not already on another open list, are offered. The serial numbers picked appear on the line; × takes one off.
