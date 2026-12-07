@@ -41,16 +41,16 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
   end
 
   test "each business type gives its frontline staff their own buttons and words" do
-    { "trades" => [ "Use on a job", "Restock my van", "Check out a tool", "Find an item" ],
-      "salon_spa" => [ "Use for a service", "Log waste", "Delivery arrived", "Find an item" ],
-      "apparel" => [ "Delivery arrived", "Move stock", "Damaged or missing", "Find an item" ],
-      "warehouse" => [ "Delivery arrived", "Move stock", "Find an item" ] }.each do |use_case, tiles|
+    { "trades" => [ "Count", "Use on a job", "Restock my van", "Check out a tool", "Find an item" ],
+      "salon_spa" => [ "Count", "Use for a service", "Log waste", "Delivery arrived", "Find an item" ],
+      "apparel" => [ "Count", "Delivery arrived", "Move stock", "Damaged or missing", "Find an item" ],
+      "warehouse" => [ "Count", "Delivery arrived", "Move stock", "Find an item" ] }.each do |use_case, tiles|
       org, = start(use_case)
       staff = create_user
       add_member(org, staff, "crew")
       sign_in staff
       get dashboard_path(org_path(org))
-      assert_equal tiles, css_select("nav[aria-label='Everyday jobs'] a span.font-semibold").map(&:text), use_case
+      assert_equal tiles, css_select("nav[aria-label='Everyday jobs'] a span.font-display").map(&:text), use_case
     end
   end
 
@@ -61,7 +61,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     org.update!(features: org.features + %w[pick_lists])
     sign_in staff
     get dashboard_path(org_path(org))
-    assert_equal "Pick an order", css_select("nav[aria-label='Everyday jobs'] a span.font-semibold").first.text
+    assert_equal [ "Count", "Pick an order" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").first(2).map(&:text)
   end
 
   test "a role's buttons can be chosen and put in order, and none at all is kept as none" do
@@ -69,7 +69,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     role = org.role_for(:crew)
     sign_in owner
     get edit_settings_role_path(role, **org_path(org))
-    assert_select "input[type=checkbox][name='role[crew_jobs][]'][checked]", 4
+    assert_select "input[type=checkbox][name='role[crew_jobs][]'][checked]", 5
     patch settings_role_path(role, **org_path(org)), params: { role: { crew_screens: "1", crew_jobs: [ "", "find", "use" ] } }
     assert_equal %w[find use], role.reload.crew_jobs
 
@@ -77,7 +77,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     add_member(org, staff, "crew")
     sign_in staff
     get dashboard_path(org_path(org))
-    assert_equal [ "Find an item", "Use stock" ], css_select("nav[aria-label='Everyday jobs'] a span.font-semibold").map(&:text)
+    assert_equal [ "Find an item", "Use stock" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").map(&:text)
     assert_equal [ "Home", "Counts", "Use stock", "Items" ], css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }
 
     sign_in owner

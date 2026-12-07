@@ -1,0 +1,12 @@
+<%# The magpie with a short line in a speech bubble (design direction D, ADR-056). Locals: text, action, path, css %>
+<div class="flex items-end gap-2.5 <%= css %>">
+  <span class="size-11 shrink-0 rounded-full bg-surface ring-1 ring-line flex items-center justify-center" aria-hidden="true">
+    <%= brand_svg(:mark, decorative: true, class: "size-7") %>
+  </span>
+  <p class="flex-1 min-w-0 rounded-[18px] rounded-bl-md bg-surface ring-1 ring-line px-3.5 py-2.5 text-[15px] leading-snug">
+    <span class="sr-only">Magpie says: </span><%= text %>
+    <% if action && path %>
+      <%= link_to action, path, class: "link font-semibold whitespace-nowrap" %>
+    <% end %>
+  </p>
+</div>

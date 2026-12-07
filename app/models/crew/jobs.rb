@@ -4,12 +4,12 @@ module Crew
   # (Organizations::Presets). A job someone can't do here (a module that's
   # off, a permission they don't have) isn't shown.
   module Jobs
-    KEYS = %w[waste use pick deliveries move restock checkout checkin find].freeze
+    KEYS = %w[count waste use pick deliveries move restock checkout checkin find].freeze
 
     # How each is described in Settings › Roles. Home uses the business's own
     # words for writing off and using stock.
     SETTINGS_LABELS = {
-      "waste" => "Write off stock (waste, damaged or lost)", "use" => "Use stock (on a job or for a service)",
+      "count" => "Count stock (the counts they're on)", "waste" => "Write off stock (waste, damaged or lost)", "use" => "Use stock (on a job or for a service)",
       "pick" => "Pick an order", "deliveries" => "Delivery arrived", "move" => "Move stock", "restock" => "Restock my van",
       "checkout" => "Check out a tool", "checkin" => "Return a tool", "find" => "Find an item"
     }.freeze
@@ -25,6 +25,7 @@ module Crew
     def available?(key, membership)
       org = membership.organization
       case key
+      when "count" then membership.can?("counts.perform")
       when "waste", "use" then membership.can?("stock.adjust")
       when "deliveries" then membership.can?("stock.adjust") || (org.feature?("purchasing") && membership.can?("purchasing.receive"))
       when "pick" then org.feature?("pick_lists") && membership.can?("picking.perform")

@@ -38,7 +38,7 @@
 <% if crew_jobs.any? %>
   <%# The role's buttons (Settings › Roles), or the business type's (Organizations::Presets). %>
   <nav aria-label="Everyday jobs" class="grid grid-cols-2 <%= crew_jobs.size == 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4' %> gap-3 mb-6">
-    <% crew_jobs.each do |job| %><%= crew_tile job %><% end %>
+    <% crew_jobs.each_with_index do |job, i| %><%= crew_tile job, primary: i.zero? && job.key == "count" %><% end %>
   </nav>
 <% end %>
 

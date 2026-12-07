@@ -72,7 +72,7 @@ module ApplicationHelper
     [
       { label: "Home", path: dashboard_path, icon: "home", match: /\A#{Regexp.escape(dashboard_path)}\z/ },
       ({ label: "Counts", path: stock_counts_path, icon: "clipboard-check", match: %r{/counts} } if %w[counts.perform counts.manage counts.approve].any? { |p| can?(p) }),
-      *crew_jobs.reject { |job| job.key == "find" }.map { |job| { label: job.label, path: job.path, icon: job.icon, match: /\A#{Regexp.escape(job.path.split("?").first)}\z/ } },
+      *crew_jobs.reject { |job| %w[find count].include?(job.key) }.map { |job| { label: job.label, path: job.path, icon: job.icon, match: /\A#{Regexp.escape(job.path.split("?").first)}\z/ } },
       { label: "Items", path: items_path, icon: "package", match: %r{/items} },
       approvals_navigation
     ].compact
