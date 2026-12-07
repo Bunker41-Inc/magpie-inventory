@@ -1,17 +1,13 @@
 // Tiny IndexedDB key-value store, namespaced per user + organization.
-function open(namespace) {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(`magpie-kv:${namespace}`, 1)
-    request.onupgradeneeded = () => request.result.createObjectStore("kv")
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
-  })
-}
+import { connect } from "lib/idb"
 
 export class KV {
   constructor(namespace) {
-    this.ready = ("indexedDB" in window) ? open(namespace).catch(() => null) : Promise.resolve(null)
+    this.connection = connect(`magpie-kv:${namespace}`, 1, (db) => db.createObjectStore("kv"))
   }
+
+  // The open database (opened again after another page deleted or upgraded it, lib/idb), or null.
+  get ready() { return this.connection() }
 
   async get(key) {
     const db = await this.ready
