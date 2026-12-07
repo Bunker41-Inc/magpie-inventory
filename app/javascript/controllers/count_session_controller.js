@@ -7,6 +7,8 @@ import { lookupCandidates, indexLines } from "lib/barcode_lookup"
 import { visitFromScript } from "lib/native_in_place"
 import { PER_PAGE, currentLines, linesFor, lineRow, emptyState, el, packMultiplier, walkOrder, quantityText } from "lib/offline_count"
 import { warmScanner, serverReached } from "lib/pwa"
+import { SOUND_KEY, buzz, click, soundOn } from "lib/tactile"
+import { drawWheels } from "lib/wheels"
 
 // The counting screen. Every action (scan, typed quantity, +/-) becomes an
 // entry with a client UUID, is written to the device outbox first, then sent.
@@ -22,7 +24,6 @@ import { warmScanner, serverReached } from "lib/pwa"
 // offline alike. Each tap is an entry like the list's − and +. Finishing works offline: "count.submit" goes into the
 // outbox after the count's entries (ADR-057).
 const MODE_KEY = "magpie:count-mode"
-const SOUND_KEY = "magpie:count-sound"
 // How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
 const RIB = 16
 
@@ -630,21 +631,7 @@ export default class extends Controller {
     const wheels = this.tallyItem.querySelector("[data-role='wheels']")
     const value = this.tallyShown ?? 0
     wheels.dataset.value = this.tallyShown === null ? "" : this.format(value)
-    if (!Number.isInteger(value) || value > 9999) {
-      if (!wheels.querySelector(".wheels-text")) wheels.replaceChildren(el("span", { class: "wheels-text tabular-nums" }))
-      wheels.querySelector(".wheels-text").textContent = this.format(value)
-    } else {
-      if (wheels.querySelectorAll(".wheel").length !== 4) {
-        wheels.replaceChildren(...Array.from({ length: 4 }, () => el("span", { class: "wheel" },
-          el("span", { class: "wheel-strip" }, ...Array.from({ length: 10 }, (_, digit) => el("span", {}, String(digit)))))))
-      }
-      const digits = String(value).padStart(4, "0")
-      const shown = this.tallyShown === null ? 0 : String(value).length
-      wheels.querySelectorAll(".wheel").forEach((wheel, i) => {
-        wheel.querySelector(".wheel-strip").style.setProperty("--digit", digits[i])
-        wheel.toggleAttribute("data-lead", i < 4 - shown)
-      })
-    }
+    drawWheels(wheels, value, this.format(value), this.tallyShown !== null)
     const packs = this.tallyLine?.serialized ? [] : (this.tallyLine?.packs || [])
     const biggest = [...packs].sort((a, b) => parseFloat(b.quantity) - parseFloat(a.quantity))[0]
     const breakdown = this.tallyItem.querySelector("[data-role='breakdown']")
@@ -858,21 +845,12 @@ export default class extends Controller {
     this.placeTally(focus)
   }
 
-  // A light tap in the hand with each count: the native apps' haptics, or a short buzz where the browser has one, and
-  // the clicker's click if it's turned on.
-  buzz() {
-    try {
-      if (window.MagpieNative?.haptic) window.MagpieNative.haptic("light")
-      else navigator.vibrate?.(8)
-    } catch {}
-    this.click()
-  }
+  // A light tap in the hand with each count, and the click if it's on (lib/tactile).
+  buzz() { buzz() }
 
   // The click: off until someone turns it on (a back room can be quiet), then remembered on this device.
   get soundOn() {
-    if (this._soundOn === undefined) {
-      try { this._soundOn = localStorage.getItem(SOUND_KEY) === "on" } catch { this._soundOn = false }
-    }
+    if (this._soundOn === undefined) this._soundOn = soundOn()
     return this._soundOn
   }
 
@@ -891,27 +869,7 @@ export default class extends Controller {
     button.querySelector("[data-role='sound-off']").hidden = this.soundOn
   }
 
-  // A short mechanical click, made on the spot (no sound file to download or keep offline).
-  click() {
-    if (!this.soundOn) return
-    try {
-      const Context = window.AudioContext || window.webkitAudioContext
-      if (!Context) return
-      const audio = (this.audio ||= new Context())
-      if (audio.state === "suspended") audio.resume()
-      const at = audio.currentTime
-      const tone = audio.createOscillator()
-      const level = audio.createGain()
-      tone.type = "square"
-      tone.frequency.setValueAtTime(1800, at)
-      tone.frequency.exponentialRampToValueAtTime(500, at + 0.025)
-      level.gain.setValueAtTime(0.15, at)
-      level.gain.exponentialRampToValueAtTime(0.001, at + 0.04)
-      tone.connect(level).connect(audio.destination)
-      tone.start(at)
-      tone.stop(at + 0.05)
-    } catch {}
-  }
+  click() { click() }
 
   // Screen readers hear the number once the tapping stops, not after every tap.
   announceSoon() {

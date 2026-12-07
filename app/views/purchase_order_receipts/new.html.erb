@@ -4,7 +4,8 @@
   <%# data-scan-mode: a hand scanner adds serial numbers here instead of opening the item it finds. %>
   <%# offline-form: saved with no connection, the receipt waits on the device and is sent when it's back (ADR-051). %>
   <%= form_with url: purchase_order_receipts_path(@po), class: "space-y-5",
-                data: { controller: "receive offline-form", action: "scanner:scanned@window->receive#scanned submit->offline-form#submit", scan_mode: "receive",
+                data: { controller: "receive offline-form walk", scan_mode: "receive", walk_key_value: "receive", walk_write_value: true, walk_end_text_value: "Add notes below if you like.",
+                        action: "scanner:scanned@window->receive#scanned submit->offline-form#submit counter:change->walk#changed counter:typed->walk#typed walk:refresh->walk#refresh walk:show->receive#walkedTo",
                         offline_form_type_value: "purchase_order.receive", offline_form_user_value: current_user.id, offline_form_org_value: current_organization.slug,
                         offline_form_record_value: @po.id, offline_form_label_value: "received #{@po.reference} from #{@po.vendor.name}",
                         offline_form_changes_url_value: offline_changes_path } do %>
@@ -14,25 +15,29 @@
       <div class="field"><%= label_tag :location_id, "Receive into", class: "label" %><%= select_tag :location_id, options_for_select(@locations.map { |l| [l.path_name, l.id] }, params[:location_id] || @po.ship_to_location_id), class: "input" %></div>
       <div class="flex items-end"><button type="button" class="btn-outline w-full" data-action="receive#fillAll">Everything arrived</button></div>
     </section>
+    <%# One line at a time on a phone, with the tally clicker (walk_controller.js, ADR-058); what's typed or clicked goes
+        into the same boxes, so the receipt is sent as before (and kept on the device with no connection). %>
+    <%= render "shared/walk_modes", label: "Receive by" %>
     <section class="card overflow-x-auto">
       <table class="table">
-        <thead><tr><th>Item</th><th class="num hidden sm:table-cell">Still expected</th><th class="w-28 sm:w-32">Arrived now</th></tr></thead>
+        <thead data-walk-hide><tr><th>Item</th><th class="num hidden sm:table-cell">Still expected</th><th class="w-28 sm:w-32">Arrived now</th></tr></thead>
         <tbody>
           <% @po.lines.includes(:item).each do |line| %>
             <% item = line.item %>
-            <tr>
+            <tr data-walk-step="<%= line.id %>" data-walk-name="<%= item.name %>" data-walk-detail="Still expected <%= qty(line.outstanding, item) %>"
+                <% if item.serialized? %>data-walk-plain="Scan each serial number, or type them in the box above."<% end %>>
               <td class="font-medium break-words">
                 <%= item.name %>
-                <span class="block text-[13px] text-muted font-normal sm:hidden">Expected <%= qty(line.outstanding, item) %></span>
+                <span class="block text-[13px] text-muted font-normal sm:hidden" data-walk-hide>Expected <%= qty(line.outstanding, item) %></span>
                 <% if item.serialized? %><span class="block text-[13px] text-muted font-normal">A serial number for each unit</span><% end %>
               </td>
-              <td class="num hidden sm:table-cell"><%= table_qty(line.outstanding, item) %></td>
-              <td><%= text_field_tag "quantities[#{line.id}]", params.dig(:quantities, line.id.to_s), inputmode: "decimal", class: "input tabular-nums", placeholder: "0",
-                    data: { receive_target: "quantity", outstanding: Quantity.to_api(line.outstanding), line_id: line.id, serialized: item.serialized?,
+              <td class="num hidden sm:table-cell" data-walk-hide><%= table_qty(line.outstanding, item) %></td>
+              <td <%= "data-walk-hide" unless item.serialized? %>><%= text_field_tag "quantities[#{line.id}]", params.dig(:quantities, line.id.to_s), inputmode: "decimal", class: "input tabular-nums", placeholder: "0",
+                    data: { receive_target: "quantity", walk_input: true, outstanding: Quantity.to_api(line.outstanding), line_id: line.id, serialized: item.serialized?,
                             item_id: item.id, units_per_package: Quantity.to_api(line.units_per_package) }, aria: { label: "Arrived quantity of #{item.name}" } %></td>
             </tr>
             <% if item.track_lots? %>
-              <tr>
+              <tr data-walk-with="<%= line.id %>">
                 <td colspan="3" class="pt-0! border-t-0!">
                   <div class="grid sm:grid-cols-2 gap-3">
                     <div class="field">
@@ -51,7 +56,7 @@
               </tr>
             <% end %>
             <% if item.serialized? %>
-              <tr>
+              <tr data-walk-with="<%= line.id %>">
                 <td colspan="3" class="pt-0! border-t-0!">
                   <div class="field">
                     <div class="flex items-center justify-between gap-2">
@@ -69,9 +74,12 @@
               </tr>
             <% end %>
           <% end %>
+          <tr data-walk-target="panel" hidden><td colspan="3" class="border-t-0!"><%= render "shared/walk_panel", type_label: "How many arrived?" %></td></tr>
         </tbody>
       </table>
     </section>
+    <%# Where Finish goes, one at a time. %>
+    <div class="space-y-5 focus:outline-none" tabindex="-1" data-walk-target="finish">
     <div class="field"><%= label_tag :notes, "Notes (packing slip #, damage…)", class: "label" %><%= text_field_tag :notes, params[:notes], class: "input" %></div>
     <% if can?("purchasing.manage") %>
       <label class="card card-pad flex items-start gap-3 text-[14px]">
@@ -80,5 +88,6 @@
       </label>
     <% end %>
     <%= submit_tag "Add to stock", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Receiving…" } %>
+    </div>
   <% end %>
 </div>

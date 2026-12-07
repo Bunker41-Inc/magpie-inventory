@@ -1,0 +1,7 @@
+<%# One at a time or the whole list (walk_controller.js); shown once the page can do both. Locals: label %>
+<div class="mb-4" data-walk-target="modeBar" hidden>
+  <div class="segmented" role="group" aria-label="<%= label %>">
+    <button type="button" aria-pressed="false" data-walk-target="modeButton" data-mode="one" data-action="walk#choose">One at a time</button>
+    <button type="button" aria-pressed="false" data-walk-target="modeButton" data-mode="list" data-action="walk#choose">List</button>
+  </div>
+</div>

@@ -3,9 +3,15 @@
     Re-rendered after each pick of a tracked line (PickListPicksController).
     A fully picked line turns green (pick_session_controller toggles it too). %>
 <% item = line.item %>
-<div id="<%= dom_id(line) %>" class="row flex-wrap sm:flex-nowrap transition-colors <%= 'bg-success-soft' if line.done? && line.quantity_picked.positive? %>"
-     data-pick-session-target="row" data-line-id="<%= line.id %>" data-item-id="<%= item.id %>" data-item-name="<%= item.name %>"
-     <%= 'data-serialized'.html_safe if item.serialized? %>>
+<%# While picking it's also a step of one line at a time (walk_controller.js): the clicker under it counts up to
+    what's requested; serial numbers are scanned or chosen instead. %>
+<% walk = if !picking then {}
+          elsif item.serialized? then { walk_step: line.id, walk_name: item.name, walk_plain: "Scan each serial number, or choose it above.", walk_done: (true if line.done?) }
+          else { walk_step: line.id, walk_name: item.name, walk_max: Quantity.to_api(line.quantity_requested),
+                 walk_max_text: "That's all #{qty(line.quantity_requested, item)} on this list.", walk_detail: "#{qty(line.quantity_requested, item)} to pick" }
+          end %>
+<%= tag.div id: dom_id(line), class: [ "row flex-wrap sm:flex-nowrap transition-colors", ("bg-success-soft" if line.done? && line.quantity_picked.positive?) ],
+            data: { pick_session_target: "row", line_id: line.id, item_id: item.id, item_name: item.name, serialized: (true if item.serialized?), **walk }.compact do %>
   <%= render "items/thumb", item:, size: "size-11" %>
   <div class="flex-1 min-w-0 basis-40">
     <p class="font-medium break-words sm:truncate"><%= item.name %></p>
@@ -50,13 +56,13 @@
     <% end %>
   </div>
   <% if picking && !item.serialized? %>
-    <div class="flex items-center gap-1.5 ml-auto">
+    <div class="flex items-center gap-1.5 ml-auto" data-walk-hide>
       <input type="text" inputmode="decimal" value="<%= Quantity.to_api(line.quantity_picked) %>" class="input h-11 w-20 text-center text-lg font-semibold tabular-nums"
-             data-pick-session-target="input" data-action="change->pick-session#set keydown.enter->pick-session#setAndNext" aria-label="Picked quantity of <%= item.name %>">
+             data-pick-session-target="input" data-walk-input data-action="change->pick-session#set keydown.enter->pick-session#setAndNext" aria-label="Picked quantity of <%= item.name %>">
       <span class="text-muted tabular-nums min-w-16" data-requested="<%= Quantity.to_api(line.quantity_requested) %>">of <%= qty(line.quantity_requested, item) %></span>
       <button type="button" class="<%= line.done? && line.quantity_picked.positive? ? 'btn-primary' : 'btn-secondary' %> w-11 h-11 px-0" data-action="pick-session#all" aria-label="Picked all of <%= item.name %>"><%= icon("check") %></button>
     </div>
   <% else %>
     <span class="ml-auto tabular-nums"><span class="font-semibold"><%= qty(line.quantity_picked, item, unit: false) %></span> <span class="text-muted">of <%= qty(line.quantity_requested, item) %></span></span>
   <% end %>
-</div>
+<% end %>
