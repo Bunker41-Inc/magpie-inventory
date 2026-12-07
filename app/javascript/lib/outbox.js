@@ -5,18 +5,15 @@
 // always safe. Data is namespaced per user AND organization so one person's
 // queued work can never be sent under another account or tenant, and it is
 // wiped on sign-out (see clearAll).
+import { connect } from "lib/idb"
+
 const DB_PREFIX = "magpie-outbox"
 const STORE = "operations"
 
 function open(namespace) {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(`${DB_PREFIX}:${namespace}`, 1)
-    request.onupgradeneeded = () => {
-      const store = request.result.createObjectStore(STORE, { keyPath: "id" })
-      store.createIndex("createdAt", "createdAt")
-    }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
+  return connect(`${DB_PREFIX}:${namespace}`, 1, (db) => {
+    const store = db.createObjectStore(STORE, { keyPath: "id" })
+    store.createIndex("createdAt", "createdAt")
   })
 }
 
@@ -32,9 +29,12 @@ function tx(db, mode, fn) {
 export class Outbox {
   constructor(namespace) {
     this.namespace = namespace
-    this.ready = ("indexedDB" in window) ? open(namespace).catch(() => null) : Promise.resolve(null)
+    this.connection = open(namespace)
     this.memory = new Map() // fallback when IndexedDB is unavailable (private mode)
   }
+
+  // The open database (opened again after another page deleted or upgraded it, lib/idb), or null.
+  get ready() { return this.connection() }
 
   async put(op) {
     const db = await this.ready

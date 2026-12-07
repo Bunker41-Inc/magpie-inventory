@@ -3,26 +3,21 @@
 // changed. Namespaced per person and organization, like the outbox, and wiped on sign-out (lib/pwa.js). What it shows
 // as on hand includes the changes made here that are still waiting to be sent (lib/offline_changes.js).
 import { changesOutbox, applyPending, applyPendingItems } from "lib/offline_changes"
+import { connect } from "lib/idb"
 
 const STORES = ["items", "levels", "locations", "folders", "minimums", "meta"]
 
 function open(namespace) {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(`magpie-store:${namespace}`, 2)
-    request.onupgradeneeded = (event) => {
-      const db = request.result
-      if (event.oldVersion < 1) {
-        for (const name of ["items", "locations", "folders"]) db.createObjectStore(name, { keyPath: "id" })
-        const levels = db.createObjectStore("levels", { keyPath: "id" })
-        levels.createIndex("item_id", "item_id")
-        levels.createIndex("location_id", "location_id")
-        db.createObjectStore("meta")
-      }
-      // Version 2: places' minimums, for restocking offline (ADR-049). Synced from the start of that kind.
-      if (event.oldVersion < 2) db.createObjectStore("minimums", { keyPath: "id" })
+  return connect(`magpie-store:${namespace}`, 2, (db, event) => {
+    if (event.oldVersion < 1) {
+      for (const name of ["items", "locations", "folders"]) db.createObjectStore(name, { keyPath: "id" })
+      const levels = db.createObjectStore("levels", { keyPath: "id" })
+      levels.createIndex("item_id", "item_id")
+      levels.createIndex("location_id", "location_id")
+      db.createObjectStore("meta")
     }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
+    // Version 2: places' minimums, for restocking offline (ADR-049). Synced from the start of that kind.
+    if (event.oldVersion < 2) db.createObjectStore("minimums", { keyPath: "id" })
   })
 }
 
@@ -43,8 +38,11 @@ export class OfflineStore {
     this.org = org
     this.namespace = `${user}:${org}`
     this.url = url
-    this.ready = ("indexedDB" in window) ? open(this.namespace).catch(() => null) : Promise.resolve(null)
+    this.connection = open(this.namespace)
   }
+
+  // The open database (opened again after another page deleted or upgraded it, lib/idb), or null.
+  get ready() { return this.connection() }
 
   // Brings the device up to date, a page at a time. Throws if the server can't be reached.
   sync() {
