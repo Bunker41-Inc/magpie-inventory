@@ -38,18 +38,18 @@ Each type of business, chosen when the organization was set up, starts with its 
 
 | Type of business | Buttons on Home, in order |
 |---|---|
-| Café or coffee shop, Restaurant or kitchen | Log waste, Delivery arrived, Move stock, Find an item |
-| Salon & spa | Use for a service, Log waste, Delivery arrived, Find an item |
-| Retail, Clothing & shoes | Delivery arrived, Move stock, Damaged or missing, Find an item |
-| Warehouse | Pick an order, Delivery arrived, Move stock, Find an item |
-| Plumbing, HVAC & electrical | Use on a job, Restock my van, Check out a tool, Find an item |
-| Construction | Use on a job, Check out a tool, Return a tool, Find an item |
-| Auto repair & body | Use on a job, Delivery arrived, Check out a tool, Find an item |
-| Facilities & maintenance | Use on a job, Restock my van, Move stock, Find an item |
-| Tools & equipment | Check out a tool, Return a tool, Move stock, Find an item |
-| Office supplies | Use stock, Delivery arrived, Find an item |
-| Small business | Delivery arrived, Move stock, Damaged or lost, Find an item |
-| General inventory | Delivery arrived, Move stock, Find an item |
+| Café or coffee shop, Restaurant or kitchen | Count, Log waste, Delivery arrived, Move stock, Find an item |
+| Salon & spa | Count, Use for a service, Log waste, Delivery arrived, Find an item |
+| Retail, Clothing & shoes | Count, Delivery arrived, Move stock, Damaged or missing, Find an item |
+| Warehouse | Count, Pick an order, Delivery arrived, Move stock, Find an item |
+| Plumbing, HVAC & electrical | Count, Use on a job, Restock my van, Check out a tool, Find an item |
+| Construction | Count, Use on a job, Check out a tool, Return a tool, Find an item |
+| Auto repair & body | Count, Use on a job, Delivery arrived, Check out a tool, Find an item |
+| Facilities & maintenance | Count, Use on a job, Restock my van, Move stock, Find an item |
+| Tools & equipment | Count, Check out a tool, Return a tool, Move stock, Find an item |
+| Office supplies | Count, Use stock, Delivery arrived, Find an item |
+| Small business | Count, Delivery arrived, Move stock, Damaged or lost, Find an item |
+| General inventory | Count, Delivery arrived, Move stock, Find an item |
 
 Writing stock off is called **Log waste** in food businesses, salons and spas, **Damaged or missing** in shops, and **Damaged or lost** elsewhere. Using stock is **Use on a job** for trades, construction, auto repair and facilities, **Use for a service** in salons and spas, and **Use stock** elsewhere.
 

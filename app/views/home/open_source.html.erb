@@ -15,7 +15,7 @@
     <h1 class="display-xl mt-3 max-w-4xl">Inventory software you can read, run and keep</h1>
     <p class="lede mt-5 max-w-2xl"><%= Brand.name %> is open source under the AGPL. Use it here and we'll run it for you, or install it on your own server for free. It's the same code either way, and none of it is hidden.</p>
     <div class="mt-8 flex flex-wrap gap-3">
-      <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-lg" %>
+      <%= marketing_start_link(class: "btn-primary btn-lg") %>
       <%= link_to repo, class: "btn-outline btn-lg group" do %>See the code <%= icon("external", class: "size-4") %><% end %>
     </div>
     <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-muted">
@@ -53,7 +53,7 @@
         <% end %>
       </ul>
       <div class="mt-auto pt-7">
-        <%= link_to "Start free", marketing_signup_path, class: "btn-primary" %>
+        <%= marketing_start_link(class: "btn-primary") %>
         <p class="mt-3 text-[13px] text-muted"><%= Beta.enabled? ? "Hosting is free during the beta. No credit card." : "No credit card." %></p>
       </div>
     </div>

@@ -5,6 +5,20 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Every site now agrees with Home about what's low. A site with no minimums of its own says "No minimums here"
+  instead of a green "Nothing below a minimum"; a line above the sites gives the same low and out totals as Home; and
+  the Total column flags items that are low against their own minimum. An item's page says its own minimum is for all
+  locations together.
+* Receiving lists only what's still expected, and one at a time walks only those lines. Lines already here in full are
+  folded under "Already received", for anything extra; an order with nothing left says so.
+* The public site and the "Phones, tablets and computers" guide say the iPhone app is on the App Store (Android isn't on
+  Google Play yet). Crew-button lists include Count. Someone signed in sees "Open the app" instead of "Start free", and
+  the demo buttons open the shared demo account where there's no demo site.
+* Fixes: a raw `{"…" => "…"}` in the Reports guide; folder names breaking mid-word on Items; tag names squeezed on a
+  phone; long item names clipped on Use stock and Log waste; the count review's filters wrapping on a phone; Save
+  settings covering text; API paths breaking mid-word; reports lighting up two sidebar entries; Activity's location
+  filter out of order. What to reorder's button says how many ticked rows it will order.
+
 ## 1.9.2 (2026-12-07)
 
 * The help guides and the public site show the new look, with counting, receiving and picking one at a time on a

@@ -89,7 +89,7 @@
             </div>
             <% if @kits.any? %>
               <div class="flex flex-wrap gap-2">
-                <% @kits.each do |kit| %><%= link_to kit.name, usage_path(kit_id: kit.id), class: "btn-secondary min-h-11 max-w-full truncate", data: in_place_visit %><% end %>
+                <% @kits.each do |kit| %><%= link_to usage_path(kit_id: kit.id), class: "btn-secondary min-h-11 max-w-full justify-start", title: kit.name, data: in_place_visit do %><span class="truncate"><%= kit.name %></span><% end %><% end %>
               </div>
             <% else %>
               <p class="text-[13px] text-muted">A kit takes out everything a service or job always uses in one tap.</p>
@@ -100,7 +100,7 @@
           <div>
             <h3 class="text-[14px] font-medium text-muted mb-2">Used often</h3>
             <div class="flex flex-wrap gap-2">
-              <% @usual.each do |item| %><%= link_to item.name, usage_path(item_id: item.id), class: "btn-secondary min-h-11 max-w-full truncate", data: in_place_visit %><% end %>
+              <% @usual.each do |item| %><%= link_to usage_path(item_id: item.id), class: "btn-secondary min-h-11 max-w-full justify-start", title: item.name, data: in_place_visit do %><span class="truncate"><%= item.name %></span><% end %><% end %>
             </div>
           </div>
         <% end %>

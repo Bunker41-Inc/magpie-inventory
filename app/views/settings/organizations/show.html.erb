@@ -59,8 +59,9 @@
   <% end %>
 
   <%# Kept in reach at the bottom of the screen: this is a long form. %>
-  <div class="flex justify-end sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 pointer-events-none">
-    <%= f.submit "Save settings", class: "btn-primary shadow-pop pointer-events-auto" %>
+  <%# On a bar of its own, as on the item form, so it never sits over the settings' text. %>
+  <div class="flex justify-end sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 bg-canvas/90 backdrop-blur rounded-xl p-2 -mx-2">
+    <%= f.submit "Save settings", class: "btn-primary" %>
   </div>
 <% end %>
 

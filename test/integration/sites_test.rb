@@ -20,12 +20,25 @@ class SitesTest < ActionDispatch::IntegrationTest
 
   def org = { script_name: "/o/#{@org.slug}" }
 
+  test "an item low against its own minimum shows as low here too, with the same totals as Home" do
+    @tape.update!(min_quantity: 10) # 4 on hand everywhere
+    get sites_path(org)
+    assert_select "p", text: /Across every site, 2 low and 0 out of stock/
+    assert_select "#site-stock tbody tr", text: /Tape.*4 ea\s+Low · min 10/m
+    get sites_path(state: "low", **org)
+    assert_select "tbody th[scope=row]", text: "Tape"
+
+    get dashboard_path(org)
+    assert_select "a[href$='/items?stock=low']", text: /Low\s+2/
+  end
+
   test "each site side by side, including what's inside it, with what's low where" do
     get sites_path(org)
     assert_response :success
     assert_select "ul[aria-label=Sites] > li", 3
     assert_select "ul[aria-label=Sites] > li", text: /North store.*1 item in stock · \$4\.00.*1 low/m
-    assert_select "ul[aria-label=Sites] > li", text: /Warehouse.*1 item in stock · \$100\.00.*Nothing below a minimum.*Compare inside/m
+    assert_select "ul[aria-label=Sites] > li", text: /Warehouse.*1 item in stock · \$100\.00.*No minimums here.*Compare inside/m, message: "no green all-clear where nothing is measured"
+    assert_select "ul[aria-label=Sites] > li", text: /Van 3.*Nothing below a minimum/m
     assert_select "table th[scope=col]", text: "Warehouse"
     assert_select "#site-stock tbody tr", 2
     assert_select "#site-stock tbody tr:first-child", text: /Gloves\s+2\s+Low · min 10\s+–\s+50\s+52 ea/m, message: "the aisle's stock counts for the warehouse"

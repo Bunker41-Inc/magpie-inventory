@@ -26,7 +26,7 @@
       scrolled to the open folder, so the items stay near the top. %>
   <nav aria-label="Folders" data-controller="scroll-current"
        class="flex gap-3 overflow-x-auto snap-x scroll-px-4 -mx-4 px-4 py-1 mb-4 *:shrink-0 *:w-44 *:snap-start
-              sm:grid sm:grid-cols-3 xl:grid-cols-6 sm:overflow-visible sm:mx-0 sm:px-0 sm:py-0 sm:mb-5 sm:*:w-auto">
+              sm:grid sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 sm:overflow-visible sm:mx-0 sm:px-0 sm:py-0 sm:mb-5 sm:*:w-auto">
     <% if @folder&.parent_id.nil? %>
       <%= render "items/folder_tile", path: items_path, name: "All items", icon_name: "package",
                                       count: current_organization.items.active.count, current: @folder.nil?, in_place: true %>
@@ -41,7 +41,7 @@
 <% if @subfolders&.any? %>
   <section aria-labelledby="subfolders-heading" class="mb-5">
     <h2 id="subfolders-heading" class="text-sm font-medium text-muted mb-2">Folders in <%= @folder.name %></h2>
-    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
       <% @subfolders.each do |folder| %>
         <%= render "items/folder_tile", path: items_path(folder: folder.id), name: folder.name, icon_name: "folder",
                                         count: folder.items_in_subtree.active.count, current: false %>

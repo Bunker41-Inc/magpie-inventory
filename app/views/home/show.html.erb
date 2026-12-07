@@ -22,7 +22,7 @@
       <div class="flex flex-wrap justify-center gap-2">
         <% if Beta.enabled? %>
           <%= link_to beta_path, class: pill do %>
-            <span class="badge-accent">Beta</span> Hosted free during the beta<span class="hidden sm:inline">, with every feature</span> <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
+            <span class="badge-accent">Beta</span> <span>Hosted free during the beta<span class="hidden sm:inline">, with every feature</span></span> <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
           <% end %>
         <% end %>
         <%= link_to open_source_path, class: pill do %>
@@ -32,9 +32,9 @@
       <h1 class="display-xl mt-6">Know what you have at every site, and <span class="text-accent-ink">trust the number.</span></h1>
       <p class="lede mt-6 max-w-2xl mx-auto">Count together with a phone or a hand scanner, move stock between sites before you buy more, and give frontline staff simple screens for their everyday jobs.</p>
       <div class="mt-9 flex flex-wrap justify-center gap-3">
-        <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-lg" %>
+        <%= marketing_start_link(class: "btn-primary btn-lg") %>
         <% if demo %>
-          <%= link_to "Try the demo", demo, class: "btn-outline btn-lg" %>
+          <%= link_to marketing_demo_label, demo, class: "btn-outline btn-lg" %>
         <% else %>
           <%= link_to "See how it works", "#features", class: "btn-outline btn-lg" %>
         <% end %>
@@ -256,7 +256,7 @@
       </div>
     </div>
     <div class="grid sm:grid-cols-2 gap-3">
-      <% [ [ "cloud-check", "Hosted by us", "We run it: updates, nightly backups, email and help. Sign up and count today.", "Start free", marketing_signup_path ],
+      <% [ [ "cloud-check", "Hosted by us", "We run it: updates, nightly backups, email and help. Sign up and count today.", (user_signed_in? ? "Open the app" : "Start free"), (user_signed_in? ? root_path : marketing_signup_path) ],
            [ "code", "On your own server", "One script installs it with Docker, with its database, backups and HTTPS.", "How to install it", "#{open_source_path}#your-own" ] ].each do |ico, title, body, cta, path| %>
         <div class="card p-5 flex flex-col">
           <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico, class: "size-5") %></span>
@@ -278,7 +278,7 @@
         <h2 id="beta-heading" class="display-lg mt-4">Free during the beta</h2>
         <p class="mt-4 lede">Use all of it for real, tell us what works and what doesn't, and help decide what comes next.</p>
         <div class="mt-7 flex flex-wrap gap-3">
-          <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-lg" %>
+          <%= marketing_start_link(class: "btn-primary btn-lg") %>
           <%= link_to "What the beta means", beta_path, class: "btn-outline btn-lg" %>
         </div>
       </div>

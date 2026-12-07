@@ -46,22 +46,22 @@ module ApplicationHelper
     return crew_navigation if crew_screens?
     nav = [
       { label: "Home", path: dashboard_path, icon: "home", match: /\A#{Regexp.escape(dashboard_path)}\z/ },
-      ({ label: "Counts", path: stock_counts_path, icon: "clipboard-check", match: %r{/counts}, badge: active_counts_badge } if can?("counts.perform") || can?("counts.manage") || can?("counts.approve")),
-      { label: "Items", path: items_path, icon: "package", match: %r{/items} },
-      { label: "Locations", path: locations_path, icon: "map-pin", match: %r{/locations|/sites} },
-      ({ label: "Check-outs", path: checkouts_path, icon: "log-out", match: %r{/checkouts|/people}, badge: overdue_badge } if current_organization.feature?("checkouts")),
-      ({ label: "Jobs", path: jobs_path, icon: "briefcase", match: %r{/jobs} } if current_organization.feature?("jobs")),
-      ({ label: "Pick lists", path: pick_lists_path, icon: "list-checks", match: %r{/pick_lists} } if current_organization.feature?("pick_lists")),
-      ({ label: "Purchase orders", path: purchase_orders_path, icon: "cart", match: %r{/purchase_orders} } if current_organization.feature?("purchasing")),
+      ({ label: "Counts", path: stock_counts_path, icon: "clipboard-check", match: section("counts"), badge: active_counts_badge } if can?("counts.perform") || can?("counts.manage") || can?("counts.approve")),
+      { label: "Items", path: items_path, icon: "package", match: section("items") },
+      { label: "Locations", path: locations_path, icon: "map-pin", match: section("locations", "sites") },
+      ({ label: "Check-outs", path: checkouts_path, icon: "log-out", match: section("checkouts", "people"), badge: overdue_badge } if current_organization.feature?("checkouts")),
+      ({ label: "Jobs", path: jobs_path, icon: "briefcase", match: section("jobs") } if current_organization.feature?("jobs")),
+      ({ label: "Pick lists", path: pick_lists_path, icon: "list-checks", match: section("pick_lists") } if current_organization.feature?("pick_lists")),
+      ({ label: "Purchase orders", path: purchase_orders_path, icon: "cart", match: section("purchase_orders") } if current_organization.feature?("purchasing")),
       approvals_navigation,
-      { label: "Activity", path: stock_transactions_path, icon: "history", match: %r{/activity} },
+      { label: "Activity", path: stock_transactions_path, icon: "history", match: section("activity") },
       # Businesses with frontline staff write stock off every day (ADR-033): waste, damage, loss.
       ({ label: current_organization.preset.write_off_profile[:label], path: waste_path, icon: "trash", match: /\A#{Regexp.escape(waste_path)}\z/ } if current_organization.crew_use_case? && can?("stock.adjust")),
       # Using stock on a job or a service (with its kits) and topping up vans (ADR-034),
       # wherever the business type or one of its roles does those jobs.
       ({ label: current_organization.preset.use_profile[:label], path: usage_path, icon: CrewHelper::USE_ICONS.fetch(current_organization.preset.use), match: %r{/use\z|/kits} } if crew_job_in_use?("use") && can?("stock.adjust")),
       ({ label: "Restock vans", path: restock_path, icon: "refresh", match: %r{/restock\z} } if crew_job_in_use?("restock") && can?("stock.move")),
-      ({ label: "Reports", path: reports_path, icon: "chart", match: %r{/reports|/exports} } if can?("reports.view"))
+      ({ label: "Reports", path: reports_path, icon: "chart", match: section("reports", "exports") } if can?("reports.view"))
     ]
     nav.compact
   end
@@ -71,12 +71,16 @@ module ApplicationHelper
   def crew_navigation
     [
       { label: "Home", path: dashboard_path, icon: "home", match: /\A#{Regexp.escape(dashboard_path)}\z/ },
-      ({ label: "Counts", path: stock_counts_path, icon: "clipboard-check", match: %r{/counts} } if %w[counts.perform counts.manage counts.approve].any? { |p| can?(p) }),
+      ({ label: "Counts", path: stock_counts_path, icon: "clipboard-check", match: section("counts") } if %w[counts.perform counts.manage counts.approve].any? { |p| can?(p) }),
       *crew_jobs.reject { |job| %w[find count].include?(job.key) }.map { |job| { label: job.label, path: job.path, icon: job.icon, match: /\A#{Regexp.escape(job.path.split("?").first)}\z/ } },
-      { label: "Items", path: items_path, icon: "package", match: %r{/items} },
+      { label: "Items", path: items_path, icon: "package", match: section("items") },
       approvals_navigation
     ].compact
   end
+
+  # A navigation entry's pages: the first path segments after the organization, so a report about locations
+  # (/reports/locations) lights up Reports and not Locations too.
+  def section(*names) = %r{\A#{Regexp.escape(request.script_name)}/(?:#{names.join("|")})(?:/|\z)}
 
   def overdue_badge = @overdue_badge ||= current_organization.checkouts.overdue.count
 

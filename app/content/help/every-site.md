@@ -22,11 +22,13 @@ Everyone can open Every site, and each person sees the places they have access t
 ![Every site at Kestrel Steel: cards for the stores, the shop, four field service trucks and a job site, then Move before you buy with two suggested moves](sites-overview "Locations › Stock by site")
 
 ## The site cards
+Above the cards, a line gives the same totals as **Stock health** on Home: how many items are low and out of stock across every site, counting each item's own minimum against its total as well as the minimums set at each place.
+
 Each site has a card with:
 
 - its name (open it to go to that location);
 - how many items are in stock there, and their value;
-- how many minimums inside it are **out** or **low**, or **Nothing below a minimum**;
+- how many minimums inside it are **out** or **low**, **Nothing below a minimum** when its minimums are all met, or **No minimums here** when none are set inside it (an item's own minimum covers all your stock, so it isn't counted for one site);
 - **Compare inside**, when the site has places inside it.
 
 **Compare inside** shows the same page for that site's places: the aisles of a warehouse, the rooms of a store, the vans of a fleet. A trail at the top (**Every site** › the site) takes you back up.
@@ -38,7 +40,7 @@ Each site has a card with:
 - **min** and a number when a minimum is set on the site itself;
 - **Low** (amber) or **Out** (red) when a minimum anywhere inside that site is at or below its level. A truck's column turns amber when one of its bins is low.
 
-**Total** at the end adds up the sites. Above the table, search by name, change **All items** to **Below a minimum** to see only what needs attention, or pick a category. The table shows 50 items at a time; on a phone, swipe it sideways to see more sites.
+**Total** at the end adds up the sites, and says **Low** or **Out** when the item's own minimum is met or passed by everything you have. Above the table, search by name, change **All items** to **Low or out** to see only what needs attention (low at a site, or low overall), or pick a category. The table shows 50 items at a time; on a phone, swipe it sideways to see more sites.
 
 Minimums by location are set on each item's page; see [Minimums and reordering](/help/reordering).
 
