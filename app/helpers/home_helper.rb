@@ -11,20 +11,22 @@ module HomeHelper
   def home_jobs = available_home_jobs.first(TILES)
   def home_more_jobs = available_home_jobs.drop(TILES)
 
-  # One line from the magpie: what most needs doing, in plain words.
+  # One line from the magpie: what most needs doing, in plain words, with the gist on its label tape (direction E).
   def home_magpie_line(counting:, health:)
     if (count = counting&.dig(:continue))
-      [ "You're partway through #{count.name}: #{count.counted_lines_count} of #{count.lines_count} counted.", "Carry on counting", stock_count_path(count) ]
+      { tape: "#{count.counted_lines_count} of #{count.lines_count} counted", text: "You're partway through #{count.name}.",
+        action: "Carry on counting", path: stock_count_path(count) }
     elsif health && (at_risk = health.counts["low"] + health.counts["out"]).positive?
-      [ "#{pluralize(at_risk, 'item')} #{at_risk == 1 ? 'is' : 'are'} low or out. Worth a look before you run short.", "See what's low", items_path(stock: "at_risk") ]
+      { tape: "#{at_risk} low or out", text: "#{pluralize(at_risk, 'item')} #{at_risk == 1 ? 'is' : 'are'} low or out. Worth a look before you run short.",
+        action: "See what's low", path: items_path(stock: "at_risk") }
     elsif health&.total&.positive?
-      [ "Nothing is running low. Nice.", nil, nil ]
+      { tape: "All stocked", text: "Nothing is running low. Nice." }
     end
   end
 
-  # The magpie, with a short line in a speech bubble (shared/_magpie_says).
-  def magpie_says(text, action: nil, path: nil, css: nil)
-    render "shared/magpie_says", text:, action:, path:, css:
+  # The magpie with a short line (shared/_magpie_says): in a speech bubble, or under a few words on label-maker tape.
+  def magpie_says(text, action: nil, path: nil, css: nil, tape: nil)
+    render "shared/magpie_says", text:, action:, path:, css:, tape:
   end
 
   # The ring's segments (Items::Health groups): stroke lengths on a circle of radius `r`, with a small gap between them.

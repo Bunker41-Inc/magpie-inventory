@@ -1,12 +1,24 @@
-<%# The magpie with a short line in a speech bubble (design direction D, ADR-056). Locals: text, action, path, css %>
-<div class="flex items-end gap-2.5 <%= css %>">
+<%# The magpie with a short line (design direction D, ADR-056): in a speech bubble, or, given `tape`, under a few words
+    printed on label-maker tape (direction E, ADR-058). Locals: text, action, path, css, tape %>
+<% tape = local_assigns[:tape] %>
+<div class="flex <%= tape ? 'items-center' : 'items-end' %> gap-2.5 <%= css %>">
   <span class="size-11 shrink-0 rounded-full bg-surface ring-1 ring-line flex items-center justify-center" aria-hidden="true">
     <%= brand_svg(:mark, decorative: true, class: "size-7") %>
   </span>
-  <p class="flex-1 min-w-0 rounded-[18px] rounded-bl-md bg-surface ring-1 ring-line px-3.5 py-2.5 text-[15px] leading-snug">
-    <span class="sr-only">Magpie says: </span><%= text %>
-    <% if action && path %>
-      <%= link_to action, path, class: "link font-semibold whitespace-nowrap" %>
-    <% end %>
-  </p>
+  <% if tape %>
+    <div class="flex-1 min-w-0">
+      <p class="label-tape"><span class="sr-only">Magpie says: </span><%= tape %></p>
+      <p class="mt-1.5 text-[15px] leading-snug">
+        <%= text %>
+        <% if action && path %><%= link_to action, path, class: "link font-semibold whitespace-nowrap" %><% end %>
+      </p>
+    </div>
+  <% else %>
+    <p class="flex-1 min-w-0 rounded-[18px] rounded-bl-md bg-surface ring-1 ring-line px-3.5 py-2.5 text-[15px] leading-snug">
+      <span class="sr-only">Magpie says: </span><%= text %>
+      <% if action && path %>
+        <%= link_to action, path, class: "link font-semibold whitespace-nowrap" %>
+      <% end %>
+    </p>
+  <% end %>
 </div>

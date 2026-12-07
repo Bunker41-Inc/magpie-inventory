@@ -68,7 +68,7 @@
     <% end %>
   </div>
   <% if (line = home_magpie_line(counting: @counting, health: @health)) %>
-    <%= magpie_says(line[0], action: line[1], path: line[2], css: "mt-4") %>
+    <%= magpie_says(line[:text], action: line[:action], path: line[:path], tape: line[:tape], css: "mt-4") %>
   <% end %>
 </section>
 

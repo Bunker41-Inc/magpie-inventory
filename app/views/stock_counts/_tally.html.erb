@@ -1,5 +1,7 @@
-<%# One item at a time (design direction D, ADR-056). count-session#renderTally fills this in from the count's lines on
-    the device, online and offline alike, so it's the only copy of this markup. Each tap is an entry like the list's
+<%# One item at a time (design direction D, ADR-056), as a hand tally clicker (direction E, ADR-058): a chrome plunger
+    for +1, digit wheels that roll, a knob for −1, a thumbwheel for ten at a time, a slide switch for packs.
+    count-session#renderTally fills this in from the count's lines on the device, online and offline alike, so it's the
+    only copy of this markup. Each tap is an entry like the list's
     − and + (sent at once, or kept on the device until there's a connection). Blind counts: the snapshot leaves the
     expected quantity out, so its slot stays hidden. Locals: count, remaining, approver %>
 <div class="card p-4 sm:p-6" data-role="tally-item">
@@ -16,19 +18,39 @@
     </div>
   </div>
 
-  <div class="mt-4 flex justify-center" data-role="units-wrap" hidden>
-    <div class="segmented max-w-full overflow-x-auto" role="group" aria-label="Count in" data-role="units"></div>
+  <div class="mt-5 flex flex-col items-center">
+    <button type="button" class="plunger chrome" data-action="count-session#tallyPlus" data-role="plus">
+      <span class="plunger-cap font-display font-bold text-[30px]" data-role="plus-label">+1</span>
+    </button>
+    <div class="plunger-stem" aria-hidden="true"></div>
+    <div class="device w-full max-w-[20rem] px-4 pt-4 pb-3.5 flex flex-col items-center gap-3">
+      <%# The number, rolled into place digit by digit (count-session#drawNumber). Read out by "announce" below. %>
+      <div class="wheels" data-role="wheels" aria-hidden="true"></div>
+      <div class="flex items-center justify-between w-full">
+        <button type="button" class="knob chrome" data-action="count-session#tallyMinus" data-role="minus" aria-label="One less"><%= icon("minus", class: "size-6") %></button>
+        <span class="device-engrave font-mono text-[11px] font-bold" aria-hidden="true">MAGPIE</span>
+        <button type="button" class="knob chrome" data-action="count-session#toggleSound" data-role="sound" aria-label="Click sound" aria-pressed="false">
+          <span data-role="sound-on" hidden><%= icon("volume", class: "size-6") %></span>
+          <span data-role="sound-off"><%= icon("volume-off", class: "size-6") %></span>
+        </button>
+      </div>
+    </div>
   </div>
 
-  <div class="mt-4 text-center">
-    <p class="tally-number font-display font-bold tabular-nums leading-none" data-role="number" aria-hidden="true">0</p>
-    <p class="mt-1.5 text-[14px] text-muted min-h-5" data-role="breakdown"></p>
+  <div class="mt-3 text-center">
+    <p class="text-[14px] text-muted min-h-5" data-role="breakdown"></p>
     <p class="sr-only" aria-live="polite" data-role="announce"></p>
   </div>
 
-  <div class="mt-5 grid grid-cols-[5rem_1fr] gap-3">
-    <button type="button" class="tally-key btn-secondary h-20 rounded-2xl px-0" data-action="count-session#tallyMinus" data-role="minus" aria-label="One less"><%= icon("minus", class: "size-7") %></button>
-    <button type="button" class="tally-key btn-primary h-20 rounded-2xl font-display text-[28px] font-bold" data-action="count-session#tallyPlus" data-role="plus">+1</button>
+  <%# Ten at a time: the thumbwheel's ribs turn with the count. %>
+  <div class="mt-3 grid grid-cols-[4.5rem_1fr_4.5rem] gap-2 items-center">
+    <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyMinusTen" data-role="minus-ten">−10</button>
+    <div class="thumbwheel" data-role="ribs" aria-hidden="true"></div>
+    <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyPlusTen" data-role="plus-ten">+10</button>
+  </div>
+
+  <div class="mt-4 flex justify-center" data-role="units-wrap" hidden>
+    <div class="slide-switch w-full max-w-xs" role="group" aria-label="Count in" data-role="units"></div>
   </div>
 
   <details class="mt-3 text-center" data-role="type">
@@ -46,7 +68,7 @@
     <button type="button" class="btn-outline h-12" data-action="count-session#tallyNone">None here</button>
     <button type="button" class="btn-outline h-12" data-action="count-session#tallyNext">Skip for now</button>
   </div>
-  <button type="button" class="btn-primary btn-lg w-full mt-4" data-action="count-session#tallyNext" data-role="next" hidden>Next item <%= icon("chevron-right") %></button>
+  <button type="button" class="btn-primary btn-lg btn-key w-full mt-5" data-action="count-session#tallyNext" data-role="next" hidden>Next item <%= icon("chevron-right") %></button>
   <%# What the status line under "How to count" says (read out there), here too so it's in view. %>
   <p class="mt-3 text-[14px] text-center font-medium empty:hidden" data-role="message"></p>
   <p class="mt-2 flex items-center justify-center gap-1.5 text-[13px] text-muted" data-role="sync"></p>

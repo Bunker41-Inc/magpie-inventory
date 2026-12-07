@@ -56,4 +56,23 @@ class DashboardCountingTest < ActionDispatch::IntegrationTest
     assert_select "a", text: /Start a count/, count: 0
     assert_select "#first-count", count: 0
   end
+
+  test "the magpie says what most needs doing, its gist on label tape" do
+    sign_in @user
+    get dashboard_path(org)
+    assert_select ".label-tape", text: /All stocked/
+    assert_match "Nothing is running low. Nice.", response.body
+
+    item = @org.items.find_by!(name: "Gloves")
+    item.update!(min_quantity: 5)
+    get dashboard_path(org)
+    assert_select ".label-tape", text: /1 low or out/
+    assert_select "a[href=?]", items_path(stock: "at_risk", **org), text: "See what's low"
+
+    count = start("Shelf check")
+    get dashboard_path(org)
+    assert_select ".label-tape", text: /0 of 1 counted/
+    assert_select "p", text: /You're partway through Shelf check\./
+    assert_select "a[href=?]", stock_count_path(count, **org), text: "Carry on counting"
+  end
 end

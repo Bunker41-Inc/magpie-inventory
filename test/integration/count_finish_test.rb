@@ -58,7 +58,9 @@ class CountFinishTest < ActionDispatch::IntegrationTest
     post submit_stock_count_path(count, **org)
     follow_redirect!
     assert_select "h1", "Counting finished"
-    assert_match "Nice work. You counted 2 items in 10 minutes.", response.body
+    assert_select ".label-tape", text: /Nice work/
+    assert_match "You counted 2 items in 10 minutes.", response.body
+    assert_select ".receipt dd", text: "10 minutes"
     assert_select "section[aria-labelledby=differences-heading] li", 1
     assert_select "li", text: /Gloves.*counted 8.*expected 10/m
     assert_select "li span", text: /2\s+fewer/
