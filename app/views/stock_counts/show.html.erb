@@ -12,7 +12,6 @@
      data-count-session-location-id-value="<%= @location&.id %>"
      data-count-session-org-value="<%= current_organization.slug %>"
      data-count-session-user-value="<%= current_user.id %>"
-     data-count-session-crew-value="<%= current_membership.crew_screens? %>"
      data-count-session-mutations-url-value="<%= offline_mutations_path %>"
      data-count-session-finished-url-value="<%= finished_stock_count_path(@count) %>"
      data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#reconnected turbo:before-visit@document->count-session#beforeVisit turbo:render@document->count-session#pageRendered">
@@ -58,7 +57,8 @@
     <div data-count-session-target="finishedOffline" hidden></div>
     <div data-count-session-target="workspace">
     <% if @counter && @count.in_progress? %>
-      <%# One item at a time, or the whole list. Phones and crew start with one at a time; the choice stays on the device. %>
+      <%# One item at a time, or the whole list. Touch screens start with one at a time and remember the choice;
+          computers always open on the list (count-session#setupMode). %>
       <div class="mb-4 flex items-center justify-between gap-3" data-count-session-target="modeBar" hidden>
         <div class="segmented" role="group" aria-label="Count by">
           <button type="button" aria-pressed="false" data-count-session-target="modeButton" data-mode="tally" data-action="count-session#chooseMode">One at a time</button>

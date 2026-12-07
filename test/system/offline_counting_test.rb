@@ -179,6 +179,19 @@ class OfflineCountingTest < ApplicationSystemTestCase
     forget_other_tests_counts
     find("a[href$='/counts/#{@count.id}']", match: :first).click
     assert_selector "[data-count-session-target='sync']", text: "Saved"
+    wait_for_count_on_device
+  end
+
+  # The count's lines kept on the device (count-session#loadSnapshot), which counting offline works from. "Saved"
+  # shows as the page opens, before they're in: going offline sooner, a slow machine (CI) finished with the page
+  # load's numbers ("1 of 1 not counted yet").
+  def wait_for_count_on_device
+    Timeout.timeout(10) do
+      sleep 0.1 until page.evaluate_async_script(<<~JS, "#{@user.id}:#{@org.slug}", "count:#{@count.id}")
+        const [scope, key, done] = arguments
+        import("lib/kv").then(({ KV }) => new KV(scope).get(key)).then(snapshot => done(!!snapshot?.lines), () => done(false))
+      JS
+    end
   end
 
   # Waits for it: offline, the list is drawn again once the lines on the device are read.

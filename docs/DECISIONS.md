@@ -932,8 +932,9 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Context.** Design D (ADR-056) counts with a tally: one item on screen, a big +1, then the next. Counting already
   worked offline (ADR-047), but "Done counting" refused until every entry had been sent, so a count finished in a
   basement waited for a signal. The owner approved finishing offline on 2026-12-06.
-* **Decision.** The count screen has two ways to count: **one at a time** (the default on phones and for crew-screen
-  roles) and the **list**; the choice stays on the device. One at a time is drawn on the device from the count's
+* **Decision.** The count screen has two ways to count: **one at a time** (the default on touch screens, which
+  remember a switch to the list) and the **list** (where a computer with a mouse or trackpad always opens, as the
+  owner asked). One at a time is drawn on the device from the count's
   lines (the snapshot plus what's waiting to be sent), online and offline alike, from one template
   (`stock_counts/_tally`), so there's no second copy of the markup. Each tap is an ordinary entry with its own id, as
   the list's − and + are; a pack chosen on screen is kept on the entry ("1 box"). **Finishing offline** is a new
@@ -990,7 +991,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Crew Home buttons | The business type's set until a role picks its own | Settings › Roles; `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
-| How the count screen starts | One item at a time on phones and for crew-screen roles; the list elsewhere; each device remembers its choice | `count_session_controller.js` (`setupMode`) |
+| How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving and picking the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |
 | The tally clicker's click sound | Off until turned on; each device remembers it (the haptic is always on) | `count_session_controller.js` (`soundOn`) |
 | "Use these first" on crew Home | Lots expiring within 3 days | `Crew::Today::USE_FIRST_DAYS` |
 | "Not counted lately" / count freshness on the dashboard | 90 days (buckets 7 / 30 / 90 / over 90 / never) | `Counts::Freshness::STALE_DAYS` and `BUCKETS`; any number of days on the new-count form |

@@ -264,7 +264,15 @@ class CountingSystemTest < ApplicationSystemTestCase
 
     click_on "List" # the list again, as it was
     assert_selector "input[aria-label^='Counted quantity of Gloves']"
-    assert_equal "list", page.evaluate_script("localStorage.getItem('magpie:count-mode')")
+
+    # A computer always opens on the list, even after counting one at a time; touch screens start one at a time and
+    # remember (one_at_a_time_test).
+    click_on "One at a time"
+    assert_selector "h2", text: "Gloves"
+    visit in_org(@org, "/counts/#{count.id}")
+    assert_selector "button[aria-pressed='true']", text: "List"
+    assert_selector "input[aria-label^='Counted quantity of Gloves']"
+    assert_nil page.evaluate_script("localStorage.getItem('magpie:count-mode')")
   ensure
     page.execute_script("localStorage.removeItem('magpie:count-mode')") rescue nil
   end

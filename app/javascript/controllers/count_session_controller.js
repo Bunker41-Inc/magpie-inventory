@@ -31,7 +31,7 @@ export default class extends Controller {
   static targets = ["row", "input", "location", "scanQuantity", "last", "sync", "list", "progress", "refused", "lotDialog", "lines", "icons",
                     "modeBar", "modeButton", "soundButton", "tally", "tallyTemplate", "listView", "workspace", "finishedOffline", "finishedTemplate"]
   static values = { entriesUrl: String, snapshotUrl: String, countId: Number, countName: String, locationId: Number, org: String, user: Number,
-                    crew: Boolean, mutationsUrl: String, finishedUrl: String }
+                    mutationsUrl: String, finishedUrl: String }
 
   connect() {
     this.outbox = new Outbox(`${this.userValue}:${this.orgValue}`)
@@ -478,13 +478,14 @@ export default class extends Controller {
 
   // ---- one item at a time, or the list ----------------------------------------
 
-  // Phones and crew start with one item at a time; anyone can switch, and the choice stays on the device.
+  // Touch screens (phones, tablets) start with one item at a time and remember a switch to the list. A computer with
+  // a mouse or trackpad always opens on the list; one at a time is a click away.
   setupMode() {
     if (!this.hasTallyTemplateTarget || !this.hasTallyTarget) return
+    this.touch = !!window.matchMedia?.("(pointer: coarse)").matches
     let stored = null
-    try { stored = localStorage.getItem(MODE_KEY) } catch {}
-    const phone = window.matchMedia?.("(pointer: coarse)").matches || window.innerWidth < 640
-    this.mode = ["tally", "list"].includes(stored) ? stored : (phone || this.crewValue ? "tally" : "list")
+    if (this.touch) try { stored = localStorage.getItem(MODE_KEY) } catch {}
+    this.mode = ["tally", "list"].includes(stored) ? stored : (this.touch ? "tally" : "list")
     if (this.hasModeBarTarget) this.modeBarTarget.hidden = false
     this.tallyScroll = true
     this.drawSound()
@@ -501,7 +502,7 @@ export default class extends Controller {
 
   chooseMode(event) {
     this.mode = event.currentTarget.dataset.mode
-    try { localStorage.setItem(MODE_KEY, this.mode) } catch {}
+    if (this.touch) try { localStorage.setItem(MODE_KEY, this.mode) } catch {}
     this.tallyScroll = this.mode === "tally"
     this.applyMode()
     if (this.mode === "list" && this.lines && this.offlineView()) this.renderOffline() // taps made one at a time, offline

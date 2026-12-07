@@ -4,8 +4,8 @@ const format = n => String(Math.round(n * 10000) / 10000)
 
 // One line at a time (ADR-058), for lists where each line gets a number entered by hand, often on a phone with full
 // hands: receiving a delivery and picking. The list is still the page's own: this shows only the current line, with
-// the tally clicker under it (the panel, shared/_walk_panel), and a switch back to the whole list. Phones start one
-// at a time; the choice stays on the device, per screen.
+// the tally clicker under it (the panel, shared/_walk_panel), and a switch back to the whole list. Touch screens
+// start one at a time and remember the choice, per screen; computers always open on the list.
 //
 // The page marks its lines [data-walk-step="<id>"], in order, and any rows that belong to a line
 // [data-walk-with="<id>"]; the number lives in the line's [data-walk-input]. On the line: data-walk-detail (the text
@@ -24,10 +24,10 @@ export default class extends Controller {
 
   connect() {
     if (this.steps.length === 0) return
+    this.touch = !!window.matchMedia?.("(pointer: coarse)").matches
     let stored = null
-    try { stored = localStorage.getItem(this.storageKey) } catch {}
-    const phone = window.matchMedia?.("(pointer: coarse)").matches || window.innerWidth < 640
-    this.mode = ["one", "list"].includes(stored) ? stored : (phone ? "one" : "list")
+    if (this.touch) try { stored = localStorage.getItem(this.storageKey) } catch {}
+    this.mode = ["one", "list"].includes(stored) ? stored : (this.touch ? "one" : "list")
     this.inflight = 0
     this.scrollOnce = true
     this.modeBarTarget.hidden = false
@@ -46,7 +46,7 @@ export default class extends Controller {
 
   choose(event) {
     this.mode = event.currentTarget.dataset.mode
-    try { localStorage.setItem(this.storageKey, this.mode) } catch {}
+    if (this.touch) try { localStorage.setItem(this.storageKey, this.mode) } catch {}
     this.scrollOnce = this.mode === "one"
     this.apply()
   }
