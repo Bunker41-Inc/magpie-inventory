@@ -59,14 +59,21 @@
     <div data-count-session-target="workspace">
     <% if @counter && @count.in_progress? %>
       <%# One item at a time, or the whole list. Phones and crew start with one at a time; the choice stays on the device. %>
-      <div class="mb-4" data-count-session-target="modeBar" hidden>
+      <div class="mb-4 flex items-center justify-between gap-3" data-count-session-target="modeBar" hidden>
         <div class="segmented" role="group" aria-label="Count by">
           <button type="button" aria-pressed="false" data-count-session-target="modeButton" data-mode="tally" data-action="count-session#chooseMode">One at a time</button>
           <button type="button" aria-pressed="false" data-count-session-target="modeButton" data-mode="list" data-action="count-session#chooseMode">List</button>
         </div>
+        <%# The counter's click, a setting changed once, so it sits here rather than on the counter (count-session#drawSound). %>
+        <button type="button" class="btn-icon btn-outline aria-pressed:bg-accent-soft aria-pressed:text-accent aria-pressed:border-accent" aria-label="Click sound" aria-pressed="false"
+                data-count-session-target="soundButton" data-action="count-session#toggleSound" hidden>
+          <span data-role="sound-on" hidden><%= icon("volume") %></span>
+          <span data-role="sound-off"><%= icon("volume-off") %></span>
+        </button>
       </div>
-      <%# First, so the counter is in view on a phone; where to count and scanning follow. %>
-      <div class="max-w-xl mx-auto mb-4" data-count-session-target="tally" hidden><p class="card card-pad text-center text-muted">Getting the count ready…</p></div>
+      <%# First, so the counter is in view on a phone; where to count and scanning follow. On a phone the counter is
+          scrolled to the top of the screen, so the number, the plunger and Next all fit (count-session#showTally). %>
+      <div class="max-w-xl mx-auto mb-4 scroll-mt-2" data-count-session-target="tally" hidden><p class="card card-pad text-center text-muted">Getting the count ready…</p></div>
       <template data-count-session-target="tallyTemplate"><%= render "stock_counts/tally", count: @count, remaining: @remaining, approver: @approver %></template>
     <% end %>
 

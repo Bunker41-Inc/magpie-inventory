@@ -204,8 +204,15 @@ class CountingSystemTest < ApplicationSystemTestCase
     tape_line = count.lines.find_by!(item: tape)
     Timeout.timeout(5) { sleep 0.05 until tape_line.reload.counted_quantity == 14 && tape_line.entries.count == 5 }
     assert_equal({ box.id.to_s => "1" }, tape_line.entries.order(:id).first.packs)
+    # Dragging the thumbwheel: one for each rib (16 px) that passes, sent as one entry when it's let go.
+    wheel = find("[data-role='ribs']")
+    page.driver.browser.action.move_to(wheel.native).click_and_hold.move_by(48, 0).release.perform
+    assert_selector "[data-role='wheels'][data-value='17']"
+    page.driver.browser.action.move_to(wheel.native).click_and_hold.move_by(-32, 0).release.perform
+    assert_selector "[data-role='wheels'][data-value='15']"
+    Timeout.timeout(5) { sleep 0.05 until tape_line.reload.counted_quantity == 15 && tape_line.entries.count == 7 }
 
-    # The click is off until it's turned on, then remembered on this device.
+    # The click is off until it's turned on, then remembered on this device. Its switch sits by One at a time.
     assert_selector "button[aria-label='Click sound'][aria-pressed='false']"
     find("button[aria-label='Click sound']").click
     assert_selector "button[aria-label='Click sound'][aria-pressed='true']"
@@ -215,7 +222,13 @@ class CountingSystemTest < ApplicationSystemTestCase
     click_on "Back"
     assert_selector "h2", text: "Gloves"
     assert_selector "[data-role='wheels'][data-value='3']"
-    find("summary", text: "Type a number instead").click
+    # Tapping the number opens typing (Escape puts it away); the keyboard key does the same.
+    find("[data-role='wheels']").click
+    assert_selector "input#tally-typed:focus"
+    find("input#tally-typed").send_keys(:escape)
+    assert_no_selector "input#tally-typed"
+    find("button[aria-label='Type a number']").click
+    assert_selector "button[aria-label='Type a number'][aria-expanded='true']"
     fill_in "How many in all (ea)?", with: "9"
     click_on "Set"
     Timeout.timeout(5) { sleep 0.05 until gloves.reload.counted_quantity == 9 }
