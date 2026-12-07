@@ -21,7 +21,7 @@ The screen shows the first 100 rows, and the line above the table says how many 
 
 Names in the table are links: choose an item, count, order or job to open it.
 
-![The Reports page, with reports grouped under Inventory, Activity, Counts, Purchasing, Equipment and Jobs, and the Past exports and Export everything buttons at the top](reports-index "Reports")
+![The Reports page: the six most used reports, then the purchase order, check-out and job reports, and More reports folded at the bottom, with Past exports and Export everything at the top](reports-index "Reports")
 
 The page lists the six reports most teams use first: **Inventory summary**, **Low stock**, **Count accuracy**, **Stock movements**, **Usage and dead stock** and the **Audit log**. Reports about purchase orders, check-outs and jobs follow when those are turned on, and the rest are under **More reports**.
 
