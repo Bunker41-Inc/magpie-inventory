@@ -5,6 +5,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+## 1.9.1 (2026-12-07)
+
+* Signing out could do nothing in a browser where another Magpie tab, or a page opened earlier, still had this
+  device's offline data open (possible since 1.8.0). Each page now lets go of that data when another wants to delete
+  it, and Sign out always goes ahead: if it can't check for changes that haven't been sent yet, it asks first.
+
 ## 1.9.0 (2026-12-07)
 
 * A new look (ADR-056): white and cool grey with Magpie teal instead of cream, in light and dark mode, with rounded
