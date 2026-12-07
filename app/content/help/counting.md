@@ -61,7 +61,7 @@ To count on a regular schedule, or a few items each day, see [Count schedules an
 ## Count
 Open the count from **Counts** (or **Continue counting** on Home). The progress card shows how many lines are counted, and the list shows what to count: the item, where it is, the lot, and the expected quantity unless it's a blind count.
 
-There are two ways to count, and the switch at the top changes between them: **One at a time** shows one item at a time, and **List** shows them all. Phones and crew start with one at a time; each phone or computer remembers the one you chose.
+There are two ways to count, and the switch at the top changes between them: **One at a time** shows one item at a time, and **List** shows them all. Phones and tablets start with one at a time and remember the one you chose. A computer always opens on the list, and **One at a time** is there when you want it.
 
 **Counting at** lets you show one place at a time, or **All locations in this count**. Lines are listed in the order of your places, with what's still to count first. In the list, use **Find an item** to search, and **All**, **To count** and **Counted** to filter.
 

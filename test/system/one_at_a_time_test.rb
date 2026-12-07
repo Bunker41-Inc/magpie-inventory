@@ -1,7 +1,8 @@
 require "application_system_test_case"
 
 # One line at a time with the tally clicker (walk_controller.js, counter_controller.js, ADR-058) outside counting:
-# receiving a delivery and picking, as on a phone, where it's what opens first.
+# receiving a delivery and picking, as on a phone (a touch screen), where it's what opens first and the choice is
+# remembered. A computer opens on the list. Counting does the same (counting_test).
 class OneAtATimeTest < ApplicationSystemTestCase
   include AccessibilityAudit
 
@@ -13,10 +14,12 @@ class OneAtATimeTest < ApplicationSystemTestCase
     @tape = create_item(@org, name: "Tape")
     sign_in_as @user
     viewport(390, 844)
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)
   end
 
   teardown do
     page.execute_script("localStorage.clear()") rescue nil
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
     reset_viewport
   end
 
@@ -101,5 +104,22 @@ class OneAtATimeTest < ApplicationSystemTestCase
     click_on "List"
     assert_equal "2", find("input[aria-label='Picked quantity of Tape']").value
     assert_equal "list", page.evaluate_script("localStorage.getItem('magpie:walk-mode:pick')")
+    visit in_org(@org, "/pick_lists/#{list.id}") # remembered on a touch screen
+    assert_selector "button[aria-pressed='true']", text: "List"
+  end
+
+  test "a computer opens receiving on the list, every time" do
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+    reset_viewport
+    po = @org.purchase_orders.create!(vendor: @org.vendors.create!(name: "Supplier"), ship_to_location: @shop)
+    po.lines.create!(organization: @org, item: @tape, quantity_ordered: 10, unit_cost: 2)
+    po.update_columns(status: "ordered", ordered_at: Time.current)
+    visit in_org(@org, "/purchase_orders/#{po.id}/receipts/new")
+    assert_selector "button[aria-pressed='true']", text: "List"
+    assert_selector "input[aria-label='Arrived quantity of Tape']"
+    click_on "One at a time"
+    assert_text "Still expected 10 ea"
+    visit in_org(@org, "/purchase_orders/#{po.id}/receipts/new")
+    assert_selector "button[aria-pressed='true']", text: "List"
   end
 end

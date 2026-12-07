@@ -36,16 +36,6 @@ class CountFinishTest < ActionDispatch::IntegrationTest
     assert_includes template.inner_html, 'aria-label="Type a number"'
     assert_includes template.inner_html, "None here"
     assert_includes template.inner_html, "Done counting"
-    assert_select "[data-count-session-crew-value=false]"
-  end
-
-  test "crew start one at a time" do
-    count = start_count
-    crew = create_user
-    add_member(@org, crew, "crew", locations: [ @shop ])
-    sign_in crew
-    get stock_count_path(count, **org)
-    assert_select "[data-count-session-crew-value=true]"
   end
 
   test "the finish screen: what this person counted, how long it took, and the differences in plain words" do
