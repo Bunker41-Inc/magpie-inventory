@@ -6,7 +6,7 @@ module CrewHelper
 
   CrewJob = Data.define(:key, :label, :hint, :icon, :path)
 
-  # The big buttons on this person's crew Home, in their role's order.
+  # The big buttons on this person's crew Home, in the business type's order.
   def crew_jobs
     @crew_jobs ||= Crew::Jobs.for(current_membership).map { |key| crew_job(key) }
   end

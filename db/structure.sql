@@ -1985,8 +1985,7 @@ CREATE TABLE public.roles (
     system boolean DEFAULT false NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    crew_screens boolean DEFAULT false NOT NULL,
-    crew_jobs character varying[] DEFAULT '{}'::character varying[] NOT NULL
+    crew_screens boolean DEFAULT false NOT NULL
 );
 
 
@@ -7050,6 +7049,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208161742'),
 ('20261208150000'),
 ('20261203234321'),
 ('20261202191000'),

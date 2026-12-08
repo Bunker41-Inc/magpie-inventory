@@ -23,7 +23,7 @@ Conventions
 | organizations | tenant | `slug` unique; `settings jsonb` (typed accessors) |
 | users | Devise accounts (confirmable, lockable, trackable) | `lower(email)` unique |
 | memberships | user ↔ organization with role | `UNIQUE (organization_id, user_id)` |
-| roles | named permission sets per org; `crew_screens` shows the simple store-staff screens (ADR-033), `crew_jobs` their Home buttons (ADR-034) | `UNIQUE (organization_id, key)` |
+| roles | named permission sets per org; `crew_screens` shows the simple store-staff screens (ADR-033), with the business type's Home buttons (ADR-067) | `UNIQUE (organization_id, key)` |
 | kits / kit_lines | items used together, taken out in one go (ADR-034) | `UNIQUE (kit_id, item_id)`; quantity > 0 |
 | item_groups | a product with sizes, colours or other options; `option_names` (ADR-034) | `UNIQUE (organization_id, lower(name))` |
 | sales_imports | a till's items-sold export: matched `lines`, `unmatched` rows, per-line `results` (ADR-034) | status previewed / applied |

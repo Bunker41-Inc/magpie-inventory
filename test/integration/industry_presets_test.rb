@@ -1,7 +1,7 @@
 require "test_helper"
 
-# Business types as presets and the buttons a role's crew Home shows
-# (ADR-034), with the jobs they added: use stock on a job or for a service,
+# Business types as presets and the buttons their crew Home shows (ADR-034,
+# ADR-067), with the jobs they added: use stock on a job or for a service,
 # kits, and restocking a van.
 class IndustryPresetsTest < ActionDispatch::IntegrationTest
   def org_path(org) = { script_name: "/o/#{org.slug}" }
@@ -64,31 +64,33 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     assert_equal [ "Count", "Pick an order" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").first(2).map(&:text)
   end
 
-  test "a role's buttons can be chosen and put in order, and none at all is kept as none" do
+  test "crew buttons come from the business type, less what the person can't do, on any role with crew screens" do
     org, owner = start("cafe")
-    role = org.role_for(:crew)
     sign_in owner
-    get edit_settings_role_path(role, **org_path(org))
-    assert_select "input[type=checkbox][name='role[crew_jobs][]'][checked]", 5
-    patch settings_role_path(role, **org_path(org)), params: { role: { crew_screens: "1", crew_jobs: [ "", "find", "use" ] } }
-    assert_equal %w[find use], role.reload.crew_jobs
+    get edit_settings_role_path(org.role_for(:crew), **org_path(org))
+    assert_select "input[type=checkbox][name*=crew_jobs]", count: 0, message: "roles don't pick their own buttons"
+    assert_select "label", text: /Their buttons come with your business type \(Café or coffee shop\): Count, Log waste, Delivery arrived, Move stock, and Find an item\./
 
-    staff = create_user
-    add_member(org, staff, "crew")
-    sign_in staff
+    member_role = org.role_for(:member)
+    patch settings_role_path(member_role, **org_path(org)), params: { role: { crew_screens: "1" } }
+    assert member_role.reload.crew_screens?
+    stocker = create_user
+    add_member(org, stocker, "member")
+    sign_in stocker
     get dashboard_path(org_path(org))
-    assert_equal [ "Find an item", "Use stock" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").map(&:text)
-    assert_equal [ "Home", "Counts", "Use stock", "Items" ], css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }
+    assert_equal [ "Count", "Log waste", "Delivery arrived", "Move stock", "Find an item" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").map(&:text)
 
     sign_in owner
-    patch settings_role_path(role, **org_path(org)), params: { role: { crew_screens: "1", crew_jobs: [ "" ] } }
-    assert_equal %w[none], role.reload.crew_jobs
-    sign_in staff
+    post settings_roles_path(org_path(org)), params: { role: { name: "Counter", permissions: %w[counts.perform], crew_screens: "1" } }
+    counter = create_user
+    add_member(org, counter, org.roles.find_by!(name: "Counter").key)
+    sign_in counter
     get dashboard_path(org_path(org))
-    assert_select "nav[aria-label='Everyday jobs']", count: 0
+    assert_equal [ "Count", "Find an item" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").map(&:text), "a button only for a job they can do"
+    assert_equal [ "Home", "Counts", "Items" ], css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }
   end
 
-  test "the full app reaches Use stock, its kits and Restock where the business type or a role does those jobs" do
+  test "the full app reaches Use stock, its kits and Restock where the business type does those jobs" do
     trades, = start("trades")
     get dashboard_path(org_path(trades))
     links = css_select("aside nav[aria-label=Primary] a").map { |a| [ a.text.squish, a["href"] ] }.to_h
@@ -102,9 +104,6 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     texts = css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }
     assert_not_includes texts, "Use stock"
     assert_not_includes texts, "Restock vans"
-    general.roles.find_by!(key: "crew").update!(crew_jobs: %w[use find])
-    get dashboard_path(org_path(general))
-    assert_includes css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }, "Use stock"
   end
 
   test "shops write off damaged and missing stock, not waste" do

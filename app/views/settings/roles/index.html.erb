@@ -1,15 +1,19 @@
 <% content_for :title, "Roles" %>
-<div class="flex items-center justify-between mb-4">
-  <%= settings_title("Roles") %>
-  <% unless demo_account? %><%= link_to new_settings_role_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add role<% end %><% end %>
-</div>
+<div class="mb-4"><%= settings_title("Roles") %><p class="text-[14px] text-muted">Everyone has one role. These built-in roles suit most teams: choose one when you invite someone.</p></div>
 <% if demo_account? %><p class="mb-4 text-[14px] text-muted">Roles can't be changed in the demo account, which everyone trying it shares. Open one to see what it allows.</p><% end %>
-<div class="card overflow-hidden divide-line">
-  <% @roles.each do |role| %>
-    <div class="row">
-      <span class="flex-1 min-w-0"><span class="block font-medium"><%= role.name %><%= tag.span("Built-in", class: "badge-neutral ml-2") if role.system? %><%= tag.span("Crew screens", class: "badge-accent ml-2") if role.crew_screens? %></span><span class="block text-[13px] text-muted"><%= role.description.presence || "#{role.permissions.size} permissions" %></span></span>
-      <span class="text-[13px] text-muted"><%= pluralize(role.memberships.size, "person") %></span>
-      <%= link_to role.system? ? "View" : "Edit", edit_settings_role_path(role), class: "btn-ghost btn-sm" %>
-    </div>
-  <% end %>
+<div id="built-in-roles" class="card overflow-hidden divide-line">
+  <%= render partial: "settings/roles/role", collection: @built_in %>
 </div>
+<%# ADR-067: making your own roles is advanced; open once there are some. %>
+<details id="your-own-roles" class="mt-6 group" <%= "open" if @custom.any? %>>
+  <summary class="cursor-pointer text-[14px] font-medium text-muted min-h-11 flex items-center gap-1"><%= icon("chevron-right", class: "size-4 group-open:rotate-90 transition-transform") %>Advanced: your own roles<%= " (#{@custom.size})" if @custom.any? %></summary>
+  <div class="mt-2 space-y-3">
+    <p class="text-[14px] text-muted">Need something in between, like a manager who doesn't see costs? Make a role and tick exactly what it allows.</p>
+    <% if @custom.any? %>
+      <div class="card overflow-hidden divide-line">
+        <%= render partial: "settings/roles/role", collection: @custom %>
+      </div>
+    <% end %>
+    <% unless demo_account? %><%= link_to new_settings_role_path, class: "btn-outline" do %><%= icon("plus", class: "size-4") %> Add role<% end %><% end %>
+  </div>
+</details>
