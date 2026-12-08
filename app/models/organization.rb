@@ -102,7 +102,6 @@ class Organization < ApplicationRecord
   has_many :saved_reports, dependent: :destroy
   has_many :exports, dependent: :destroy
   has_many :imports, dependent: :destroy
-  has_many :comments, dependent: :destroy
   has_many :webhook_endpoints, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :offline_mutations

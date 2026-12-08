@@ -160,13 +160,6 @@ module ApplicationHelper
     value.nil? ? number : safe_join([ number, " ", tag.span(item.unit_label, class: "qty-unit") ])
   end
 
-  # Escapes the text, then highlights @mentions.
-  def highlight_mentions(text)
-    safe_join(ERB::Util.html_escape(text.to_s).to_str.split(/(#{Comment::MENTION})/).each_slice(2).flat_map do |plain, mention|
-      [ plain.to_s.html_safe, (mention ? tag.span("@#{mention}", class: "font-medium text-accent-ink") : nil) ]
-    end.compact)
-  end
-
   # "5 units", "1 box", "2.5 kilograms" — counting units read as plain "units".
   def unit_word(item, quantity)
     name = item.unit&.name.to_s.downcase

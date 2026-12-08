@@ -193,8 +193,6 @@ SHOTS = [
   { name: "team-people", path: "KESTREL/settings/members", crop: "main" },
   { name: "team-invite", path: "KESTREL/settings/members", crop: "main", step: ->(s) { s.click_on("Invite people") } },
   { name: "team-roles-manager", path: "KESTREL/settings/roles/63/edit", crop: "main" }, # the built-in Manager role
-  { name: "comments-po", path: "KESTREL/purchase_orders/249", crop: "#comments",
-    step: ->(s) { s.find("#comments textarea").send_keys("@pri") } },
   { name: "security-account", path: "/account", tenant: false, crop: "main" },
   { name: "security-devices", path: "/account/security", tenant: false, max: 330, # two-step, and the first devices
     crop: [ "main section.card-pad:has(+ section.overflow-hidden)", "main section.overflow-hidden" ] },
