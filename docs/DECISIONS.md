@@ -1075,15 +1075,15 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   locations report is stock on hand by place, and count differences and the accuracy trend come from the same counts.
 * **Decision.** Reports lists six: **Inventory on hand** (by item, or by location), **Inventory valuation**, **Low and
   out of stock**, **Stock movements** (all changes, transfers, or waste and write-offs), **Count accuracy and
-  differences** (by count, differences, trend) and **Stock usage and inactive inventory** (used, or inactive). The purchase
-  order, check-out and job reports stay and follow their modules. A report with views declares them
-  (`Reports::Base.views`), each an existing report class, so their queries, rows and totals didn't change; `view` is
-  a filter, kept by saved views, exports and file names. **Inactive** (`Reports::InactiveStock`) reuses Usage's dead
-  stock query: stock on hand with no movement of any kind in 90 days (any number of days), or, with "Nothing used or
-  sold", no usage, which is the old dead stock. The audit log and user activity move to **Settings › Security &
-  audit** with the same filters, saved views, downloads and permissions (view reports and view the audit log). A
-  migration points saved views and exports of the old reports at the new report and view, and deletes any it can't.
-  Old report addresses aren't redirected.
+  differences** (by count, differences, trend) and **Stock usage and inactive inventory** (used, or inactive). The
+  purchase order, check-out and job reports stay and follow their modules. A report with views declares them
+  (`Reports::Base.views`), each an existing report class, so their queries, rows and totals didn't change; `view` is a
+  filter, kept by saved views, exports and file names. **Inactive** (`Reports::InactiveStock`) reuses Usage's dead stock
+  query: stock on hand with no movement in 90 days (any number of days; a count's adjustment or a correction fixes the
+  record and doesn't count), or, with "Nothing used or sold", no usage, which is the old dead stock. The audit log and
+  user activity move to **Settings › Security & audit** with the same filters, saved views, downloads and permissions
+  (view reports and view the audit log). A migration points saved views and exports of the old reports at the new report
+  and view, and deletes any it can't. Old report addresses aren't redirected.
 * **Consequences.** One place to look for each question, and a shorter Reports page. Totals match the old reports for
   the same filters: `test/models/reports_consolidation_test.rb` compares every view with output the old reports wrote
   before they were folded. The help screenshots of Reports and the audit log need capturing again.
@@ -1104,7 +1104,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving and picking the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |
 | The tally clicker's click sound | Off until turned on; each device remembers it (the haptic is always on) | `count_session_controller.js` (`soundOn`) |
 | "Use these first" on crew Home | Lots expiring within 3 days | `Crew::Today::USE_FIRST_DAYS` |
-| Inactive stock (Stock usage and inactive inventory › Inactive) | No movement of any kind in 90 days | `Reports::InactiveStock::DEFAULT_DAYS`; any number of days, or only usage, on the report |
+| Inactive stock (Stock usage and inactive inventory › Inactive) | No movement in 90 days; count adjustments and corrections don't count | `Reports::InactiveStock::DEFAULT_DAYS`; any number of days, or only usage, on the report |
 | "Not counted lately" / count freshness on the dashboard | 90 days (buckets 7 / 30 / 90 / over 90 / never) | `Counts::Freshness::STALE_DAYS` and `BUCKETS`; any number of days on the new-count form |
 | Over-receiving POs | Not allowed | `allow_over_receipt` |
 | Unitless items | Whole numbers | Assign a unit with decimals |

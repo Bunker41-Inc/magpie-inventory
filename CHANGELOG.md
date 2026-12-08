@@ -10,8 +10,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   differences** (by count, differences or trend) and **Stock usage and inactive inventory**. The reports that were
   folded in are views of these, with the same rows and totals, chosen at the top of the report; saved views and
   downloads keep the view. Purchase order, check-out and job reports still show when those are on.
-* **Inactive** stock: what's on hand and hasn't moved in 90 days, or any number of days, most valuable first. Set it
-  to count only use to see the old dead stock list.
+* **Inactive** stock: what's on hand and hasn't moved in 90 days, or any number of days, most valuable first. A count's
+  adjustment or a correction fixes the record and doesn't count as moving. Set it to count only use to see the old dead
+  stock list.
 * The audit log and user activity are in **Settings › Security & audit**, for the same people as before, with the same
   filters, saved views and downloads. Saved views of the old reports open the report and view that replaced them.
 

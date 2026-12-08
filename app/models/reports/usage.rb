@@ -88,7 +88,7 @@ module Reports
       end
     end
 
-    # What counts as using stock (the Inactive view can count any movement).
+    # What counts as using stock (the Inactive view can count any movement but a fix to the record).
     def activity = { reason: USAGE_REASONS }
 
     def on_hand_for(pairs)

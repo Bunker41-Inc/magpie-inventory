@@ -1,12 +1,14 @@
 module Reports
-  # Usage's Inactive view (ADR-069): stock on hand with no stock change of any
-  # kind at that item and place in a number of days (90 unless picked), or,
-  # with "Nothing used or sold", none that used it: the dead stock Usage
-  # showed before. Most valuable first, with when it last moved or was used.
-  # Built by Usage's own queries, with a different window and activity.
+  # Usage's Inactive view (ADR-069): stock on hand with no stock change at that
+  # item and place in a number of days (90 unless picked), or, with "Nothing
+  # used or sold", none that used it: the dead stock Usage showed before. Fixing
+  # the record (a count's adjustment, a correction) isn't moving stock, so it
+  # doesn't make stock active. Most valuable first, with when it last moved or
+  # was used. Built by Usage's own queries, with a different window and activity.
   class InactiveStock < Usage
     DEFAULT_DAYS = 90
     MAX_DAYS = 3650
+    RECORD_FIXES = %w[count_adjustment correction].freeze
 
     report title: "Inactive stock", description: "Stock on hand that hasn't moved in a number of days, most valuable first.",
            filters: %i[days kind location_id] + (FILTERS & %i[folder_id category_id vendor_id tag_id]), group: "Activity"
@@ -40,6 +42,6 @@ module Reports
 
     private
 
-    def activity = only_usage? ? super : {}
+    def activity = only_usage? ? super : StockMovement.arel_table[:reason].not_in(RECORD_FIXES)
   end
 end

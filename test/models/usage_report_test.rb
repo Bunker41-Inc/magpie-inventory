@@ -47,6 +47,17 @@ class UsageReportTest < ActiveSupport::TestCase
     assert_equal [ "Gloves" ], report(location_id: @van.id).rows.map { |r| r[:item] }
   end
 
+  test "inactive: fixing the record (a count's adjustment, a correction) isn't moving stock" do
+    counted, used = create_item(@org, name: "Counted widget", cost: "3"), create_item(@org, name: "Used widget", cost: "3")
+    [ counted, used ].each { |item| move(item, @shop, 10, "initial", days_ago: 100) }
+    post_stock(@org, @owner, ledger_line(counted, @shop, -1, "count_adjustment"), kind: "count")
+    move(counted, @shop, -1, "correction")
+    move(used, @shop, -1, "usage")
+    inactive = report(view: "inactive").rows.map { |r| r[:item] }
+    assert_includes inactive, "Counted widget"
+    assert_not_includes inactive, "Used widget"
+  end
+
   test "dead stock: on hand and not used in the period, most valuable first, with when it was last used" do
     move(@gloves, @shop, -5, "usage")
     move(@old, @shop, -1, "usage", days_ago: 100)

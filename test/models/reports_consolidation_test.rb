@@ -98,20 +98,24 @@ class ReportsConsolidationTest < ActiveSupport::TestCase
     end
   end
 
-  test "the inactive view: stock that hasn't moved at all in 90 days unless picked, most valuable first" do
+  test "the inactive view: stock that hasn't moved in 90 days unless picked, most valuable first" do
     travel_to(BASE) do
       inactive = Reports.find("usage").build(organization: @org, membership: @owner, filters: { view: "inactive" })
       assert_equal [ "Item", "SKU", "Location", "Last moved", "On hand", "Value on hand" ], inactive.visible_columns.map(&:label)
-      # Only the idle widget and the free sample: the count 8 days ago found the widget right, so nothing moved.
-      assert_equal [ [ "Idle widget", "Back room", 4, BASE - 130.days ], [ "Free sample", "Back room", 3, BASE - 130.days ] ],
+      # The idle widget and the free sample, and the drill in the van: a count only adjusted it there, and fixing
+      # the record isn't moving stock. The count 8 days ago found the widget right, so nothing moved.
+      assert_equal [ [ "Drill", "Van", 1, BASE - 130.days ], [ "Idle widget", "Back room", 4, BASE - 130.days ],
+                     [ "Free sample", "Back room", 3, BASE - 130.days ] ],
                    inactive.rows.map { |r| r.values_at(:item, :location, :on_hand, :last_used) }
-      assert_equal({ "Value of inactive stock" => [ 12, :money ] }, inactive.summary)
+      assert_equal({ "Value of inactive stock" => [ 62, :money ] }, inactive.summary)
       assert_equal "Stock on hand that hasn't moved in the last 90 days (since Aug 22, 2026).", inactive.period_note
 
       ten = Reports.find("usage").build(organization: @org, membership: @owner, filters: { view: "inactive", days: "10" })
-      assert_equal [ [ "Drill", "Shop › Shelf A", BASE - 15.days ], [ "Tape", "Van", BASE - 20.days ], [ "Idle widget", "Back room", BASE - 130.days ],
+      # In 10 days the van's drill and gloves were only counted, which doesn't make them active.
+      assert_equal [ [ "Drill", "Shop › Shelf A", BASE - 15.days ], [ "Drill", "Van", BASE - 130.days ], [ "Tape", "Van", BASE - 20.days ],
+                     [ "Gloves", "Van", BASE - 60.days ], [ "Idle widget", "Back room", BASE - 130.days ],
                      [ "Free sample", "Back room", BASE - 130.days ] ], ten.rows.map { |r| r.values_at(:item, :location, :last_used) }
-      assert_equal 4, ten.count
+      assert_equal 6, ten.count
 
       used = Reports.find("usage").build(organization: @org, membership: @owner, filters: { view: "inactive", days: "10", kind: "unused" })
       assert_equal "Last used", used.visible_columns[3].label
