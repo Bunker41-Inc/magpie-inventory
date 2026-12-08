@@ -912,16 +912,21 @@ export default class extends Controller {
     const rows = this.tape || []
     tape.hidden = rows.length === 0
     const words = { saving: "Saving", saved: "✓ Saved", device: "On phone", new: "New code", refused: "Not saved" }
+    const marks = { saving: "…", saved: "✓", device: "⌂", new: "?", refused: "!" }
     tape.replaceChildren(...rows.map(row => {
       const jump = { type: "button", class: "head-tape-jump", "data-action": "count-session#tapeJump" }
       if (row.lineId) jump["data-line-id"] = row.lineId
       else jump.disabled = ""
       const undoable = this.lastScan && String(this.lastScan.lineId) === String(row.lineId)
+      // With Undo beside it, the state is a mark (the word stays for screen readers), so the name keeps its room.
+      const state = undoable
+        ? [ el("span", { "aria-hidden": "true" }, marks[row.state] || ""), el("span", { class: "sr-only" }, words[row.state] || "") ]
+        : [ words[row.state] || "" ]
       return el("li", { class: "head-tape-row" },
         el("button", jump,
           el("span", { class: "head-tape-qty" }, row.quantity === null || row.quantity === undefined ? "" : this.format(row.quantity)),
-          el("span", { class: "head-tape-name", title: row.name }, middleTrim(row.name, undoable ? 26 : 34))),
-        el("span", { class: "head-tape-state", "data-state": row.state }, words[row.state] || ""),
+          el("span", { class: "head-tape-name", title: row.name }, middleTrim(row.name, undoable ? 24 : 34))),
+        el("span", { class: "head-tape-state", "data-state": row.state }, ...state),
         undoable ? el("button", { type: "button", class: "head-tape-undo", "data-action": "count-session#tallyUndo", "aria-label": `Undo the scan of ${row.name}` }, "Undo") : null)
     }))
   }
