@@ -55,6 +55,17 @@ a hidden element rendered only for native requests inside an organization.
 
 | web → native | `feedback` | `{ style: "success" \| "error" \| "light" }` |
 
+### `label-printer` (iOS)
+Prints labels on a Bluetooth label printer (Phomemo M110/M120/M220, ADR-063). The page draws each label
+(`lib/label_raster.js`) and builds the printer's commands (`lib/printers/phomemo.js`); the app only finds the printer
+(service `FF00`, write characteristic `FF02`), remembers it, and delivers the bytes with the pauses given.
+
+| Direction | Event | Data | Reply |
+|---|---|---|---|
+| web → native | `print` | `{ model: "m110", label, total, writes: [{ data: base64, delay: ms }] }` | `{ ok: true }` or `{ ok: false, error, cancelled? }` |
+| web → native | `forget` | `{}` | |
+| web → native | `pdf` | `{ name, data: base64 }`: a PDF for the system's preview (Print, Share), instead of loading it into the web view, which leaves the page behind it stuck | `{ ok }` |
+
 ### `offline-queue`
 
 Durable native copy of pending offline operations, replayed even when the web

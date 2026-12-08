@@ -8,7 +8,7 @@ learn:
   - When to choose a QR code and when to choose a barcode.
   - Which Avery sheets and label printer sizes Magpie lays out, and how to finish a part-used sheet.
   - What's printed on each label, and how to print the PDF so it lines up.
-keywords: [label, labels, print, printing, sticker, tag, asset tag, bin label, shelf label, location label, qr, qr code, barcode, code 128, avery, 5160, 5163, 22805, l7160, l7651, letter, a4, thermal, label printer, roll, zebra, dymo, brother, rollo, pdf]
+keywords: [label, labels, print, printing, bluetooth, phomemo, m110, m120, m220, sticker, tag, asset tag, bin label, shelf label, location label, qr, qr code, barcode, code 128, avery, 5160, 5163, 22805, l7160, l7651, letter, a4, thermal, label printer, roll, zebra, dymo, brother, rollo, pdf]
 ---
 Every item and place in Magpie has its own label code, shown as **Label code** on an item and **Location code** on a place. A label prints that code as a QR code or a barcode, with the name beside it, so anyone can scan a shelf, a bin or a tool to open it in Magpie.
 
@@ -61,6 +61,8 @@ Choose the size that matches your labels. Sheet sizes print a full page of label
 | Label printer · 2.25" × 1.25" | 1 per page |
 | Label printer · 4" × 6" | 1 per page |
 | Label printer · 57 × 32 mm | 1 per page |
+| Label printer · 40 × 30 mm | 1 per page |
+| Label printer · 50 × 30 mm | 1 per page |
 
 Other sheets with the same layout as one of these Avery sheets print the same way.
 
@@ -81,5 +83,19 @@ A label code never changes, so you can reprint a worn or lost label at any time 
 In the print dialog, print at **100%** or **Actual size** and turn off **Fit to page** or any scaling, or the labels won't line up with the sheet. For a label printer, choose the paper size that matches your labels in the printer's settings.
 
 > Tip: Print the first page on plain paper and hold it against a sheet of labels before you use the real thing.
+
+In the iPhone and iPad app, **Create printable PDF** opens the labels in the phone's own viewer, with **Print** and **Share** at the bottom; **Done** brings you back.
+
+## Print on a Bluetooth label printer
+In the iPhone and iPad app you can print straight to a **Phomemo M110** (or M120 or M220) over Bluetooth, without a PDF.
+
+1. Turn the printer on and load a roll of labels with gaps between them.
+2. Choose what to label. On a phone, **Items › Select** shows a tick box on each item; tick them, then **Labels**.
+3. Choose the **Label size** that matches the roll, such as **Label printer · 40 × 30 mm**.
+4. Tap **Print on Bluetooth printer**. The first time, allow Bluetooth, then pick your printer from the list. Magpie remembers it.
+
+The labels print one after another, with the same QR code or barcode, name and code as the PDF. **Use a different printer** picks again next time. If nothing prints, check the printer is on and near the phone, and that Bluetooth is allowed in **Settings › Magpie**.
+
+In a browser, use **Create printable PDF** and print from the printer's own app.
 
 Once your labels are up, scanning a place's label opens it with what's stored there, and on a count it switches where you're counting. See [Scanning barcodes and QR codes](/help/scanning) and [Locations, folders and categories](/help/locations-folders-categories).
