@@ -1,5 +1,5 @@
 module SettingsHelper
-  # Settings in four groups (ADR-062): [[group, [[label, path, match], …]], …], leaving out what this person can't use.
+  # Settings in groups (ADR-062, ADR-069): [[group, [[label, path, match], …]], …], leaving out what this person can't use.
   # The match is what counts as being on that page: a path prefix, or several.
   def settings_navigation_groups
     org = "/o/#{current_organization.slug}"
@@ -22,7 +22,12 @@ module SettingsHelper
       [ "Data", [
         ([ "Import", imports_path, [ "#{org}/imports" ] ] if can?("data.import")),
         ([ "API & webhooks", settings_developers_path, settings_developers_path ] if can?("api.manage"))
-      ] ]
+      ] ],
+      # Reports until ADR-069, with the same permissions.
+      [ "Security & audit", (can?("reports.view") && can?("audit.view") ? [
+        [ "Audit log", settings_audit_log_path, settings_audit_log_path ],
+        [ "User activity", settings_user_activity_path, settings_user_activity_path ]
+      ] : []) ]
     ].map { |group, entries| [ group, entries.compact ] }.reject { |_, entries| entries.empty? }
   end
 

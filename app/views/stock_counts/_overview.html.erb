@@ -15,7 +15,7 @@
         <%= icon("chevron-right", class: "size-4 text-faint") %>
       <% end %>
       <% if can?("reports.view") %>
-        <%= link_to report_path("accuracy_trend"), class: "row-link" do %>
+        <%= link_to report_path("count_accuracy", view: "trend"), class: "row-link" do %>
           <span class="size-10 shrink-0 rounded-xl bg-fill text-muted flex items-center justify-center"><%= icon("chart") %></span>
           <span class="flex-1 min-w-0">
             <span class="block font-medium">Accuracy trend</span>

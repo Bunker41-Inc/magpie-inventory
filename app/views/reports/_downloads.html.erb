@@ -1,0 +1,11 @@
+<%# A report's CSV, Excel and PDF buttons. Locals: report %>
+<% if can?("data.export") && @rows.any? %>
+  <% q = request.query_parameters %>
+  <%# Big reports are built in the background (Exports): no new tab for those. %>
+  <% background = @total > ReportPages::SYNC_EXPORT_LIMIT %>
+  <%# Small reports download straight away; say so, since the page doesn't change. Big ones go to Exports. %>
+  <% started = ->(kind) { background ? nil : { controller: "download-notice", action: "download-notice#show", download_notice_message_value: "Your #{kind} file is downloading. Look in your Downloads." } } %>
+  <%= link_to report_page_path(report.key, q.merge(format: :csv)), class: "btn-outline", data: { turbo: false, **started.call("CSV").to_h } do %><%= icon("download", class: "size-4") %> CSV<% end %>
+  <%= link_to report_page_path(report.key, q.merge(format: :xlsx)), class: "btn-outline", data: { turbo: false, **started.call("Excel").to_h } do %><%= icon("download", class: "size-4") %> Excel<% end %>
+  <%= link_to report_page_path(report.key, q.merge(format: :pdf)), class: "btn-outline", target: (background ? nil : "_blank"), data: { turbo: false } do %><%= icon("printer", class: "size-4") %> PDF<% end %>
+<% end %>

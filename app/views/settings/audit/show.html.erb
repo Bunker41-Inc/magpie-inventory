@@ -1,0 +1,5 @@
+<% content_for :title, @report.title %>
+<%= settings_title(@saved_report&.name || @report.title, css: "mb-1") %>
+<p class="mb-4 text-[14px] text-muted"><%= @report.description %></p>
+<% if can?("data.export") && @rows.any? %><div class="flex flex-wrap gap-2 mb-4"><%= render "reports/downloads", report: @report %></div><% end %>
+<%= render "reports/report", report: @report %>

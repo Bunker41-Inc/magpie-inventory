@@ -1,0 +1,2313 @@
+{
+  "inventory summary": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Folder",
+      "Category",
+      "Quantity",
+      "Unit",
+      "Minimum",
+      "Unit cost",
+      "Value"
+    ],
+    "rows": [
+      {
+        "name": "Drill",
+        "sku": "DR-1",
+        "folder": null,
+        "category": "Tools",
+        "quantity": "7.0",
+        "unit": "ea",
+        "min": "2.0",
+        "cost": "50.0",
+        "value": "350.0"
+      },
+      {
+        "name": "Free sample",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "3.0",
+        "unit": "ea",
+        "min": null,
+        "cost": null,
+        "value": null
+      },
+      {
+        "name": "Gloves",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "45.0",
+        "unit": "ea",
+        "min": "60.0",
+        "cost": "2.0",
+        "value": "90.0"
+      },
+      {
+        "name": "Idle widget",
+        "sku": null,
+        "folder": null,
+        "category": "Tools",
+        "quantity": "4.0",
+        "unit": "ea",
+        "min": null,
+        "cost": "3.0",
+        "value": "12.0"
+      },
+      {
+        "name": "Screws",
+        "sku": "SC-1",
+        "folder": null,
+        "category": "Fasteners",
+        "quantity": "420.0",
+        "unit": "ea",
+        "min": "100.0",
+        "cost": "0.1",
+        "value": "42.0"
+      },
+      {
+        "name": "Tape",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "8.0",
+        "unit": "ea",
+        "min": null,
+        "cost": "5.0",
+        "value": "40.0"
+      }
+    ],
+    "count": 6,
+    "summary": {
+      "Total value": [
+        "534.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "inventory summary at the shop": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Folder",
+      "Category",
+      "Quantity",
+      "Unit",
+      "Minimum",
+      "Unit cost",
+      "Value"
+    ],
+    "rows": [
+      {
+        "name": "Drill",
+        "sku": "DR-1",
+        "folder": null,
+        "category": "Tools",
+        "quantity": "6.0",
+        "unit": "ea",
+        "min": "2.0",
+        "cost": "50.0",
+        "value": "300.0"
+      },
+      {
+        "name": "Gloves",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "29.0",
+        "unit": "ea",
+        "min": "60.0",
+        "cost": "2.0",
+        "value": "58.0"
+      },
+      {
+        "name": "Screws",
+        "sku": "SC-1",
+        "folder": null,
+        "category": "Fasteners",
+        "quantity": "360.0",
+        "unit": "ea",
+        "min": "100.0",
+        "cost": "0.1",
+        "value": "36.0"
+      }
+    ],
+    "count": 3,
+    "summary": {
+      "Total value": [
+        "394.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "inventory summary, van manager": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Folder",
+      "Category",
+      "Quantity",
+      "Unit",
+      "Minimum",
+      "Unit cost",
+      "Value"
+    ],
+    "rows": [
+      {
+        "name": "Drill",
+        "sku": "DR-1",
+        "folder": null,
+        "category": "Tools",
+        "quantity": "1.0",
+        "unit": "ea",
+        "min": "2.0",
+        "cost": "50.0",
+        "value": "50.0"
+      },
+      {
+        "name": "Gloves",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "16.0",
+        "unit": "ea",
+        "min": "60.0",
+        "cost": "2.0",
+        "value": "32.0"
+      },
+      {
+        "name": "Screws",
+        "sku": "SC-1",
+        "folder": null,
+        "category": "Fasteners",
+        "quantity": "60.0",
+        "unit": "ea",
+        "min": "100.0",
+        "cost": "0.1",
+        "value": "6.0"
+      },
+      {
+        "name": "Tape",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "8.0",
+        "unit": "ea",
+        "min": null,
+        "cost": "5.0",
+        "value": "40.0"
+      }
+    ],
+    "count": 4,
+    "summary": {
+      "Total value": [
+        "128.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "inventory summary, no costs": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Folder",
+      "Category",
+      "Quantity",
+      "Unit",
+      "Minimum"
+    ],
+    "rows": [
+      {
+        "name": "Drill",
+        "sku": "DR-1",
+        "folder": null,
+        "category": "Tools",
+        "quantity": "7.0",
+        "unit": "ea",
+        "min": "2.0",
+        "cost": "50.0",
+        "value": "350.0"
+      },
+      {
+        "name": "Free sample",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "3.0",
+        "unit": "ea",
+        "min": null,
+        "cost": null,
+        "value": null
+      },
+      {
+        "name": "Gloves",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "45.0",
+        "unit": "ea",
+        "min": "60.0",
+        "cost": "2.0",
+        "value": "90.0"
+      },
+      {
+        "name": "Idle widget",
+        "sku": null,
+        "folder": null,
+        "category": "Tools",
+        "quantity": "4.0",
+        "unit": "ea",
+        "min": null,
+        "cost": "3.0",
+        "value": "12.0"
+      },
+      {
+        "name": "Screws",
+        "sku": "SC-1",
+        "folder": null,
+        "category": "Fasteners",
+        "quantity": "420.0",
+        "unit": "ea",
+        "min": "100.0",
+        "cost": "0.1",
+        "value": "42.0"
+      },
+      {
+        "name": "Tape",
+        "sku": null,
+        "folder": null,
+        "category": null,
+        "quantity": "8.0",
+        "unit": "ea",
+        "min": null,
+        "cost": "5.0",
+        "value": "40.0"
+      }
+    ],
+    "count": 6,
+    "summary": null,
+    "period_note": null
+  },
+  "locations": {
+    "columns": [
+      "Location",
+      "Type",
+      "Items (incl. sublocations)",
+      "Quantity (mixed units)",
+      "Value",
+      "Last counted"
+    ],
+    "rows": [
+      {
+        "location": "Shop",
+        "kind": "Area",
+        "items": "3.0",
+        "quantity": "395.0",
+        "value": "394.0",
+        "last_counted": "2026-11-12T15:00:00.000000Z"
+      },
+      {
+        "location": "Shop › Shelf A",
+        "kind": "Area",
+        "items": "2.0",
+        "quantity": "366.0",
+        "value": "336.0",
+        "last_counted": "2026-10-11T15:00:00.000000Z"
+      },
+      {
+        "location": "Van",
+        "kind": "Area",
+        "items": "4.0",
+        "quantity": "85.0",
+        "value": "128.0",
+        "last_counted": "2026-11-12T15:00:00.000000Z"
+      },
+      {
+        "location": "Back room",
+        "kind": "Area",
+        "items": "3.0",
+        "quantity": "9.0",
+        "value": "30.0",
+        "last_counted": "2026-11-12T15:00:00.000000Z"
+      }
+    ],
+    "count": 4,
+    "summary": null,
+    "period_note": null
+  },
+  "locations in the shop": {
+    "columns": [
+      "Location",
+      "Type",
+      "Items (incl. sublocations)",
+      "Quantity (mixed units)",
+      "Value",
+      "Last counted"
+    ],
+    "rows": [
+      {
+        "location": "Shop",
+        "kind": "Area",
+        "items": "3.0",
+        "quantity": "395.0",
+        "value": "394.0",
+        "last_counted": "2026-11-12T15:00:00.000000Z"
+      },
+      {
+        "location": "Shop › Shelf A",
+        "kind": "Area",
+        "items": "2.0",
+        "quantity": "366.0",
+        "value": "336.0",
+        "last_counted": "2026-10-11T15:00:00.000000Z"
+      }
+    ],
+    "count": 2,
+    "summary": null,
+    "period_note": null
+  },
+  "locations, van manager": {
+    "columns": [
+      "Location",
+      "Type",
+      "Items (incl. sublocations)",
+      "Quantity (mixed units)",
+      "Value",
+      "Last counted"
+    ],
+    "rows": [
+      {
+        "location": "Van",
+        "kind": "Area",
+        "items": "4.0",
+        "quantity": "85.0",
+        "value": "128.0",
+        "last_counted": "2026-11-12T15:00:00.000000Z"
+      }
+    ],
+    "count": 1,
+    "summary": null,
+    "period_note": null
+  },
+  "valuation": {
+    "columns": [
+      "Location",
+      "Category",
+      "Items",
+      "Quantity (mixed units)",
+      "Value"
+    ],
+    "rows": [
+      {
+        "location": "Shop",
+        "category": "Uncategorized",
+        "items": "1.0",
+        "quantity": "29.0",
+        "value": "58.0"
+      },
+      {
+        "location": "Shop › Shelf A",
+        "category": "Fasteners",
+        "items": "1.0",
+        "quantity": "360.0",
+        "value": "36.0"
+      },
+      {
+        "location": "Shop › Shelf A",
+        "category": "Tools",
+        "items": "1.0",
+        "quantity": "6.0",
+        "value": "300.0"
+      },
+      {
+        "location": "Van",
+        "category": "Fasteners",
+        "items": "1.0",
+        "quantity": "60.0",
+        "value": "6.0"
+      },
+      {
+        "location": "Van",
+        "category": "Tools",
+        "items": "1.0",
+        "quantity": "1.0",
+        "value": "50.0"
+      },
+      {
+        "location": "Van",
+        "category": "Uncategorized",
+        "items": "2.0",
+        "quantity": "24.0",
+        "value": "72.0"
+      },
+      {
+        "location": "Back room",
+        "category": "Tools",
+        "items": "1.0",
+        "quantity": "4.0",
+        "value": "12.0"
+      },
+      {
+        "location": "Back room",
+        "category": "Uncategorized",
+        "items": "1.0",
+        "quantity": "3.0",
+        "value": "0.0"
+      }
+    ],
+    "count": 8,
+    "summary": {
+      "Total value": [
+        "534.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "valuation of tools": {
+    "columns": [
+      "Location",
+      "Category",
+      "Items",
+      "Quantity (mixed units)",
+      "Value"
+    ],
+    "rows": [
+      {
+        "location": "Shop › Shelf A",
+        "category": "Tools",
+        "items": "1.0",
+        "quantity": "6.0",
+        "value": "300.0"
+      },
+      {
+        "location": "Van",
+        "category": "Tools",
+        "items": "1.0",
+        "quantity": "1.0",
+        "value": "50.0"
+      },
+      {
+        "location": "Back room",
+        "category": "Tools",
+        "items": "1.0",
+        "quantity": "4.0",
+        "value": "12.0"
+      }
+    ],
+    "count": 3,
+    "summary": {
+      "Total value": [
+        "362.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "low stock": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Location",
+      "Vendor",
+      "On hand",
+      "Minimum",
+      "Reorder",
+      "Status"
+    ],
+    "rows": [
+      {
+        "name": "Screws",
+        "sku": "SC-1",
+        "location": "Van",
+        "vendor": null,
+        "quantity": "60.0",
+        "min": "200.0",
+        "reorder": "250.0",
+        "status": "Low stock",
+        "unit": "ea"
+      },
+      {
+        "name": "Gloves",
+        "sku": null,
+        "location": "All locations",
+        "vendor": null,
+        "quantity": "45.0",
+        "min": "60.0",
+        "reorder": "15.0",
+        "status": "Low stock",
+        "unit": "ea"
+      }
+    ],
+    "count": 2,
+    "summary": null,
+    "period_note": null
+  },
+  "low stock at the van": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Location",
+      "Vendor",
+      "On hand",
+      "Minimum",
+      "Reorder",
+      "Status"
+    ],
+    "rows": [
+      {
+        "name": "Screws",
+        "sku": "SC-1",
+        "location": "Van",
+        "vendor": null,
+        "quantity": "60.0",
+        "min": "200.0",
+        "reorder": "250.0",
+        "status": "Low stock",
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": null,
+    "period_note": null
+  },
+  "movements": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Reason",
+      "Change",
+      "After",
+      "By",
+      "Note",
+      "Ref"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-18T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Picked",
+        "change": "-20.0",
+        "after": "360.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-17T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Van",
+        "reason": "Used or sold",
+        "change": "-40.0",
+        "after": "60.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-15T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Used or sold",
+        "change": "-5.0",
+        "after": "29.0",
+        "user": "Mo Member",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-13T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Damaged",
+        "change": "-2.0",
+        "after": "34.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-12T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Van",
+        "reason": "Count adjustment",
+        "change": "1.0",
+        "after": "16.0",
+        "user": "Olive Owner",
+        "note": "SC-000002 · Count",
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-12T15:00:00.000000Z",
+        "item": "Drill",
+        "location": "Van",
+        "reason": "Count adjustment",
+        "change": "-1.0",
+        "after": "1.0",
+        "user": "Olive Owner",
+        "note": "SC-000002 · Count",
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-08T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Van",
+        "reason": "Moved in",
+        "change": "100.0",
+        "after": "100.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-08T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Moved out",
+        "change": "-100.0",
+        "after": "380.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-05T15:00:00.000000Z",
+        "item": "Drill",
+        "location": "Shop › Shelf A",
+        "reason": "Received",
+        "change": "1.0",
+        "after": "6.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-31T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Lost",
+        "change": "-1.0",
+        "after": "8.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-26T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Spilled or dropped",
+        "change": "-1.0",
+        "after": "9.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-11T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Count adjustment",
+        "change": "-10.0",
+        "after": "480.0",
+        "user": "Olive Owner",
+        "note": "SC-000001 · Count",
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-06T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Used or sold",
+        "change": "-4.0",
+        "after": "36.0",
+        "user": "Mo Member",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-01T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Expired",
+        "change": "-10.0",
+        "after": "490.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-09-21T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Van",
+        "reason": "Moved in",
+        "change": "10.0",
+        "after": "15.0",
+        "user": "Mo Member",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-09-21T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Moved out",
+        "change": "-10.0",
+        "after": "40.0",
+        "user": "Mo Member",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Discontinued",
+        "location": "Back room",
+        "reason": "Starting stock",
+        "change": "2.0",
+        "after": "2.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Free sample",
+        "location": "Back room",
+        "reason": "Starting stock",
+        "change": "3.0",
+        "after": "3.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Idle widget",
+        "location": "Back room",
+        "reason": "Starting stock",
+        "change": "4.0",
+        "after": "4.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Starting stock",
+        "change": "10.0",
+        "after": "10.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Van",
+        "reason": "Starting stock",
+        "change": "5.0",
+        "after": "5.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Starting stock",
+        "change": "50.0",
+        "after": "50.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Starting stock",
+        "change": "500.0",
+        "after": "500.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Drill",
+        "location": "Van",
+        "reason": "Starting stock",
+        "change": "2.0",
+        "after": "2.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Drill",
+        "location": "Shop › Shelf A",
+        "reason": "Starting stock",
+        "change": "5.0",
+        "after": "5.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 25,
+    "summary": null,
+    "period_note": null
+  },
+  "movements out, since October": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Reason",
+      "Change",
+      "After",
+      "By",
+      "Note",
+      "Ref"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-08T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Moved out",
+        "change": "-100.0",
+        "after": "380.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": null,
+    "period_note": null
+  },
+  "movements, van manager": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Reason",
+      "Change",
+      "After",
+      "By",
+      "Note",
+      "Ref"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-17T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Van",
+        "reason": "Used or sold",
+        "change": "-40.0",
+        "after": "60.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-12T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Van",
+        "reason": "Count adjustment",
+        "change": "1.0",
+        "after": "16.0",
+        "user": "Olive Owner",
+        "note": "SC-000002 · Count",
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-12T15:00:00.000000Z",
+        "item": "Drill",
+        "location": "Van",
+        "reason": "Count adjustment",
+        "change": "-1.0",
+        "after": "1.0",
+        "user": "Olive Owner",
+        "note": "SC-000002 · Count",
+        "unit": "ea"
+      },
+      {
+        "at": "2026-11-08T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Van",
+        "reason": "Moved in",
+        "change": "100.0",
+        "after": "100.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-31T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Lost",
+        "change": "-1.0",
+        "after": "8.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-26T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Spilled or dropped",
+        "change": "-1.0",
+        "after": "9.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-09-21T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Van",
+        "reason": "Moved in",
+        "change": "10.0",
+        "after": "15.0",
+        "user": "Mo Member",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Starting stock",
+        "change": "10.0",
+        "after": "10.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Van",
+        "reason": "Starting stock",
+        "change": "5.0",
+        "after": "5.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-07-13T15:00:00.000000Z",
+        "item": "Drill",
+        "location": "Van",
+        "reason": "Starting stock",
+        "change": "2.0",
+        "after": "2.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 10,
+    "summary": null,
+    "period_note": null
+  },
+  "transfers": {
+    "columns": [
+      "When",
+      "Item",
+      "From",
+      "To",
+      "Quantity",
+      "By"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-08T15:00:00.000000Z",
+        "item": "Screws",
+        "from": "Shop › Shelf A",
+        "to": "Van",
+        "quantity": "100.0",
+        "user": "Olive Owner",
+        "unit": "ea"
+      },
+      {
+        "at": "2026-09-21T15:00:00.000000Z",
+        "item": "Gloves",
+        "from": "Shop",
+        "to": "Van",
+        "quantity": "10.0",
+        "user": "Mo Member",
+        "unit": "ea"
+      }
+    ],
+    "count": 2,
+    "summary": null,
+    "period_note": null
+  },
+  "transfers touching the van": {
+    "columns": [
+      "When",
+      "Item",
+      "From",
+      "To",
+      "Quantity",
+      "By"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-08T15:00:00.000000Z",
+        "item": "Screws",
+        "from": "Shop › Shelf A",
+        "to": "Van",
+        "quantity": "100.0",
+        "user": "Olive Owner",
+        "unit": "ea"
+      },
+      {
+        "at": "2026-09-21T15:00:00.000000Z",
+        "item": "Gloves",
+        "from": "Shop",
+        "to": "Van",
+        "quantity": "10.0",
+        "user": "Mo Member",
+        "unit": "ea"
+      }
+    ],
+    "count": 2,
+    "summary": null,
+    "period_note": null
+  },
+  "transfers since November": {
+    "columns": [
+      "When",
+      "Item",
+      "From",
+      "To",
+      "Quantity",
+      "By"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-08T15:00:00.000000Z",
+        "item": "Screws",
+        "from": "Shop › Shelf A",
+        "to": "Van",
+        "quantity": "100.0",
+        "user": "Olive Owner",
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": null,
+    "period_note": null
+  },
+  "transfers by the member": {
+    "columns": [
+      "When",
+      "Item",
+      "From",
+      "To",
+      "Quantity",
+      "By"
+    ],
+    "rows": [
+      {
+        "at": "2026-09-21T15:00:00.000000Z",
+        "item": "Gloves",
+        "from": "Shop",
+        "to": "Van",
+        "quantity": "10.0",
+        "user": "Mo Member",
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": null,
+    "period_note": null
+  },
+  "waste": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Why",
+      "Amount",
+      "Value",
+      "By",
+      "Note"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-13T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Damaged",
+        "quantity": "2.0",
+        "value": "4.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-31T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Lost",
+        "quantity": "1.0",
+        "value": "5.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-26T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Spilled or dropped",
+        "quantity": "1.0",
+        "value": "5.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 3,
+    "summary": {
+      "Value written off": [
+        "14.0",
+        "money"
+      ],
+      "Spilled or dropped": [
+        "5.0",
+        "money"
+      ],
+      "Damaged": [
+        "4.0",
+        "money"
+      ],
+      "Lost": [
+        "5.0",
+        "money"
+      ]
+    },
+    "period_note": "No dates picked: showing the last 30 days (Oct 21 – Nov 20)."
+  },
+  "waste since September": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Why",
+      "Amount",
+      "Value",
+      "By",
+      "Note"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-13T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Damaged",
+        "quantity": "2.0",
+        "value": "4.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-31T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Lost",
+        "quantity": "1.0",
+        "value": "5.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-26T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Spilled or dropped",
+        "quantity": "1.0",
+        "value": "5.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-01T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Expired",
+        "quantity": "10.0",
+        "value": "1.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 4,
+    "summary": {
+      "Value written off": [
+        "15.0",
+        "money"
+      ],
+      "Expired": [
+        "1.0",
+        "money"
+      ],
+      "Spilled or dropped": [
+        "5.0",
+        "money"
+      ],
+      "Damaged": [
+        "4.0",
+        "money"
+      ],
+      "Lost": [
+        "5.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "waste, damaged": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Why",
+      "Amount",
+      "Value",
+      "By",
+      "Note"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-13T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Damaged",
+        "quantity": "2.0",
+        "value": "4.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": {
+      "Value written off": [
+        "4.0",
+        "money"
+      ],
+      "Damaged": [
+        "4.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "waste of fasteners": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Why",
+      "Amount",
+      "Value",
+      "By",
+      "Note"
+    ],
+    "rows": [
+      {
+        "at": "2026-10-01T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Expired",
+        "quantity": "10.0",
+        "value": "1.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": {
+      "Value written off": [
+        "1.0",
+        "money"
+      ],
+      "Expired": [
+        "1.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "waste, no costs": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Why",
+      "Amount",
+      "By",
+      "Note"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-13T15:00:00.000000Z",
+        "item": "Gloves",
+        "location": "Shop",
+        "reason": "Damaged",
+        "quantity": "2.0",
+        "value": "4.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-31T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Lost",
+        "quantity": "1.0",
+        "value": "5.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-26T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Spilled or dropped",
+        "quantity": "1.0",
+        "value": "5.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-01T15:00:00.000000Z",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "reason": "Expired",
+        "quantity": "10.0",
+        "value": "1.0",
+        "user": "Olive Owner",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 4,
+    "summary": {
+      "Times logged": [
+        "4.0",
+        "integer"
+      ],
+      "Expired": [
+        "1.0",
+        "integer"
+      ],
+      "Spilled or dropped": [
+        "1.0",
+        "integer"
+      ],
+      "Damaged": [
+        "1.0",
+        "integer"
+      ],
+      "Lost": [
+        "1.0",
+        "integer"
+      ]
+    },
+    "period_note": null
+  },
+  "waste, van manager": {
+    "columns": [
+      "When",
+      "Item",
+      "Location",
+      "Why",
+      "Amount",
+      "Value",
+      "By",
+      "Note"
+    ],
+    "rows": [
+      {
+        "at": "2026-10-31T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Lost",
+        "quantity": "1.0",
+        "value": "5.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      },
+      {
+        "at": "2026-10-26T15:00:00.000000Z",
+        "item": "Tape",
+        "location": "Van",
+        "reason": "Spilled or dropped",
+        "quantity": "1.0",
+        "value": "5.0",
+        "user": "Van Manager",
+        "note": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 2,
+    "summary": {
+      "Value written off": [
+        "10.0",
+        "money"
+      ],
+      "Spilled or dropped": [
+        "5.0",
+        "money"
+      ],
+      "Lost": [
+        "5.0",
+        "money"
+      ]
+    },
+    "period_note": null
+  },
+  "count differences": {
+    "columns": [
+      "Count",
+      "Completed",
+      "Item",
+      "Location",
+      "Adjustment",
+      "Value",
+      "Approved by"
+    ],
+    "rows": [
+      {
+        "count": "SC-000002 Count",
+        "completed": "2026-11-12",
+        "item": "Gloves",
+        "location": "Van",
+        "change": "1.0",
+        "value": "2.0",
+        "user": "Olive Owner",
+        "unit": "ea"
+      },
+      {
+        "count": "SC-000002 Count",
+        "completed": "2026-11-12",
+        "item": "Drill",
+        "location": "Van",
+        "change": "-1.0",
+        "value": "-50.0",
+        "user": "Olive Owner",
+        "unit": "ea"
+      },
+      {
+        "count": "SC-000001 Count",
+        "completed": "2026-10-11",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "change": "-10.0",
+        "value": "-1.0",
+        "user": "Olive Owner",
+        "unit": "ea"
+      }
+    ],
+    "count": 3,
+    "summary": null,
+    "period_note": null
+  },
+  "count differences on the shelf": {
+    "columns": [
+      "Count",
+      "Completed",
+      "Item",
+      "Location",
+      "Adjustment",
+      "Value",
+      "Approved by"
+    ],
+    "rows": [
+      {
+        "count": "SC-000001 Count",
+        "completed": "2026-10-11",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "change": "-10.0",
+        "value": "-1.0",
+        "user": "Olive Owner",
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": null,
+    "period_note": null
+  },
+  "count differences, one count": {
+    "columns": [
+      "Count",
+      "Completed",
+      "Item",
+      "Location",
+      "Adjustment",
+      "Value",
+      "Approved by"
+    ],
+    "rows": [
+      {
+        "count": "SC-000001 Count",
+        "completed": "2026-10-11",
+        "item": "Screws",
+        "location": "Shop › Shelf A",
+        "change": "-10.0",
+        "value": "-1.0",
+        "user": "Olive Owner",
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": null,
+    "period_note": null
+  },
+  "count accuracy": {
+    "columns": [
+      "Completed",
+      "Count",
+      "What was counted",
+      "Lines counted",
+      "Records right",
+      "Accuracy",
+      "Lines adjusted",
+      "Net change",
+      "Total moved"
+    ],
+    "rows": [
+      {
+        "completed": "2026-11-12",
+        "count": "SC-000002 Count",
+        "scope": "Everything",
+        "counted": "5.0",
+        "matched": "3.0",
+        "accuracy": "60.0",
+        "adjusted": "2.0",
+        "net_value": "-48.0",
+        "gross_value": "52.0"
+      },
+      {
+        "completed": "2026-10-11",
+        "count": "SC-000001 Count",
+        "scope": "Shop › Shelf A",
+        "counted": "2.0",
+        "matched": "1.0",
+        "accuracy": "50.0",
+        "adjusted": "1.0",
+        "net_value": "-1.0",
+        "gross_value": "1.0"
+      }
+    ],
+    "count": 2,
+    "summary": {
+      "Overall accuracy": [
+        "57.1",
+        "percent"
+      ],
+      "Counts": [
+        "2.0",
+        "integer"
+      ],
+      "Lines counted": [
+        "7.0",
+        "integer"
+      ]
+    },
+    "period_note": null
+  },
+  "count accuracy since November": {
+    "columns": [
+      "Completed",
+      "Count",
+      "What was counted",
+      "Lines counted",
+      "Records right",
+      "Accuracy",
+      "Lines adjusted",
+      "Net change",
+      "Total moved"
+    ],
+    "rows": [
+      {
+        "completed": "2026-11-12",
+        "count": "SC-000002 Count",
+        "scope": "Everything",
+        "counted": "5.0",
+        "matched": "3.0",
+        "accuracy": "60.0",
+        "adjusted": "2.0",
+        "net_value": "-48.0",
+        "gross_value": "52.0"
+      }
+    ],
+    "count": 1,
+    "summary": {
+      "Overall accuracy": [
+        "60.0",
+        "percent"
+      ],
+      "Counts": [
+        "1.0",
+        "integer"
+      ],
+      "Lines counted": [
+        "5.0",
+        "integer"
+      ]
+    },
+    "period_note": null
+  },
+  "accuracy trend": {
+    "columns": [
+      "Site",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Lines counted",
+      "Overall",
+      "Change"
+    ],
+    "rows": [
+      {
+        "group": "All",
+        "p2026-06-01": null,
+        "p2026-07-01": null,
+        "p2026-08-01": null,
+        "p2026-09-01": null,
+        "p2026-10-01": "50.0",
+        "p2026-11-01": "60.0",
+        "counted": "7.0",
+        "accuracy": "57.1",
+        "change": "+10 pts"
+      },
+      {
+        "group": "Back room",
+        "p2026-06-01": null,
+        "p2026-07-01": null,
+        "p2026-08-01": null,
+        "p2026-09-01": null,
+        "p2026-10-01": null,
+        "p2026-11-01": "100.0",
+        "counted": "1.0",
+        "accuracy": "100.0",
+        "change": null
+      },
+      {
+        "group": "Shop",
+        "p2026-06-01": null,
+        "p2026-07-01": null,
+        "p2026-08-01": null,
+        "p2026-09-01": null,
+        "p2026-10-01": "50.0",
+        "p2026-11-01": "100.0",
+        "counted": "3.0",
+        "accuracy": "66.7",
+        "change": "+50 pts"
+      },
+      {
+        "group": "Van",
+        "p2026-06-01": null,
+        "p2026-07-01": null,
+        "p2026-08-01": null,
+        "p2026-09-01": null,
+        "p2026-10-01": null,
+        "p2026-11-01": "33.3",
+        "counted": "3.0",
+        "accuracy": "33.3",
+        "change": null
+      }
+    ],
+    "count": 4,
+    "summary": {
+      "Overall accuracy": [
+        "57.1",
+        "percent"
+      ],
+      "Lines counted": [
+        "7.0",
+        "integer"
+      ]
+    },
+    "period_note": "No dates picked: showing the last 6 months (Jun 1, 2026 – Nov 20, 2026)."
+  },
+  "accuracy trend by category, weekly": {
+    "columns": [
+      "Category",
+      "Aug 31",
+      "Sep 7",
+      "Sep 14",
+      "Sep 21",
+      "Sep 28",
+      "Oct 5",
+      "Oct 12",
+      "Oct 19",
+      "Oct 26",
+      "Nov 2",
+      "Nov 9",
+      "Nov 16",
+      "Lines counted",
+      "Overall",
+      "Change"
+    ],
+    "rows": [
+      {
+        "group": "All",
+        "p2026-08-31": null,
+        "p2026-09-07": null,
+        "p2026-09-14": null,
+        "p2026-09-21": null,
+        "p2026-09-28": null,
+        "p2026-10-05": "50.0",
+        "p2026-10-12": null,
+        "p2026-10-19": null,
+        "p2026-10-26": null,
+        "p2026-11-02": null,
+        "p2026-11-09": "60.0",
+        "p2026-11-16": null,
+        "counted": "7.0",
+        "accuracy": "57.1",
+        "change": "+10 pts"
+      },
+      {
+        "group": "Fasteners",
+        "p2026-08-31": null,
+        "p2026-09-07": null,
+        "p2026-09-14": null,
+        "p2026-09-21": null,
+        "p2026-09-28": null,
+        "p2026-10-05": "0.0",
+        "p2026-10-12": null,
+        "p2026-10-19": null,
+        "p2026-10-26": null,
+        "p2026-11-02": null,
+        "p2026-11-09": null,
+        "p2026-11-16": null,
+        "counted": "1.0",
+        "accuracy": "0.0",
+        "change": null
+      },
+      {
+        "group": "Tools",
+        "p2026-08-31": null,
+        "p2026-09-07": null,
+        "p2026-09-14": null,
+        "p2026-09-21": null,
+        "p2026-09-28": null,
+        "p2026-10-05": "100.0",
+        "p2026-10-12": null,
+        "p2026-10-19": null,
+        "p2026-10-26": null,
+        "p2026-11-02": null,
+        "p2026-11-09": "50.0",
+        "p2026-11-16": null,
+        "counted": "3.0",
+        "accuracy": "66.7",
+        "change": "−50 pts"
+      },
+      {
+        "group": "No category",
+        "p2026-08-31": null,
+        "p2026-09-07": null,
+        "p2026-09-14": null,
+        "p2026-09-21": null,
+        "p2026-09-28": null,
+        "p2026-10-05": null,
+        "p2026-10-12": null,
+        "p2026-10-19": null,
+        "p2026-10-26": null,
+        "p2026-11-02": null,
+        "p2026-11-09": "66.7",
+        "p2026-11-16": null,
+        "counted": "3.0",
+        "accuracy": "66.7",
+        "change": null
+      }
+    ],
+    "count": 4,
+    "summary": {
+      "Overall accuracy": [
+        "57.1",
+        "percent"
+      ],
+      "Lines counted": [
+        "7.0",
+        "integer"
+      ]
+    },
+    "period_note": "No dates picked: showing the last 12 weeks (Aug 31, 2026 – Nov 20, 2026)."
+  },
+  "accuracy trend inside the shop": {
+    "columns": [
+      "Site",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Lines counted",
+      "Overall",
+      "Change"
+    ],
+    "rows": [
+      {
+        "group": "All",
+        "p2026-06-01": null,
+        "p2026-07-01": null,
+        "p2026-08-01": null,
+        "p2026-09-01": null,
+        "p2026-10-01": "50.0",
+        "p2026-11-01": "100.0",
+        "counted": "3.0",
+        "accuracy": "66.7",
+        "change": "+50 pts"
+      },
+      {
+        "group": "Shop",
+        "p2026-06-01": null,
+        "p2026-07-01": null,
+        "p2026-08-01": null,
+        "p2026-09-01": null,
+        "p2026-10-01": null,
+        "p2026-11-01": "100.0",
+        "counted": "1.0",
+        "accuracy": "100.0",
+        "change": null
+      },
+      {
+        "group": "Shelf A",
+        "p2026-06-01": null,
+        "p2026-07-01": null,
+        "p2026-08-01": null,
+        "p2026-09-01": null,
+        "p2026-10-01": "50.0",
+        "p2026-11-01": null,
+        "counted": "2.0",
+        "accuracy": "50.0",
+        "change": null
+      }
+    ],
+    "count": 3,
+    "summary": {
+      "Overall accuracy": [
+        "66.7",
+        "percent"
+      ],
+      "Lines counted": [
+        "3.0",
+        "integer"
+      ]
+    },
+    "period_note": "No dates picked: showing the last 6 months (Jun 1, 2026 – Nov 20, 2026)."
+  },
+  "accuracy trend, van manager": {
+    "columns": [
+      "Site",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Lines counted",
+      "Overall",
+      "Change"
+    ],
+    "rows": [
+      {
+        "group": "Van",
+        "p2026-06-01": null,
+        "p2026-07-01": null,
+        "p2026-08-01": null,
+        "p2026-09-01": null,
+        "p2026-10-01": null,
+        "p2026-11-01": "33.3",
+        "counted": "3.0",
+        "accuracy": "33.3",
+        "change": null
+      }
+    ],
+    "count": 1,
+    "summary": {
+      "Overall accuracy": [
+        "33.3",
+        "percent"
+      ],
+      "Lines counted": [
+        "3.0",
+        "integer"
+      ]
+    },
+    "period_note": "No dates picked: showing the last 6 months (Jun 1, 2026 – Nov 20, 2026)."
+  },
+  "usage": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Location",
+      "Times used",
+      "Used",
+      "Last used",
+      "On hand",
+      "Value on hand"
+    ],
+    "rows": [
+      {
+        "item": "Screws",
+        "sku": "SC-1",
+        "location": "Van",
+        "uses": "1.0",
+        "used": "40.0",
+        "last_used": "2026-11-17T15:00:00.000000Z",
+        "on_hand": "60.0",
+        "value": "6.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Screws",
+        "sku": "SC-1",
+        "location": "Shop › Shelf A",
+        "uses": "1.0",
+        "used": "20.0",
+        "last_used": "2026-11-18T15:00:00.000000Z",
+        "on_hand": "360.0",
+        "value": "36.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Gloves",
+        "sku": null,
+        "location": "Shop",
+        "uses": "1.0",
+        "used": "5.0",
+        "last_used": "2026-11-15T15:00:00.000000Z",
+        "on_hand": "29.0",
+        "value": "58.0",
+        "unit": "ea"
+      }
+    ],
+    "count": 3,
+    "summary": null,
+    "period_note": "No dates picked: showing the last 30 days (Oct 21 – Nov 20)."
+  },
+  "usage since September at the van": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Location",
+      "Times used",
+      "Used",
+      "Last used",
+      "On hand",
+      "Value on hand"
+    ],
+    "rows": [
+      {
+        "item": "Screws",
+        "sku": "SC-1",
+        "location": "Van",
+        "uses": "1.0",
+        "used": "40.0",
+        "last_used": "2026-11-17T15:00:00.000000Z",
+        "on_hand": "60.0",
+        "value": "6.0",
+        "unit": "ea"
+      }
+    ],
+    "count": 1,
+    "summary": null,
+    "period_note": null
+  },
+  "dead stock": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Location",
+      "Times used",
+      "Used",
+      "Last used",
+      "On hand",
+      "Value on hand"
+    ],
+    "rows": [
+      {
+        "item": "Drill",
+        "sku": "DR-1",
+        "location": "Shop › Shelf A",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "6.0",
+        "value": "300.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Drill",
+        "sku": "DR-1",
+        "location": "Van",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "1.0",
+        "value": "50.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Tape",
+        "sku": null,
+        "location": "Van",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "8.0",
+        "value": "40.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Gloves",
+        "sku": null,
+        "location": "Van",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "16.0",
+        "value": "32.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Idle widget",
+        "sku": null,
+        "location": "Back room",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "4.0",
+        "value": "12.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Free sample",
+        "sku": null,
+        "location": "Back room",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "3.0",
+        "value": null,
+        "unit": "ea"
+      }
+    ],
+    "count": 6,
+    "summary": {
+      "Value of stock not used": [
+        "434.0",
+        "money"
+      ]
+    },
+    "period_note": "No dates picked: showing the last 30 days (Oct 21 – Nov 20)."
+  },
+  "dead stock, van manager": {
+    "columns": [
+      "Item",
+      "SKU",
+      "Location",
+      "Times used",
+      "Used",
+      "Last used",
+      "On hand",
+      "Value on hand"
+    ],
+    "rows": [
+      {
+        "item": "Drill",
+        "sku": "DR-1",
+        "location": "Van",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "1.0",
+        "value": "50.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Tape",
+        "sku": null,
+        "location": "Van",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "8.0",
+        "value": "40.0",
+        "unit": "ea"
+      },
+      {
+        "item": "Gloves",
+        "sku": null,
+        "location": "Van",
+        "uses": "0.0",
+        "used": "0.0",
+        "last_used": null,
+        "on_hand": "16.0",
+        "value": "32.0",
+        "unit": "ea"
+      }
+    ],
+    "count": 3,
+    "summary": {
+      "Value of stock not used": [
+        "122.0",
+        "money"
+      ]
+    },
+    "period_note": "No dates picked: showing the last 30 days (Oct 21 – Nov 20)."
+  },
+  "user activity": {
+    "columns": [
+      "Person",
+      "Stock changes",
+      "Count entries",
+      "Other actions",
+      "Last active"
+    ],
+    "rows": [
+      {
+        "user": "Mo Member",
+        "transactions": "3.0",
+        "count_entries": "0.0",
+        "edits": "1.0",
+        "last_active": "2026-11-15T15:00:00.000000Z"
+      },
+      {
+        "user": "Olive Owner",
+        "transactions": "16.0",
+        "count_entries": "7.0",
+        "edits": "7.0",
+        "last_active": "2026-11-18T15:00:00.000000Z"
+      },
+      {
+        "user": "Van Manager",
+        "transactions": "3.0",
+        "count_entries": "0.0",
+        "edits": "0.0",
+        "last_active": "2026-11-17T15:00:00.000000Z"
+      }
+    ],
+    "count": 3,
+    "summary": null,
+    "period_note": null
+  },
+  "audit log": {
+    "columns": [
+      "When",
+      "Person",
+      "What",
+      "Record",
+      "Details",
+      "From"
+    ],
+    "rows": [
+      {
+        "at": "2026-11-19T15:00:00.000000Z",
+        "user": "Mo Member (support)",
+        "action": "Location updated",
+        "record": "Back room",
+        "details": "Name: Back room",
+        "from": ""
+      },
+      {
+        "at": "2026-11-19T15:00:00.000000Z",
+        "user": "Olive Owner",
+        "action": "Item updated",
+        "record": "Drill",
+        "details": "Cost: 40 → 50",
+        "from": ""
+      },
+      {
+        "at": "2026-11-12T15:00:00.000000Z",
+        "user": "Olive Owner",
+        "action": "Stock count completed",
+        "record": "SC-000002",
+        "details": "Uncounted policy: keep",
+        "from": ""
+      },
+      {
+        "at": "2026-11-12T15:00:00.000000Z",
+        "user": "Olive Owner",
+        "action": "Stock count submitted",
+        "record": "SC-000002",
+        "details": "",
+        "from": ""
+      },
+      {
+        "at": "2026-11-12T15:00:00.000000Z",
+        "user": "Olive Owner",
+        "action": "Stock count created",
+        "record": "SC-000002",
+        "details": "Blind: false",
+        "from": ""
+      },
+      {
+        "at": "2026-10-11T15:00:00.000000Z",
+        "user": "Olive Owner",
+        "action": "Stock count completed",
+        "record": "SC-000001",
+        "details": "Uncounted policy: keep",
+        "from": ""
+      },
+      {
+        "at": "2026-10-11T15:00:00.000000Z",
+        "user": "Olive Owner",
+        "action": "Stock count submitted",
+        "record": "SC-000001",
+        "details": "",
+        "from": ""
+      },
+      {
+        "at": "2026-10-11T15:00:00.000000Z",
+        "user": "Olive Owner",
+        "action": "Stock count created",
+        "record": "SC-000001",
+        "details": "Blind: false",
+        "from": ""
+      }
+    ],
+    "count": 8,
+    "summary": null,
+    "period_note": null
+  }
+}

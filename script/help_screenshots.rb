@@ -175,7 +175,7 @@ SHOTS = [
 
   # Reports and alerts
   { name: "reports-index", path: "KESTREL/reports", crop: "main" },
-  { name: "reports-audit-log", path: "KESTREL/reports/audit_log", crop: "main", max: 900, # one of the made-up staff
+  { name: "reports-audit-log", path: "KESTREL/settings/audit_log", crop: "main", max: 900, # one of the made-up staff
     step: lambda { |s|
       s.find("summary", text: /\AFilters/, match: :first).click
       s.find("select#user_id").find("option", text: "Priya Natarajan").select_option

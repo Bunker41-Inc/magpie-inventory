@@ -283,6 +283,9 @@ Rails.application.routes.draw do
       post "developers/webhooks" => "developers#create_endpoint", as: :developer_webhooks
       delete "developers/webhooks/:id" => "developers#destroy_endpoint", as: :developer_webhook
       resource :support_access, only: %i[show create destroy], controller: "support_access"
+      # Security & audit (ADR-069): reports until then.
+      get "audit_log" => "audit#log", as: :audit_log
+      get "user_activity" => "audit#activity", as: :user_activity
       post "ownership/transfer" => "ownership#transfer", as: :transfer_ownership
       post "ownership/delete" => "ownership#schedule_deletion", as: :schedule_deletion
       delete "ownership/delete" => "ownership#cancel_deletion", as: :cancel_deletion
