@@ -11,8 +11,8 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     # Version 2 of the App Store listing that Magpie 1.x shipped under (ADR-055), so both numbers stay above 1.x's last
     # (1.4.5, build 28).
-    MARKETING_VERSION: "2.0.2"
-    CURRENT_PROJECT_VERSION: "31"
+    MARKETING_VERSION: "2.1.0"
+    CURRENT_PROJECT_VERSION: "32"
     # Magpie's App Store bundle id (ADR-055). Replace it for your own signing; see README.md.
     PRODUCT_BUNDLE_IDENTIFIER: com.simpleworks.beans
     # The App Group the app and its widgets share (ADR-059). Replace it with your own for your own signing.
