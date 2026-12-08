@@ -51,9 +51,9 @@ Each row is an item at or below a minimum. An item's own minimum covers all your
 **Reorder** suggests how many to order, from the usual reorder amount and how far below the minimum the stock is. If purchase orders are turned on and you can create them, **Order what's low** takes you straight to ordering. See [Minimums and reordering](/help/reordering).
 
 ### Stock usage and inactive inventory
-Usage is stock removed as *Used or sold* (including stock used on a job or for a service, and sales imported from your till) and stock picked on pick lists. Moves, check-outs, damage and losses don't count as usage. With no dates picked, **Used** covers the last 30 days, and a line under the filters says so.
+Usage is stock removed as *Used or sold*, including stock used on a job or for a service, and sales imported from your till. Moves, check-outs, damage and losses don't count as usage. With no dates picked, **Used** covers the last 30 days, and a line under the filters says so.
 
-Each row is an item at a place, split by **Job reference** when stock was used with one (on **Use on a job** or a pick list). To see what went on one job, type its reference under **Job reference**: it finds any reference containing what you type, whatever the case.
+Each row is an item at a place, split by **Job reference** when stock was used with one (on **Use on a job**). To see what went on one job, type its reference under **Job reference**: it finds any reference containing what you type, whatever the case.
 
 **Inactive** lists stock on hand that hasn't moved in the last 90 days, most valuable first, with when each last moved. Fixing the record doesn't count as moving: a count's adjustment or a correction leaves stock inactive. Change **Days** to look further back or closer. Set **Inactive means** to *Nothing used or sold (dead stock)* to count only usage, so stock that was moved, counted or written off but never used still shows. People who see costs also get the total value of that idle stock.
 
@@ -100,7 +100,7 @@ Reports with more than 2,000 rows are prepared in the background. Magpie takes y
 **Reports › Export everything** (or **Export everything** on the Exports page) makes one ZIP file with all of your organization's data:
 
 - **inventory.xlsx**, an Excel workbook to read (its sheets are listed below).
-- A **data** folder with a spreadsheet file (CSV) for every other kind of record: counts and their lines, purchase orders, receipts, pick lists, check-outs, kits, vendors, people, roles, settings, the audit log and the rest. **members.csv** says who each person in the other files is.
+- A **data** folder with a spreadsheet file (CSV) for every other kind of record: counts and their lines, purchase orders, receipts, check-outs, kits, vendors, people, roles, settings, the audit log and the rest. **members.csv** says who each person in the other files is.
 - A **files** folder with every photo and file uploaded: item photos and attachments, your logo and the spreadsheets you imported.
 
 It leaves out only sign-in details, API tokens and webhook signing secrets. A **README.txt** inside explains how the files fit together.

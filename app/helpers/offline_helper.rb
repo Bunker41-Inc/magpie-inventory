@@ -7,7 +7,6 @@ module OfflineHelper
     paths += [ new_adjustment_path, waste_path, usage_path ] if can?("stock.adjust")
     paths << new_item_path if can?("items.manage")
     paths << deliveries_path if crew_deliveries?
-    paths << pick_lists_path if current_organization.feature?("pick_lists") && can?("picking.perform")
     paths += [ checkouts_path, new_checkout_path ] if current_organization.feature?("checkouts") && can?("checkouts.manage")
     paths
   end

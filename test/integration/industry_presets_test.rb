@@ -54,16 +54,6 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "Pick an order shows once pick lists are on" do
-    org, = start("warehouse")
-    staff = create_user
-    add_member(org, staff, "crew")
-    org.update!(features: org.features + %w[pick_lists])
-    sign_in staff
-    get dashboard_path(org_path(org))
-    assert_equal [ "Count", "Pick an order" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").first(2).map(&:text)
-  end
-
   test "crew buttons come from the business type, less what the person can't do, on any role with crew screens" do
     org, owner = start("cafe")
     sign_in owner

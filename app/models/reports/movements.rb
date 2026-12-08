@@ -26,6 +26,7 @@ module Reports
         unit: m.item.unit_label, links: { item: m.item, reference: m.stock_transaction } }
     end
 
-    def self.kind_options = StockMovement::REASON_LABELS.invert.to_a
+    # Reasons still recorded; old ones (StockMovement::HISTORY_REASONS) show on their rows.
+    def self.kind_options = StockMovement::REASON_LABELS.slice(*Inventory::Ledger::REASONS).invert.to_a
   end
 end

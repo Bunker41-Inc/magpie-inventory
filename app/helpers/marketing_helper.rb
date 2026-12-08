@@ -62,7 +62,6 @@ module MarketingHelper
       when "count" then [ "Count", "clipboard-check" ]
       when "waste" then [ preset.write_off_profile[:label], "trash" ]
       when "use" then [ preset.use_profile[:label], CrewHelper::USE_ICONS.fetch(preset.use) ]
-      when "pick" then [ "Pick an order", "list-checks" ]
       when "deliveries" then [ "Delivery arrived", "truck" ]
       when "move" then [ "Move stock", "arrow-right-left" ]
       when "restock" then [ "Restock my van", "refresh" ]

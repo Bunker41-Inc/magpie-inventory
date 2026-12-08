@@ -194,7 +194,7 @@ class ReportsConsolidationTest < ActiveSupport::TestCase
     at(7) { change(@gloves, @shop, -2, "damage") }
     at(5) { change(@gloves, @shop, -5, "usage", by: @member) }
     at(3) { change(@screws, @van, -40, "usage", by: @manager) }
-    at(2) { post_stock(@org, @owner, ledger_line(@screws, @shelf, -20, "pick"), kind: "pick") }
+    at(2) { old_pick!(@org, @owner_user, @screws, @shelf, 20) } # pick lists were removed in ADR-071; their history stays
     at(1) do
       AuditEvent.create!(organization: @org, user: @owner_user, action: "item.updated", auditable: @drill, data: { "changes" => { "cost" => [ "40", "50" ] } })
       AuditEvent.create!(organization: @org, user: @member_user, action: "location.updated", auditable: @back, data: { "support_session_id" => 1, "name" => "Back room" })

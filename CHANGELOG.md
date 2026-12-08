@@ -14,6 +14,14 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   camera, the number, SCAN and Next fit an iPhone SE. In a count of several places, a scan with **All locations**
   chosen counts the item wherever it is in the count instead of asking for a place first.
 
+* Pick lists are gone (ADR-071): the Pick lists page and menu item, Pick lists in Settings › Features, the "Pick items
+  on pick lists" and "Create and assign pick lists" permissions, the warehouse crew's **Pick an order** button, overdue
+  pick lists under Needs you, scan to pick, the pick sheet PDF and picking offline. Reserved stock went with them, since
+  only pick lists made it, so What to reorder no longer holds any back when it suggests moves. To get parts ready for a
+  job, move them to where the work is, or take them out with a kit. Stock picked before the upgrade stays in Activity,
+  item history, reports and exports as *Picked*. Upgrading drops the pick list and reservation tables, and takes the
+  module and the permissions out of every organization and role. A pick still waiting to send on an old device is
+  refused and changes nothing.
 * A sent order's internal notes can still be changed: **Add a note** or **Edit notes** beside its details, for people
   who manage purchase orders, recorded in the audit log. A draft changes them on Edit, as before.
 * Six reports instead of sixteen (ADR-069): **Inventory on hand** (by item or by location), **Inventory valuation**,
@@ -26,10 +34,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   stock list.
 * The audit log and user activity are in **Settings › Security & audit**, for the same people as before, with the same
   filters, saved views and downloads. Saved views of the old reports open the report and view that replaced them.
-* Comments and @mentions are gone (ADR-065). Items, counts, purchase orders, pick lists and jobs no longer have a
-  Comments section, and Notifications › Settings no longer has Mentions and comments. Mention notifications already
-  sent are deleted, and Export everything no longer has a comments file. The notes and reasons on each record stay as
-  they were.
+* Comments and @mentions are gone (ADR-065). Items, counts and purchase orders no longer have a Comments section, and
+  Notifications › Settings no longer has Mentions and comments. Mention notifications already sent are deleted, and
+  Export everything no longer has a comments file. The notes and reasons on each record stay as they were.
 * Crew Home buttons come from your type of business (ADR-067). Roles no longer choose their own; each person still
   sees only the buttons for jobs they can do, and the crew screens switch in Settings › Roles lists them. Settings ›
   Roles shows the built-in roles first, with making your own under Advanced (open once you have some).
@@ -42,13 +49,12 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * Jobs are gone (ADR-064): the Jobs page and menu item, Jobs & projects in Settings › Features, the "Create and manage
   jobs" permission, job cost, the Jobs report, reserving stock for a job, and the vehicle and VIN for auto repair. In
   their place, an optional **Job reference** (up to 60 characters, such as a work order or RO number) on Use on a job
-  (and its kits, and offline), on Update stock and on pick lists, for businesses whose staff use stock on jobs. It's
-  filled in with the last one you used today, shows on Used today, in Activity and on approval requests, and goes on the
-  stock change when a pick list is completed. The Usage report has a Job reference column and filter, to see what went
-  on one job. The API takes `job_reference` on `POST /api/v1/adjustments` and returns it on transactions (and the
-  `stock.changed` webhook) and approval requests. Check-outs go to a person (not a job), and only pick lists reserve
-  stock. Upgrading drops the jobs table and every job link: a check-out to a job alone moves to a contact with the job's
-  name; job-only reservations are released. A change queued offline before the upgrade still applies, without its job.
+  (and its kits, and offline) and on Update stock, for businesses whose staff use stock on jobs. It's filled in with the
+  last one you used today, and shows on Used today, in Activity and on approval requests. The Usage report has a Job
+  reference column and filter, to see what went on one job. The API takes `job_reference` on `POST /api/v1/adjustments`
+  and returns it on transactions (and the `stock.changed` webhook) and approval requests. Check-outs go to a person (not
+  a job). Upgrading drops the jobs table and every job link: a check-out to a job alone moves to a contact with the
+  job's name. A change queued offline before the upgrade still applies, without its job.
 * Folders and categories are one thing now, called categories (ADR-066). Categories sit inside each other as folders
   did, and each item has one. They're managed from Items (New category, and the pencil to rename or move one);
   Settings › Categories is gone, and so are the old flat categories, so items keep only what were their folders.

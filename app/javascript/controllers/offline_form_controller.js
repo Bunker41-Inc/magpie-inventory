@@ -21,8 +21,6 @@ const PAYLOADS = {
   }
 }
 
-PAYLOADS["pick_list.complete"] = (form, record) => ({ pick_list_id: record, shortage_reason: String(new FormData(form).get("shortage_reason") || "").trim() || null })
-
 PAYLOADS["checkout.return"] = (form, record) => {
   const data = new FormData(form)
   return { checkout_id: record, quantity: String(data.get("check_in[quantity]") || "").trim() || null, outcome: data.get("check_in[outcome]") || "returned",

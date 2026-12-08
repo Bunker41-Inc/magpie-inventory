@@ -42,7 +42,7 @@ function stampScan() {
 }
 
 // While the scanner sheet covers the page, its status line is where people
-// look: continuous scans (count, pick, receive) report their result there too.
+// look: continuous scans (count, receive) report their result there too.
 export function scanStatus(text, ok = true) {
   const status = document.querySelector("[data-scanner-target='dialog'][open] [data-scanner-target='status']")
   if (!status) return

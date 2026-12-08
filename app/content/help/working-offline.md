@@ -19,7 +19,6 @@ While you have a connection, Magpie keeps a copy of the items, places and stock 
 - **Add item** and **Edit**: name, SKU, barcodes (typed or scanned), category, description, minimum and reorder quantity, and for a new item its unit and starting stock. A new item shows straight away, marked *Waiting to send*, and you can move or use it before there's signal.
 - **Move stock**, **Update stock**, logging waste or damage, **Use stock** (with a job reference too) and **Restock**: choose the item by searching or scanning, fill in the form, and save.
 - **Delivery arrived**: check an order in on its receiving screen, as usual. The orders on their way are kept on your device whenever you open *Delivery arrived* with a connection.
-- **Pick lists**: open lists are kept on your device whenever you open *Pick lists* with a connection. Pick by typing or scanning, and complete the list; it's sent in the order you did it. Serial-numbered items need a connection.
 - **Check-outs**: check something out to a team member, a contact or someone new, and check things back in. Open check-outs are kept on your device whenever you open *Check-outs* with a connection. Serial-numbered items need a connection.
 - **Counts** you opened on this device. See [Counting without a connection](/help/counting-offline).
 

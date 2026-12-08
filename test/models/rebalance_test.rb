@@ -59,15 +59,6 @@ class RebalanceTest < ActiveSupport::TestCase
     assert_equal [ [ "Room", 5 ] ], reorder.call.select(&:location).map { |s| [ s.location.name, s.suggested ] }
   end
 
-  test "reserved stock stays put" do
-    stock!(@gloves, @warehouse, 10, actor: @owner)
-    stock!(@gloves, @north, 2, actor: @owner)
-    minimum(@north, 10)
-    @org.pick_lists.create!(name: "Order 12").reservations.create!(organization: @org, item: @gloves, location: @warehouse, quantity: 6)
-    assert_equal [ [ "Gloves", "Warehouse", "North store", 4 ] ], moves
-    assert_equal [ 4 ], reorder.call.map(&:suggested), "8 short: 4 moved, 4 bought"
-  end
-
   test "stock is only taken from places the member can see" do
     stock!(@gloves, @warehouse, 50, actor: @owner)
     stock!(@gloves, @north, 1, actor: @owner)

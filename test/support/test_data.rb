@@ -57,4 +57,21 @@ module TestData
   def level(item, location, lot: nil)
     StockLevel.find_by(item:, location:, lot:)&.quantity || 0
   end
+
+  # Stock taken off by a pick list before pick lists were removed (ADR-071), as the ledger recorded it then: a "pick"
+  # transaction whose source is the PickList, and a "pick" movement. The ledger takes neither now, so this writes the
+  # rows it wrote, and the balances they changed.
+  def old_pick!(org, user, item, location, quantity, list_id: nil, note: nil, job_reference: nil)
+    list_id ||= StockTransaction.where(organization: org, kind: "pick").count + 1
+    now = Inventory::Clock.now
+    txn = StockTransaction.create!(organization: org, kind: "pick", idempotency_key: "pick-list:#{list_id}:complete", request_fingerprint: "pick-list:#{list_id}",
+                                   user:, note:, job_reference:, source_type: "PickList", source_id: list_id, occurred_at: now, created_at: now)
+    level = StockLevel.find_by!(organization: org, item:, location:, lot: nil)
+    after = level.quantity - quantity
+    StockMovement.create!(organization: org, stock_transaction: txn, item:, location:, reason: "pick", quantity_delta: -quantity, quantity_after: after,
+                          unit_cost: item.cost, created_at: now)
+    StockLevel.where(id: level.id).update_all(quantity: after, last_movement_at: now, updated_at: now)
+    Item.where(id: item.id).update_all([ "quantity_on_hand = quantity_on_hand - ?", quantity ])
+    txn
+  end
 end

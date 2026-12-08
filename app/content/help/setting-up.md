@@ -56,7 +56,7 @@ The example places and categories are only added when you tick **Add example pla
 | Office supplies | Office › Supply closet | Paper, Printer supplies, Kitchen | None |
 | General inventory | Main location | None | None |
 
-In trades, construction, auto repair and facilities, using stock and pick lists can carry a job reference, such as a work order or RO number. Any other business that has recorded one gets the field too.
+In trades, construction, auto repair and facilities, using stock can carry a job reference, such as a work order or RO number. Any other business that has recorded one gets the field too.
 
 ### Frontline staff for each type
 Each organization has a built-in frontline role that uses the simple crew screens. Its name and the buttons on its Home come from the business type:
@@ -69,7 +69,7 @@ Each organization has a built-in frontline role that uses the simple crew screen
 | Café or coffee shop | Crew | Count, Log waste, Delivery arrived, Move stock, Find an item |
 | Restaurant or kitchen | Crew | Count, Log waste, Delivery arrived, Move stock, Find an item |
 | Salon & spa | Service staff | Count, Use for a service, Log waste, Delivery arrived, Find an item |
-| Warehouse | Floor staff | Count, Pick an order, Delivery arrived, Move stock, Find an item |
+| Warehouse | Floor staff | Count, Delivery arrived, Move stock, Find an item |
 | Plumbing, HVAC & electrical | Technician | Count, Use on a job, Restock my van, Check out a tool, Find an item |
 | Construction | Field crew | Count, Use on a job, Check out a tool, Return a tool, Find an item |
 | Auto repair & body | Technician | Count, Use on a job, Delivery arrived, Check out a tool, Find an item |
@@ -78,7 +78,7 @@ Each organization has a built-in frontline role that uses the simple crew screen
 | Office supplies | Crew | Count, Use stock, Delivery arrived, Find an item |
 | General inventory | Crew | Count, Delivery arrived, Move stock, Find an item |
 
-A button only shows when the feature it needs is on: **Pick an order** needs **Pick lists**, and **Check out a tool** and **Return a tool** need **Check-in & check-out**. Any other role that uses crew screens gets the same buttons. See [Crew screens](/help/crew-screens).
+A button only shows when the feature it needs is on: **Check out a tool** and **Return a tool** need **Check-in & check-out**. Any other role that uses crew screens gets the same buttons. See [Crew screens](/help/crew-screens).
 
 Retail, Clothing & shoes, Café, Restaurant, Salon & spa, Warehouse, Plumbing, Construction, Auto repair and Facilities invite new people with the frontline role unless you choose another. The other types invite them as members. In those same ten types, people on the full app who can update stock also get a menu entry for writing stock off, under its own name.
 
@@ -99,7 +99,7 @@ Owners and admins change the organization's settings in **Settings › General**
 - **Time zone**: the organization's clock. Dates in reports and exports, "today" on the crew screens, and the days in summary emails all use it. Times on screen use it too, except for anyone who has picked their own time zone in **Your account**.
 
 ### Features
-Turn on only what you need: **Check-in & check-out**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. Each one adds its own screens and menu entries. Turning one off hides them but deletes nothing, so you can turn it back on later.
+Turn on only what you need: **Check-in & check-out**, **Purchase orders**, **Lots & expiry dates** and **Serial numbers**. Each one adds its own screens and menu entries. Turning one off hides them but deletes nothing, so you can turn it back on later.
 
 ### Stock rules
 - **Allow negative stock**: lets people remove more than Magpie thinks is there. It's off unless you turn it on; off is safer, because a removal that would go below zero is refused.
@@ -107,7 +107,7 @@ Turn on only what you need: **Check-in & check-out**, **Purchase orders**, **Pic
 - **Count differences to ignore (units)**: when a count's difference is this size or smaller, it doesn't need a decision. Stock still changes to the count when the count is finished, and the line counts as accurate. It starts at 0, so every difference needs a decision.
 
 ### Approvals
-- **Stock changes need approval**: adding, removing or correcting stock by people who can't approve waits until someone approves it. This applies in the app, through the API and from offline devices. Counts, receiving, picking, check-outs and moves have their own controls. See [Approving stock changes](/help/approving-stock-changes).
+- **Stock changes need approval**: adding, removing or correcting stock by people who can't approve waits until someone approves it. This applies in the app, through the API and from offline devices. Counts, receiving, check-outs and moves have their own controls. See [Approving stock changes](/help/approving-stock-changes).
 - **Only changes larger than (units)**: leave it empty to need approval for any size; smaller changes apply straight away.
 - **Purchase orders need approval**: someone with approval permission approves each order before it's ordered. See [Purchase orders](/help/purchase-orders).
 - **Only at or above this total**: leave it empty to need approval for any amount.

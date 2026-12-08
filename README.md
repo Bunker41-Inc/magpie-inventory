@@ -2,8 +2,8 @@
 
 Inventory counting for small and mid-sized teams. Several people scan at once (also offline), a first count can
 start before any items exist, stock changes only after review, and each count records how accurate the records
-were. Around that: items, locations, stock movements, labels, approvals, check-outs, purchase orders, pick
-lists, alerts, reports, imports and an API. Web, installable PWA, and Hotwire Native shells for iOS and Android.
+were. Around that: items, locations, stock movements, labels, approvals, check-outs, purchase orders, alerts,
+reports, imports and an API. Web, installable PWA, and Hotwire Native shells for iOS and Android.
 Why counting first: docs/DECISIONS.md ADR-023.
 
 Brand: logo, colours and icons are in `app/assets/images/brand` (design/brand/README.md); names and addresses in

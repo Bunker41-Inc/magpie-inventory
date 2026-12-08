@@ -20,13 +20,17 @@ module Sync
   #   it can be moved, counted or edited before it reaches the server. An edit
   #   carries the values the device saw: a field someone else changed
   #   meanwhile is left as they made it, and reported back as a clash.
-  # * A delivery can be checked in offline against its purchase order, a pick
-  #   list picked and completed, and things lent out and back (ADR-051-053).
+  # * A delivery can be checked in offline against its purchase order, and
+  #   things lent out and back (ADR-051, ADR-053). Picks queued on a device
+  #   before pick lists were removed (ADR-071) come back rejected, saying so (REMOVED).
   # * A count can be finished offline (count.submit, ADR-057), sent after its entries.
   class Mutations
     MAX_BATCH = 200
     TYPES = %w[count_entry.create count.submit adjustment.create transfer.create item.create item.update purchase_order.receive
-               pick.record pick_list.complete checkout.create checkout.return].freeze
+               checkout.create checkout.return].freeze
+    # Kinds of change a device may still have queued from features that were removed, and what it's told.
+    REMOVED = { "pick.record" => "Pick lists were removed, so this pick wasn't saved.",
+                "pick_list.complete" => "Pick lists were removed, so this pick list wasn't finished." }.freeze
     # What an offline edit can change (ADR-050). Each field is applied unless someone else changed it meanwhile.
     EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "category_id" => "Category",
                  "min_quantity" => "Minimum", "reorder_quantity" => "Reorder quantity" }.freeze
@@ -56,6 +60,7 @@ module Sync
       type = m["type"].to_s
       payload = (m["payload"] || {}).to_h
       result = begin
+        raise ArgumentError, REMOVED[type] if REMOVED.key?(type)
         raise ArgumentError, "Unknown operation type #{type}" unless TYPES.include?(type)
         { "status" => "applied", "data" => apply(type, id, payload, m["recorded_at"]) }
       rescue Authorization::NotAuthorized => e
@@ -68,8 +73,6 @@ module Sync
         { "status" => "conflict", "code" => "count_closed", "message" => e.message }
       rescue Purchasing::Error => e # over-receiving, an order closed meanwhile: a person decides
         { "status" => "conflict", "code" => "purchasing", "message" => e.message }
-      rescue Picking::Error => e # over-picking, a list completed or cancelled meanwhile
-        { "status" => "conflict", "code" => "picking", "message" => e.message }
       rescue ActiveRecord::RecordNotFound
         { "status" => "rejected", "code" => "not_found", "message" => "The item, location or count no longer exists or isn't available to you" }
       rescue Inventory::Ledger::Error, Counts::Error, ArgumentError, ActiveRecord::RecordInvalid => e
@@ -128,8 +131,6 @@ module Sync
       when "item.create" then create_item(id, p)
       when "item.update" then update_item(p)
       when "purchase_order.receive" then receive_order(id, p)
-      when "pick.record" then record_pick(p)
-      when "pick_list.complete" then complete_pick_list(p)
       when "checkout.create" then check_out(id, p)
       when "checkout.return" then check_in(id, p)
       end
@@ -171,27 +172,6 @@ module Sync
       form.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
       form.save or raise ArgumentError, form.errors.full_messages.to_sentence
       { "checkout_id" => checkout.id, "status" => checkout.reload.status }
-    end
-
-    # A pick made offline (ADR-051), as the picking screen records it: a quantity (set or added), or a lot chosen.
-    # Serial numbers are picked online, from the server's list.
-    def record_pick(p)
-      raise Authorization::NotAuthorized, "Pick lists are turned off" unless @org.feature?("pick_lists")
-      list = @org.pick_lists.find(p.fetch("pick_list_id"))
-      line = list.lines.find(p.fetch("line_id"))
-      if p["lot_id"].present?
-        Picking::Workflow.choose_lot!(list:, actor: @membership, line:, lot: Lot.where(organization_id: @org.id).find(p["lot_id"]))
-      else
-        Picking::Workflow.pick!(list:, actor: @membership, line:, quantity: p["quantity"].presence || 1, mode: p["mode"].presence_in(%w[add set]) || "add")
-      end
-      { "line_id" => line.id, "picked" => Quantity.to_api(line.reload.quantity_picked), "progress" => list.reload.progress_percent }
-    end
-
-    def complete_pick_list(p)
-      raise Authorization::NotAuthorized, "Pick lists are turned off" unless @org.feature?("pick_lists")
-      list = @org.pick_lists.find(p.fetch("pick_list_id"))
-      Picking::Workflow.complete!(list:, actor: @membership, shortage_reason: p["shortage_reason"].presence)
-      { "pick_list_id" => list.id, "status" => list.reload.status }
     end
 
     # A delivery checked in offline (ADR-051): the same as the receiving screen (Purchasing::Receive), with what was

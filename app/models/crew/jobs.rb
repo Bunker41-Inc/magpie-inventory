@@ -4,7 +4,7 @@ module Crew
   # can't do here (a module that's off, a permission they don't have). These
   # are the buttons, not the Jobs module.
   module Jobs
-    KEYS = %w[count waste use pick deliveries move restock checkout checkin find].freeze
+    KEYS = %w[count waste use deliveries move restock checkout checkin find].freeze
 
     module_function
 
@@ -17,7 +17,6 @@ module Crew
       when "count" then membership.can?("counts.perform")
       when "waste", "use" then membership.can?("stock.adjust")
       when "deliveries" then membership.can?("stock.adjust") || (org.feature?("purchasing") && membership.can?("purchasing.receive"))
-      when "pick" then org.feature?("pick_lists") && membership.can?("picking.perform")
       when "move", "restock" then membership.can?("stock.move")
       when "checkout", "checkin" then org.feature?("checkouts") && membership.can?("checkouts.manage")
       when "find" then true

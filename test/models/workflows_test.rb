@@ -3,9 +3,8 @@ require "test_helper"
 class WorkflowsTest < ActiveSupport::TestCase
   setup do
     @org, @user, @owner = setup_org
-    @org.update!(features: %w[checkouts purchasing pick_lists serials])
+    @org.update!(features: %w[checkouts purchasing serials])
     @shop = create_location(@org, name: "Shop")
-    @van = create_location(@org, name: "Van")
   end
 
   test "scenario G: a serialized tool is checked out, returned later, and its history is complete" do
@@ -108,38 +107,6 @@ class WorkflowsTest < ActiveSupport::TestCase
     pos = Purchasing::ReorderSuggestions.new(@org).create_drafts!(actor: @owner, item_ids: [ screws.id ])
     assert_equal 1, pos.size
     assert_empty Purchasing::ReorderSuggestions.new(@org).call, "50 on order covers the shortfall"
-  end
-
-  test "pick lists reserve, pick with validation, and deduct on completion" do
-    cable = create_item(@org, name: "Cable")
-    stock!(cable, @shop, 10, actor: @owner)
-    list = @org.pick_lists.create!(name: "Order 1001", created_by: @user)
-    line = list.lines.create!(item: cable, location: @shop, quantity_requested: 6)
-    Picking::Workflow.ready!(list:, actor: @owner)
-    assert_equal 6, Reservation.reserved_quantity(cable, @shop)
-    assert_equal 10, level(cable, @shop), "reserving doesn't change stock"
-
-    Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 3)
-    Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 2)
-    assert_raises(Picking::Error) { Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 5) }
-    Picking::Workflow.complete!(list:, actor: @owner, shortage_reason: "Damaged reel")
-    assert list.reload.completed?
-    assert_equal 5, level(cable, @shop)
-    assert_equal "Damaged reel", line.reload.shortage_reason
-    assert_equal 0, Reservation.reserved_quantity(cable, @shop)
-    assert_equal "pick", list.completion_transaction.stock_movements.sole.reason
-  end
-
-  test "pick lists can move stock instead of deducting" do
-    kit = create_item(@org, name: "Kit")
-    stock!(kit, @shop, 3, actor: @owner)
-    list = @org.pick_lists.create!(name: "Load van", outcome: "move", destination_location: @van)
-    line = list.lines.create!(item: kit, location: @shop, quantity_requested: 2)
-    Picking::Workflow.ready!(list:, actor: @owner)
-    Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 2, mode: "set")
-    Picking::Workflow.complete!(list:, actor: @owner)
-    assert_equal 1, level(kit, @shop)
-    assert_equal 2, level(kit, @van)
   end
 
   test "low stock alerts open once, notify once, and resolve themselves" do

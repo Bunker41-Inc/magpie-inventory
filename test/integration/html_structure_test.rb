@@ -14,7 +14,6 @@ class HtmlStructureTest < ActionDispatch::IntegrationTest
     @count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
     Counts::RecordEntry.call(count: @count, actor: @owner, client_uuid: "x", line: @count.lines.first, quantity: 3)
     Counts::Workflow.submit!(count: @count, actor: @owner)
-    @list = @org.pick_lists.create!(name: "PL").tap { |l| l.lines.create!(item: @item, location: @loc, quantity_requested: 1) }
     sign_in @user
   end
 
@@ -33,7 +32,7 @@ class HtmlStructureTest < ActionDispatch::IntegrationTest
   test "main screens have no nested forms" do
     o = "/o/#{@org.slug}"
     [ "/", "/items", "/items?view=grid", "/items/#{@item.id}", "/items/#{@item.id}/edit", "/items/new", "/locations/#{@loc.id}",
-      "/counts/#{@count.id}/review?filter=all", "/purchase_orders/#{@po.id}", "/pick_lists/#{@list.id}", "/settings/members", "/settings/tags",
+      "/counts/#{@count.id}/review?filter=all", "/purchase_orders/#{@po.id}", "/settings/members", "/settings/tags",
       "/settings/organization", "/settings/developers", "/notifications" ].each do |path|
       get o + path
       assert_response :success, path

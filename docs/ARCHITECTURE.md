@@ -47,7 +47,6 @@ where a domain has enough cohesive operations to justify it.
 | Stock Counts | stock_counts, stock_count_lines, stock_count_entries, assignments, unknown scans, count_templates | `Counts::*` operations | Ledger |
 | Transfers / Adjustments | adjustment_requests (+ ledger tables) | `Inventory::Adjustment`, `Inventory::Transfer`, `Inventory::Reversal` (form objects), `Inventory::AdjustmentApproval` (request → approve/reject/withdraw) | Ledger |
 | Purchasing | vendors, purchase_orders, purchase_order_lines, receipts, receipt_lines | `Purchasing::Workflow`, `Purchasing::Receive`, `Purchasing::ReorderSuggestions` | Ledger |
-| Pick Lists | pick_lists, pick_list_lines, reservations | `Picking::Workflow` | Ledger |
 | Checkouts | people, checkouts, checkout_returns | `Checkouts::CheckOut`, `Checkouts::CheckIn` | Ledger |
 | Notifications / Alerts | alerts, notifications, push_devices | `Alerts::Evaluator`, `Alerts::Notifier` | all (read) |
 | Reporting | saved_reports, exports | `Reports::*` query objects, `Reports::Exporter` | all (read) |
@@ -58,7 +57,7 @@ where a domain has enough cohesive operations to justify it.
 | Administration | audit_events | `Audit.record` | Access |
 
 **Rule:** only the Stock Ledger writes `stock_levels` / `stock_movements`.
-Every other domain (counts, purchasing, picking, checkouts, imports, sync) asks
+Every other domain (counts, purchasing, checkouts, imports, sync) asks
 the ledger to post a transaction. This is enforced by convention, by a static
 guard test (`test/models/architecture_test.rb`) that fails on any stock write
 outside `Inventory::Ledger`, and by the ledger tables being append-only at the

@@ -27,6 +27,7 @@ ids = {
   "aisle_03" => aisle,
   "spot_check" => one!(kestrel.stock_counts.where(status: "in_progress").order(:number), "count in progress"),
   "last_count" => one!(kestrel.stock_counts.where(status: "completed").order(number: :desc), "completed count"),
+  "weekly_counts" => one!(kestrel.count_templates.where(frequency: "weekly").order(:id), "weekly count schedule"),
   "approval" => one!(kestrel.adjustment_requests.where(status: "pending").order(:id), "stock change waiting for approval"),
   "approved_removal" => one!(kestrel.stock_transactions.where(source_type: "AdjustmentRequest").order(:id), "approved removal"),
   "po_draft" => one!(kestrel.purchase_orders.where(status: "draft").order(:number), "draft purchase order"),
@@ -35,14 +36,12 @@ ids = {
   "vendor" => kestrel.vendors.find_by!(name: "Northern Filtration Supply"),
   "chocks_out" => one!(kestrel.checkouts.joins(:item).where(status: "partially_returned").where("items.name ILIKE ?", "%chock%").order(:id), "wheel chocks partly returned"),
   "borrower" => one!(kestrel.people.where(id: kestrel.checkouts.select(:person_id)).order(:id), "person with check-outs"),
-  "pick_ready" => one!(kestrel.pick_lists.where(status: %w[ready picking]).order(:number), "pick list to pick"),
-  "pick_short" => one!(kestrel.pick_lists.where(status: "completed").where(id: PickListLine.where("quantity_picked < quantity_requested").select(:pick_list_id)).order(:number), "pick list completed short"),
   "cafe_crew" => cafe.roles.find_by!(key: "crew"),
   "classic_tee" => clothing.item_groups.find_by!(name: "Classic tee"),
   "manager" => kestrel.roles.find_by!(key: "manager")
 }
 # The references some steps and descriptions quote, then the ids.
-refs = ids.slice("spot_check", "last_count", "approval", "po_draft", "po_waiting", "po_ordered", "pick_ready", "pick_short")
+refs = ids.slice("spot_check", "last_count", "approval", "po_draft", "po_waiting", "po_ordered")
           .to_h { |key, record| [ "#{key}_ref", record.reference ] }
 ids = ids.transform_values { |record| record.respond_to?(:id) ? record.id : record }.merge(refs)
 ids["label_items"] = items.joins(:item_barcodes).distinct.limit(3).pluck(:id).map { |id| "item_ids[]=#{id}" }.join("&")

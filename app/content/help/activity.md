@@ -10,7 +10,7 @@ learn:
   - Why nothing in the history can be edited or deleted.
 keywords: [activity, history, log, audit, audit trail, audit log, transactions, movements, ledger, who changed, stock history, item history, undo, reverse, reversal, mistake, traceability, user activity, edits]
 ---
-Every change to stock in Magpie is written down once and kept: adding and removing, moves, counts, deliveries, check-outs, picks and imports. **Activity** is that record, newest first. You can't edit or delete an entry. When something was wrong, you record another change that puts it right, so the history always shows what really happened.
+Every change to stock in Magpie is written down once and kept: adding and removing, moves, counts, deliveries, check-outs and imports. **Activity** is that record, newest first. You can't edit or delete an entry. When something was wrong, you record another change that puts it right, so the history always shows what really happened.
 
 ## The Activity list
 Open **Activity** from the menu. People on crew screens have a shorter menu without it.
@@ -28,7 +28,6 @@ Each row is one change and shows:
 | **Received** | A delivery received on a purchase order |
 | **Count adjustment** | The differences applied when a count was finished |
 | **Checked out** / **Returned** | Tools and stock going out to someone and coming back |
-| **Picked** | Stock picked for a pick list |
 | **Imported** | Quantities brought in from a spreadsheet |
 | **Reversed** | A change that undoes an earlier one |
 
@@ -85,7 +84,7 @@ Some changes can't be reversed:
 
 When the original change can't be reversed, record a correction with **Update stock** instead.
 
-> Warning: Reversing changes stock and nothing else. If the change came from a count, a delivery, a check-out or a pick list, that count, order, check-out or pick list stays as it was.
+> Warning: Reversing changes stock and nothing else. If the change came from a count, a delivery or a check-out, that count, order or check-out stays as it was.
 
 ## Other records of who did what
 Activity covers stock. Other actions are recorded too:

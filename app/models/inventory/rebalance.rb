@@ -5,9 +5,9 @@ module Inventory
   #
   # Stock can be spared when moving it keeps every minimum around the place it
   # comes from above that minimum (a minimum that also covers the destination
-  # doesn't change), and it isn't reserved. Stock with no minimum around it can
-  # all be moved. The biggest piles go first. Deeper locations are planned
-  # first, so a move into a room also counts for the building around it.
+  # doesn't change). Stock with no minimum around it can all be moved. The
+  # biggest piles go first. Deeper locations are planned first, so a move into a
+  # room also counts for the building around it.
   #
   # Nothing is stored: once the moves are made the locations are no longer low,
   # and the plan comes out empty.
@@ -81,19 +81,13 @@ module Inventory
 
     def covers?(level, location) = level.location_id == location.id || location.ancestor_ids.include?(level.location_id)
 
-    # Stock on hand by item, place and lot, less active reservations at that place.
+    # Stock on hand by item, place and lot.
     def sources_for(item_ids)
       levels = StockLevel.where(organization_id: @org.id, item_id: item_ids).where("stock_levels.quantity > 0")
                          .joins(:location).merge(Location.active).includes(:location, :lot)
       levels = levels.where(location_id: @membership.visible_locations.select(:id)) if @membership
-      reserved = Reservation.active.where(organization_id: @org.id, item_id: item_ids).group(:item_id, :location_id).sum(:quantity)
-      levels.to_a.sort_by { |l| [ l.lot&.expires_on || Date.new(9999), l.id ] }.filter_map do |level|
-        key = [ level.item_id, level.location_id ]
-        held = [ reserved[key].to_d, level.quantity ].min
-        reserved[key] = reserved[key].to_d - held
-        quantity = level.quantity - held
-        Source.new(level.item_id, level.location, level.lot, quantity) if quantity.positive?
-      end.group_by(&:item_id)
+      levels.to_a.sort_by { |l| [ l.lot&.expires_on || Date.new(9999), l.id ] }
+            .map { |level| Source.new(level.item_id, level.location, level.lot, level.quantity) }.group_by(&:item_id)
     end
   end
 end

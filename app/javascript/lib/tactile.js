@@ -1,4 +1,4 @@
-// The hand tally clicker's feel (ADR-058), shared by counting, receiving and picking: a light tap in the hand for each
+// The hand tally clicker's feel (ADR-058), shared by counting and receiving: a light tap in the hand for each
 // step (the native apps' haptics, or a short buzz where the browser has one) and, if it's been turned on while
 // counting, a short mechanical click made on the spot (no sound file to download or keep offline).
 export const SOUND_KEY = "magpie:count-sound"

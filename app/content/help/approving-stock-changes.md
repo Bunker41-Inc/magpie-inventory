@@ -93,6 +93,6 @@ Approvals apply to adding, removing and correcting stock. These have their own c
 
 - counts, which have their own review step (see [Counting your inventory](/help/counting));
 - receiving purchase orders (orders themselves have a separate approval setting; see [Purchase orders and receiving](/help/purchase-orders));
-- moves between locations, picking and check-outs.
+- moves between locations and check-outs.
 
 Every request, and who decided it, stays on record. See [Activity and history](/help/activity).

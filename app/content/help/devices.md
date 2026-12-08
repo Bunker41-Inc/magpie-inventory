@@ -54,7 +54,7 @@ Any USB or Bluetooth barcode scanner that types what it scans, like a keyboard, 
 What a scan does depends on where you are:
 
 - If the cursor is in a box, such as **Search**, an item's barcode field or **Type a code**, the scanner types the code into it.
-- On a counting screen, a scan counts. On a pick list, it picks. Where a screen asks for an item, such as **Update stock** or **Log waste**, it chooses the item. When receiving an order, it adds a serial number.
+- On a counting screen, a scan counts. Where a screen asks for an item, such as **Update stock** or **Log waste**, it chooses the item. When receiving an order, it adds a serial number.
 - Anywhere else, Magpie looks the code up and opens the item or place it belongs to. If nothing has that code, the scan sheet says so, and people who can add items get **Create item**.
 
 Every trigger pull counts, even the same code twice in a row, so scanning five identical boxes counts five. A code needs at least four characters to be picked up when the cursor isn't in a box. See [Scanning barcodes](/help/scanning).
@@ -78,6 +78,6 @@ Magpie is built to meet WCAG 2.2 level AA, and every screen is checked automatic
 - **More than colour:** states like low or out of stock are written in words as well as shown in colour.
 - **Zoom and touch:** pages reflow when you zoom in, and buttons are large enough to tap on touch screens. Animations are reduced when your device asks for less motion.
 
-PDFs, such as labels, count sheets, purchase orders and pick sheets, aren't tagged for screen readers. For the data in them, use the CSV or Excel downloads.
+PDFs, such as labels, count sheets and purchase orders, aren't tagged for screen readers. For the data in them, use the CSV or Excel downloads.
 
 > Tip: If something in Magpie is hard to use with your setup, tell us through **Send feedback** in the menu.
