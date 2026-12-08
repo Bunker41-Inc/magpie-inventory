@@ -33,6 +33,9 @@ module Items
     def counts = @counts ||= GROUPS.keys.index_with { |group| scope(group).count }
     def total = counts.values.sum
 
+    # Healthy, as a share of all items (the ring on Home, the widgets).
+    def healthy_percent = total.zero? ? 0 : (counts["healthy"] * 100.0 / total).round
+
     # Low or out, as a share of all items.
     def at_risk_percent = total.zero? ? 0 : ((counts["low"] + counts["out"]) * 100.0 / total).round
   end

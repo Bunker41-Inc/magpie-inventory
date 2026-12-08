@@ -1,0 +1,125 @@
+{
+  "capture_method": "Current local Magpie UI through the iOS Simulator; isolated capture wrapper and URL scheme",
+  "files": [
+    {
+      "file": "iphone-6.9/01-inventory.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "58b84cf4d00a2d17f9eda3334f027b79f0d1664edbe27d40cec992c65775bd6f"
+    },
+    {
+      "file": "iphone-6.9/02-locations.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "697cd1307622f3f7384400fcda466e509946a00d679fd1a66ad47ece87aa73fc"
+    },
+    {
+      "file": "iphone-6.9/03-checkouts.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "85688f34c228270a0c99ae8cd0483012798e35565dbe0ead1e88803e5cc319f6"
+    },
+    {
+      "file": "iphone-6.9/04-counts.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "673f9da3f05a47880bd5fd863ad730ca8da83ef0740c8c4cf70745e011260ce3"
+    },
+    {
+      "file": "iphone-6.9/05-reorder.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "2c45d6488e113cc1bdfe2c683ac2b5549b3d7d6259811a3e9b889b8f7146cf63"
+    },
+    {
+      "file": "iphone-6.9/06-receiving.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "6b38aca66d9938dc3c4c5519d052961234e0dd9a7e176757d1812fa5207d9258"
+    },
+    {
+      "file": "iphone-6.9/07-jobs.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "6b90a5e8549d31f9cb1531f31ae1507c412d5353627ea529250bdb40eb801a6a"
+    },
+    {
+      "file": "iphone-6.9/08-asset-care.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "fcc59b3166ccf4382671735f40184c067565dc5effefc87ff0b50913993693df"
+    },
+    {
+      "file": "iphone-6.9/09-accuracy.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "67d8ffe4c2978021cb51d489af47ef4b973193e3e769d81a4bd5cfa988f95c36"
+    },
+    {
+      "file": "iphone-6.9/10-assets.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "e5d6aa9ca3c190bbe102dd68ec298ed66bbfebd48c25f88cf672558174322f41"
+    },
+    {
+      "file": "ipad-13/01-inventory.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "50da59acb38c612cd520b988993237d1531a62bb955c1eee3b7686d0361c05d6"
+    },
+    {
+      "file": "ipad-13/02-locations.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "953e3819c311dcdf6c12b07679a9ea156a7f1f4289bdc1d135859765b25d3059"
+    },
+    {
+      "file": "ipad-13/03-checkouts.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "a84eb96f5f27e236e57139512dff46a0d2a7b1efcadf761aa7918b80ebf1d951"
+    },
+    {
+      "file": "ipad-13/04-counts.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "4df4501f1f6a691713c20a9b0d3b503144e52678053a042fda6270572222b7c8"
+    },
+    {
+      "file": "ipad-13/05-reorder.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "1e97f9c75e3905593fe140d34f77d4fdc84258f73dbe7c930dc917bbee342bdc"
+    },
+    {
+      "file": "ipad-13/06-receiving.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "8de8856c866e908d7a43a5badabcdaee99ca3fb04ef55637e625f85d4c2d41c5"
+    },
+    {
+      "file": "ipad-13/07-jobs.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "75fa698de99c8d0afab425657871948406d11f88962e1517e520cdff7013566b"
+    },
+    {
+      "file": "ipad-13/08-asset-care.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9fe46b4c5431ac66f93b0fecc827a350d29c1015b48142c198d44dab99425b59"
+    },
+    {
+      "file": "ipad-13/09-accuracy.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9b22927d7b1351d7caf497c15f606e43de5c92293833a3fb529ff4cb5b248b26"
+    },
+    {
+      "file": "ipad-13/10-assets.png",
+      "width": 2064,
+      "height": 2752,
+      "sha256": "9cf98d775a872e9ccef364f51574495c01b80568d6bb271bf2ffaa8216e4d096"
+    }
+  ]
+}

@@ -39,6 +39,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         Hotwire.registerBridgeComponents([
             BarcodeScannerComponent.self,
             HapticsComponent.self,
+            LabelPrinterComponent.self,
             OfflineQueueComponent.self,
         ])
         Hotwire.config.defaultViewController = { url in MagpieWebViewController(url: url) }

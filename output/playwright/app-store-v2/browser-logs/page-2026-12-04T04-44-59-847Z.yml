@@ -1,0 +1,308 @@
+- generic [active] [ref=e184]:
+  - link "Skip to content" [ref=e185] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=e194]:
+    - main [ref=e196]:
+      - generic [ref=e198]:
+        - generic [ref=e199]:
+          - heading "Good morning, Demo" [level=1] [ref=e200]
+          - paragraph [ref=e201]: Kestrel Steel
+        - generic [ref=e202]:
+          - link "Add item" [ref=e203] [cursor=pointer]:
+            - /url: /o/kestrel-steel/items/new
+          - link "Start a count" [ref=e206] [cursor=pointer]:
+            - /url: /o/kestrel-steel/counts/new
+      - generic [ref=e211]:
+        - link "Continue counting" [ref=e212] [cursor=pointer]:
+          - /url: /o/kestrel-steel/counts/82
+        - button "Scan" [ref=e219]
+        - link "Update stock" [ref=e227] [cursor=pointer]:
+          - /url: /o/kestrel-steel/adjustments/new
+        - link "Move stock" [ref=e232] [cursor=pointer]:
+          - /url: /o/kestrel-steel/transfers/new
+      - generic [ref=e238]:
+        - link "Items 30,000" [ref=e239] [cursor=pointer]:
+          - /url: /o/kestrel-steel/items
+          - generic [ref=e240]: Items
+          - generic [ref=e241]: 30,000
+        - link "Low stock 868" [ref=e242] [cursor=pointer]:
+          - /url: /o/kestrel-steel/items?stock=low
+          - generic [ref=e243]: Low stock
+          - generic [ref=e244]: "868"
+        - link "Out of stock 1,296" [ref=e245] [cursor=pointer]:
+          - /url: /o/kestrel-steel/items?stock=out
+          - generic [ref=e246]: Out of stock
+          - generic [ref=e247]: 1,296
+        - generic [ref=e248]:
+          - generic [ref=e249]: Inventory value
+          - generic [ref=e250]: $51,124,739.20
+      - generic [ref=e251]:
+        - generic [ref=e252]:
+          - generic [ref=e253]:
+            - generic [ref=e254]:
+              - heading "Counting" [level=2] [ref=e255]
+              - link "All counts" [ref=e256] [cursor=pointer]:
+                - /url: /o/kestrel-steel/counts
+            - generic [ref=e257]:
+              - 'link "Weekly cycle count: stores aisles – November 30, 2026 0 of 150 counted Counting" [ref=e258] [cursor=pointer]':
+                - /url: /o/kestrel-steel/counts/82
+                - generic [ref=e264]:
+                  - generic [ref=e265]: "Weekly cycle count: stores aisles – November 30, 2026"
+                  - generic [ref=e266]: 0 of 150 counted
+                - generic [ref=e269]: Counting
+              - 'link "Spot check: Aisle 14, Shelf C after the roof leak 109 of 217 counted Counting" [ref=e270] [cursor=pointer]':
+                - /url: /o/kestrel-steel/counts/74
+                - generic [ref=e276]:
+                  - generic [ref=e277]: "Spot check: Aisle 14, Shelf C after the roof leak"
+                  - generic [ref=e278]: 109 of 217 counted
+                - generic [ref=e282]: Counting
+              - 'link "Last count: Weekly cycle count: stores aisles – November 23, 2026 Completed 10 days ago by Priya Natarajan · 97.3% accurate" [ref=e283] [cursor=pointer]':
+                - /url: /o/kestrel-steel/counts/73/review
+                - generic [ref=e288]:
+                  - generic [ref=e289]: "Last count: Weekly cycle count: stores aisles – November 23, 2026"
+                  - generic [ref=e290]: Completed 10 days ago by Priya Natarajan · 97.3% accurate
+              - link "Accuracy trend How accurate each site has been, month by month" [ref=e293] [cursor=pointer]:
+                - /url: /o/kestrel-steel/reports/accuracy_trend
+                - generic [ref=e297]:
+                  - generic [ref=e298]: Accuracy trend
+                  - generic [ref=e299]: How accurate each site has been, month by month
+              - generic [ref=e302]:
+                - generic [ref=e303]:
+                  - heading "Count freshness" [level=3] [ref=e304]
+                  - generic [ref=e305]: On average 37 days since counted
+                - list [ref=e310]:
+                  - listitem [ref=e311]:
+                    - link "In the last 7 days 0" [ref=e312] [cursor=pointer]:
+                      - /url: /o/kestrel-steel/items?counted=7
+                      - generic [ref=e314]: In the last 7 days
+                      - generic [ref=e315]: "0"
+                  - listitem [ref=e316]:
+                    - link "8–30 days ago 418" [ref=e317] [cursor=pointer]:
+                      - /url: /o/kestrel-steel/items?counted=30
+                      - generic [ref=e319]: 8–30 days ago
+                      - generic [ref=e320]: "418"
+                  - listitem [ref=e321]:
+                    - link "31–90 days ago 813" [ref=e322] [cursor=pointer]:
+                      - /url: /o/kestrel-steel/items?counted=90
+                      - generic [ref=e324]: 31–90 days ago
+                      - generic [ref=e325]: "813"
+                  - listitem [ref=e326]:
+                    - link "Over 90 days ago 0" [ref=e327] [cursor=pointer]:
+                      - /url: /o/kestrel-steel/items?counted=stale
+                      - generic [ref=e329]: Over 90 days ago
+                      - generic [ref=e330]: "0"
+                  - listitem [ref=e331]:
+                    - link "Never counted 27,473" [ref=e332] [cursor=pointer]:
+                      - /url: /o/kestrel-steel/items?counted=never
+                      - generic [ref=e334]: Never counted
+                      - generic [ref=e335]: 27,473
+                - generic [ref=e336]:
+                  - paragraph [ref=e337]: 27,473 items with stock somewhere that hasn't been counted in 90 days, or ever.
+                  - button "Count these" [ref=e339] [cursor=pointer]
+              - 'link "Next: Weekly cycle count: stores aisles December 7, 2026 · every week" [ref=e340] [cursor=pointer]':
+                - /url: /o/kestrel-steel/counts/schedules
+                - generic [ref=e345]:
+                  - generic [ref=e346]: "Next: Weekly cycle count: stores aisles"
+                  - generic [ref=e347]: December 7, 2026 · every week
+          - generic [ref=e350]:
+            - generic [ref=e351]:
+              - heading "Needs attention" [level=2] [ref=e352]
+              - link "See all" [ref=e353] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items?stock=at_risk
+            - generic [ref=e354]:
+              - link "Flat washer, SAE, hardened, 1 in Min 204 ea 0 ea Out of stock" [ref=e355] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/220638
+                - generic [ref=e361]:
+                  - generic [ref=e362]: Flat washer, SAE, hardened, 1 in
+                  - generic [ref=e363]: Min 204 ea
+                - generic [ref=e364]:
+                  - generic [ref=e365]: 0 ea
+                  - generic [ref=e366]: Out of stock
+              - link "Lock washer, split, 1 in Min 204 ea 0 ea Out of stock" [ref=e367] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/220637
+                - generic [ref=e373]:
+                  - generic [ref=e374]: Lock washer, split, 1 in
+                  - generic [ref=e375]: Min 204 ea
+                - generic [ref=e376]:
+                  - generic [ref=e377]: 0 ea
+                  - generic [ref=e378]: Out of stock
+              - link "Hex nut, grade 8, 7/16-20 Min 199 ea 0 ea Out of stock" [ref=e379] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/220670
+                - generic [ref=e385]:
+                  - generic [ref=e386]: Hex nut, grade 8, 7/16-20
+                  - generic [ref=e387]: Min 199 ea
+                - generic [ref=e388]:
+                  - generic [ref=e389]: 0 ea
+                  - generic [ref=e390]: Out of stock
+              - link "Socket head cap screw, 1/4-28 x 4-1/2 in, black oxide Min 134 ea 0 ea Out of stock" [ref=e391] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/219600
+                - generic [ref=e397]:
+                  - generic [ref=e398]: Socket head cap screw, 1/4-28 x 4-1/2 in, black oxide
+                  - generic [ref=e399]: Min 134 ea
+                - generic [ref=e400]:
+                  - generic [ref=e401]: 0 ea
+                  - generic [ref=e402]: Out of stock
+              - link "Hex bolt, grade 5, 7/8-14 x 5 in, yellow zinc Min 128 ea 0 ea Out of stock" [ref=e403] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/219423
+                - generic [ref=e409]:
+                  - generic [ref=e410]: Hex bolt, grade 5, 7/8-14 x 5 in, yellow zinc
+                  - generic [ref=e411]: Min 128 ea
+                - generic [ref=e412]:
+                  - generic [ref=e413]: 0 ea
+                  - generic [ref=e414]: Out of stock
+              - link "Hex bolt, grade 8, 9/16-12 x 3 in, zinc Min 125 ea 0 ea Out of stock" [ref=e415] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/218913
+                - generic [ref=e421]:
+                  - generic [ref=e422]: Hex bolt, grade 8, 9/16-12 x 3 in, zinc
+                  - generic [ref=e423]: Min 125 ea
+                - generic [ref=e424]:
+                  - generic [ref=e425]: 0 ea
+                  - generic [ref=e426]: Out of stock
+            - link "Order what's low" [ref=e428] [cursor=pointer]:
+              - /url: /o/kestrel-steel/purchase_orders/reorder
+          - generic [ref=e433]:
+            - generic [ref=e434]:
+              - heading "Recent activity" [level=2] [ref=e435]
+              - link "See all" [ref=e436] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity
+            - generic [ref=e437]:
+              - link "Stock updated · Diesel exhaust fluid and 2 others Priya Natarajan · 9 days ago · 500-hour service HT-10 3 items" [ref=e438] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7687
+                - generic [ref=e442]:
+                  - generic [ref=e443]: Stock updated · Diesel exhaust fluid and 2 others
+                  - generic [ref=e444]:
+                    - text: Priya Natarajan ·
+                    - time [ref=e445]: 9 days ago
+                    - text: · 500-hour service HT-10
+                - generic [ref=e446]: 3 items
+              - link "Stock updated · Track link assembly (UC-78079) and 1 other Marc Bélanger · 9 days ago 2 items" [ref=e447] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7686
+                - generic [ref=e451]:
+                  - generic [ref=e452]: Stock updated · Track link assembly (UC-78079) and 1 other
+                  - generic [ref=e453]:
+                    - text: Marc Bélanger ·
+                    - time [ref=e454]: 9 days ago
+                - generic [ref=e455]: 2 items
+              - link "Moved · Cutting edge, 144 x 6 x 1-1/4 in, double-bevel and 8 others Ana Ferreira · 9 days ago · Put away PO-000037 9 items" [ref=e456] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7685
+                - generic [ref=e461]:
+                  - generic [ref=e462]: Moved · Cutting edge, 144 x 6 x 1-1/4 in, double-bevel and 8 others
+                  - generic [ref=e463]:
+                    - text: Ana Ferreira ·
+                    - time [ref=e464]: 9 days ago
+                    - text: · Put away PO-000037
+                - generic [ref=e465]: 9 items
+              - link "Checked out · Seal driver kit (T-46067) Ana Ferreira · 9 days ago · To Dozer DZ-2 undercarriage rebuild −1 ea" [ref=e466] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7684
+                - generic [ref=e471]:
+                  - generic [ref=e472]: Checked out · Seal driver kit (T-46067)
+                  - generic [ref=e473]:
+                    - text: Ana Ferreira ·
+                    - time [ref=e474]: 9 days ago
+                    - text: · To Dozer DZ-2 undercarriage rebuild
+                - generic [ref=e475]: −1 ea
+              - link "Stock updated · Fuel filter element, cartridge (FF-42199) and 1 other Tom Kowalski · 9 days ago 2 items" [ref=e476] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7683
+                - generic [ref=e480]:
+                  - generic [ref=e481]: Stock updated · Fuel filter element, cartridge (FF-42199) and 1 other
+                  - generic [ref=e482]:
+                    - text: Tom Kowalski ·
+                    - time [ref=e483]: 9 days ago
+                - generic [ref=e484]: 2 items
+              - link "Checked out · Torque multiplier, 1 in drive (T-12465) Ana Ferreira · 9 days ago · To Elena Petrova −1 ea" [ref=e485] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7682
+                - generic [ref=e490]:
+                  - generic [ref=e491]: Checked out · Torque multiplier, 1 in drive (T-12465)
+                  - generic [ref=e492]:
+                    - text: Ana Ferreira ·
+                    - time [ref=e493]: 9 days ago
+                    - text: · To Elena Petrova
+                - generic [ref=e494]: −1 ea
+              - link "Stock updated · Air dryer cartridge (AB-89728) and 2 others Marc Bélanger · 9 days ago 3 items" [ref=e495] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7681
+                - generic [ref=e499]:
+                  - generic [ref=e500]: Stock updated · Air dryer cartridge (AB-89728) and 2 others
+                  - generic [ref=e501]:
+                    - text: Marc Bélanger ·
+                    - time [ref=e502]: 9 days ago
+                - generic [ref=e503]: 3 items
+              - link "Checked out · Impact wrench, 1 in drive, pneumatic (T-66803) Ana Ferreira · 9 days ago · To Raj Patel −1 ea" [ref=e504] [cursor=pointer]:
+                - /url: /o/kestrel-steel/activity/7680
+                - generic [ref=e509]:
+                  - generic [ref=e510]: Checked out · Impact wrench, 1 in drive, pneumatic (T-66803)
+                  - generic [ref=e511]:
+                    - text: Ana Ferreira ·
+                    - time [ref=e512]: 9 days ago
+                    - text: · To Raj Patel
+                - generic [ref=e513]: −1 ea
+        - complementary [ref=e514]:
+          - region "Stock health" [ref=e515]:
+            - generic [ref=e516]:
+              - heading "Stock health" [level=2] [ref=e517]
+              - generic [ref=e518]: 7% at risk
+            - list [ref=e524]:
+              - listitem [ref=e525]:
+                - link "Healthy 19,143" [ref=e526] [cursor=pointer]:
+                  - /url: /o/kestrel-steel/items?stock=healthy
+                  - generic [ref=e528]: Healthy
+                  - generic [ref=e529]: 19,143
+              - listitem [ref=e530]:
+                - link "Low 868" [ref=e531] [cursor=pointer]:
+                  - /url: /o/kestrel-steel/items?stock=low
+                  - generic [ref=e533]: Low
+                  - generic [ref=e534]: "868"
+              - listitem [ref=e535]:
+                - link "Out of stock 1,296" [ref=e536] [cursor=pointer]:
+                  - /url: /o/kestrel-steel/items?stock=out
+                  - generic [ref=e538]: Out of stock
+                  - generic [ref=e539]: 1,296
+              - listitem [ref=e540]:
+                - link "No minimum set 8,693" [ref=e541] [cursor=pointer]:
+                  - /url: /o/kestrel-steel/items?stock=no_min
+                  - generic [ref=e543]: No minimum set
+                  - generic [ref=e544]: 8,693
+          - generic [ref=e545]:
+            - heading "Favorites" [level=2] [ref=e546]
+            - link "Hex bolt, class 10.9, M24x3.0 x 16 mm 55 ea" [ref=e548] [cursor=pointer]:
+              - /url: /o/kestrel-steel/items/218875
+              - generic [ref=e554]: Hex bolt, class 10.9, M24x3.0 x 16 mm
+              - generic [ref=e555]: 55 ea
+          - generic [ref=e556]:
+            - heading "Recently viewed" [level=2] [ref=e557]
+            - generic [ref=e558]:
+              - link "AC compressor (CB-11067) 2 ea" [ref=e559] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/222613
+                - generic [ref=e565]: AC compressor (CB-11067)
+                - generic [ref=e566]: 2 ea
+              - link "Adapter, metric DIN male x BSPP female, -12 x -4 19 ea" [ref=e567] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/204950
+                - generic [ref=e573]: Adapter, metric DIN male x BSPP female, -12 x -4
+                - generic [ref=e574]: 19 ea
+              - link "Transmission fluid, TO-4 SAE 10W 2,931.9 L" [ref=e575] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/221087
+                - generic [ref=e581]: Transmission fluid, TO-4 SAE 10W
+                - generic [ref=e582]: 2,931.9 L
+              - link "O-ring, nitrile 70, -174 119 ea" [ref=e583] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/207738
+                - generic [ref=e589]: O-ring, nitrile 70, -174
+                - generic [ref=e590]: 119 ea
+              - link "Oil filter, full-flow cartridge (LF-72858) 22 ea" [ref=e591] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/195013
+                - generic [ref=e597]: Oil filter, full-flow cartridge (LF-72858)
+                - generic [ref=e598]: 22 ea
+              - link "Hex nut, grade 8, 7/16-20 0 ea" [ref=e599] [cursor=pointer]:
+                - /url: /o/kestrel-steel/items/220670
+                - generic [ref=e605]: Hex nut, grade 8, 7/16-20
+                - generic [ref=e606]: 0 ea
+    - navigation "Primary" [ref=e607]:
+      - generic [ref=e608]:
+        - link "Home" [ref=e609] [cursor=pointer]:
+          - /url: /o/kestrel-steel/
+        - link "Items" [ref=e614] [cursor=pointer]:
+          - /url: /o/kestrel-steel/items
+        - button "Scan a barcode" [ref=e621]
+        - link "Counts" [ref=e627] [cursor=pointer]:
+          - /url: /o/kestrel-steel/counts
+        - link "More" [ref=e633] [cursor=pointer]:
+          - /url: "#more"
+  - region "Messages"

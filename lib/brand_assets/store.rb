@@ -20,7 +20,7 @@ class BrandAssets
       [ "new-codes", "Start before your item list exists", "New barcodes keep their counts until you name them." ],
       [ "review", "Review every difference", "Stock only changes when you approve it." ],
       [ "accuracy", "See how accurate your records are", "Each count records what it found and what it changed." ],
-      [ "home", "Start with what needs doing", "Count, move, receive or use stock, and see stock health." ],
+      [ "home", "Start with what needs doing", "Count, move, receive or use stock, and see what needs you." ],
       [ "items", "Every item, in every place", "Folders, barcodes and stock levels by location." ]
     ].freeze
 

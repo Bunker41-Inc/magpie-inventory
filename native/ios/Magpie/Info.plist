@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>MagpieAppGroup</key>
+	<string>$(APP_GROUP_IDENTIFIER)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
@@ -45,7 +47,12 @@
 		<string>magpieinventory.com</string>
 		<string>www.magpieinventory.com</string>
 		<string>localhost</string>
+#ifdef MAGPIE_DEBUG_ATS
+		<string>$(MAGPIE_DEV_HOST)</string>
+#endif
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Magpie connects to your Bluetooth label printer when you print labels.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Magpie uses the camera to scan barcodes and QR codes, and to take photos of items or a profile photo when you choose to.</string>
 	<key>UIApplicationSceneManifest</key>

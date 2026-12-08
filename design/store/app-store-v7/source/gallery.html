@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Magpie App Store screenshots</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e3e7ed;font-family:"Helvetica Neue",Arial,sans-serif}
+.artboard{position:relative;overflow:hidden;isolation:isolate;width:440px;height:956px;background:var(--paper);color:var(--ink);--paper:#0a0d12;--ink:#ffffff;--accent:#3ddbc3}
+.lime{--paper:#e0f2ef;--ink:#0e1116;--accent:#00675e}.cream{--paper:#f2f4f7;--ink:#0e1116;--accent:#00675e}.blue{--paper:#e3e7ed;--ink:#0e1116;--accent:#00675e}.orange{--paper:#eef1f5;--ink:#0e1116;--accent:#00675e}.pine{--paper:#0a0d12;--ink:#ffffff;--accent:#3ddbc3}
+.brand{position:absolute;left:27px;top:25px;height:26px;display:flex;align-items:center;gap:7px;z-index:3}.brand img{height:100%;width:auto}.brand img+img{height:24px}.pine .brand img+img{filter:brightness(0) invert(1)}
+.copy{position:absolute;z-index:2;top:83px;left:26px;right:21px}
+h1{font:750 78px/.91 "Avenir Next Condensed","Helvetica Neue",sans-serif;letter-spacing:-2.1px;margin:0}
+h1 span{display:block;color:var(--accent)}p{font-size:20px;line-height:1.22;letter-spacing:-.45px;max-width:375px;margin:17px 0 0}
+.scene{position:absolute;top:271px;left:0;width:100%;height:440px;object-fit:cover;object-position:50% 26%}
+.photo .scene{mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 98%)}
+.photo .copy{top:77px}
+
+
+
+
+.stripe{position:absolute;z-index:-1;inset:32% -35% -30%;background:var(--accent);opacity:.17;transform:rotate(-19deg);border-top:12px double var(--paper)}
+.photo .stripe{display:none}
+.tablet{width:1032px;height:1376px}.tablet .brand{left:55px;top:42px;height:41px}.tablet .brand img+img{height:36px}
+.tablet .copy{top:120px;left:54px;right:44px}.tablet h1{font-size:116px;line-height:.92;letter-spacing:-3.8px}.tablet p{font-size:31px;max-width:825px;line-height:1.22;margin-top:20px}
+
+.tablet.photo .scene{top:0;left:45%;width:55%;height:815px;object-position:40% 28%;mask-image:linear-gradient(to right,transparent,#000 19%),linear-gradient(to bottom,#000 80%,transparent);mask-composite:intersect}
+.tablet.photo .copy{right:49%;top:178px}.tablet.photo h1{font-size:97px}.tablet.photo p{font-size:28px;max-width:405px}
+
+
+.tablet.report .stripe{inset:47% -40% -15%}
+
+body.gallery{padding:24px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}header{margin:0 0 16px;font-size:18px}header a{color:#17433a;margin-left:18px}.tile{position:relative;aspect-ratio:440/956;overflow:hidden}.tile.ipad{aspect-ratio:1032/1376}.tile .artboard{transform-origin:0 0}
+.tablet.report .stripe{inset:40% -40% -15%}
+
+/* The native bitmap sets its own height. The bezel sits outside its bounds. */
+.capture {
+ position:absolute;
+ bottom:24px;
+ left:50%;
+ width:282px;
+ transform:translateX(-50%);
+ background:#fff;
+ outline:4px solid #20262e;
+ border-radius:11px;
+ box-shadow:0 14px 28px #0e111630;
+}
+.capture img { display:block; width:100%; height:auto; }
+.photo .capture { left:auto; right:16px; width:263px; transform:none; }
+.photo:not(.tablet) .scene {
+ top:291px; left:-44px; width:calc(100% + 44px); height:665px;
+ object-position:left center; mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 94%,transparent);
+}
+.tablet .capture { width:653px; bottom:34px; }
+.tablet.photo .capture { left:50%; right:auto; transform:translateX(-50%); width:637px; }
+.tablet.photo .copy { top:119px; }
+.tablet.photo .scene {height:642px}
+.capture img {border-radius:inherit}
+.artboard:not(.tablet) .capture {border-radius:30px}
+</style><div id="root"></div><script>
+const slides=[
+ ['01-inventory','10-catalog','pine','Track stock.','Track tools.','Search your inventory by name, SKU or serial number.','trades'],
+ ['02-locations','04-locations','lime','Find it by','location.','See what’s in each stockroom, on each shelf and in each work van.',''],
+ ['03-checkouts','05-checkouts','pine','Who has','the gear?','See who checked it out and when it’s due back.','equipment'],
+ ['04-counts','03-counting','blue','Count stock','offline.','Scan items as you count. Sync your work when you reconnect.',''],
+ ['05-reorder','06-replenishment','cream','Move stock','before you buy.','See which locations have stock to spare before placing an order.',''],
+ ['06-receiving','07-purchasing','pine','One order.','Two deliveries.','Receive part of an order and see what’s still on the way.','retail'],
+ ['07-jobs','08-jobs','orange','What did','that job cost?','Track the parts your team used and what they cost.',''],
+ ['08-asset-care','11-serials','pine detail','Keep gear','in service.','Track condition, warranty dates and the next service for each serial number.',''],
+ ['09-accuracy','09-reports','blue report','How accurate','is your stock?','Compare count accuracy across sites and months.',''],
+ ['10-assets','02-assets','lime','One tool.','Every detail.','Check the quantity, location and value of an item in one record.','']
+].map(([file,screen,color,line1,line2,sub,person])=>({file,screen,color,line1,line2,sub,person}));
+const q=new URLSearchParams(location.search),tablet=q.get('device')==='ipad',device=tablet?'ipad':'iphone';
+function art(s){return `<article class="artboard ${s.color} ${s.person?'photo':''} ${tablet?'tablet':''}"><div class="stripe"></div>${s.person?`<img class="scene" src="people/${s.person}.png" alt="">`:''}<div class="brand"><img src="icon-1024.png" alt=""><img src="wordmark.svg" alt="Magpie"></div><div class="copy"><h1>${s.line1}<span>${s.line2}</span></h1><p>${s.sub}</p></div><div class="capture"><img src="captures/${device}/${s.screen}.png" alt="Magpie app screen"></div></article>`}
+const root=document.getElementById('root');
+if(q.has('slide'))root.innerHTML=art(slides[Number(q.get('slide'))]);else{
+ document.body.className='gallery';root.innerHTML=`<header>Magpie · App Store screenshots <a href="?">iPhone</a><a href="?device=ipad">iPad</a></header><main class="grid">${slides.map(s=>`<div class="tile ${device}">${art(s)}</div>`).join('')}</main>`;
+ const fit=()=>document.querySelectorAll('.tile').forEach(t=>t.firstElementChild.style.transform=`scale(${t.clientWidth/(tablet?1032:440)})`);new ResizeObserver(fit).observe(root);fit();
+}
+function fitHeadlines(){
+ for(const title of document.querySelectorAll('h1')){
+  title.style.whiteSpace='nowrap';
+  let size=parseFloat(getComputedStyle(title).fontSize);
+  while(title.scrollWidth>title.clientWidth && size>50){size-=1;title.style.fontSize=size+'px'}
+ }
+}
+fitHeadlines();document.fonts.ready.then(fitHeadlines);
+window.campaignSlides=slides;
+</script></html>

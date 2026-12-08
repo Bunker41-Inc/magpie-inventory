@@ -1,0 +1,211 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - heading "Magpie. Built for the work you do." [level=2] [ref=e5]
+      - paragraph [ref=e6]: People-led campaign · actual app screens + AI-generated workplace scenes · iPhone 6.9-inch / 1320 × 2868
+    - navigation [ref=e7]:
+      - link "iPhone" [ref=e8] [cursor=pointer]:
+        - /url: "?"
+      - link "iPad" [ref=e9] [cursor=pointer]:
+        - /url: "?device=ipad"
+  - generic [ref=e10]:
+    - article [ref=e12]:
+      - img "Magpie" [ref=e15]
+      - generic [ref=e16]: Inventory & assets
+      - generic [ref=e17]:
+        - paragraph [ref=e18]: Inventory + asset tracking
+        - heading [level=1] [ref=e19]:
+          - text: Everything.
+          - emphasis [ref=e20]: Accounted for.
+        - paragraph [ref=e21]: Stock, tools and equipment.One clear view of what you have.
+      - figure [ref=e22]:
+        - img "Illustrative Retail & stockrooms workplace scene" [ref=e23]
+      - generic [ref=e24]:
+        - paragraph [ref=e25]: Retail & stockrooms
+        - paragraph [ref=e26]:
+          - generic [ref=e27]: Stock.
+          - generic [ref=e28]: Tools.
+          - generic [ref=e29]: Equipment.
+      - img "Actual Magpie app screen" [ref=e32]
+      - generic [ref=e33]: 01 / 10 — MAGPIE
+      - generic [ref=e34]: iPhone · Actual app screen
+    - article [ref=e36]:
+      - img "Magpie" [ref=e39]
+      - generic [ref=e40]: Inventory & assets
+      - generic [ref=e41]:
+        - paragraph [ref=e42]: Asset tracking
+        - heading [level=1] [ref=e43]:
+          - text: Every asset.
+          - emphasis [ref=e44]: Every detail.
+        - paragraph [ref=e45]: Track serial numbers, locations,condition and maintenance dates.
+      - figure [ref=e46]:
+        - img "Illustrative Equipment teams workplace scene" [ref=e47]
+      - generic [ref=e48]:
+        - paragraph [ref=e49]: Equipment teams
+        - paragraph [ref=e50]:
+          - generic [ref=e51]: Serials.
+          - generic [ref=e52]: Condition.
+          - generic [ref=e53]: Maintenance.
+      - img "Actual Magpie app screen" [ref=e56]
+      - generic [ref=e57]: 02 / 10 — MAGPIE
+      - generic [ref=e58]: iPhone · Actual app screen
+    - article [ref=e60]:
+      - img "Magpie" [ref=e63]
+      - generic [ref=e64]: Inventory & assets
+      - generic [ref=e65]:
+        - paragraph [ref=e66]: Team counting
+        - heading [level=1] [ref=e67]:
+          - text: Count together.
+          - emphasis [ref=e68]: Stay in sync.
+        - paragraph [ref=e69]: Scan or type. Review the differences.Keep counting when the signal drops.
+      - figure [ref=e70]:
+        - img "Illustrative Trades & service workplace scene" [ref=e71]
+      - generic [ref=e72]:
+        - paragraph [ref=e73]: Trades & service
+        - paragraph [ref=e74]:
+          - generic [ref=e75]: Scan.
+          - generic [ref=e76]: Count.
+          - generic [ref=e77]: Stay in sync.
+      - img "Actual Magpie app screen" [ref=e80]
+      - generic [ref=e81]: 03 / 10 — MAGPIE
+      - generic [ref=e82]: iPhone · Actual app screen
+    - article [ref=e84]:
+      - img "Magpie" [ref=e87]
+      - generic [ref=e88]: Inventory & assets
+      - generic [ref=e89]:
+        - paragraph [ref=e90]: Multi-location inventory
+        - heading [level=1] [ref=e91]:
+          - text: A place for
+          - emphasis [ref=e92]: everything.
+        - paragraph [ref=e93]: From stockrooms to vans and job sites.Know where your stock belongs.
+      - figure [ref=e94]:
+        - img "Illustrative Trades & service workplace scene" [ref=e95]
+      - generic [ref=e96]:
+        - paragraph [ref=e97]: Trades & service
+        - paragraph [ref=e98]:
+          - generic [ref=e99]: Stockrooms.
+          - generic [ref=e100]: Vans.
+          - generic [ref=e101]: Job sites.
+      - img "Actual Magpie app screen" [ref=e104]
+      - generic [ref=e105]: 04 / 10 — MAGPIE
+      - generic [ref=e106]: iPhone · Actual app screen
+    - article [ref=e108]:
+      - img "Magpie" [ref=e111]
+      - generic [ref=e112]: Inventory & assets
+      - generic [ref=e113]:
+        - paragraph [ref=e114]: Equipment checkouts
+        - heading [level=1] [ref=e115]:
+          - text: Know who
+          - emphasis [ref=e116]: has it.
+        - paragraph [ref=e117]: Lend tools. Track due dates.Record what comes back.
+      - figure [ref=e118]:
+        - img "Illustrative Equipment teams workplace scene" [ref=e119]
+      - generic [ref=e120]:
+        - paragraph [ref=e121]: Equipment teams
+        - paragraph [ref=e122]:
+          - generic [ref=e123]: Check out.
+          - generic [ref=e124]: Track.
+          - generic [ref=e125]: Return.
+      - img "Actual Magpie app screen" [ref=e128]
+      - generic [ref=e129]: 05 / 10 — MAGPIE
+      - generic [ref=e130]: iPhone · Actual app screen
+    - article [ref=e132]:
+      - img "Magpie" [ref=e135]
+      - generic [ref=e136]: Inventory & assets
+      - generic [ref=e137]:
+        - paragraph [ref=e138]: Smarter replenishment
+        - heading [level=1] [ref=e139]:
+          - text: Move it.
+          - emphasis [ref=e140]: Then buy it.
+        - paragraph [ref=e141]: Use spare stock at another locationbefore ordering more.
+      - figure [ref=e142]:
+        - img "Illustrative Retail & stockrooms workplace scene" [ref=e143]
+      - generic [ref=e144]:
+        - paragraph [ref=e145]: Retail & stockrooms
+        - paragraph [ref=e146]:
+          - generic [ref=e147]: Move stock.
+          - generic [ref=e148]: Fill gaps.
+          - generic [ref=e149]: Buy smarter.
+      - img "Actual Magpie app screen" [ref=e152]
+      - generic [ref=e153]: 06 / 10 — MAGPIE
+      - generic [ref=e154]: iPhone · Actual app screen
+    - article [ref=e156]:
+      - img "Magpie" [ref=e159]
+      - generic [ref=e160]: Inventory & assets
+      - generic [ref=e161]:
+        - paragraph [ref=e162]: Purchasing + receiving
+        - heading [level=1] [ref=e163]:
+          - text: From order
+          - emphasis [ref=e164]: to on hand.
+        - paragraph [ref=e165]: Create purchase orders and check indeliveries, even when they arrive in parts.
+      - figure [ref=e166]:
+        - img "Illustrative Retail & stockrooms workplace scene" [ref=e167]
+      - generic [ref=e168]:
+        - paragraph [ref=e169]: Retail & stockrooms
+        - paragraph [ref=e170]:
+          - generic [ref=e171]: Order.
+          - generic [ref=e172]: Receive.
+          - generic [ref=e173]: Reconcile.
+      - img "Actual Magpie app screen" [ref=e176]
+      - generic [ref=e177]: 07 / 10 — MAGPIE
+      - generic [ref=e178]: iPhone · Actual app screen
+    - article [ref=e180]:
+      - img "Magpie" [ref=e183]
+      - generic [ref=e184]: Inventory & assets
+      - generic [ref=e185]:
+        - paragraph [ref=e186]: Jobs + materials
+        - heading [level=1] [ref=e187]:
+          - text: Every job.
+          - emphasis [ref=e188]: Every part.
+        - paragraph [ref=e189]: See the materials used, their cost,and the tools still out on each job.
+      - figure [ref=e190]:
+        - img "Illustrative Trades & service workplace scene" [ref=e191]
+      - generic [ref=e192]:
+        - paragraph [ref=e193]: Trades & service
+        - paragraph [ref=e194]:
+          - generic [ref=e195]: Materials.
+          - generic [ref=e196]: Tool loans.
+          - generic [ref=e197]: Job costs.
+      - img "Actual Magpie app screen" [ref=e200]
+      - generic [ref=e201]: 08 / 10 — MAGPIE
+      - generic [ref=e202]: iPhone · Actual app screen
+    - article [ref=e204]:
+      - img "Magpie" [ref=e207]
+      - generic [ref=e208]: Inventory & assets
+      - generic [ref=e209]:
+        - paragraph [ref=e210]: Reports + insight
+        - heading [level=1] [ref=e211]:
+          - text: Know where
+          - emphasis [ref=e212]: you stand.
+        - paragraph [ref=e213]: Follow stock accuracy over time.Compare sites. Export your reports.
+      - figure [ref=e214]:
+        - img "Illustrative Retail & stockrooms workplace scene" [ref=e215]
+      - generic [ref=e216]:
+        - paragraph [ref=e217]: Retail & stockrooms
+        - paragraph [ref=e218]:
+          - generic [ref=e219]: Compare.
+          - generic [ref=e220]: Understand.
+          - generic [ref=e221]: Export.
+      - img "Actual Magpie app screen" [ref=e224]
+      - generic [ref=e225]: 09 / 10 — MAGPIE
+      - generic [ref=e226]: iPhone · Actual app screen
+    - article [ref=e228]:
+      - img "Magpie" [ref=e231]
+      - generic [ref=e232]: Inventory & assets
+      - generic [ref=e233]:
+        - paragraph [ref=e234]: Your everyday inventory app
+        - heading [level=1] [ref=e235]:
+          - text: Your stock.
+          - emphasis [ref=e236]: Your next move.
+        - paragraph [ref=e237]: Counts, shortages and daily actions.Bring it all together with Magpie.
+      - figure [ref=e238]:
+        - img "Illustrative Equipment teams workplace scene" [ref=e239]
+      - generic [ref=e240]:
+        - paragraph [ref=e241]: Equipment teams
+        - paragraph [ref=e242]:
+          - generic [ref=e243]: See it.
+          - generic [ref=e244]: Find it.
+          - generic [ref=e245]: Act on it.
+      - img "Actual Magpie app screen" [ref=e248]
+      - generic [ref=e249]: 10 / 10 — MAGPIE
+      - generic [ref=e250]: iPhone · Actual app screen

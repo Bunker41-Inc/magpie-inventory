@@ -47,6 +47,19 @@ Scan tab: selection is intercepted (`ScanTabInterceptor`) and the native scanner
 ## Signing
 No secrets or team IDs are committed (`DEVELOPMENT_TEAM` is empty). Set your team in Xcode (Signing & Capabilities) or pass `DEVELOPMENT_TEAM=XXXXXXXXXX` to `xcodebuild`. Keep it out of `project.yml` or use a local, git-ignored xcconfig.
 
+## Widgets and the App Group
+Home Screen and Lock Screen widgets (ADR-059) live in the `MagpieWidgets` extension. They only read a snapshot the app writes into an App Group container (`Shared/WidgetSnapshot.swift`, written by `App/WidgetSnapshotWriter.swift` from `GET /api/v1/summary` and the offline queue). The group is `APP_GROUP_IDENTIFIER` in `project.yml` (Magpie's is `group.com.simpleworks.beans`); for your own signing, use a group of your own and turn on App Groups for both App IDs (the app's and `<bundle id>.widgets`), or let Xcode's automatic signing do it. Without the group the app still runs; the widgets show "Open Magpie and sign in".
+
+## Bluetooth label printing
+The `label-printer` bridge component (ADR-063, docs/NATIVE.md) prints labels on a Phomemo M110/M120/M220: the page
+builds the bytes, `Printing/BluetoothLabelPrinter.swift` finds the printer (CoreBluetooth, service `FF00`, write
+characteristic `FF02`), remembers it and delivers them with the pauses asked for. Info.plist has
+`NSBluetoothAlwaysUsageDescription`. The same component shows label PDFs in QuickLook instead of the web view.
+
+To try it on a phone against a Mac on the local network, build Debug with `MAGPIE_BASE_URL=http://<mac ip>:<port>` and
+`MAGPIE_DEV_HOST=<mac ip>`: the dev host joins the app-bound domains, or iOS turns off the page scripts Hotwire Native
+needs and it spins forever.
+
 ## Push notes
 Not implemented. When added: enable Push Notifications capability, register in `AppDelegate`, send the APNs token to the server with the device token flow, and add a "needs attention" notification for conflict/rejected replay results (currently an in-app banner only; no notification permission is requested).
 

@@ -1,7 +1,10 @@
 <% content_for :title, "Print labels" %>
 <div class="max-w-3xl mx-auto">
   <%= page_header("Print labels", subtitle: "Stick them on shelves, bins and items, then scan with any phone or scanner.", back: { path: items_path, label: "Items" }) %>
-  <%= form_with url: labels_path, method: :post, class: "grid grid-cols-1 md:grid-cols-5 gap-6", data: { turbo: false, controller: "label-preview" } do %>
+  <%# In the apps the label printer component also opens the PDF in the system's preview (with Print and Share)
+      instead of the page turning into the PDF (ADR-063). %>
+  <%= form_with url: labels_path, method: :post, class: "grid grid-cols-1 md:grid-cols-5 gap-6",
+                data: { turbo: false, controller: "label-preview bridge--label-printer", action: "submit->bridge--label-printer#pdf" } do %>
     <div class="md:col-span-3 space-y-5">
       <section class="card card-pad">
         <h2 class="font-semibold mb-2">What to label</h2>
@@ -43,6 +46,18 @@
         </div>
       </section>
       <button type="submit" class="btn-primary btn-lg w-full" <%= "disabled" if @items.empty? && @locations.empty? %>><%= icon("printer") %> Create printable PDF</button>
+      <%# In the iPhone and iPad app: straight to a Bluetooth label printer (ADR-063). Shown once the app says it can. %>
+      <div>
+        <section class="card card-pad space-y-3" data-bridge--label-printer-target="panel" hidden>
+          <div>
+            <h2 class="font-semibold">Bluetooth label printer</h2>
+            <p class="text-[13px] text-muted">Prints these labels on a Phomemo M110 (or M120, M220) near this phone. Choose a label printer size above that matches the roll, such as 40 × 30 mm.</p>
+          </div>
+          <button type="button" class="btn-outline btn-lg w-full" data-bridge--label-printer-target="button" data-action="bridge--label-printer#print" <%= "disabled" if @items.empty? && @locations.empty? %>><%= icon("printer") %> Print on Bluetooth printer</button>
+          <p class="text-[14px] min-h-5" role="status" aria-live="polite" data-bridge--label-printer-target="status"></p>
+          <button type="button" class="link text-[13px]" data-action="bridge--label-printer#forget">Use a different printer</button>
+        </section>
+      </div>
     </div>
 
     <aside class="md:col-span-2">

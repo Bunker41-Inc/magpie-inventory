@@ -26,7 +26,10 @@ module Labels
         new("thermal_2x1", "Label printer · 2\" × 1\"", [ 2 * IN, 1 * IN ], 2 * IN, 1 * IN, 1, 1, 0, 0, 0, 0),
         new("thermal_225x125", "Label printer · 2.25\" × 1.25\"", [ 2.25 * IN, 1.25 * IN ], 2.25 * IN, 1.25 * IN, 1, 1, 0, 0, 0, 0),
         new("thermal_4x6", "Label printer · 4\" × 6\"", [ 4 * IN, 6 * IN ], 4 * IN, 6 * IN, 1, 1, 0, 0, 0, 0),
-        new("thermal_57x32", "Label printer · 57 × 32 mm", [ 57 * MM, 32 * MM ], 57 * MM, 32 * MM, 1, 1, 0, 0, 0, 0)
+        new("thermal_57x32", "Label printer · 57 × 32 mm", [ 57 * MM, 32 * MM ], 57 * MM, 32 * MM, 1, 1, 0, 0, 0, 0),
+        # Common rolls for small Bluetooth label printers such as the Phomemo M110 (ADR-063).
+        new("thermal_40x30", "Label printer · 40 × 30 mm", [ 40 * MM, 30 * MM ], 40 * MM, 30 * MM, 1, 1, 0, 0, 0, 0),
+        new("thermal_50x30", "Label printer · 50 × 30 mm", [ 50 * MM, 30 * MM ], 50 * MM, 30 * MM, 1, 1, 0, 0, 0, 0)
       ]
     end
 

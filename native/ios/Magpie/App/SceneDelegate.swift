@@ -46,6 +46,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 : "\(count) offline changes couldn't be applied. Review them in the app."
             Banner.show(text, in: self?.window)
         }
+        // The widgets (ADR-059): the count of changes waiting after each replay, the server's numbers after a
+        // background refresh.
+        if !AppConfig.isRunningTests {
+            AppServices.shared.sync.onReplayed = { Task { await WidgetSnapshotWriter.shared.updatePending() } }
+            AppServices.shared.sync.onBackgroundRefresh = { await WidgetSnapshotWriter.shared.refresh(force: true) }
+        }
 
         if let url = connectionOptions.urlContexts.first?.url { route(deepLink: url) }
         if let activity = connectionOptions.userActivities.first(where: { $0.activityType == NSUserActivityTypeBrowsingWeb }),
@@ -75,6 +81,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneDidBecomeActive(_ scene: UIScene) {
         guard !AppConfig.isRunningTests else { return }
         AppServices.shared.sync.trigger()
+        Task { await WidgetSnapshotWriter.shared.refresh() }
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {

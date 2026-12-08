@@ -1,0 +1,5 @@
+[     142ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:4173/source/captures/iphone/01-overview.png:1
+[     145ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:4173/source/captures/iphone/13-demo-items.png:1
+[     209ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:4173/favicon.ico:1
+[  179756ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:4173/source/captures/iphone/01-overview.png:1
+[  179760ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:4173/source/captures/iphone/13-demo-items.png:1

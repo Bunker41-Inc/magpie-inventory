@@ -53,4 +53,23 @@ class LabelsTest < ActionDispatch::IntegrationTest
     post labels_path(org), params: { item_ids: [ foreign.id ], symbology: "qr", template: "thermal_2x1" }
     assert_response :redirect
   end
+
+  test "for a Bluetooth label printer, each label comes as data to draw at the printer's resolution (ADR-063)" do
+    post labels_path(org), params: { item_ids: [ @item.id ], symbology: "qr", template: "thermal_40x30", copies: "each", copies_each: "2" }, as: :json
+    assert_response :success
+    drawing = response.parsed_body
+    assert_equal [ 40.0, 30.0, "qr" ], drawing.values_at("width_mm", "height_mm", "symbology")
+    assert_equal 2, drawing["labels"].size
+    label = drawing["labels"].first
+    assert_equal @item.name, label["title"]
+    assert_includes label["details"], @item.code
+    assert label["qr"].all? { |row| row.match?(/\A[01]+\z/) && row.size == label["qr"].size }, "a square of dark and light modules"
+    assert_equal Barcodes::Qr.matrix("http://www.example.com/s/#{@item.code}").size, label["qr"].size
+
+    post labels_path(org), params: { item_ids: [ @item.id ], symbology: "code128", template: "thermal_50x30" }, as: :json
+    label = response.parsed_body["labels"].first
+    assert_equal Barcodes::Code128.bars(@item.code), label["bars"]
+    assert_equal Barcodes::Code128.module_count(@item.code), label["modules"]
+    assert AuditEvent.where(action: "labels.printed").last.data["to"] == "bluetooth"
+  end
 end

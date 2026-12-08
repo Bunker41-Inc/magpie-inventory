@@ -976,6 +976,24 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   company's brand; a label preview drawn as label-maker tape (labels print on sheets, and the preview shows what
   prints).
 
+## ADR-059 iPhone widgets read a snapshot the app keeps
+* **Context.** Direction D's plan gave the iPhone app widgets for stock health, changes waiting to send and what's
+  running low, on the Home Screen and the Lock Screen. The owner confirmed the App Group from Magpie 1.x's App ID,
+  `group.com.simpleworks.beans`. A widget extension is a separate process that can't use the web view's session.
+* **Decision.** `GET /api/v1/summary` (scope `read`, which the app's device token has) returns stock health counted
+  as Home counts it (`Items::Health`, with minimums at the places the person can see) and up to five items out of
+  stock or low, out first. The app fetches it with its device token when it opens (at most every two minutes),
+  after a background refresh and once a token is set up, and writes a small snapshot (`Shared/WidgetSnapshot.swift`)
+  into the App Group's container; the count of changes waiting comes from the offline queue on every change.
+  Signing out wipes the snapshot, so the next person on the phone doesn't see the last one's stock. The widgets
+  only read it: no network and no Keychain in the extension, and a timeline that waits for the app to ask WidgetKit
+  to draw again. Three widgets: **Stock health** (Home Screen small, Lock Screen gauge, line and inline), **Waiting
+  to send** (small, gauge, inline) and **Running low** (medium, Lock Screen line); a tap opens Home or the items
+  that are low. The group is a build setting (`APP_GROUP_IDENTIFIER`), so a copy signed for another team changes
+  one line.
+* **Rejected:** widgets fetching for themselves (the token in a shared Keychain, and a second client to keep
+  right); configurable widgets (choosing a place or folder), for later; Android widgets, for later.
+
 ---
 
 ## ADR-060 Home says what needs you; everything else has its own page
@@ -1026,6 +1044,26 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   and What's new move to the footer (with the badge by the logo).
 * **Consequences.** A pilot team sees a smaller product shaped like their business. Anything hidden is still a link or a
   setting away, so nothing has to be rebuilt if a team needs it.
+
+
+## ADR-063 Bluetooth label printing: the page builds the bytes, the app delivers them
+* **Context.** Trakr prints from its phone app to a Phomemo M110 over Bluetooth (COMPETITOR_TRAKR.md); Magpie only made
+  PDFs. Phomemo has no public SDK, but its M110/M120/M220 commands are documented by projects that recorded its app's
+  Bluetooth traffic (pyphomemo, MIT; phomemo-tools, GPL): ESC/POS-style speed, darkness and paper type, a `GS v 0`
+  raster image at 8 dots per mm on a 384-dot head, and a feed, sent to characteristic `FF02` of service `FF00` in small
+  pieces with pauses. Browsers can't reach Bluetooth on iPhone (no Web Bluetooth in WebKit), and the apps' web views
+  can't either. In the app, loading a PDF into the web view also left the page behind it stuck.
+* **Decision.** The iPhone and iPad app first. The server returns each label as data (`Labels::Drawing`: QR modules or
+  Code 128 bars, the name and details, the size in mm); the page draws it at the printer's resolution with the same
+  layout as the PDF (`lib/label_raster.js`) and builds the commands (`lib/printers/phomemo.js`, our own code from the
+  documented bytes). A `label-printer` bridge component delivers them over CoreBluetooth (`BluetoothLabelPrinter`):
+  it scans and asks once which printer to use, remembers it, and keeps the pauses. The same component shows the PDF
+  in QuickLook instead of the web view. Two common M110 roll sizes (40 × 30, 50 × 30 mm) are added. On phones, Items
+  gets Select, so several items can be labelled.
+* **Consequences.** The printer logic is JavaScript, so Chrome on Android and computers (Web Bluetooth) and the Android
+  app can reuse it with a different transport. The protocol isn't official: each model needs a real printer to try.
+  Debug builds now add their dev server to the app-bound domains (`MAGPIE_DEV_HOST`), or a build pointed at a Mac on
+  the local network spins forever.
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
