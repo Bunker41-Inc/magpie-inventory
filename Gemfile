@@ -37,7 +37,7 @@ gem "roo", "~> 4.0"
 gem "rotp", "~> 6.3"
 
 # S3-compatible object storage for Active Storage in production
-gem "aws-sdk-s3", "~> 1.2", require: false
+gem "aws-sdk-s3", "~> 1.247", require: false
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
