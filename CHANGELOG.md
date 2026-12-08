@@ -3,7 +3,13 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.0.0 (2026-12-08)
+
+Magpie 2.0 is simpler: jobs, comments, pick lists and the separate sales imports are gone, folders and categories are
+one thing, and sixteen reports are six. Updating deletes what the removed features held: jobs and their links,
+comments and mentions, pick lists and reserved stock, the old flat categories, and imports made on the Sales imports
+pages. Stock history keeps every change, though not which job it was for. On a self-hosted copy, use **Export
+everything** on Exports before updating to keep a copy.
 
 * Counting one at a time has its own scanner (ADR-070). A camera window sits at the top of the counter, behind a
   shutter, and **SCAN** at the bottom reads one barcode per press, so the camera never counts what drifts past it. A
@@ -28,7 +34,7 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   **Low and out of stock**, **Stock movements** (all changes, transfers, or waste and write-offs), **Count accuracy and
   differences** (by count, differences or trend) and **Stock usage and inactive inventory**. The reports that were
   folded in are views of these, with the same rows and totals, chosen at the top of the report; saved views and
-  downloads keep the view. Purchase order, check-out and job reports still show when those are on.
+  downloads keep the view. Purchase order and check-out reports still show when those are on.
 * **Inactive** stock: what's on hand and hasn't moved in 90 days, or any number of days, most valuable first. A count's
   adjustment or a correction fixes the record and doesn't count as moving. Set it to count only use to see the old dead
   stock list.
