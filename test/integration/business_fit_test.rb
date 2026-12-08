@@ -58,7 +58,11 @@ class BusinessFitTest < ActionDispatch::IntegrationTest
     parts, owner, = setup_org(use_case: "trades")
     sign_in owner
     get imports_path(org(parts))
-    assert_select "a", text: "Sales imports", count: 0
+    assert_select "a", text: "Import sales", count: 0
+    get new_import_path(org(parts))
+    assert_select "input[name=kind]", count: 0, message: "no Sales or usage choice"
+    get new_import_path(**org(parts), kind: "sales")
+    assert_select "input[name=kind][value=sales][checked]", message: "still a link away"
     get new_item_path(org(parts))
     assert_select "a[href*='/products/new'], a[href*='item_groups/new']", count: 0
     get new_kit_path(org(parts))
@@ -67,7 +71,10 @@ class BusinessFitTest < ActionDispatch::IntegrationTest
     shop, shop_owner, = setup_org(use_case: "apparel")
     sign_in shop_owner
     get imports_path(org(shop))
-    assert_select "a", text: "Sales imports"
+    assert_select "a[href=?]", new_import_path(**org(shop), kind: "sales"), text: "Import sales"
+    get new_import_path(org(shop))
+    assert_select "input[name=kind][value=items][checked]"
+    assert_select "input[name=kind][value=sales]"
     get new_item_path(org(shop))
     assert_select "a", text: /Comes in sizes or colours/
   end

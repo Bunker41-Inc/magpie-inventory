@@ -3,7 +3,8 @@ module Imports
   # duplicates, and total up what the file says (so people can verify the
   # numbers before and after importing).
   class Validate
-    def self.call(import) = new(import).call
+    # A sales import (ADR-068) is checked by Sales::Parse: its rows are matched to items, not added as them.
+    def self.call(import) = import.sales? ? Sales::Parse.call(import) : new(import).call
 
     def initialize(import)
       @import = import

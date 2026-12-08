@@ -33,7 +33,7 @@
   <% end %>
 <% else %>
   <% if @notifications.empty? %>
-    <%= empty_state(title: "Nothing new", body: "Assignments, approvals, mentions and alerts you follow appear here.", icon: "bell") %>
+    <%= empty_state(title: "Nothing new", body: "Assignments, approvals and alerts you follow appear here.", icon: "bell") %>
   <% else %>
     <div class="card overflow-hidden divide-line">
       <% @notifications.records.each do |n| %>

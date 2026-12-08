@@ -338,6 +338,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   tabs for crew (needs an app release).
 
 ## ADR-034 Industry presets, and what each industry needed
+*Superseded in part by ADR-067: roles no longer choose their own crew Home buttons.*
+
 * **Context.** Crew screens (ADR-033) were built for cafés. Warehouses, trades, construction, auto repair, salons and
   spas, and clothing and shoe stores have the same split between a manager and frontline staff, but different everyday
   jobs, words and gaps: variants for clothing, back-bar usage for salons, parts on jobs and vehicles for auto repair.
@@ -371,6 +373,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   barcode, then exact name with variation; rows added up per item and place; negative quantities are returns. Preview
   first; applying is one adjustment per line, so a line that can't apply (usually not enough on hand) is recorded and
   retried alone later. A live connector to one till system needs its developer account and a choice of which first.
+* **Superseded by ADR-068** for the sales import: it's now a kind of import, through the same screens as any other.
 * **Auto repair:** jobs carry a vehicle and VIN (shown when the business type works on vehicles, or once filled);
   items carry other part numbers (OEM, aftermarket, superseded) and search matches them and the vendor's number.
 * **Also fixed:** an organization name with an underscore failed setup (its web address kept the underscore).
@@ -1094,6 +1097,60 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   (with value on hand), not cost. Jobs can't be planned or have stock set aside ahead; a pick list made ready does
   that. The reference is free text, so "RO 4512" and "RO-4512" are two jobs. Job sites stay as a kind of location.
 
+## ADR-065 No comments or @mentions
+* **Context.** The 2026-12-08 product simplification review (owner-approved, no clients yet) asked what earns its
+  place. Comments with @mentions sat on items, counts, purchase orders, pick lists and jobs: a second place for notes,
+  with its own table, notification kind, setting and help guide. Nothing depended on them. Count completion and
+  recount notes, reasons for sending an order back, stock change notes, shortage reasons and an order's notes each
+  have their own field.
+* **Decision.** Remove them outright: the `comments` table, its controller and route, the thread on each page, @mention
+  matching and highlighting, the "Mentions and comments" notification kind and its setting, the help guide and the
+  public site's line. The migration also deletes mention notifications already sent and the saved setting for them;
+  rolling it back brings the table back empty. Items keep their description and notes.
+* **Consequences.** One less thing to learn, test and explain. Conversation about the work happens outside Magpie;
+  what must stay with a record goes in its notes or reason. An order's notes can only be changed while it's a draft,
+  so news about a delivery has nowhere to go on the order once it's sent.
+
+## ADR-067 Crew buttons from the business type; your own roles under Advanced
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet, so no data to keep).
+  Each role could pick its own crew Home buttons (`roles.crew_jobs`, ADR-034), a checklist of ten in Settings › Roles,
+  while every business type already sets sensible ones. The Roles page also led with Add role, and listed the built-in
+  roles, which most teams use, among custom ones with their full permission checklist.
+* **Decision.** Crew Home buttons come only from the business type (`Organizations::Presets` `crew_jobs`), less any job
+  the person can't do there (`Crew::Jobs.available?`: permissions and modules). The per-role picker, `roles.crew_jobs`
+  and its params are removed; a role keeps only the crew screens switch, which now lists the buttons it brings. The
+  full app's Use stock and Restock vans follow the business type alone. Settings › Roles lists the built-in roles
+  first; making and editing your own roles is under an "Advanced: your own roles" disclosure, open once there are
+  some. Permissions, custom roles and authorization are unchanged. There is no user-editable wording: presets supply
+  it (write-off and use labels, the frontline role's name).
+* **Consequences.** One less setting to explain, and crew Homes match the business type everywhere. A team that wants
+  a button gone changes what the role allows, or the business type's set changes for everyone. Custom roles are a
+  click further away, but the invitation and Hide costs still point to them.
+
+## ADR-068 Till sales are a kind of import
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet) found two ways to import
+  a file: Imports, for items and stock, and Sales imports (ADR-034), with their own table, pages and routes, offered
+  where the business sells over a counter (ADR-062). Both read a CSV or Excel file and preview it before stock
+  changes, but only Imports let people correct how the columns were read.
+* **Decision.** Imports have a kind (`imports.kind`): items, or sales, shown as **Sales or usage** on Import a file and
+  preselected by Import sales on Imports. A sales import has the same steps as any import: upload, match columns (SKU,
+  Barcode, Item name, Variation, Quantity sold or used, Location, Date, guessed from a till's headings), choose where it
+  sold, check, preview, then Take off stock in `ImportJob`. The matching, the adding up per item and place and the
+  taking off are the old code moved (`Sales::Parse`, `Sales::Apply` and `SalesImport` became `Imports::Sales::Parse`,
+  `Apply` and `Lines`), so each line is still one "Used or sold" (or "Returned") change through
+  `Inventory::Adjustment`, with the same note, lot, approval and negative-stock rules; tests recorded side by side with
+  the old code show the same movements. Each row keeps its item, place and result, and the file's SHA-256
+  (`imports.checksum`) still stops the same file coming off stock twice. A sales import needs Import data and Change
+  stock; where it sold is one of the places the person can change stock at, and the changes are recorded as made by
+  whoever chose Take off stock. The dates only say which days the file covers: backdating would split a line by day
+  and change what is recorded. The kind is offered where `sells_over_a_counter?` (the business type, or a sales import already made), and
+  from any link that asks for it. Idempotency keys are `import:<id>:sales:<item>:<place>`, since the old
+  `sales:<id>:…` keys stay in the ledger and could match a new import's id.
+* **Consequences.** One import screen to learn and keep up. Sales imports gain column matching, the download of rows
+  with problems and a notification when stock has come off; a big file no longer holds the page open. The
+  `sales_imports` table is dropped with its rows rather than copied into imports; audit events about them read as
+  deleted records.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1105,7 +1162,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Job reference on Use stock, Update stock and pick lists | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
 | Example places at setup | Off unless ticked | `organizations/new`, `Organizations::Presets` |
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
-| Crew Home buttons | The business type's set until a role picks its own | Settings › Roles; `Organizations::Presets` (`crew_jobs`) |
+| Crew Home buttons | The business type's set, less the jobs someone can't do (ADR-067) | `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
 | How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving and picking the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |

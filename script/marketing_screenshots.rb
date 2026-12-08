@@ -47,12 +47,19 @@ SHOTS = [
   [ "trades-kits", "plumbing.tech@example.com", PHONE, "/use", ->(s) { s.click_on("Water heater install") } ],
   [ "salon-today", "salon.stylist@example.com", PHONE, "/" ],
   [ "salon-kit", "salon.stylist@example.com", PHONE, "/use", ->(s) { s.click_on("Full colour") } ],
-  [ "salon-sales", "salon.owner@example.com", DESKTOP, "/sales_imports", ->(s) { s.first("a.row-link").click } ],
+  [ "salon-sales", "salon.owner@example.com", DESKTOP, "/imports", ->(s) { sales_preview(s) }, { scroll: false } ],
   [ "clothing-grid", "clothing.owner@example.com", DESKTOP, "/items", ->(s) { s.visit(s.current_url.sub(%r{/items.*}, "/products/#{product_id(s)}")) } ],
-  [ "clothing-sales", "clothing.owner@example.com", DESKTOP, "/sales_imports", ->(s) { s.first("a.row-link").click } ],
+  [ "clothing-sales", "clothing.owner@example.com", DESKTOP, "/imports", ->(s) { sales_preview(s) }, { scroll: false } ],
   [ "clothing-today", "clothing.staff@example.com", PHONE, "/" ],
   [ "tools-item", "demo@example.com", PHONE, "HARDWARE/items", ->(s) { s.click_on("Cordless drill 18V", match: :first) } ]
 ].freeze
+
+# A sales import (ADR-068) opens on its columns; the preview is below them.
+def sales_preview(session)
+  session.first("a.row-link", text: /square-items/).click
+  session.assert_selector("main section.mt-8")
+  session.execute_script("document.querySelector('main section.mt-8').scrollIntoView()")
+end
 
 def product_id(session)
   session.visit(session.current_url.sub(%r{/items.*}, "/items?q=Classic%20tee"))

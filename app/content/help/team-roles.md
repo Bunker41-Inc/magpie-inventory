@@ -77,7 +77,7 @@ These are the permissions in **Settings › Roles**, as they appear there. Owner
 ## Make your own role
 When no built-in role fits, make one. A common case is a stores lead who should see costs but not approve orders, or a supervisor who approves counts but doesn't order.
 
-1. Go to **Settings › Roles** and choose **Add role**. It starts with the Member role's permissions. To start from another role, choose **View** next to it, then **Copy to a new role**.
+1. Go to **Settings › Roles**, open **Advanced: your own roles** and choose **Add role**. It starts with the Member role's permissions. To start from another role, choose **View** next to it, then **Copy to a new role**.
 2. Give it a **Name** and, if you like, a **Description**. People see both when they're invited.
 3. Tick the **Permissions** it should have. You can only tick permissions you have yourself; the rest are greyed out.
 4. Choose **Save role**.
@@ -85,7 +85,7 @@ When no built-in role fits, make one. A common case is a stores lead who should 
 Changes to a role apply straight away to everyone who has it. **Delete role** removes a role you made, once nobody has it.
 
 ### Crew screens
-Any role except Owner can tick **Use the simple crew screens**. People with that role get a Home with today's counts and big buttons for their everyday jobs, and a shorter menu. It doesn't change what they're allowed to do. Under **Buttons on their Home**, tick the jobs to show; a button only appears for people who can do that job. This works on built-in roles too. See [Crew screens](/help/crew-screens).
+Any role except Owner can tick **Use the simple crew screens**. People with that role get a Home with today's counts and big buttons for their everyday jobs, and a shorter menu. It doesn't change what they're allowed to do. Their buttons come with your type of business, and a button only appears for people who can do that job. This works on built-in roles too. See [Crew screens](/help/crew-screens).
 
 ## Change someone's role or access
 On **Settings › People**, choose **Edit** next to the person. You can change their **Role**, their **Limit to locations** and their **Status**, then choose **Save**.

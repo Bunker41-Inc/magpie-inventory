@@ -161,9 +161,6 @@ Rails.application.routes.draw do
     # ADR-034: stock used on a job (with a job reference, ADR-064) or for a service (one item or a kit), and topping up a van.
     resource :usage, only: %i[show create], controller: "usage", path: "use"
     resources :kits, except: :show
-    resources :sales_imports, only: %i[index new create show] do
-      post :apply, on: :member
-    end
     resources :item_groups, only: %i[new create show edit update], path: "products" do
       member do
         patch :stock
@@ -217,7 +214,6 @@ Rails.application.routes.draw do
         get :errors
       end
     end
-    resources :comments, only: %i[create destroy]
     resource :notification_settings, only: %i[show update]
     resources :notifications, only: %i[index update] do
       post :read_all, on: :collection

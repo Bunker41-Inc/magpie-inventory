@@ -16,7 +16,7 @@
     </div>
     <% unless role.owner? %>
       <%= form_with model: role, url: settings_role_path(role), method: :patch, class: "rounded-xl bg-fill p-3 space-y-3" do |f| %>
-        <%= render "settings/roles/crew_screens_field", f: %>
+        <%= render "settings/roles/crew_screens_switch", f: %>
         <%= f.submit "Save", class: "btn-primary btn-sm" %>
       <% end %>
     <% end %>
@@ -44,7 +44,7 @@
       <% end %>
     </div>
   </fieldset>
-  <%= render "settings/roles/crew_screens_field", f: %>
+  <%= render "settings/roles/crew_screens_switch", f: %>
   <div class="flex justify-between">
     <% if role.persisted? && role.custom? %><%= link_to "Delete role", settings_role_path(role), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Delete this role?" } %><% else %><span></span><% end %>
     <div class="flex gap-2"><%= link_to "Back", settings_roles_path, class: "btn-secondary" %><% unless role.system? %><%= f.submit "Save role", class: "btn-primary" %><% end %></div>

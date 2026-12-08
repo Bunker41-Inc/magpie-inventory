@@ -18,7 +18,7 @@ class HelpArticle
     Chapter.new("frontline", "Frontline staff", "users", "Simple screens with big buttons for the everyday jobs of the people on the floor."),
     Chapter.new("scanning", "Scanning and labels", "scan", "Phone cameras and hand scanners, and labels for items and shelves."),
     Chapter.new("reports", "Reports and alerts", "chart", "Every report and export, and the alerts that tell you when something needs doing."),
-    Chapter.new("team", "Team, security and data", "shield", "People and roles, comments, sign-in security, support access, organizations, your data and the API."),
+    Chapter.new("team", "Team, security and data", "shield", "People and roles, sign-in security, support access, organizations, your data and the API."),
     Chapter.new("troubleshooting", "Troubleshooting", "wrench", "When the camera won't scan or changes won't send.")
   ].freeze
 

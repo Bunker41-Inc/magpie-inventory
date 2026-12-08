@@ -33,11 +33,13 @@ module IndustryExamples
     found
   end
 
-  # A till's items-sold export, previewed and not yet applied (ADR-034).
+  # A till's items-sold export imported as sales (ADR-034, ADR-068): checked, and not yet taken off stock.
   def sales_preview(org, actor, place, filename, csv)
     file = ActionDispatch::Http::UploadedFile.new(tempfile: Tempfile.new([ "sales", ".csv" ]).tap { |t| t.write(csv); t.rewind },
                                                   filename:, type: "text/csv")
-    Sales::Parse.call(organization: org, membership: actor, file:, location: place)
+    import = Imports::Ingest.call(organization: org, user: actor.user, file:, kind: "sales")
+    import.update!(options: import.options.merge("default_location_id" => place.id))
+    Imports::Validate.call(import)
   end
 
   def stock(org, actor, lines)

@@ -4,7 +4,7 @@ require "test_helper"
 # served only to the person and to members of organizations they belong to.
 class ProfilePhotoTest < ActionDispatch::IntegrationTest
   setup do
-    @org, @user, = setup_org(features: %w[pick_lists])
+    @org, @user, = setup_org
     sign_in @user
   end
 
@@ -50,26 +50,21 @@ class ProfilePhotoTest < ActionDispatch::IntegrationTest
     assert_select "img[src*='/files/']", count: 0
   end
 
-  test "shown in the sidebar, the People list and comments; initials for a former member" do
+  test "shown in the sidebar and the People list; a former member's isn't served" do
     attach_photo(@user)
     teammate = add_member(@org, create_user(name: "Rae Teammate")).user
     attach_photo(teammate)
-    list = @org.pick_lists.create!(name: "Van")
-    @org.comments.create!(commentable: list, user: teammate, body: "On it")
 
     get dashboard_path(org)
     assert_select "aside a[href=?] img[src=?]", "/o/#{@org.slug}/account", photo_path(@user, **org)
     get settings_members_path(org)
     assert_select "img[src=?]", photo_path(teammate, **org)
-    get pick_list_path(list, **org)
-    assert_select "#comments_pick_list_#{list.id} img[src=?]", photo_path(teammate, **org)
     get photo_path(teammate, **org)
     assert_response :success
 
     @org.memberships.find_by!(user: teammate).destroy!
-    get pick_list_path(list, **org)
-    assert_select "#comments_pick_list_#{list.id} img", count: 0
-    assert_select "#comments_pick_list_#{list.id} span", text: "RT"
+    get settings_members_path(org)
+    assert_select "img[src=?]", photo_path(teammate, **org), count: 0
     get photo_path(teammate, **org)
     assert_response :not_found
   end

@@ -58,7 +58,6 @@
       </div>
     <% end %>
   <% end %>
-  <div class="mt-6"><%= render "comments/thread", commentable: @list %></div>
   <% if @list.completed? && @list.completion_transaction %>
     <p class="text-[14px] text-muted">Completed <%= l(@list.completed_at, format: :long) %>. <%= link_to "See the stock changes", stock_transaction_path(@list.completion_transaction), class: "link" %>.</p>
   <% end %>

@@ -5,6 +5,19 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Comments and @mentions are gone (ADR-065). Items, counts, purchase orders, pick lists and jobs no longer have a
+  Comments section, and Notifications › Settings no longer has Mentions and comments. Mention notifications already
+  sent are deleted, and Export everything no longer has a comments file. The notes and reasons on each record stay as
+  they were.
+* Crew Home buttons come from your type of business (ADR-067). Roles no longer choose their own; each person still
+  sees only the buttons for jobs they can do, and the crew screens switch in Settings › Roles lists them. Settings ›
+  Roles shows the built-in roles first, with making your own under Advanced (open once you have some).
+* Till sales are a kind of import (ADR-068). On Import a file, choose **Sales or usage**, or use **Import sales** on
+  Imports: match the columns (the item by SKU, barcode or name, how many sold or were used, and optionally where and
+  when), choose where they sold, check the preview and take them off stock, as with any import. What comes off stock
+  is recorded exactly as before, so Usage, Waste and Home count it the same, and the same file uploaded twice still
+  isn't taken off twice. Taking it off stock now runs in the background, with a notification when it's done, and the
+  rows that didn't match can be downloaded. The separate Sales imports pages are gone, with the imports made there.
 * Jobs are gone (ADR-064): the Jobs page and menu item, Jobs & projects in Settings › Features, the "Create and manage
   jobs" permission, job cost, the Jobs report, reserving stock for a job, and the vehicle and VIN for auto repair. In
   their place, an optional **Job reference** (up to 60 characters, such as a work order or RO number) on Use on a job

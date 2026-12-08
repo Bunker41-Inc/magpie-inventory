@@ -5,9 +5,9 @@ chapter: frontline
 position: 1
 learn:
   - What crew see on their Home, and what their shorter menu leaves out.
-  - Which buttons each type of business starts with, and what each button is called there.
+  - Which buttons each type of business has, and what each button is called there.
   - How crew log waste, check in deliveries, use stock, restock, handle tools and pick.
-  - How an owner or admin turns crew screens on for a role and chooses its buttons.
+  - How an owner or admin turns crew screens on for a role.
   - Why crew screens change what people see but not what they're allowed to do.
 keywords: [crew, staff, frontline, barista, technician, store staff, floor staff, service staff, field crew, stylist, shift, cafe, coffee, restaurant, kitchen, salon, spa, warehouse, trades, plumbing, waste, spoilage, write off, damaged, missing, delivery, simple mode, kiosk, buttons, home screen]
 ---
@@ -34,7 +34,7 @@ The menu lists **Home**, **Counts**, their buttons (apart from **Find an item**)
 > Note: Crew screens change what people see, not what they're allowed to do. Their role's permissions still decide that, on every screen. To keep someone out of something, change their role.
 
 ## The buttons
-Each type of business, chosen when the organization was set up, starts with its own buttons in its own words.
+Each type of business, chosen when the organization was set up, has its own buttons in its own words. Every role on crew screens gets the same ones.
 
 | Type of business | Buttons on Home, in order |
 |---|---|
@@ -107,16 +107,15 @@ Any other role except Owner can use crew screens too. Owners always get the full
 
 To keep someone to one store or van, open them in **Settings › People** and choose places under **Limit to locations** (or **Limit to certain locations** when you invite them). Their Home, write-offs and deliveries then cover only those places.
 
-### Choose a role's buttons
+### Turn crew screens on for a role
 Owners and admins, or anyone whose role lets them manage roles, do this in **Settings › Roles**.
 
-1. Open the role (**View** on a built-in role, **Edit** on your own). On built-in roles the crew settings are in a box under the permissions; on your own roles they're below **Permissions**.
-2. Tick **Use the simple crew screens**.
-3. Under **Buttons on their Home**, tick the buttons you want: **Write off stock (waste, damaged or lost)**, **Use stock (on a job or for a service)**, **Pick an order**, **Delivery arrived**, **Move stock**, **Restock my van**, **Check out a tool**, **Return a tool** and **Find an item**. A button that needs a feature you haven't turned on says so, for example "(needs Pick lists)".
-4. Tap **Save** (built-in roles) or **Save role**.
+1. Open the role: **View** on a built-in role, or **Edit** on one of your own (under **Advanced: your own roles**). On built-in roles the switch is in a box under the permissions; on your own roles it's below **Permissions**.
+2. Tick **Use the simple crew screens**. Under it you can see the buttons your type of business gives them.
+3. Tap **Save** (built-in roles) or **Save role**.
 
-Home shows the buttons in the order listed: the ones already chosen first, and ones you add after them. Until you change anything, the role uses your type of business's buttons. Untick them all and Home shows none. Roles that use crew screens are marked **Crew screens** on the roles list. See [People, roles and permissions](/help/team-roles) for what each role can do.
+The buttons come with your type of business (see [The buttons](#the-buttons)), and each person sees only the ones for jobs they can do. To take a button away from someone, change what their role allows. Roles that use crew screens are marked **Crew screens** on the roles list. See [People, roles and permissions](/help/team-roles) for what each role can do.
 
-![The Crew role in Settings › Roles, with Use the simple crew screens ticked and the buttons on their Home](crew-role-settings "Settings › Roles")
+![The Crew role in Settings › Roles, with Use the simple crew screens ticked and the buttons that come with the business type](crew-role-settings "Settings › Roles")
 
 > Tip: While anyone in your organization uses crew screens, new counts and count schedules start as blind counts, so crew count what's there instead of the number on screen. You can untick it for any count. See [Counting your inventory](/help/counting).

@@ -177,15 +177,15 @@ class WorkflowsTest < ActiveSupport::TestCase
 
   test "push alone still notifies once push is set up, and never by email" do
     membership = @user.membership_for(@org)
-    membership.update!(notification_preferences: { "mention" => %w[push], "email_frequency" => "daily" })
-    Alerts::Notifier.deliver(organization: @org, users: [ @user ], kind: "mention", title: "Not set up")
+    membership.update!(notification_preferences: { "approval_decided" => %w[push], "email_frequency" => "daily" })
+    Alerts::Notifier.deliver(organization: @org, users: [ @user ], kind: "approval_decided", title: "Not set up")
     assert_equal 0, Notification.where(user: @user).count, "push isn't set up: nothing to send it with"
 
     configured = Alerts::Push.method(:configured?)
     Alerts::Push.define_singleton_method(:configured?) { true }
     begin
       assert_enqueued_with(job: PushDeliveryJob) do
-        assert_no_enqueued_emails { Alerts::Notifier.deliver(organization: @org, users: [ @user ], kind: "mention", title: "Set up") }
+        assert_no_enqueued_emails { Alerts::Notifier.deliver(organization: @org, users: [ @user ], kind: "approval_decided", title: "Set up") }
       end
     ensure
       Alerts::Push.define_singleton_method(:configured?, configured)
