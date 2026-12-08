@@ -56,7 +56,7 @@ The example places and folders are only added when you tick **Add example places
 | Office supplies | Office › Supply closet | Paper, Printer supplies, Kitchen | None |
 | General inventory | Main location | None | None |
 
-In trades, construction, auto repair and facilities, using stock and pick lists can carry a job reference, such as a work order or RO number.
+In trades, construction, auto repair and facilities, using stock and pick lists can carry a job reference, such as a work order or RO number. Any other business that has recorded one gets the field too.
 
 ### Frontline staff for each type
 Each organization has a built-in frontline role that uses the simple crew screens. Its name and the buttons on its Home come from the business type:

@@ -5126,6 +5126,13 @@ CREATE INDEX index_stock_transactions_on_source ON public.stock_transactions USI
 
 
 --
+-- Name: index_stock_transactions_with_job_reference; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_stock_transactions_with_job_reference ON public.stock_transactions USING btree (organization_id) WHERE (job_reference IS NOT NULL);
+
+
+--
 -- Name: index_support_grants_on_granted_by_id; Type: INDEX; Schema: public; Owner: -
 --
 

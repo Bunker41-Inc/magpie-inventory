@@ -41,6 +41,8 @@ class RemoveJobs < ActiveRecord::Migration[8.1]
     remove_foreign_key :stock_transactions, :jobs, column: [ :organization_id, :job_id ]
     remove_column :stock_transactions, :job_id
     add_column :stock_transactions, :job_reference, :string, limit: 60
+    # Whether an organization records job references at all, answered without reading its whole history.
+    add_index :stock_transactions, :organization_id, where: "job_reference IS NOT NULL", name: "index_stock_transactions_with_job_reference"
 
     execute "DELETE FROM comments WHERE commentable_type = 'Job'" if table_exists?(:comments)
     drop_table :jobs

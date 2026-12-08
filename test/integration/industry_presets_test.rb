@@ -173,6 +173,19 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     assert_select "input#job_reference", count: 0
   end
 
+  test "a business that already records job references is asked for one whatever its type" do
+    org, owner = start("warehouse")
+    part = create_item(org, name: "Hydraulic hose")
+    bay = org.locations.first
+    stock!(part, bay, 20)
+    sign_in owner
+    get usage_path(**org_path(org), item_id: part.id)
+    assert_select "input#job_reference", count: 0
+    post_stock(org, org.memberships.find_by!(user: owner), ledger_line(part, bay, -1, "usage"), job_reference: "WO-2201")
+    get usage_path(**org_path(org), item_id: part.id)
+    assert_select "input#job_reference", 1
+  end
+
   test "kits: set up once, used in one tap, all or nothing" do
     org, owner = start("salon_spa")
     bar = org.locations.find_by!(name: "Back bar")

@@ -52,7 +52,7 @@ A kit is everything a job or service always uses, set up once: a full colour (60
 
 1. Tap the kit under **Kits**.
 2. Under **How much of each**, change any amount that was different this time. Enter 0 to leave an item out.
-3. Choose **From where?** if you have more than one place. Add the job reference (in trades, construction, auto repair and facilities) and a note if you like.
+3. Choose **From where?** if you have more than one place. Add the job reference (in trades, construction, auto repair and facilities, or once your business has recorded one) and a note if you like.
 4. Choose **Use kit**.
 
 Every item comes out in one go, each as its own **Used or sold** change with the kit's name as the note and the job reference, if you gave one. If any one of them can't come out (there isn't enough at that place, say), nothing does, and the screen tells you which item stopped it. Items kept in lots use the lot at that place that expires first.

@@ -1081,7 +1081,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   `pick_lists`, `reservations` and `adjustment_requests`. Add an optional free-text `job_reference` (60 characters) on
   `stock_transactions`, `adjustment_requests` (kept through approval) and `pick_lists` (posted with the completed list),
   entered on Use stock, its kits, offline use and Update stock, and shown where the business type uses stock on jobs
-  (`Organization#job_references?`: trades, construction, auto repair, facilities) or one is already there. The ledger
+  (`Organization#job_references?`: trades, construction, auto repair, facilities), where the organization has
+  recorded any (a partial index answers that), or one is already there. The ledger
   tidies it, refuses more than 60 characters and counts it in the request fingerprint. The API takes it on adjustments
   and returns it on transactions, webhooks and approval requests. The Usage report has a row per item, place and job
   reference and a filter matching part of one. Check-outs go to a person (`person_id NOT NULL`; the migration moves a

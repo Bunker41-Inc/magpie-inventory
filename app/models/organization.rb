@@ -157,9 +157,14 @@ class Organization < ApplicationRecord
   def uses_sizes_and_colours? = use_case.nil? || VARIANT_USE_CASES.include?(use_case) || item_groups.exists?
   # Why stock gets written off here: waste for food, damage and loss for shops (ADR-034).
   def write_off_reasons = preset.write_off_profile[:reasons]
-  # Where staff use stock on a job (trades, construction, auto repair, facilities), using stock and pick lists
-  # ask for an optional job reference: a work order or RO number (ADR-064).
-  def job_references? = preset.use == "job"
+  # Where staff use stock on a job (trades, construction, auto repair, facilities), or anywhere that already
+  # records them, using stock and pick lists ask for an optional job reference: a work order or RO number (ADR-064).
+  def job_references? = preset.use == "job" || job_references_recorded?
+
+  def job_references_recorded?
+    return @job_references_recorded if defined?(@job_references_recorded)
+    @job_references_recorded = stock_transactions.where.not(job_reference: nil).exists?
+  end
   def default_invite_role = roles.find_by(key: crew_use_case? ? "crew" : "member") || role_for(:member)
 
   # Anyone here on the crew screens? Then counts default to blind: crew count
