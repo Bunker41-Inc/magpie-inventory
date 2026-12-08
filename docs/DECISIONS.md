@@ -1065,6 +1065,20 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   Debug builds now add their dev server to the app-bound domains (`MAGPIE_DEV_HOST`), or a build pointed at a Mac on
   the local network spins forever.
 
+## ADR-065 No comments or @mentions
+* **Context.** The 2026-12-08 product simplification review (owner-approved, no clients yet) asked what earns its
+  place. Comments with @mentions sat on items, counts, purchase orders, pick lists and jobs: a second place for notes,
+  with its own table, notification kind, setting and help guide. Nothing depended on them. Count completion and
+  recount notes, reasons for sending an order back, stock change notes, shortage reasons and an order's notes each
+  have their own field.
+* **Decision.** Remove them outright: the `comments` table, its controller and route, the thread on each page, @mention
+  matching and highlighting, the "Mentions and comments" notification kind and its setting, the help guide and the
+  public site's line. The migration also deletes mention notifications already sent and the saved setting for them;
+  rolling it back brings the table back empty. Items keep their description and notes.
+* **Consequences.** One less thing to learn, test and explain. Conversation about the work happens outside Magpie;
+  what must stay with a record goes in its notes or reason. An order's notes can only be changed while it's a draft,
+  so news about a delivery has nowhere to go on the order once it's sent.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

@@ -28,7 +28,6 @@
       <h2 class="font-semibold px-4 pt-4 pb-2">Tools and equipment out</h2>
       <% if @checkouts.any? %><div class="divide-line"><%= render partial: "checkouts/row", collection: @checkouts, as: :checkout %></div><% else %><p class="px-4 pb-4 text-[14px] text-muted">Nothing checked out to this job.</p><% end %>
     </section>
-    <%= render "comments/thread", commentable: @job %>
     <section class="card overflow-hidden">
       <h2 class="font-semibold px-4 pt-4 pb-2">History</h2>
       <% if @movements.any? %>

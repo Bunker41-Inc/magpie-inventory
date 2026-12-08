@@ -145,6 +145,4 @@ Only people who can create orders can close them.
 ## What gets recorded
 Every step (created, submitted, approved, sent back, ordered, received, closed, cancelled) is recorded with who did it and when. Each delivery is a **Received** entry in **Activity**, with the order number and vendor in its note.
 
-The **Comments** box on an order is for questions and notes for the team; mention someone to let them know. See [Comments and mentions](/help/comments).
-
 The **Purchase orders** report lists orders by vendor and status, with totals and lines short; see [Reports](/help/reports). If you connect your own systems, each status change also sends a webhook; see [API and webhooks](/help/api).

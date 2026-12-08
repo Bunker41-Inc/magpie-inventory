@@ -7,6 +7,10 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 * A sent order's internal notes can still be changed: **Add a note** or **Edit notes** beside its details, for people
   who manage purchase orders, recorded in the audit log. A draft changes them on Edit, as before.
+* Comments and @mentions are gone (ADR-065). Items, counts, purchase orders, pick lists and jobs no longer have a
+  Comments section, and Notifications › Settings no longer has Mentions and comments. Mention notifications already
+  sent are deleted, and Export everything no longer has a comments file. The notes and reasons on each record stay as
+  they were.
 
 ## 1.11.0 (2026-12-07)
 

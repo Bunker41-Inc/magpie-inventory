@@ -64,10 +64,5 @@ module Alerts
       deliver(organization: count.organization, users: approvers, kind: "count_discrepancy",
               title: alert.title, url_path: alert.url_path, alert:)
     end
-
-    def mention(comment, users)
-      deliver(organization: comment.organization, users:, kind: "mention", title: "#{comment.user.name} mentioned you",
-              body: comment.body.truncate(140), url_path: comment.url_path)
-    end
   end
 end

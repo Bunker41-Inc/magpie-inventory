@@ -62,7 +62,7 @@ An open job's page has a button for each thing you can do for it. You only see t
 - **Pick list**: starts a new pick list for this job. See [Pick lists](/help/pick-lists).
 - **Return unused**: opens **Update stock** to add stock back, with this job chosen.
 
-Below the buttons, **Used on this job** lists the materials used, **Tools and equipment out** lists check-outs to the job, and **History** shows the latest 50 stock changes linked to it. You can also leave comments on a job for the rest of the team; see [Comments and mentions](/help/comments).
+Below the buttons, **Used on this job** lists the materials used, **Tools and equipment out** lists check-outs to the job, and **History** shows the latest 50 stock changes linked to it.
 
 ![A job's page with the four buttons, the materials used with their quantities and costs, the total, and two tools still out](jobs-show "A job's page")
 
