@@ -9,14 +9,14 @@ learn:
   - How to choose in-app, email or push for each kind of notification.
   - When to get emails as things happen or as a daily, weekly or monthly summary.
   - How alerts close on their own, and when to dismiss one.
-keywords: [notification, notifications, alert, alerts, email, push, low stock, out of stock, reorder point, expiry, expiring, expired, overdue, maintenance, digest, summary, daily, weekly, monthly, mention, approval, bell, reminder]
+keywords: [notification, notifications, alert, alerts, email, push, low stock, out of stock, reorder point, expiry, expiring, expired, overdue, maintenance, digest, summary, daily, weekly, monthly, approval, bell, reminder]
 ---
 Magpie watches for things that need doing (stock running low, lots near their date, tools not back, counts waiting) and tells the people who can act on them.
 
 ## How alerts and notifications differ
 An **alert** is a problem for the whole organization, like "Hex bolts is low". It stays open until it's fixed or someone dismisses it, and every open alert is listed under **Notifications › Needs attention**.
 
-A **notification** is a message for you: an alert you can act on, an approval waiting for you, a count you're assigned to, or a mention. When an alert opens, each person who should know gets one notification about it, and not again while it stays open.
+A **notification** is a message for you: an alert you can act on, an approval waiting for you, or a count you're assigned to. When an alert opens, each person who should know gets one notification about it, and not again while it stays open.
 
 ## Where to look
 Choose **Notifications** in the sidebar (on a phone, under **More**). The number next to it is how many you haven't read.
@@ -41,7 +41,6 @@ Each kind of notification has a line in **Notifications › Settings**. This is 
 | Decisions on your requests | Your stock change request is approved or rejected | You | In app, email, push |
 | Counts assigned to you | A count starts, or is past its due date | The people assigned to it (see below) | In app, email, push |
 | Count discrepancies | A count is ready for review | People who approve counts | In app |
-| Mentions and comments | Someone @mentions you | You | In app, email, push |
 | Imports and exports finished | An import or background export you started is done | You | In app |
 
 ### Low and out of stock
@@ -61,8 +60,8 @@ When a count starts, the people assigned to it are told, or everyone who counts 
 ### Approvals
 When stock changes need approval, the people who can approve a change at that location are told, and the person who asked hears back when it's approved or rejected. Purchase orders waiting for approval go to the people who can approve orders. Once someone approves, rejects or cancels, everyone else's notification about it is marked read. See [Approving stock changes](/help/approving-stock-changes) and [Purchase orders and receiving](/help/purchase-orders).
 
-### Mentions, imports and support
-Typing @ and someone's name in a comment notifies them; see [Comments and mentions](/help/comments). When an import or a background export you started finishes, you're told it's ready.
+### Imports and support
+When an import or a background export you started finishes, you're told it's ready.
 
 Owners are always told, in the app and by email, each time Magpie support opens the organization. That can't be turned off; see [Letting support help you](/help/support-access).
 

@@ -5,6 +5,11 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Comments and @mentions are gone (ADR-065). Items, counts, purchase orders, pick lists and jobs no longer have a
+  Comments section, and Notifications › Settings no longer has Mentions and comments. Mention notifications already
+  sent are deleted, and Export everything no longer has a comments file. The notes and reasons on each record stay as
+  they were.
+
 ## 1.11.0 (2026-12-07)
 
 * Print labels on a Bluetooth label printer from the iPhone and iPad app (app 2.1.0, ADR-063): a Phomemo
