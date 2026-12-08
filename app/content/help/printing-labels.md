@@ -21,7 +21,7 @@ Labels for items are printed by people whose role can **Create, edit, archive an
 
 The **Print labels** screen lists everything you chose under **What to label**, with each label code.
 
-![The Print labels screen for a place, listing a shop and the six places inside it, each with its location code](labels-location "Labels for a place")
+![The Print labels screen for a place, listing an aisle and the six shelves inside it, each with its location code](labels-location "Labels for a place")
 
 ## Set the options
 - **Code type**: **QR code** or **Barcode** (see below).

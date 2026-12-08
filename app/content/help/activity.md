@@ -57,7 +57,7 @@ Tap a row to see the whole change. The heading is its type, with who made it and
 
 The side panel shows the note and, where it applies, where the change came from: the count it finished (**From the count**, linking to it), or the approval request (*Asked by* one person, *approved by* another, linking to the request). Each change has a **Reference** number, which is handy when you talk about it with someone.
 
-![A stock change approved from a request: the hex bolts removed from a shelf, who asked, who approved, and the Undo this change panel](activity-entry "Activity › Stock updated")
+![A stock change approved from a request: flange nuts written off as damaged from a shelf, who asked, who approved, and the Undo this change panel](activity-entry "Activity › Stock updated")
 
 ## An item's history
 Each item's page has a **History** card with its latest changes. **See all**, or **Full history** in the item's **More actions** menu, opens the full **History** page:

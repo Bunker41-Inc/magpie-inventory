@@ -33,7 +33,7 @@ Once you have more than one location, the item's page has a **Minimum by locatio
 
 Stock in places inside a location counts toward its minimum, so a minimum on a van covers the bins in the van. A place's **Usually reorder** is used only for that place; the item's own amount is meant for every location together.
 
-![The Minimum by location section of an item, with two places, one marked Low stock](reorder-minimums "Item › Minimum by location")
+![The Minimum by location section of an item, with a minimum for a field service truck marked Low stock](reorder-minimums "Item › Minimum by location")
 
 > Tip: Moving from a spreadsheet? The import matches columns for the minimum, the reorder quantity, and a minimum and reorder quantity at the row's location. See [Importing items](/help/importing).
 

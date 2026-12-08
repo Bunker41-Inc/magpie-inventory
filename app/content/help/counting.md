@@ -87,7 +87,9 @@ At the top of the counter, behind a shutter, is a camera window. Tap it, or pres
 - With **All locations in this count**, a scan counts the item wherever it is in the count. If it's in more than one place, it counts it at the place of the item you're on.
 - With the scanner open, the counter makes room for the camera: ten at a time is under the keyboard button. Close the scanner with the × in the window.
 
-![Counting on a phone, one item at a time: the progress card, the One at a time switch, and the tally clicker for an axle shaft, with its number at the top and +1 at the bottom](counts-counting-phone "Counts › Spot check")
+![The counter with its scanner open: a label under the red line in the camera window, the number below it, +1, and SCAN with Next beside it](counts-scanner-phone "Counts › Scan with the counter")
+
+![Counting on a phone, one item at a time: the item and where it is, a thin bar for the count's progress, then the tally clicker with the scanner's shutter at the top, the number in digit wheels, +1 at the bottom and SCAN under it](counts-counting-phone "Counts › Spot check")
 
 Every tap is saved as you go, and works without a connection too.
 

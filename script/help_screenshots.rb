@@ -16,6 +16,7 @@ require "selenium-webdriver"
 require "fileutils"
 require "tmpdir"
 require "base64"
+require "json"
 
 BASE_URL = ENV.fetch("BASE_URL", "http://localhost:3010")
 PASSWORD = "demo password 123"
@@ -34,6 +35,9 @@ DEMO = "demo@example.com"
 # out), max (the tallest crop, in CSS pixels) and step (what to open).
 # Ids are records in the demo data (`bin/rails db:seed`, `bin/rails demo:large`);
 # after rebuilding it, check the ones a shot names still show the same thing.
+# The records the shots open, found by what they are (script/help_screenshot_ids.rb): ids change with every reseed.
+ID = JSON.parse(IO.popen(%w[bin/rails runner script/help_screenshot_ids.rb], chdir: File.expand_path("..", __dir__), &:read))
+
 SHOTS = [
   # Start here
   { name: "overview-home-phone", path: "KESTREL/" },
@@ -55,12 +59,12 @@ SHOTS = [
 
   # Items and places
   { name: "item-add-form", path: "KESTREL/items/new", crop: "main", step: ->(s) { s.find("summary", text: /More details/).click } },
-  { name: "item-page", path: "KESTREL/items/221087", crop: "main" }, # transmission fluid
+  { name: "item-page", path: "KESTREL/items/#{ID["fluid"]}", crop: "main" }, # transmission fluid
   { name: "item-list", path: "KESTREL/items", crop: "main" },
   { name: "item-list-filters", path: "KESTREL/items", crop: "main", step: ->(s) { s.find("summary", text: /\AFilter/, match: :first).click } },
   { name: "item-list-bulk", path: "KESTREL/items?q=oil+filter", # the bar is fixed to the bottom of the screen
     step: ->(s) { s.all("input[name='item_ids[]']").first(3).each(&:click) } },
-  { name: "locations-new", path: "KESTREL/locations/new?parent_id=1756", crop: "main", # inside Aisle 03
+  { name: "locations-new", path: "KESTREL/locations/new?parent_id=#{ID["aisle_03"]}", crop: "main", # inside Aisle 03
     step: lambda { |s|
       s.find("summary", text: /Adding several/).click
       s.find("textarea[name=names]").send_keys("Shelf G", :enter, "Shelf H", :enter, "Shelf J")
@@ -68,9 +72,9 @@ SHOTS = [
   { name: "locations-tree", path: "KESTREL/locations", crop: "main",
     step: ->(s) { s.find("button[aria-label='Sublocations of Heavy Diesel Stores']").click } },
   { name: "custom-fields-list", path: "KESTREL/settings/custom_fields", crop: "main" },
-  { name: "custom-fields-on-item", path: "KESTREL/items/207738", crop: "main aside > section:first-child" }, # an O-ring
+  { name: "custom-fields-on-item", path: "KESTREL/items/#{ID["o_ring"]}", crop: "main aside > section:first-child" }, # an O-ring
   { name: "units-list", path: "KESTREL/settings/units", crop: "main" },
-  { name: "packs-item", path: "KESTREL/items/221087", crop: "#packs" },
+  { name: "packs-item", path: "KESTREL/items/#{ID["fluid"]}", crop: "#packs" },
   { name: "sizes-new", login: "clothing.owner@example.com", path: "/products/new", crop: "main",
     step: lambda { |s|
       s.fill_in "Name", with: "Rain jacket"
@@ -80,19 +84,16 @@ SHOTS = [
       values[1].set("Black, Olive")
     } },
   { name: "sizes-grid", login: "clothing.owner@example.com", path: "/products/3", crop: "main" }, # Classic tee
-  { name: "sizes-grid-edit", login: "clothing.owner@example.com", path: "/products/3", crop: "main", step: ->(s) { s.click_on("Type in stock") } },
-  { name: "lots-list", path: "KESTREL/items/224375/lots", crop: "main" }, # anti-seize
-  { name: "serials-list", path: "KESTREL/items/225001/serials", crop: "main" }, # self-retracting lifeline
+  { name: "sizes-grid-edit", login: "clothing.owner@example.com", path: "/products/#{ID["classic_tee"]}", crop: "main", step: ->(s) { s.click_on("Type in stock") } }, # Classic tee
+  { name: "lots-list", path: "KESTREL/items/#{ID["anti_seize"]}/lots", crop: "main" }, # anti-seize
+  { name: "serials-list", path: "KESTREL/items/#{ID["lifeline"]}/serials", crop: "main" }, # self-retracting lifeline
 
   # Stock changes
-  { name: "stock-update-form", path: "KESTREL/adjustments/new?item_id=195057", crop: "main" }, # an oil filter
-  { name: "stock-update-lots", path: "KESTREL/adjustments/new?item_id=221110&change=remove", crop: "main" }, # lot-tracked grease
-  { name: "stock-move-phone", path: "KESTREL/transfers/new?item_id=195057", crop: "main",
-    step: lambda { |s|
-      s.find("select#from_location_id").find("option", text: /\AShelf A/, match: :first).select_option
-      s.assert_selector("select#from_location_id option[selected]", text: /\AShelf A/)
-      s.find("select#to_location_id").find("option", text: "Field service truck 3", match: :first).select_option
-    } },
+  { name: "stock-update-form", path: "KESTREL/adjustments/new?item_id=#{ID["oil_filter"]}", crop: "main" }, # an oil filter
+  { name: "stock-update-lots", path: "KESTREL/adjustments/new?item_id=#{ID["grease"]}&change=remove", crop: "main" }, # lot-tracked grease
+  { name: "stock-move-phone", path: "KESTREL/transfers/new?item_id=#{ID["oil_filter"]}", crop: "main",
+    # The oil filter is on one shelf, so From is already chosen: only where it goes.
+    step: ->(s) { s.find("select#to_location_id", visible: :all).find("option", text: "Field service truck 3", match: :first, visible: :all).select_option } },
   { name: "use-job-phone", login: "plumbing.tech@example.com", path: "/use",
     step: lambda { |s|
       s.find("input[name=q]").send_keys("elbow")
@@ -105,34 +106,38 @@ SHOTS = [
   { name: "sites-overview", path: "KESTREL/sites", crop: "main" },
   { name: "sites-table", path: "KESTREL/sites?state=low", crop: "#site-stock" },
   { name: "approvals-settings", path: "KESTREL/settings/organization", crop: "#approvals" },
-  { name: "approvals-request", path: "KESTREL/adjustment_requests/104", crop: "main" }, # ADJ-000015
-  { name: "approvals-waiting", path: "KESTREL/adjustment_requests", step: ->(s) { s.find("input[aria-label='Select ADJ-000015']").click } },
+  { name: "approvals-request", path: "KESTREL/adjustment_requests/#{ID["approval"]}", crop: "main" }, # the first waiting for approval
+  { name: "approvals-waiting", path: "KESTREL/adjustment_requests", step: ->(s) { s.find("input[aria-label='Select #{ID["approval_ref"]}']").click } },
   { name: "activity-list", path: "KESTREL/activity", crop: "main" },
-  { name: "activity-entry", path: "KESTREL/activity/7600", crop: "main" }, # an approved removal
-  { name: "activity-item-history", path: "KESTREL/items/221108/history", crop: "main" },
+  { name: "activity-entry", path: "KESTREL/activity/#{ID["approved_removal"]}", crop: "main" }, # an approved removal
+  { name: "activity-item-history", path: "KESTREL/items/#{ID["grease"]}/history", crop: "main" },
 
   # Counting
   { name: "counts-new", path: "KESTREL/counts/new", crop: "main", step: ->(s) { s.find("summary", text: "Options").click } },
-  { name: "counts-counting-phone", path: "KESTREL/counts/74", crop: [ "[data-count-session-target='progress']", "[data-count-session-target='tally']" ] }, # SC-000010, in progress, one at a time
-  { name: "counts-review", path: "KESTREL/counts/74/review?filter=variances", crop: "main" },
-  { name: "counts-completed", path: "KESTREL/counts/73/review", crop: "main" }, # SC-000009
+  { name: "counts-counting-phone", path: "KESTREL/counts/#{ID["spot_check"]}", crop: "[data-count-session-target='tally']" }, # in progress, one at a time
+  # The counter's scanner (ADR-070), open and aimed at a label (out of focus, as the pretend camera films it).
+  { name: "counts-scanner-phone", camera: true, path: "KESTREL/counts/#{ID["spot_check"]}", crop: "[data-count-session-target='tally']",
+    step: ->(s) { s.find(".head-shutter").click; s.assert_selector("[data-scan='open']"); sleep 1.5 } },
+  { name: "counts-review", path: "KESTREL/counts/#{ID["spot_check"]}/review?filter=variances", crop: "main" },
+  { name: "counts-completed", path: "KESTREL/counts/#{ID["last_count"]}/review", crop: "main" }, # the last completed count
   { name: "count-schedules-list", path: "KESTREL/counts/schedules", crop: "main" },
   { name: "count-schedules-form", path: "KESTREL/counts/schedules/8/edit", crop: "main" },
   { name: "counts-offline-page-phone", path: "/offline", tenant: false },
-  { name: "counts-offline-toolbar-phone", path: "KESTREL/counts/74", crop: "section[aria-label='How to count']" },
+  { name: "counts-offline-toolbar-phone", path: "KESTREL/counts/#{ID["spot_check"]}", crop: "section[aria-label='How to count']",
+    step: ->(s) { s.click_on("List") } }, # the list's toolbar: one at a time, the counter shows its own status
 
   # Ordering and receiving
-  { name: "reorder-minimums", path: "KESTREL/items/204950", crop: "#minimums" }, # an adapter low on one van
+  { name: "reorder-minimums", path: "KESTREL/items/#{ID["adapter"]}", crop: "#minimums" }, # an adapter low on one van
   { name: "reorder-stock-health", path: "KESTREL/", crop: "section[aria-labelledby='stock-health']" },
   { name: "reorder-suggestions", path: "KESTREL/purchase_orders/reorder", crop: "main" },
-  { name: "reorder-from-count", path: "KESTREL/counts/73/order", crop: "main" }, # SC-000009
+  { name: "reorder-from-count", path: "KESTREL/counts/#{ID["last_count"]}/order", crop: "main" }, # the last completed count
   { name: "po-list", path: "KESTREL/purchase_orders", crop: "main" },
-  { name: "po-form", path: "KESTREL/purchase_orders/247/edit", crop: "main" }, # PO-000042, a draft
-  { name: "po-approval", path: "KESTREL/purchase_orders/249", crop: "main" }, # PO-000044, waiting for approval
-  { name: "po-receive", path: "KESTREL/purchase_orders/245/receipts/new", crop: "main" }, # PO-000040, ordered
-  { name: "po-receive-phone", path: "KESTREL/purchase_orders/245/receipts/new", crop: "main section.overflow-x-auto" }, # one line at a time
+  { name: "po-form", path: "KESTREL/purchase_orders/#{ID["po_draft"]}/edit", crop: "main" }, # the first draft
+  { name: "po-approval", path: "KESTREL/purchase_orders/#{ID["po_waiting"]}", crop: "main" }, # the first waiting for approval
+  { name: "po-receive", path: "KESTREL/purchase_orders/#{ID["po_ordered"]}/receipts/new", crop: "main" }, # an ordered one
+  { name: "po-receive-phone", path: "KESTREL/purchase_orders/#{ID["po_ordered"]}/receipts/new", crop: "main section.overflow-x-auto" }, # one line at a time
   { name: "vendors-list", path: "KESTREL/settings/vendors", crop: "main" },
-  { name: "vendors-show", path: "KESTREL/settings/vendors/133", crop: "main" }, # Northern Filtration Supply
+  { name: "vendors-show", path: "KESTREL/settings/vendors/#{ID["vendor"]}", crop: "main" }, # Northern Filtration Supply
   # A sales import (ADR-068): its columns and where it sold, then the preview below them.
   { name: "sales-import-new", login: "clothing.owner@example.com", path: "/imports", crop: "main form:has(input[name=_method][value=patch])",
     step: ->(s) { s.first("a", text: /square-items/).click; s.assert_selector("h2", text: "Match your columns") } },
@@ -141,13 +146,13 @@ SHOTS = [
 
   # Check-outs and picking
   { name: "checkouts-list", path: "KESTREL/checkouts", crop: "main" },
-  { name: "checkouts-new", path: "KESTREL/checkouts/new?item_id=224411", crop: "main" }, # Digital multimeter
-  { name: "checkouts-check-in", path: "KESTREL/checkouts/1921/returns/new", crop: "main" }, # wheel chocks, partly returned
-  { name: "checkouts-person", path: "KESTREL/people/118", crop: "main" },
+  { name: "checkouts-new", path: "KESTREL/checkouts/new?item_id=#{ID["multimeter"]}", crop: "main" }, # Digital multimeter
+  { name: "checkouts-check-in", path: "KESTREL/checkouts/#{ID["chocks_out"]}/returns/new", crop: "main" }, # wheel chocks, partly returned
+  { name: "checkouts-person", path: "KESTREL/people/#{ID["borrower"]}", crop: "main" },
   { name: "pick-lists-list", path: "KESTREL/pick_lists", crop: "main" },
   { name: "pick-lists-new", path: "KESTREL/pick_lists/new", crop: "main" },
-  { name: "pick-lists-picking-phone", path: "KESTREL/pick_lists/254", crop: [ "main section.card", "main div.divide-line" ] }, # PL-00040, ready to pick
-  { name: "pick-lists-completed", path: "KESTREL/pick_lists/220", crop: "main" }, # PL-00006, one line short
+  { name: "pick-lists-picking-phone", path: "KESTREL/pick_lists/#{ID["pick_ready"]}", crop: [ "main section.card", "main div.divide-line" ] }, # one to pick
+  { name: "pick-lists-completed", path: "KESTREL/pick_lists/#{ID["pick_short"]}", crop: "main" }, # one completed short
 
   # Frontline staff
   { name: "crew-home-phone", login: "cafe.crew@example.com", path: "/" },
@@ -155,7 +160,7 @@ SHOTS = [
   { name: "crew-waste-phone", login: "cafe.crew@example.com", path: "/waste", crop: "main",
     step: ->(s) { s.first("a[href*='item_id']", minimum: 0)&.click || s.find("input[name=q]").send_keys("oat") } },
   { name: "crew-deliveries-phone", login: "cafe.crew@example.com", path: "/deliveries", crop: "main" },
-  { name: "crew-role-settings", login: "cafe.owner@example.com", path: "/settings/roles/109/edit", crop: "main" }, # the café's Crew role
+  { name: "crew-role-settings", login: "cafe.owner@example.com", path: "/settings/roles/#{ID["cafe_crew"]}/edit", crop: "main" }, # the café's Crew role
 
   # Scanning and labels
   { name: "scanning-sheet-phone", camera: true, path: "KESTREL/", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
@@ -168,9 +173,9 @@ SHOTS = [
       s.assert_text "We don't recognize"
     } },
   { name: "scanning-upc-ean", path: "HARDWARE/scan?code=012345678905", crop: "section.card:has(#item_barcode_form)" },
-  { name: "labels-location", path: "KESTREL/locations/1887", crop: "main", step: ->(s) { s.click_on("Labels", match: :first) } },
-  { name: "labels-new", path: "KESTREL/labels/new?item_ids[]=195013&item_ids[]=195014&item_ids[]=195015", crop: "main" },
-  { name: "labels-barcode-preview", path: "KESTREL/labels/new?item_ids[]=195013&item_ids[]=195014&item_ids[]=195015", crop: "main aside > .card",
+  { name: "labels-location", path: "KESTREL/locations/#{ID["aisle_03"]}", crop: "main", step: ->(s) { s.click_on("Labels", match: :first) } },
+  { name: "labels-new", path: "KESTREL/labels/new?#{ID["label_items"]}", crop: "main" },
+  { name: "labels-barcode-preview", path: "KESTREL/labels/new?#{ID["label_items"]}", crop: "main aside > .card",
     step: ->(s) { s.find("label", text: /Best for handheld laser scanners/).click } },
 
   # Reports and alerts
@@ -190,7 +195,7 @@ SHOTS = [
   # Team, security and data
   { name: "team-people", path: "KESTREL/settings/members", crop: "main" },
   { name: "team-invite", path: "KESTREL/settings/members", crop: "main", step: ->(s) { s.click_on("Invite people") } },
-  { name: "team-roles-manager", path: "KESTREL/settings/roles/63/edit", crop: "main" }, # the built-in Manager role
+  { name: "team-roles-manager", path: "KESTREL/settings/roles/#{ID["manager"]}/edit", crop: "main" }, # the built-in Manager role
   { name: "security-account", path: "/account", tenant: false, crop: "main" },
   { name: "security-devices", path: "/account/security", tenant: false, max: 330, # two-step, and the first devices
     crop: [ "main section.card-pad:has(+ section.overflow-hidden)", "main section.overflow-hidden" ] },
@@ -264,17 +269,18 @@ end
 # any wider only makes the files bigger.
 def shrink(png) = system("magick", png, "-resize", "1600x>", png, exception: true)
 
-# A label printed by the app (its barcode preview), on a cardboard-coloured
-# surface, made into the frames of video the pretend camera plays.
+# A label printed by the app (its barcode preview), on a steel shelf, made
+# into the frames of video the pretend camera plays.
 def film_label(session)
-  session.visit "/o/kestrel-steel/labels/new?item_ids[]=195013"
+  session.visit "/o/kestrel-steel/labels/new?item_ids[]=#{ID["oil_filter"]}"
   session.find("label", text: /Best for handheld laser scanners/).click
   sleep 0.5
   label, frame = File.join(Dir.tmpdir, "help-shots-label.png"), File.join(Dir.tmpdir, "help-shots-frame.png")
   clip = box(session, "[data-label-preview-target='barcode']", 600)
   File.binwrite(label, Base64.decode64(session.driver.browser.execute_cdp("Page.captureScreenshot", format: "png", clip:)["data"]))
-  # Out of focus, as when the camera has just opened: a sharp code would be scanned before the shot is taken.
-  system("magick", "-size", "1280x720", "gradient:#c4ad8a-#9a8160", "(", label, "-resize", "900x", "-blur", "0x9", "-background", "none", "-rotate", "-3", ")",
+  # Out of focus, as when the camera has just opened: a sharp code would be scanned before the shot is taken. On a steel
+  # shelf, not a cardboard-coloured one.
+  system("magick", "-size", "1280x720", "gradient:#8a939f-#4b535e", "(", label, "-resize", "900x", "-blur", "0x9", "-background", "none", "-rotate", "-3", ")",
          "-gravity", "center", "-composite", frame, exception: true)
   system("ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-i", frame, "-t", "1", "-r", "10", "-pix_fmt", "yuv420p", CAMERA_FEED, exception: true)
 end

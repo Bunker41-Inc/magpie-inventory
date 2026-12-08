@@ -71,7 +71,7 @@ Items that track lots or serial numbers need a little more on the form. See [Lot
 
 **Serial numbers.** Items with serial numbers have **Added** and **Removed** only, because each unit is counted one by one. To add, type the **Serial numbers** one per line (commas work too); new ones are added to the item, and one that's already in stock can't be added twice. To remove, tick the serial numbers that are leaving from the list of those in stock at that place. A serial number removed as **Lost** is marked lost; other removals mark it not in stock.
 
-![Update stock for a grease cartridge kept in lots, with Removed chosen and the Lot list showing each lot's expiry date and quantity](stock-update-lots "Update stock › Removed, with lots")
+![Update stock for a grease cartridge kept in lots, with Removed chosen, the lot here and how many it holds, and a Lot list to choose from](stock-update-lots "Update stock › Removed, with lots")
 
 ## When someone else changed it first
 **Set to** replaces a number, so Magpie checks that the number you were looking at is still the real one. If someone else changed that item at that place after you opened the form, saving stops and the form tells you the new quantity and the one you saw. Look at the shelf again, fix **New quantity** if you need to, and save again to apply it. Nothing is overwritten without you seeing the latest number first.

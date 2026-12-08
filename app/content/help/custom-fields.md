@@ -48,7 +48,7 @@ Use a dropdown instead of short text whenever the answers come from a set list. 
 ## Fill in values
 Custom fields appear on the item form under **More details › Custom fields**, after **Private notes**. A required field's name has a * after it. A checkbox shows its name beside the box.
 
-![The Details box on an item page showing its OEM part number and Criticality values](custom-fields-on-item "An item's Details")
+![The Details box on an item page showing its vendor's part number and Criticality values](custom-fields-on-item "An item's Details")
 
 ## Required fields
 A required field must have a value before an item can be saved, and that applies everywhere an item is saved:

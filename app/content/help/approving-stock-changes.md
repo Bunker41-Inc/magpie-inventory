@@ -68,7 +68,7 @@ Then:
 - **Approve** applies the change straight away. Add a note if you like. The change is recorded with you as the person who made it and a note naming who asked, and the entry in **Activity** shows both. You go straight to the next waiting request.
 - **Reject** needs a reason, which the person who asked will see. Stock isn't changed.
 
-![A waiting request to remove 23 hex bolts, showing the quantity when asked, now and after approval, with the Approve and Reject panels](approvals-request "Approvals › ADJ-000015")
+![A waiting request to remove 12 lock washers, showing the quantity when asked, now and after approval, with the Approve and Reject panels](approvals-request "Approvals › ADJ-000010")
 
 ## Approve several at once
 On the **Waiting** tab, each row shows the change, who asked, and the quantity now → after approval. A row that says *Stock changed since asked* had its quantity move while it waited.
