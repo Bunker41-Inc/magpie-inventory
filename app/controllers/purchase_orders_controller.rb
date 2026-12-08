@@ -1,7 +1,7 @@
 class PurchaseOrdersController < ApplicationController
   requires_feature :purchasing
   before_action :set_po, except: %i[index new create]
-  before_action -> { authorize!("purchasing.manage") }, only: %i[new create edit update destroy]
+  before_action -> { authorize!("purchasing.manage") }, only: %i[new create edit update destroy notes]
   rescue_from Purchasing::Error do |e|
     redirect_to purchase_order_path(@po), alert: e.message, status: :see_other
   end
@@ -55,6 +55,15 @@ class PurchaseOrdersController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  # Internal notes stay open after an order is sent: when the delivery is coming, what the vendor said. A draft
+  # changes them on its own form.
+  def notes
+    return redirect_to(edit_purchase_order_path(@po), status: :see_other) if @po.editable?
+    @po.update!(notes: params.dig(:purchase_order, :notes).to_s.strip.presence)
+    AuditEvent.record("purchase_order.notes_changed", auditable: @po)
+    redirect_to purchase_order_path(@po), notice: "Notes saved.", status: :see_other
   end
 
   def destroy

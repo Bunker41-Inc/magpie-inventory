@@ -5,6 +5,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* A sent order's internal notes can still be changed: **Add a note** or **Edit notes** beside its details, for people
+  who manage purchase orders, recorded in the audit log. A draft changes them on Edit, as before.
+
 ## 1.11.0 (2026-12-07)
 
 * Print labels on a Bluetooth label printer from the iPhone and iPad app (app 2.1.0, ADR-063): a Phomemo

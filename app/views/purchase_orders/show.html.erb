@@ -72,6 +72,17 @@
       <% if @po.stock_count %><p><span class="text-muted">From count:</span> <%= link_to "#{@po.stock_count.reference} #{@po.stock_count.name}", review_stock_count_path(@po.stock_count), class: "link" %></p><% end %>
       <% if @po.approved_by %><p><span class="text-muted">Approved by:</span> <%= @po.approved_by.name %></p><% end %>
       <% if @po.notes.present? %><p class="whitespace-pre-line pt-2"><%= @po.notes %></p><% end %>
+      <%# A sent order's internal notes stay open; a draft changes them with everything else on Edit. %>
+      <% if !@po.editable? && can?("purchasing.manage") %>
+        <details class="pt-1">
+          <summary class="link cursor-pointer min-h-11 inline-flex items-center"><%= @po.notes.present? ? "Edit notes" : "Add a note" %></summary>
+          <%= form_with model: @po, url: notes_purchase_order_path(@po), method: :patch, class: "mt-2 space-y-2" do |f| %>
+            <%= f.label :notes, "Internal notes", class: "label" %>
+            <%= f.text_area :notes, rows: 3, class: "input" %>
+            <%= f.submit "Save notes", class: "btn-secondary btn-sm" %>
+          <% end %>
+        </details>
+      <% end %>
     </section>
     <section class="card overflow-hidden">
       <h2 class="font-semibold px-4 pt-4 pb-2">Receipts</h2>
