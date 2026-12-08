@@ -38,7 +38,7 @@ module Marketing
                     [ "Check out to people and contractors", "Due dates and overdue", "Serial-numbered tools" ],
                     shot("checkouts", "Check-outs: tools out to people, each with its due date, several overdue."))
       ],
-      also: [ "Pick lists", "Approvals for stock changes", "Audit log", "Valuation, usage and dead stock reports", "Labels with QR codes" ]
+      also: [ "Pick lists", "Approvals for stock changes", "Audit log", "Valuation, usage and inactive inventory reports", "Labels with QR codes" ]
     ),
     Industry.new(
       slug: "cafes-restaurants", name: "Cafés & restaurants", short: "Daily counts, waste and deliveries.",
@@ -174,7 +174,7 @@ module Marketing
              phone: nil, anchor: "check-outs-and-picking"),
     Tour.new(tab: "Reports", icon: "chart", title: "Reports you can act on",
              body: "How accurate each site has been, what was used and what sat still, what it's all worth, and what was written off. Download any of them as CSV, Excel or PDF.",
-             points: [ "Accuracy trend by site", "Usage and dead stock", "Valuation, waste and write-offs" ],
+             points: [ "Accuracy trend by site", "Stock usage and inactive inventory", "Valuation, waste and write-offs" ],
              shot: shot("accuracy", "The accuracy trend report: overall accuracy 95.6 percent, month by month for the stores."),
              phone: nil, anchor: "reports-and-alerts"),
     Tour.new(tab: "Sizes & colours", icon: "layout-grid", title: "Every size and colour, as a grid",
@@ -343,7 +343,7 @@ module Marketing
       [ "Labels", "QR codes or barcodes on Avery sheets or label printer rolls, as PDFs." ]
     ] ],
     [ "Reports and alerts", "chart", [
-      [ "Reports", "Inventory summary, valuation, low stock, movements, transfers, count variance, accuracy, usage and dead stock, waste and write-offs, user activity, an audit log, locations, purchase orders and check-outs." ],
+      [ "Reports", "Six: inventory on hand, valuation, low and out of stock, stock movements (with transfers, waste and write-offs), count accuracy and differences, and stock usage and inactive inventory. Purchase order and check-out reports when you use them." ],
       [ "Saved views and exports", "Save any report's filters; download as CSV, Excel or PDF." ],
       [ "Stock health", "Healthy, low, out and no minimum, on Home." ],
       [ "Alerts", "Low and out of stock, expiring lots, overdue check-outs and counts, in the app or by email, straight away or as a daily, weekly or monthly summary." ]

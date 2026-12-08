@@ -1,7 +1,9 @@
 module Reports
   class InventorySummary < Base
-    report title: "Inventory summary", description: "Every item with how many you have and what it's worth.",
+    report title: "Inventory on hand", description: "Every item with how many you have and what it's worth, or what's in each location.",
            filters: %i[location_id category_id tag_id vendor_id]
+    # Locations was a report of its own until ADR-069.
+    views "items" => [ "By item", "InventorySummary" ], "locations" => [ "By location", "LocationSummary" ]
 
     def columns
       [ Column.new(key: :name, label: "Item"), Column.new(key: :sku, label: "SKU", type: :code),

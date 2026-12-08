@@ -1,4 +1,5 @@
 module Reports
+  # Inventory on hand's By location view (ADR-069).
   class LocationSummary < Base
     report title: "Locations", description: "What's in each location, and its value.", filters: %i[location_id]
 

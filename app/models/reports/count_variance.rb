@@ -1,4 +1,5 @@
 module Reports
+  # Count accuracy and differences' Differences view (ADR-069): every adjustment a completed count made.
   class CountVariance < Base
     report title: "Count differences", description: "Differences found in completed counts.", filters: %i[date_from date_to location_id stock_count_id], group: "Counts"
 

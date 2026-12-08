@@ -41,7 +41,7 @@ Support has to give a reason each time they open your organization. Every owner 
 
 Owners always get these, whatever their notification settings.
 
-Anything support changes is recorded under their own name, so you can see it in [Activity](/help/activity) and in an item's history like anyone else's work. In **Reports › Audit log** their changes are marked *(support)*.
+Anything support changes is recorded under their own name, so you can see it in [Activity](/help/activity) and in an item's history like anyone else's work. In **Settings › Security & audit › Audit log** their changes are marked *(support)*.
 
 ## See visits and end access
 **When support opened** your organization lists the latest 20 visits: who, when it started and ended (or *in now*), their reason, and the kind of access.

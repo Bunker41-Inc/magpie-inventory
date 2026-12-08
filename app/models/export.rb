@@ -18,7 +18,7 @@ class Export < ApplicationRecord
     case kind
     when "full_archive" then "Everything"
     when "full_inventory" then "All inventory data"
-    else Reports.find(kind)&.title || kind.humanize
+    else Reports.find(kind)&.title_for(filters["view"]) || kind.humanize
     end
   end
 end

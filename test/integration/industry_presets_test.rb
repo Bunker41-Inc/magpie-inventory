@@ -119,7 +119,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     assert_equal 4, level(tee, store)
     post waste_path(org_path(org)), params: { item_id: tee.id, location_id: store.id, reason: "made_wrong", quantity: "1", idempotency_key: SecureRandom.uuid }
     assert_response :unprocessable_content, "a café's reason isn't a shop's"
-    get report_path("waste", **org_path(org))
+    get report_path("movements", **org_path(org), view: "waste")
     assert_select "td", text: "Lost"
   end
 
