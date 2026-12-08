@@ -27,7 +27,7 @@ class AccessibilityTest < ApplicationSystemTestCase
                                                        "/invitations/#{@invitation_token}", "/support", in_org(@org, "/more"),
                                                        in_org(@org, "/use"), in_org(@org, "/use?kit_id=#{@kit.id}"), in_org(@org, "/restock"), in_org(@org, "/kits"),
                                                        in_org(@org, "/products/#{@group.id}"), in_org(@org, "/products/#{@group.id}?stock=1"),
-                                                       in_org(@org, "/sales_imports/#{@sales.id}"), in_org(@org, "/waste") ])
+                                                       in_org(@org, "/imports/#{@sales.id}"), in_org(@org, "/waste") ])
     report("crawl", findings, visited)
     assert_operator visited.size, :>=, 90, "the crawl should reach most screens (reached #{visited.size})"
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
@@ -376,8 +376,10 @@ class AccessibilityTest < ApplicationSystemTestCase
     @group = variants.group
     plain = @org.items.active.where(serialized: false, track_lots: false).first
     @kit = @org.kits.create!(name: "Service kit", lines_attributes: [ { item_id: plain.id, quantity: 1 } ])
-    @sales = @org.sales_imports.create!(user: @user, location: @shop, filename: "sales.csv", lines: [ { "item_id" => plain.id, "location_id" => @shop.id, "quantity" => "1" } ],
-                                        unmatched: [ { "row" => 3, "what" => "Old hat", "quantity" => "2", "problem" => "No item matches" } ])
+    sold = ActionDispatch::Http::UploadedFile.new(tempfile: Tempfile.new([ "sales", ".csv" ]).tap { |t| t.write("Item,Qty\n#{plain.name},1\nOld hat,2\n"); t.rewind }, filename: "sales.csv", type: "text/csv")
+    @sales = Imports::Ingest.call(organization: @org, user: @user, file: sold, kind: "sales")
+    @sales.update!(options: @sales.options.merge("default_location_id" => @shop.id))
+    Imports::Validate.call(@sales)
 
     vendor = @org.vendors.create!(name: "Acme Supply")
     po = @org.purchase_orders.create!(vendor:, ship_to_location: @shop)

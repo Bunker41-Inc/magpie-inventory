@@ -10,7 +10,7 @@ class ArchiveTest < ActiveSupport::TestCase
                 custom_field_definitions folders imports invitations item_barcodes item_groups item_packs item_tags
                 item_units items jobs kit_lines kits locations lots membership_locations memberships people
                 pick_list_line_units pick_list_lines pick_lists purchase_order_lines purchase_orders receipt_lines
-                receipts reorder_levels reservations roles sales_imports saved_reports stock_count_assignments
+                receipts reorder_levels reservations roles saved_reports stock_count_assignments
                 stock_count_entries stock_count_lines stock_count_unknown_scans stock_counts stock_levels
                 stock_movements stock_transactions support_grants support_sessions tags units vendors
                 webhook_endpoints].freeze

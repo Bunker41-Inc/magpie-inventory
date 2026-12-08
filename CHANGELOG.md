@@ -5,6 +5,13 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Till sales are a kind of import (ADR-068). On Import a file, choose **Sales or usage**, or use **Import sales** on
+  Imports: match the columns (the item by SKU, barcode or name, how many sold or were used, and optionally where and
+  when), choose where they sold, check the preview and take them off stock, as with any import. What comes off stock
+  is recorded exactly as before, so Usage, Waste and Home count it the same, and the same file uploaded twice still
+  isn't taken off twice. Taking it off stock now runs in the background, with a notification when it's done, and the
+  rows that didn't match can be downloaded. The separate Sales imports pages are gone, with the imports made there.
+
 ## 1.11.0 (2026-12-07)
 
 * Print labels on a Bluetooth label printer from the iPhone and iPad app (app 2.1.0, ADR-063): a Phomemo

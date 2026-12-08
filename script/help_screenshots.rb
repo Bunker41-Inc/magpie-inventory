@@ -49,7 +49,7 @@ SHOTS = [
   { name: "setup-settings", path: "KESTREL/settings/organization", crop: "main" },
   { name: "setup-add-location", path: "KESTREL/locations/new", crop: "main", step: ->(s) { s.find("summary", text: /Adding several/).click } },
   { name: "setup-invite", path: "KESTREL/settings/invitations/new", crop: "main" },
-  { name: "import-new", path: "KESTREL/imports/new", crop: "main" },
+  { name: "import-new", login: "clothing.owner@example.com", path: "/imports/new", crop: "main" }, # a shop, so Sales or usage is offered (ADR-068)
   { name: "devices-sidebar", path: "KESTREL/", crop: "aside[aria-label='Main']", max: 800 },
   { name: "devices-account", path: "/account", tenant: false },
 
@@ -133,9 +133,11 @@ SHOTS = [
   { name: "po-receive-phone", path: "KESTREL/purchase_orders/245/receipts/new", crop: "main section.overflow-x-auto" }, # one line at a time
   { name: "vendors-list", path: "KESTREL/settings/vendors", crop: "main" },
   { name: "vendors-show", path: "KESTREL/settings/vendors/133", crop: "main" }, # Northern Filtration Supply
-  { name: "sales-import-new", login: "clothing.owner@example.com", path: "/sales_imports/new", crop: "main" },
-  { name: "sales-import-preview", login: "clothing.owner@example.com", path: "/sales_imports", crop: "main",
-    step: ->(s) { s.first("a", text: /square-items/).click } },
+  # A sales import (ADR-068): its columns and where it sold, then the preview below them.
+  { name: "sales-import-new", login: "clothing.owner@example.com", path: "/imports", crop: "main form:has(input[name=_method][value=patch])",
+    step: ->(s) { s.first("a", text: /square-items/).click; s.assert_selector("h2", text: "Match your columns") } },
+  { name: "sales-import-preview", login: "clothing.owner@example.com", path: "/imports", crop: "main section.mt-8",
+    step: ->(s) { s.first("a", text: /square-items/).click; s.assert_selector("main section.mt-8") } },
 
   # Check-outs, jobs and picking
   { name: "checkouts-list", path: "KESTREL/checkouts", crop: "main" },
