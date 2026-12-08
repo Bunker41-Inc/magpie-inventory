@@ -8,6 +8,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * iPhone widgets (next App Store version, ADR-059): stock health, changes waiting to send and what's running low, on
   the Home Screen and the Lock Screen. They show the numbers the app last fetched from the new `GET /api/v1/summary`
   (read scope) and are updated whenever the app opens, syncs or refreshes in the background.
+* The help guides, the public site and the App Store and Google Play artwork show 1.10's screens: Home with Needs you,
+  Counts with how counting is going, the shorter Reports page and Settings in groups.
+
 ## 1.10.0 (2026-12-07)
 
 * Home says what needs you (ADR-060). Under the job buttons, **Needs you** lists counts to review, counts left open a
