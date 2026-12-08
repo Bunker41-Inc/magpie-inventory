@@ -2,6 +2,7 @@
 <div class="field">
   <% if field == :date_from %><%= label_tag :date_from, "From", class: "label" %><%= date_field_tag :date_from, value, class: "input" %>
   <% elsif field == :date_to %><%= label_tag :date_to, "To", class: "label" %><%= date_field_tag :date_to, value, class: "input" %>
+  <% elsif field == :days %><%= label_tag :days, "Days", class: "label" %><%= number_field_tag :days, value || report.days, min: 1, max: report.class::MAX_DAYS, step: 1, inputmode: "numeric", class: "input" %>
   <% elsif field == :location_id %><%= label_tag :location_id, "Location", class: "label" %><%= select_tag :location_id, options_for_select(current_membership.visible_locations.ordered.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, value), include_blank: "Anywhere", class: "input" %>
   <% elsif field == :folder_id %><%= label_tag :folder_id, "Folder", class: "label" %><%= select_tag :folder_id, options_for_select(current_organization.folders.active.sort_by(&:path_name).map { |f| [f.path_name, f.id] }, value), include_blank: "Any", class: "input" %>
   <% elsif field == :category_id %><%= label_tag :category_id, "Category", class: "label" %><%= select_tag :category_id, options_for_select(current_organization.categories.ordered.pluck(:name, :id), value), include_blank: "Any", class: "input" %>

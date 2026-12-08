@@ -63,7 +63,7 @@ Magpie won't let a removal take a place below zero. You'll see how many are ther
 ## Write off waste, damage and loss
 Removing stock as **Damaged** or **Lost** on Update stock writes it off. So do the reasons on the write-off screen that businesses with frontline staff get: **Log waste** in cafés, kitchens and salons, **Damaged or missing** in shops, **Damaged or lost** elsewhere. That screen offers the reasons for your kind of business, such as **Expired**, **Went bad**, **Spilled or dropped** and **Made wrong**, and shows what was written off today. See [Crew screens for frontline staff](/help/crew-screens).
 
-Every write-off, from either screen, appears in **Reports › Waste and write-offs** with why, who and what it cost (see [Reports and exports](/help/reports)).
+Every write-off, from either screen, appears in **Reports › Stock movements › Waste and write-offs** with why, who and what it cost (see [Reports and exports](/help/reports)).
 
 ## Lots and serial numbers
 Items that track lots or serial numbers need a little more on the form. See [Lots, expiry dates and serial numbers](/help/lots-and-serials) for how to turn them on.

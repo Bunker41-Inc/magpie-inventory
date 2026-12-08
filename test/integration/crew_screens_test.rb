@@ -283,11 +283,11 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     sign_in @crew_user
     post waste_path(org), params: { item_id: @milk.id, location_id: @fridge.id, reason: "expired", quantity: "3", idempotency_key: SecureRandom.uuid }
     post waste_path(org), params: { item_id: @milk.id, location_id: @fridge.id, reason: "spilled", quantity: "1", idempotency_key: SecureRandom.uuid }
-    get report_path("waste", **org)
+    get report_path("movements", **org, view: "waste")
     assert_response :forbidden, "crew don't see reports"
 
     sign_in @owner_user
-    get report_path("waste", **org)
+    get report_path("movements", **org, view: "waste")
     assert_response :success
     assert_select "th", text: "Why"
     assert_match "Value written off", response.body
@@ -295,7 +295,7 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     assert_match "No dates picked: showing the last 30 days", response.body
     assert_select "aside a[aria-current=page]", text: "Reports"
     assert_select "aside a[aria-current=page]", text: "Waste", count: 0
-    get report_path("waste", **org, kind: "spilled")
+    get report_path("movements", **org, view: "waste", kind: "spilled")
     assert_select "td", text: "Expired", count: 0
     assert_select "td", text: "Spilled or dropped"
   end

@@ -7125,6 +7125,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208161907'),
 ('20261203234321'),
 ('20261202191000'),
 ('20261202190000'),

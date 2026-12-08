@@ -3,7 +3,7 @@ module Reports
   # each location's (ADR-025; stock in sublocations counts). Short lists, so
   # rows are built in memory and sorted by how far below the minimum they are.
   class LowStock < Base
-    report title: "Low stock", description: "Items at or below their minimum, for all locations or one, with what to reorder.",
+    report title: "Low and out of stock", description: "Items at or below their minimum, for all locations or one, with what to reorder.",
            filters: %i[location_id folder_id category_id vendor_id tag_id]
 
     def columns

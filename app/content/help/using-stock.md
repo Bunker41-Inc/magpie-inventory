@@ -88,7 +88,7 @@ When nothing is at or below a minimum, the screen says the van is stocked. If no
 ![Restock my van on a phone for Van 1: copper elbows and thread tape to move from the shop, and ball valves with none spare](restock-van-phone "Restock my van")
 
 ## What gets recorded
-- Using stock and bringing it back are ordinary stock changes, with the reasons **Used or sold** and **Returned**. They show in **Activity**, the item's history, the job's **Used on this job** and **Reports › Usage and dead stock**.
+- Using stock and bringing it back are ordinary stock changes, with the reasons **Used or sold** and **Returned**. They show in **Activity**, the item's history, the job's **Used on this job** and **Reports › Stock usage and inactive inventory**.
 - Restocking makes ordinary moves, with the type **Moved** in Activity.
 - If your organization requires approval for stock changes, using stock follows the same rules as **Update stock**: a change that needs approval waits as a request and the message gives its number. For a kit, the message says how many items wait. See [Approving stock changes](/help/approving-stock-changes).
 

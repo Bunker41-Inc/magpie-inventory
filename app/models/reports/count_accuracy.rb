@@ -2,8 +2,10 @@ module Reports
   # Results recorded when each count was completed (Counts::Results): how
   # often the records were right, and what the counts changed.
   class CountAccuracy < Base
-    report title: "Count accuracy", description: "How accurate your records were at each completed count, and what each count changed.",
+    report title: "Count accuracy and differences", description: "How accurate your records were at each count, what each count changed, and the trend by site or category.",
            filters: %i[date_from date_to], group: "Counts"
+    # Count differences and the accuracy trend were reports of their own until ADR-069.
+    views "counts" => [ "By count", "CountAccuracy" ], "differences" => [ "Differences", "CountVariance" ], "trend" => [ "Trend", "AccuracyTrend" ]
 
     def columns
       [ Column.new(key: :completed, label: "Completed", type: :date), Column.new(key: :count, label: "Count"),

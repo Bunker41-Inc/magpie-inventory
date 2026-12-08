@@ -73,7 +73,7 @@ These are the permissions in **Settings › Roles**, as they appear there. Owner
 | **Manage organization settings and custom fields** | Use **Settings › General** (features, stock rules, approvals), **Custom fields**, **Units of measure**, **Categories** and **Tags**. | none |
 | **Manage plan and billing** | Use **Settings › Plan & billing**. | none (owners only) |
 | **Manage API tokens and webhooks** | Use **Settings › API & webhooks**. | none |
-| **View the audit log and user activity** | Open the **Audit log** and **User activity** reports. | Manager |
+| **View the audit log and user activity** | Open **Audit log** and **User activity** in **Settings › Security & audit** (with **View reports**). | Manager |
 
 ## Make your own role
 When no built-in role fits, make one. A common case is a stores lead who should see costs but not approve orders, or a supervisor who approves counts but doesn't order.

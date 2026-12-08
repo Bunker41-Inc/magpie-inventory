@@ -8,8 +8,8 @@ learn:
   - How to see where you're signed in, and sign out other devices.
   - How to change or reset your password, and what happens after too many wrong tries.
   - What your account settings hold, including how to delete your account.
-  - What Magpie records about who did what.
-keywords: [security, password, reset password, forgot password, change password, 2fa, two-factor, two-step, mfa, authenticator, backup codes, session, sessions, device, devices, sign out, log out, locked out, account, profile, photo, dark mode, audit, audit log, delete account]
+  - What Magpie records about who did what, and where to see the audit log.
+keywords: [security, password, reset password, forgot password, change password, 2fa, two-factor, two-step, mfa, authenticator, backup codes, session, sessions, device, devices, sign out, log out, locked out, account, profile, photo, dark mode, audit, audit log, audit trail, user activity, delete account]
 ---
 Your Magpie account is yours, not your organization's: the same email, password and two-step verification work in every organization you belong to.
 
@@ -67,9 +67,18 @@ Magpie keeps a record of who did what, which nobody can edit:
 
 - Every stock change, with who made it, when and why, is in **Activity**. See [Activity](/help/activity).
 - Changes to an item's details are on its **Full history** page, under **Edits**.
-- **Reports › Audit log** lists every other change, like edits to settings, people and roles, with who made it, when, and the IP address and device it came from.
-- **Reports › User activity** shows, for each person, their stock changes, count entries and other actions, and when they were last active.
-
-Both reports are for people whose role lets them view the audit log and user activity.
+- **Settings › Security & audit › Audit log** lists every other change, like edits to settings, people and roles, with who made it, when, and the IP address and device it came from.
+- **Settings › Security & audit › User activity** shows, for each person, their stock changes, count entries and other actions, and when they were last active.
 
 Magpie also records security changes to your account, like a new password or two-step verification being turned on or off, and every visit from support (see [Letting support help you](/help/support-access)).
+
+## Audit log and user activity
+Both are in **Settings**, under **Security & audit**. They're for people whose role lets them view reports and view the audit log and user activity: the built-in Owner, Admin and Manager roles.
+
+Stock changes have their own record in **Activity** (see [Activity and history](/help/activity)). The **Audit log** is everything else, newest first: one line per change, with **When**, **Person**, **What** (like *Item updated* or *Purchase order approved*), **Record** (linked when it has its own page), **Details** (what changed, from and to) and **From** (the IP address and device it came from). Changes made by support staff while you'd allowed [support access](/help/support-access) show their name followed by *(support)*. Choose **About** to see one kind of record, such as *Item* or *Purchase order*. Lines in the audit log can't be edited or deleted.
+
+![The Audit log in Settings: a list of recent changes with when, who, what happened, the record, the details and where it came from](reports-audit-log "Settings › Security & audit › Audit log")
+
+**User activity** has one line per person: how many stock changes, count entries and other actions they made, and when they were last active. Pick dates to see a period.
+
+Both have **Filters**, **Save this view**, and **CSV**, **Excel** and **PDF** downloads, which work as they do on reports (see [Reports and exports](/help/reports)). Downloads need a role that can export data.

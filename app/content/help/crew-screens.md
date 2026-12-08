@@ -74,7 +74,7 @@ A button only shows for someone who can do that job:
 
 Stock comes off with the reason you chose, and the screen comes back for the next item, with today's write-offs below. If stock changes need approval in your organization, it's sent for approval and stock changes once someone approves it ([Approving stock changes](/help/approving-stock-changes)). Items with serial numbers are written off on **Update stock**, where you choose which units.
 
-Logged something by mistake? A manager can reverse it from [Activity](/help/activity). People who can view reports see every write-off, why and by whom in **Reports › Waste and write-offs**, with its value for those who can see costs.
+Logged something by mistake? A manager can reverse it from [Activity](/help/activity). People who can view reports see every write-off, why and by whom in **Reports › Stock movements › Waste and write-offs**, with its value for those who can see costs.
 
 ![The Log waste form on a phone, with the reasons Expired, Went bad, Spilled or dropped and Made wrong, a quantity and a lot](crew-waste-phone "Log waste")
 

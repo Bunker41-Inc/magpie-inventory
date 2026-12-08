@@ -46,7 +46,7 @@ The built-in Owner, Admin, Manager and Member roles can move stock, and so can t
 See [Lots, expiry dates and serial numbers](/help/lots-and-serials) for more on both.
 
 ## What gets recorded
-A move is one entry in **Activity** with the type **Moved**. Open it to see both sides: the item leaving **From** with the reason **Moved out** and arriving at **To** with **Moved in**, the quantity at each place afterwards, who did it, when and the note. It also appears in the item's history and in **Reports › Transfers**. See [Activity and history](/help/activity).
+A move is one entry in **Activity** with the type **Moved**. Open it to see both sides: the item leaving **From** with the reason **Moved out** and arriving at **To** with **Moved in**, the quantity at each place afterwards, who did it, when and the note. It also appears in the item's history and in the **Transfers** view of **Reports › Stock movements**. See [Activity and history](/help/activity).
 
 Because nothing left the business, a move doesn't change the item's total, its value or what the usage report counts. It does change what's at each place, so minimums at either end update straight away.
 

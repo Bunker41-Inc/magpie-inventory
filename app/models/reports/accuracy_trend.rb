@@ -4,6 +4,7 @@ module Reports
   # results recorded when each count was completed (Counts::Results). Sites
   # are the ones on *Every site* (Locations::Overview): the top-level locations
   # the member can see, or the locations inside the one filtered to.
+  # Count accuracy and differences' Trend view (ADR-069).
   class AccuracyTrend < Base
     PERIODS = { "month" => 6, "week" => 12 }.freeze
     MAX_PERIODS = 24

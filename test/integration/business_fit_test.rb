@@ -4,18 +4,18 @@ require "test_helper"
 class BusinessFitTest < ActionDispatch::IntegrationTest
   def org(o = @org) = { script_name: "/o/#{o.slug}" }
 
-  test "Reports lists the six most teams use first, module reports only when the module is on, the rest folded" do
+  test "Reports lists six reports, then module reports only when the module is on (ADR-069)" do
     @org, @user, = setup_org(use_case: "trades", features: %w[jobs])
     sign_in @user
     get reports_path(org)
     assert_select "section[aria-labelledby=reports-core] a.row-link", 6
-    %w[inventory_summary low_stock count_accuracy movements usage audit_log].each do |key|
+    %w[inventory_summary valuation low_stock movements count_accuracy usage].each do |key|
       assert_select "section[aria-labelledby=reports-core] a[href=?]", report_path(key, **org)
     end
     assert_select "section[aria-labelledby=reports-modules] a[href=?]", report_path("jobs", **org)
     assert_select "a[href=?]", report_path("purchase_orders", **org), count: 0, message: "purchase orders are off"
-    assert_select "details summary", text: /More reports \(7\)/
-    assert_select "details a[href=?]", report_path("valuation", **org)
+    assert_select "details summary", text: /More reports/, count: 0
+    assert_select "a[href=?]", settings_audit_log_path(**org), text: "Settings › Security & audit"
     get report_path("purchase_orders", **org)
     assert_response :success, "still opens from a link or a saved view"
   end

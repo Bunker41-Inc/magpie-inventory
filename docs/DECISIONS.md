@@ -308,6 +308,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   already makes it one more tap. Box/case units by default: a case is a pack (ADR-026), and the add form now says so.
 
 ## ADR-033 Crew screens for store staff
+* Superseded in part by ADR-069: the Waste report is now the Waste and write-offs view of Stock movements.
 * **Context.** Cafés, restaurants and other multi-store food businesses have hourly shift staff who count, throw things
   out and take in deliveries, often on a shared back-room tablet, with little training and high turnover. The full
   app shows them numbers, reports and settings they don't need.
@@ -515,6 +516,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   because capturing them means uploading a file, and the script never saves anything.
 
 ## ADR-040 What writing the guides turned up
+* Superseded in part by ADR-069: the audit log is in Settings › Security & audit, no longer a report.
 * **Context.** Checking every guide against the code (ADR-039) found places where the product didn't do what its
   own screens, the public site or the privacy policy said. Each was fixed in the product rather than documented as a
   limitation, and the guides now describe the fixed behaviour.
@@ -1029,6 +1031,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   sidebar would need the server to send the person's navigation (it depends on role and features).
 
 ## ADR-062 Show each business what it uses
+* Superseded in part by ADR-069: Reports is six reports plus the module ones; nothing is folded under More reports.
 * **Context.** The full UI review (ADR-060) found the product spread wider than the promise: 16 reports on one page,
   12 settings tabs in a flat strip that ran off a phone's screen, all 44 help guides for everyone (crew saw the Sortly
   and Trakr migration guides first), till sales imports and sizes and colours offered to a heavy-diesel parts room,
@@ -1065,6 +1068,26 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   Debug builds now add their dev server to the app-bound domains (`MAGPIE_DEV_HOST`), or a build pointed at a Mac on
   the local network spins forever.
 
+## ADR-069 Six reports
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet, so no saved views,
+  exports or links to keep working) found sixteen reports where a small team needs six. ADR-062 only hid ten of them
+  under More reports. Several were the same records cut another way: transfers and waste are stock movements, the
+  locations report is stock on hand by place, and count differences and the accuracy trend come from the same counts.
+* **Decision.** Reports lists six: **Inventory on hand** (by item, or by location), **Inventory valuation**, **Low and
+  out of stock**, **Stock movements** (all changes, transfers, or waste and write-offs), **Count accuracy and
+  differences** (by count, differences, trend) and **Stock usage and inactive inventory** (used, or inactive). The purchase
+  order, check-out and job reports stay and follow their modules. A report with views declares them
+  (`Reports::Base.views`), each an existing report class, so their queries, rows and totals didn't change; `view` is
+  a filter, kept by saved views, exports and file names. **Inactive** (`Reports::InactiveStock`) reuses Usage's dead
+  stock query: stock on hand with no movement of any kind in 90 days (any number of days), or, with "Nothing used or
+  sold", no usage, which is the old dead stock. The audit log and user activity move to **Settings › Security &
+  audit** with the same filters, saved views, downloads and permissions (view reports and view the audit log). A
+  migration points saved views and exports of the old reports at the new report and view, and deletes any it can't.
+  Old report addresses aren't redirected.
+* **Consequences.** One place to look for each question, and a shorter Reports page. Totals match the old reports for
+  the same filters: `test/models/reports_consolidation_test.rb` compares every view with output the old reports wrote
+  before they were folded. The help screenshots of Reports and the audit log need capturing again.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1081,6 +1104,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving and picking the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |
 | The tally clicker's click sound | Off until turned on; each device remembers it (the haptic is always on) | `count_session_controller.js` (`soundOn`) |
 | "Use these first" on crew Home | Lots expiring within 3 days | `Crew::Today::USE_FIRST_DAYS` |
+| Inactive stock (Stock usage and inactive inventory › Inactive) | No movement of any kind in 90 days | `Reports::InactiveStock::DEFAULT_DAYS`; any number of days, or only usage, on the report |
 | "Not counted lately" / count freshness on the dashboard | 90 days (buckets 7 / 30 / 90 / over 90 / never) | `Counts::Freshness::STALE_DAYS` and `BUCKETS`; any number of days on the new-count form |
 | Over-receiving POs | Not allowed | `allow_over_receipt` |
 | Unitless items | Whole numbers | Assign a unit with decimals |

@@ -55,10 +55,10 @@ Choose a group to open the item list filtered to it. The same choices are in **I
 
 **Needs you** on Home says how many items are low or out and opens the list. When purchase orders are on, **Order what's low** takes you to **What to reorder**. When they're off, owners and admins see a link to turn them on.
 
-Low and out-of-stock items also raise alerts; see [Notifications and alerts](/help/notifications). For a printable list, use the **Low stock** report in [Reports](/help/reports).
+Low and out-of-stock items also raise alerts; see [Notifications and alerts](/help/notifications). For a printable list, use the **Low and out of stock** report in [Reports](/help/reports).
 
 ## See what to reorder
-**What to reorder** needs **Purchase orders** turned on in **Settings › General** under **Features**. Open it from **Purchase orders › What to reorder**, or from **Order what's low** on Home, on a low-stock item list or on the **Low stock** report. People who can create purchase orders can use it; by default that's owners, admins and managers.
+**What to reorder** needs **Purchase orders** turned on in **Settings › General** under **Features**. Open it from **Purchase orders › What to reorder**, or from **Order what's low** on Home, on a low-stock item list or on the **Low and out of stock** report. People who can create purchase orders can use it; by default that's owners, admins and managers.
 
 The list is worked out fresh each time you open it. Nothing is stored, so once stock is back above its minimums, the row is gone.
 

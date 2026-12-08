@@ -1,20 +1,17 @@
 module Reports
   # What was used, per item and place, over a period (default the last 30
   # days): stock removed as "Used or sold" and picked by pick lists that
-  # deduct stock. Moves, check-outs, damage and losses aren't usage. With
-  # "Not used", the stock on hand that wasn't used at all in the period (dead
-  # stock), most valuable first. Grouped in SQL; rows are built for one page
-  # (or one export) at a time.
+  # deduct stock. Moves, check-outs, damage and losses aren't usage. The
+  # Inactive view (InactiveStock) is the stock on hand that didn't move, or
+  # wasn't used, in a number of days, most valuable first. Grouped in SQL;
+  # rows are built for one page (or one export) at a time.
   class Usage < Base
     USAGE_REASONS = %w[usage pick].freeze
     DEFAULT_DAYS = 30
 
-    report title: "Usage and dead stock", description: "What was used where over a period, or what's on hand that wasn't used at all.",
-           filters: %i[date_from date_to kind location_id folder_id category_id vendor_id tag_id], group: "Activity"
-
-    def self.kind_label = "Show"
-    def self.kind_blank = "Used in the period"
-    def self.kind_options = [ [ "Not used in the period (dead stock)", "unused" ] ]
+    report title: "Stock usage and inactive inventory", description: "What was used where over a period, and stock on hand that hasn't moved in a while.",
+           filters: %i[date_from date_to location_id folder_id category_id vendor_id tag_id], group: "Activity"
+    views "used" => [ "Used", "Usage" ], "inactive" => [ "Inactive", "InactiveStock" ]
 
     def columns
       [ Column.new(key: :item, label: "Item"), Column.new(key: :sku, label: "SKU", type: :code), Column.new(key: :location, label: "Location"),
@@ -23,7 +20,7 @@ module Reports
         Column.new(key: :value, label: "Value on hand", type: :money, cost: true) ]
     end
 
-    def unused? = filters[:kind] == "unused"
+    def unused? = false # the Inactive view's
 
     def period_note
       return if date_range
@@ -65,7 +62,7 @@ module Reports
     # Stock on hand with no usage movement at that item and place in the period.
     def unused_query
       levels, moves = StockLevel.arel_table, StockMovement.arel_table
-      used_here = StockMovement.where(reason: USAGE_REASONS, created_at: period)
+      used_here = StockMovement.where(activity).where(created_at: period)
                                .where(moves[:organization_id].eq(levels[:organization_id]))
                                .where(moves[:item_id].eq(levels[:item_id])).where(moves[:location_id].eq(levels[:location_id]))
       scope = StockLevel.where(organization:, location_id: location_scope_ids).joins(:item, :location)
@@ -91,6 +88,9 @@ module Reports
       end
     end
 
+    # What counts as using stock (the Inactive view can count any movement).
+    def activity = { reason: USAGE_REASONS }
+
     def on_hand_for(pairs)
       StockLevel.where(organization:, item_id: pairs.map(&:first).uniq, location_id: pairs.map(&:last).uniq)
                 .group(:item_id, :location_id).sum(:quantity)
@@ -98,7 +98,7 @@ module Reports
 
     # Last usage ever (up to the end of the period), for stock that wasn't used in it.
     def last_used_for(pairs)
-      scope = StockMovement.where(organization:, reason: USAGE_REASONS, item_id: pairs.map(&:first).uniq, location_id: pairs.map(&:last).uniq)
+      scope = StockMovement.where(organization:, item_id: pairs.map(&:first).uniq, location_id: pairs.map(&:last).uniq).where(activity)
       scope = scope.where(created_at: ..period.end) if period.end
       scope.group(:item_id, :location_id).maximum(:created_at)
     end

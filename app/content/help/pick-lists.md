@@ -100,7 +100,7 @@ If a list for a job removes stock, what was picked counts as used on that job an
 ## Cancel a list
 If a list that's ready or being picked isn't going ahead, people who can create pick lists choose **Cancel list** under **Finish picking**. The reservations are released and stock doesn't change. Completed lists can't be cancelled.
 
-A draft has nothing reserved, so it's deleted instead: choose **Delete draft** beside *Draft — no stock is reserved yet* and confirm. The deletion is recorded in the [audit log](/help/reports#audit-log).
+A draft has nothing reserved, so it's deleted instead: choose **Delete draft** beside *Draft — no stock is reserved yet* and confirm. The deletion is recorded in the [audit log](/help/security#audit-log-and-user-activity).
 
 ## Print a picking sheet
 **Print** at the top of any list opens a PDF to print or share. It has your logo, the reference and name, the status, job, order or customer reference, picker and due date, then a table sorted by place: a tick box, **Location**, **Item**, **SKU**, **Requested** and **Picked**. Lot-tracked lines show their lot, serial-numbered lines have a space to write the serial numbers, and **Picked** is filled in for anything already picked.

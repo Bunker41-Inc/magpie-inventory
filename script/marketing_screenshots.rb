@@ -29,14 +29,14 @@ SHOTS = [
   [ "dashboard", "demo@example.com", DESKTOP, "KESTREL/" ],
   [ "reorder", "demo@example.com", DESKTOP, "KESTREL/purchase_orders/reorder" ],
   [ "counts", "demo@example.com", DESKTOP, "KESTREL/counts" ],
-  [ "accuracy", "demo@example.com", DESKTOP, "KESTREL/reports/accuracy_trend" ],
+  [ "accuracy", "demo@example.com", DESKTOP, "KESTREL/reports/count_accuracy?view=trend" ],
   [ "purchase-orders", "demo@example.com", DESKTOP, "KESTREL/purchase_orders" ],
   [ "checkouts", "demo@example.com", DESKTOP, "KESTREL/checkouts" ],
   [ "count-phone", "demo@example.com", PHONE, "KESTREL/counts", ->(s) { s.first("a[href*='/counts/']", text: /Spot check/).click }, { scroll: false } ],
   [ "item-phone", "demo@example.com", PHONE, "KESTREL/items", ->(s) { s.first("a[href*='/items/']:not([href$='/new']):not([href*='archived'])").click } ],
   [ "cafe-today", "cafe.crew@example.com", PHONE, "/" ],
   [ "cafe-waste", "cafe.crew@example.com", PHONE, "/waste", ->(s) { s.first("a[href*='item_id']")&.click || s.find("input[name=q]").send_keys("oat") } ],
-  [ "cafe-waste-report", "cafe.owner@example.com", DESKTOP, "/reports/waste" ],
+  [ "cafe-waste-report", "cafe.owner@example.com", DESKTOP, "/reports/movements?view=waste" ],
   [ "trades-today", "plumbing.tech@example.com", PHONE, "/" ],
   [ "trades-use", "plumbing.tech@example.com", PHONE, "/use", lambda { |s|
     s.find("select#job_id").find("option", text: /Smith bathroom/).select_option

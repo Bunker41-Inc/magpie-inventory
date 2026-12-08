@@ -5,7 +5,7 @@ class SavedReportsController < ApplicationController
     saved = current_organization.saved_reports.create!(user: current_user, report_key: params[:report_key], name: params[:name].presence || "Saved report",
                                                        filters: params.permit(filters: Reports::Base::FILTERS)[:filters].to_h.compact_blank,
                                                        shared: params[:shared] == "1")
-    redirect_to report_path(saved.report_key, saved: saved.id), notice: "Saved.", status: :see_other
+    redirect_to helpers.report_page_path(saved.report_key, saved: saved.id), notice: "Saved.", status: :see_other
   end
 
   def destroy

@@ -1,7 +1,7 @@
 require "test_helper"
 
-# Usage and dead stock: what counts as usage, the period, and stock on hand
-# that wasn't used.
+# Stock usage and inactive inventory: what counts as usage, the period, and stock on
+# hand that wasn't used (the Inactive view's dead stock, ADR-069).
 class UsageReportTest < ActiveSupport::TestCase
   setup do
     @org, @user, @owner = setup_org
@@ -28,7 +28,7 @@ class UsageReportTest < ActiveSupport::TestCase
     Inventory::Clock.define_singleton_method(:now, original) if original
   end
 
-  def report(**filters) = Reports::Usage.new(organization: @org, membership: @owner, filters:)
+  def report(**filters) = Reports::Usage.build(organization: @org, membership: @owner, filters:)
 
   test "usage is stock used or sold and picked, per item and place, over the last 30 days by default" do
     move(@gloves, @shop, -5, "usage")
@@ -52,15 +52,15 @@ class UsageReportTest < ActiveSupport::TestCase
     move(@old, @shop, -1, "usage", days_ago: 100)
     @org.items.create!(name: "Archived").tap { |i| stock!(i, @shop, 3, actor: @owner) }.update!(archived_at: Time.current)
 
-    unused = report(kind: "unused")
+    unused = report(view: "inactive", kind: "unused", days: "30")
     rows = unused.rows.map { |r| r.values_at(:item, :location, :on_hand, :value) }
     assert_equal [ [ "Old stock", "Shop", 6, 60 ], [ "Tape", "Van", 10, 50 ], [ "Gloves", "Van", 5, 10 ] ], rows
     assert_in_delta 100.days.ago, unused.rows.first[:last_used], 5
     assert_nil unused.rows.second[:last_used]
-    assert_equal({ "Value of stock not used" => [ 120, :money ] }, unused.summary)
+    assert_equal({ "Value of inactive stock" => [ 120, :money ] }, unused.summary)
 
     viewer = add_member(@org, nil, "viewer", locations: [ @shop ])
-    restricted = Reports::Usage.new(organization: @org, membership: viewer, filters: { kind: "unused" })
+    restricted = Reports::Usage.build(organization: @org, membership: viewer, filters: { view: "inactive", kind: "unused" })
     assert_equal [ "Old stock" ], restricted.rows.map { |r| r[:item] }
     assert_nil restricted.summary, "no cost permission, no value"
   end

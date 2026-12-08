@@ -73,7 +73,7 @@ To move a place, click **Edit** and choose another place in **Inside another pla
 
 **Archive location** at the bottom of a place's page hides a place you no longer use. It disappears from the Locations list, search and the place lists on forms, and it's left out of new counts. Its history stays. You can't archive a place that still holds stock, including in places inside it: move or remove that stock first (see [Moving stock](/help/moving-stock)).
 
-To bring one back, open **Archived places** at the bottom of **Locations** and click **Restore** beside it, or click **Restore** in the Archived banner on its page. Restoring is recorded in the [audit log](/help/reports#audit-log).
+To bring one back, open **Archived places** at the bottom of **Locations** and click **Restore** beside it, or click **Restore** in the Archived banner on its page. Restoring is recorded in the [audit log](/help/security#audit-log-and-user-activity).
 
 ## Folders
 Folders organize your item list like folders on a computer: *Power tools › Drills*. Each item lives in one folder, wherever its stock is. Folders don't change where stock physically is.

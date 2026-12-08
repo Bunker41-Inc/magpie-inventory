@@ -168,7 +168,7 @@ Each count also has a comments thread at the bottom of its review screen (see [C
 ## Accuracy
 Each completed count records how accurate your records were: the share of counted lines that matched what was expected, either exactly, within the amount you ignore, or because the reviewer kept the expected number. It shows on the completed count (for example *147 of 150 matched what was expected*), next to each count in **History**, and on Home's **Counting** card.
 
-**Reports › Accuracy trend** shows it month by month for each site, or by category, so you can see where it's getting better. See [Reports and exports](/help/reports).
+The **Trend** view of **Reports › Count accuracy and differences** shows it month by month for each site, or by category, so you can see where it's getting better. See [Reports and exports](/help/reports).
 
 ![A completed count showing its accuracy, how many lines changed stock and the net change in value](counts-completed "Counts › Completed count")
 

@@ -86,7 +86,7 @@ These go through the same checks as any stock change:
 
 Items with serial numbers aren't changed by a sales import, because Magpie needs to know which unit sold. Update those on the item's page. See [Lots and serial numbers](/help/lots-and-serials).
 
-Sales taken off this way count as usage, so they show in the **Usage and dead stock** report, and **What to reorder** works from what's really on the shelf. See [Using stock](/help/using-stock) for other ways stock is used.
+Sales taken off this way count as usage, so they show in the **Stock usage and inactive inventory** report, and **What to reorder** works from what's really on the shelf. See [Using stock](/help/using-stock) for other ways stock is used.
 
 ## Retry lines that didn't go through
 After you take sales off stock, the last column becomes **Result**: **Done**, **Waiting for approval**, or the reason a line didn't go through, such as not enough on hand or no lot of it at that place.

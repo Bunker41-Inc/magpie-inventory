@@ -93,10 +93,10 @@ Activity covers stock. Other actions are recorded too:
 - **Edits** on each item's **History** page, as above.
 - **Approvals** keeps every stock request with who asked, who decided and their note (see [Approving stock changes](/help/approving-stock-changes)).
 - Each count keeps who counted each line and who finished it (see [Counting your inventory](/help/counting)).
-- **Reports › Audit log** lists every change outside stock, one line each: edits to items, places and settings, people and roles, orders, approvals, imports and exports, with who, when, what changed and the device it came from. See [Reports and exports](/help/reports#audit-log).
-- **Reports › User activity** shows, for each person, how many stock changes, count entries and other actions they made, and when they were last active.
+- **Settings › Security & audit › Audit log** lists every change outside stock, one line each: edits to items, places and settings, people and roles, orders, approvals, imports and exports, with who, when, what changed and the device it came from. See [Audit log and user activity](/help/security#audit-log-and-user-activity).
+- **Settings › Security & audit › User activity** shows, for each person, how many stock changes, count entries and other actions they made, and when they were last active.
 
-Both reports are for people whose role includes **View the audit log and user activity**: the built-in Owner, Admin and Manager roles.
+Both are for people whose role includes **View the audit log and user activity**: the built-in Owner, Admin and Manager roles.
 
 ## Why nothing is edited or deleted
 The history is what makes every number in Magpie trustworthy. Each quantity on screen is the sum of the changes recorded for it, so the history and the stock always agree. Counts rely on it too: when a count is finished, Magpie looks at what moved while people were counting, so legitimate changes aren't overwritten.
