@@ -10,6 +10,8 @@
     <p class="tabular-nums" data-role="position"></p>
     <button type="button" class="link inline-flex items-center gap-0.5 min-h-11 -my-2.5" data-action="count-session#tallyBack" data-role="back"><%= icon("chevron-left", class: "size-4") %> Back</button>
   </div>
+  <%# The whole count's progress, in place of the progress card on a phone (count-session#syncCounts). %>
+  <div class="tally-progress mt-1.5 h-1 rounded-full bg-fill overflow-hidden" aria-hidden="true"><div class="h-full bg-accent rounded-full transition-all" data-role="progress-bar" style="width: 0%"></div></div>
   <div class="mt-1.5 flex items-start gap-3">
     <span class="size-12 rounded-xl bg-fill text-faint flex items-center justify-center shrink-0 [&>svg]:size-6" data-role="thumb" aria-hidden="true"></span>
     <div class="min-w-0 flex-1">
@@ -19,7 +21,22 @@
     </div>
   </div>
 
-  <div class="device mt-3.5 mx-auto w-full max-w-[22rem] px-3.5 pt-3.5 pb-4 flex flex-col items-stretch gap-3">
+  <%# The scanner head (ADR-070) is part of the counter: a window onto the camera behind a shutter, and SCAN at the
+      bottom (or the phone's side buttons in the iPhone app). One press reads one code; count-session counts it like any
+      scan and moves to its item, so scanning finds the item and +1 counts the rest. %>
+  <div class="device mt-3.5 mx-auto w-full max-w-[22rem] px-3.5 pt-3.5 pb-4 flex flex-col items-stretch gap-3"
+       data-controller="scan-head" data-scan="closed">
+    <div class="head-window" data-scan-head-target="window">
+      <video class="head-video" data-scan-head-target="video" playsinline muted aria-hidden="true"></video>
+      <span class="head-corners" aria-hidden="true"></span>
+      <span class="head-laser" aria-hidden="true"></span>
+      <button type="button" class="head-close" data-action="scan-head#close" aria-label="Close the scanner"><span><%= icon("x", class: "size-3.5") %></span></button>
+      <button type="button" class="head-shutter" data-action="scan-head#open"><%= icon("scan", class: "size-5") %> Tap to open the scanner</button>
+    </div>
+    <%# The last scan, what it came to and whether it's saved: every scan saves at once, so nothing waits for Next. Tap
+        it to go back to its item. Drawn by count-session#drawTape; only with the scanner open. %>
+    <ol class="head-tape" data-role="tape" aria-label="Last scan" hidden></ol>
+
     <%# The number, rolled into place digit by digit (count-session#drawNumber), read out by "announce" below. Tapping
         it opens typing, a shortcut for the keyboard key at the bottom (the key is the one in the tab order). %>
     <div class="cursor-pointer" data-action="click->count-session#tallyTypeOpen">
@@ -28,13 +45,18 @@
     </div>
     <p class="sr-only" aria-live="polite" data-role="announce"></p>
 
-    <form class="flex gap-2 items-end text-left" data-role="type" data-action="submit->count-session#tallyTyped keydown.esc->count-session#tallyTypeClose" hidden>
+    <form class="flex flex-wrap gap-2 items-end text-left" data-role="type" data-action="submit->count-session#tallyTyped keydown.esc->count-session#tallyTypeClose" hidden>
       <div class="field flex-1">
         <label class="label" for="tally-typed">How many are there?</label>
         <input id="tally-typed" name="quantity" type="text" inputmode="decimal" autocomplete="off" class="input h-12 text-lg tabular-nums">
       </div>
       <button type="submit" class="btn-primary h-12">Set</button>
       <button type="button" class="btn-icon btn-outline h-12" data-action="count-session#tallyTypeClose" aria-label="Close"><%= icon("x") %></button>
+      <%# With the scanner open the ±10 row steps aside to make room; ten at a time is here instead. %>
+      <div class="head-show-scanning w-full grid-cols-2 gap-2">
+        <button type="button" class="btn-secondary btn-key h-11 font-mono text-[14px]" data-action="count-session#tallyMinusTen">−10</button>
+        <button type="button" class="btn-secondary btn-key h-11 font-mono text-[14px]" data-action="count-session#tallyPlusTen">+10</button>
+      </div>
     </form>
 
     <div data-role="units-wrap" hidden>
@@ -42,7 +64,7 @@
     </div>
 
     <%# Drag the ribs for one at a time (pointer only: the keys, plunger and typing do the same), or ten at a time. %>
-    <div class="grid grid-cols-[4rem_1fr_4rem] gap-2 items-center">
+    <div class="head-hide-scanning grid grid-cols-[4rem_1fr_4rem] gap-2 items-center">
       <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyMinusTen" data-role="minus-ten">−10</button>
       <div class="thumbwheel" data-role="ribs" aria-hidden="true"
            data-action="pointerdown->count-session#wheelGrab pointermove->count-session#wheelDrag pointerup->count-session#wheelLetGo pointercancel->count-session#wheelCancel"></div>
@@ -56,6 +78,18 @@
       </button>
       <button type="button" class="knob chrome" data-action="count-session#tallyTypeOpen" data-role="type-key" aria-label="Type a number" aria-expanded="false"><%= icon("keyboard", class: "size-6") %></button>
     </div>
+
+    <%# The trigger: it reads on the press, not the release, so a scan feels as quick as the plunger. A key press or a
+        click without a press before it (assistive tech) reads too. With the scanner open, Next sits beside it (the one
+        under the counter steps aside), so camera to Next fits on an ordinary phone. %>
+    <div class="mt-1 flex gap-2">
+      <button type="button" class="head-trigger flex-1" data-scan-head-target="trigger"
+              data-action="pointerdown->scan-head#press click->scan-head#click">
+        <span class="head-led" aria-hidden="true"></span>
+        <%= icon("scan", class: "size-5") %><span class="font-mono font-bold text-[17px] tracking-[0.24em]">SCAN</span>
+      </button>
+      <button type="button" class="head-next btn-secondary btn-key" data-action="count-session#tallyNext">Next <%= icon("chevron-right", class: "size-4") %></button>
+    </div>
   </div>
 
   <div class="mt-4 grid grid-cols-2 gap-3" data-role="not-counted">
@@ -65,6 +99,10 @@
   <button type="button" class="btn-primary btn-lg btn-key w-full mt-4" data-action="count-session#tallyNext" data-role="next" hidden>Next item <%= icon("chevron-right") %></button>
   <%# What the status line under "How to count" says (read out there), here too so it's in view. %>
   <p class="mt-3 text-[14px] text-center font-medium empty:hidden" data-role="message"></p>
+  <%# After a scan: take it back off and return to the item before (a scan of the wrong thing jumps the counter). %>
+  <div class="mt-2 text-center" data-role="undo" hidden>
+    <button type="button" class="btn-outline btn-sm" data-action="count-session#tallyUndo">Undo that scan</button>
+  </div>
   <p class="mt-2 flex items-center justify-center gap-1.5 text-[13px] text-muted" data-role="sync"></p>
 </div>
 

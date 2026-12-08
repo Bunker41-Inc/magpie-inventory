@@ -374,6 +374,97 @@
 .btn-secondary.btn-key { --key-edge: var(--line-strong); }
 .tally-key, .plunger, .knob, .btn-key, .slide-switch > button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 
+/* The counter's scanner head (ADR-070, scan_head_controller): a window onto the camera behind a shutter, and the SCAN
+   trigger. data-scan on the counter says where it is: closed, opening, open, reading (the trigger pulled), read or
+   unknown (a code just read: green, or amber when it isn't in the count). In the iPhone app the camera, laser and
+   corners are drawn natively over the window (data-scan-native), so only the shutter and trigger are the page's. */
+.head-window { position: relative; height: 3.25rem; border-radius: 1.5rem; overflow: hidden; isolation: isolate; --laser: #ff3b30;
+  background: radial-gradient(ellipse at 50% 45%, #2b333f 0%, #12161c 70%, #07090c 100%);
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.85), 0 1px 0 var(--device-highlight); transition: height 250ms cubic-bezier(0.3, 1.2, 0.5, 1); }
+[data-scan]:not([data-scan="closed"]) .head-window { height: 10rem; }
+[data-scan="read"] .head-window, [data-scan="read"] .head-led { --laser: #34c759; }
+[data-scan="unknown"] .head-window, [data-scan="unknown"] .head-led { --laser: #ff9f0a; }
+.head-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.head-corners { position: absolute; inset: 0.75rem 0.875rem; pointer-events: none; --c: rgb(255 255 255 / 0.55); background-repeat: no-repeat;
+  background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+  background-size: 1.125rem 2px, 2px 1.125rem, 1.125rem 2px, 2px 1.125rem, 1.125rem 2px, 2px 1.125rem, 1.125rem 2px, 2px 1.125rem;
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom; }
+.head-laser { position: absolute; left: 0.75rem; right: 0.75rem; top: calc(50% - 1px); height: 2px; border-radius: 1px; opacity: 0;
+  background: var(--laser); box-shadow: 0 0 10px 2px var(--laser); }
+[data-scan="open"] .head-laser, [data-scan="read"] .head-laser, [data-scan="unknown"] .head-laser { opacity: 1; }
+[data-scan="reading"] .head-laser { opacity: 1; animation: head-reading 0.3s ease-in-out infinite alternate; }
+@keyframes head-reading { from { opacity: 0.45; } to { opacity: 1; } }
+.head-window::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--laser); opacity: 0;
+  transition: opacity 450ms ease-out; }
+[data-scan="read"] .head-window::after, [data-scan="unknown"] .head-window::after { opacity: 0.35; transition: none; }
+.head-close { position: absolute; top: 0.125rem; right: 0.125rem; z-index: 2; width: 2.75rem; height: 2.75rem; display: none;
+  align-items: center; justify-content: center; }
+.head-close > span { width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: rgb(0 0 0 / 0.55); color: #ffffff;
+  display: flex; align-items: center; justify-content: center; }
+[data-scan="open"] .head-close, [data-scan="reading"] .head-close, [data-scan="read"] .head-close, [data-scan="unknown"] .head-close { display: flex; }
+[data-scan-native] .head-video, [data-scan-native] .head-corners, [data-scan-native] .head-laser, [data-scan-native] .head-close,
+[data-scan-native] .head-window::after { display: none; }
+.head-shutter { position: absolute; inset: 0; z-index: 3; border-radius: inherit; display: flex; align-items: center; justify-content: center;
+  gap: 0.5rem; color: var(--device-engrave); font: 700 0.6875rem/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.16em;
+  text-transform: uppercase; box-shadow: inset 0 -2px 0 var(--device-edge);
+  background: repeating-linear-gradient(180deg, var(--device-top) 0, var(--device-top) 9px, var(--device-edge) 10px, var(--device-bottom) 12px);
+  transition: transform 280ms cubic-bezier(0.3, 1.2, 0.5, 1); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+[data-scan]:not([data-scan="closed"]) .head-shutter { transform: translateY(-104%); pointer-events: none; }
+.head-trigger { position: relative; height: 3.375rem; border-radius: 1.125rem; color: #ffffff; display: flex; align-items: center;
+  justify-content: center; gap: 0.625rem; background-color: #1d232c;
+  background-image: repeating-linear-gradient(90deg, transparent 0, transparent 5px, rgb(255 255 255 / 0.07) 6px, transparent 8px),
+    linear-gradient(180deg, #343c48 0%, #161b22 100%);
+  box-shadow: 0 5px 0 #0b0e13, 0 10px 16px -6px rgb(0 0 0 / 0.45); transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.head-trigger:active, .head-trigger.is-pressed { transform: translateY(4px); box-shadow: 0 1px 0 #0b0e13, inset 0 3px 8px rgb(0 0 0 / 0.7); }
+.head-led { position: absolute; left: 1rem; top: 50%; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border-radius: 9999px;
+  background: #59636f; --laser: #ff3b30; }
+[data-scan]:not([data-scan="closed"]):not([data-scan="opening"]) .head-led { background: var(--laser); box-shadow: 0 0 6px var(--laser); }
+/* As tall as the screen allows with SCAN and Next still in view (measured in the app: SE, mini, 6.1", Pro Max). */
+@media (max-height: 760px) { [data-scan]:not([data-scan="closed"]) .head-window { height: 8.5rem; } }
+@media (max-height: 640px) { [data-scan]:not([data-scan="closed"]) .head-window { height: 7rem; } }
+@media (max-height: 600px) {
+  [data-scan]:not([data-scan="closed"]) .head-window { height: 5.75rem; }
+  .device[data-scan]:not([data-scan="closed"]) .plunger { width: 5.25rem; height: 5.25rem; }
+  .device[data-scan]:not([data-scan="closed"]) .plunger-cap { width: 3.5rem; height: 3.5rem; }
+}
+/* With the scanner open the counter gets compact, so the camera, the number, the plunger, SCAN and Next fit on an
+   ordinary phone: the ±10 and thumbwheel row steps aside (±10 moves under the keyboard key), the number and plunger shrink. */
+.head-show-scanning { display: none; }
+[data-scan]:not([data-scan="closed"]) .head-show-scanning { display: grid; }
+[data-scan]:not([data-scan="closed"]) .head-hide-scanning { display: none; }
+.device[data-scan]:not([data-scan="closed"]) { gap: 0.5rem; padding-top: 0.625rem; padding-bottom: 0.75rem; }
+[data-scan]:not([data-scan="closed"]) .wheels { --wheel-h: 3rem; }
+[data-scan]:not([data-scan="closed"]) [data-role="breakdown"] { display: none; }
+.head-next { display: none; height: 3.375rem; padding-inline: 1rem; align-items: center; gap: 0.25rem; font-weight: 600; }
+[data-scan]:not([data-scan="closed"]) .head-next { display: inline-flex; }
+/* Above the counter, while scanning: no picture, a smaller name; Next is beside SCAN, so the one below steps aside. */
+[data-scanning] [data-role="thumb"] { display: none; }
+[data-scanning] .device { margin-top: 0.5rem; }
+[data-scanning] [data-role="name"] { font-size: 1.125rem; }
+[data-scanning] [data-role="next"] { display: none !important; }
+[data-scan]:not([data-scan="closed"]) .wheel { width: 2.75rem; }
+[data-scan]:not([data-scan="closed"]) .wheel-strip > span, [data-scan]:not([data-scan="closed"]) .wheels-text { font-size: 2.125rem; }
+[data-scan]:not([data-scan="closed"]) .plunger { width: 6rem; height: 6rem; }
+[data-scan]:not([data-scan="closed"]) .plunger-cap { width: 4rem; height: 4rem; }
+/* The scan tape: the last scan, like a strip out of the counter. */
+.head-tape { display: grid; gap: 2px; padding: 0.25rem; border-radius: 0.875rem; background: #05070a;
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.75), 0 1px 0 var(--device-highlight); }
+[data-scan="closed"] .head-tape { display: none; }
+.head-tape-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.375rem;
+  min-height: 2.5rem; padding-right: 0.375rem; border-radius: 0.625rem; background: var(--surface); color: var(--ink); }
+.head-tape-jump { min-width: 0; min-height: 2.5rem; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: center; gap: 0.5rem;
+  padding-left: 0.625rem; font-size: 0.8125rem; text-align: left; touch-action: manipulation; }
+.head-tape-undo { min-height: 2rem; padding: 0 0.625rem; border-radius: 0.5rem; border: 1px solid var(--line-strong); color: var(--accent-ink);
+  font: 700 0.6875rem/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; touch-action: manipulation; }
+.head-tape-qty { font: 700 0.9375rem/1 ui-monospace, "SF Mono", Menlo, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+.head-tape-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head-tape-state { font: 700 0.6875rem/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.head-tape-state[data-state="saved"] { color: var(--success); }
+.head-tape-state[data-state="new"] { color: var(--warning); }
+.head-tape-state[data-state="refused"] { color: var(--danger); }
+
 /* The magpie's label-maker tape (shared/_magpie_says): raised white letters on black tape. */
 .label-tape { display: inline-block; transform: rotate(-1.2deg); padding: 0.375rem 0.75rem; border-radius: 3px;
   background: linear-gradient(180deg, var(--tape-top) 0%, var(--tape-bottom) 100%); color: #ffffff;
@@ -425,6 +516,15 @@
 [data-selecting] .select-box { display: flex; }
 /* Counting one at a time: the clicker shows whether it's saved, so the toolbar's line only shows a problem (ADR-060). */
 [data-tally-mode] [data-count-session-target~="sync"]:not([data-state="conflict"]):not([data-state="offline"]) { display: none; }
+/* …and its instructions and the full-screen scanner (the counter has its own); the card goes if nothing's left in it. */
+[data-tally-mode] [data-tally-hide] { display: none; }
+[data-tally-mode] section[aria-label="How to count"]:not(:has(select)):not(:has([data-count-session-target~="refused"]:not([hidden]))) { display: none; }
+/* On a phone the counter shows the count's progress itself, as a thin bar under "Item 3 of 150". */
+.tally-progress { display: none; }
+@media (max-width: 639px) {
+  [data-tally-mode] [data-count-session-target~="progress"] { display: none; }
+  [data-tally-mode] .tally-progress { display: block; }
+}
 [data-walking] [data-walk-step]:not([data-walk-current]),
 [data-walking] [data-walk-with]:not([data-walk-current]),
 [data-walking] [data-walk-hide] { display: none !important; }

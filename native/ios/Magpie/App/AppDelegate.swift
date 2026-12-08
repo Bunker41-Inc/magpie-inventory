@@ -41,6 +41,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             HapticsComponent.self,
             LabelPrinterComponent.self,
             OfflineQueueComponent.self,
+            ScanHeadComponent.self,
         ])
         Hotwire.config.defaultViewController = { url in MagpieWebViewController(url: url) }
         Hotwire.config.makeCustomWebView = { configuration in

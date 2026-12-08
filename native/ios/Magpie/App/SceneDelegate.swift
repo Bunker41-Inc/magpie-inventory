@@ -117,6 +117,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// (`/go/scan`, a modal per path configuration) is showing, then dispatch `scanner:external` into it.
     /// The web scanner controller owns the lookup request and navigation, so no business logic lives here.
     private func presentScanner() {
+        // Counting one at a time, the counter's own scanner head reads the code (ADR-070): the tab pulls its trigger.
+        let webView = tabBarController.activeNavigator.activeWebView
+        Task { @MainActor [weak self] in
+            if let pulled = try? await webView.evaluateJavaScript("window.MagpieScanHeadPull?.() === true") as? Bool, pulled { return }
+            self?.presentLookupScanner()
+        }
+    }
+
+    private func presentLookupScanner() {
         guard let host = window?.rootViewController else { return }
         let scanner = ScannerViewController(options: .init(title: "Scan", continuous: false))
         scanner.onCode = { [weak self] scanned in
