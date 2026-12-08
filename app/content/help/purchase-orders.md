@@ -35,7 +35,7 @@ Go to **Purchase orders › New order**. You need at least one vendor; **Add a v
 3. Add an **Expected** date if you know it. It shows on the list and on staff's **Delivery arrived** screen.
 4. For each line, choose the **Item**, then the **Quantity** and **Unit cost**. **Add line** adds another; empty lines are ignored.
 5. Fill in **Tax**, **Shipping** and **Discount** if they apply.
-6. Add **Notes for the vendor (printed on the PDF)** and **Internal notes** if you need them.
+6. Add **Notes for the vendor (printed on the PDF)** and **Internal notes** if you need them. Internal notes can still be changed once the order is sent, with **Add a note** or **Edit notes** beside its details.
 7. Choose **Save draft**.
 
 The order gets a number like PO-000045 and stays a draft until you submit it. Drafts can be changed with **Edit** or removed with **Delete draft**. Once an order is submitted, its lines can't change.

@@ -5,6 +5,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* A sent order's internal notes can still be changed: **Add a note** or **Edit notes** beside its details, for people
+  who manage purchase orders, recorded in the audit log. A draft changes them on Edit, as before.
 * Six reports instead of sixteen (ADR-069): **Inventory on hand** (by item or by location), **Inventory valuation**,
   **Low and out of stock**, **Stock movements** (all changes, transfers, or waste and write-offs), **Count accuracy and
   differences** (by count, differences or trend) and **Stock usage and inactive inventory**. The reports that were
