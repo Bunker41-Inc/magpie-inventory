@@ -56,7 +56,7 @@ Magpie only suggests moving stock a place can do without:
 - A place with its own minimum keeps more than that minimum. It only gives what it has above it, so the move doesn't make it low.
 - The same goes for every minimum around it. Stock on a shelf isn't taken if that would leave the warehouse around it at its minimum, unless the stock is staying inside that warehouse.
 - Stock with no minimum around it, like a central storeroom, can all be moved.
-- Stock reserved for a job stays where it is.
+- Stock reserved for a pick list stays where it is.
 - Stock already inside the place that's short doesn't count.
 - Anything already on order for that place counts first, so moves only cover what an order won't.
 

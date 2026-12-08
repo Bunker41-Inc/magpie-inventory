@@ -25,7 +25,7 @@ class PickListsController < ApplicationController
   end
 
   def new
-    @list = current_organization.pick_lists.build(name: "Pick list – #{Date.current.to_fs(:long)}", job_id: params[:job_id], outcome: "deduct")
+    @list = current_organization.pick_lists.build(name: "Pick list – #{Date.current.to_fs(:long)}", outcome: "deduct")
     5.times { @list.lines.build }
   end
 
@@ -86,7 +86,7 @@ class PickListsController < ApplicationController
   def set_list = @list = current_organization.pick_lists.find(params[:id])
 
   def list_params
-    params.expect(pick_list: [ :name, :outcome, :destination_location_id, :job_id, :destination, :assigned_to_id, :due_on, :notes,
+    params.expect(pick_list: [ :name, :outcome, :destination_location_id, :job_reference, :destination, :assigned_to_id, :due_on, :notes,
                                { lines_attributes: [ [ :id, :item_id, :location_id, :quantity_requested, :_destroy ] ] } ])
   end
 end

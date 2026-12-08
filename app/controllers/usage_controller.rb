@@ -1,9 +1,11 @@
 # Use stock (ADR-034): "Use on a job" for technicians, "Use for a service" in
-# salons and spas. Choose the job (when jobs are on), then scan or search the
-# item, or tap a kit, and say how much and from where. Bringing unused stock
-# back is the same form with "Brought back unused" ticked. Everything goes
-# through Inventory::Adjustment ("Used or sold" / "Returned"), so approvals,
-# lots, negative-stock rules and idempotency apply, and a job's costs count it.
+# salons and spas. Scan or search the item, or tap a kit, and say how much and
+# from where. Bringing unused stock back is the same form with "Brought back
+# unused" ticked. Where staff use stock on jobs, an optional job reference (a
+# work order or RO number, ADR-064) goes on the change, and the last one used
+# today is filled in. Everything goes through Inventory::Adjustment ("Used or
+# sold" / "Returned"), so approvals, lots, negative-stock rules and idempotency
+# apply.
 class UsageController < ApplicationController
   USUAL_DAYS = 30
   USUAL_LIMIT = 8
@@ -13,7 +15,7 @@ class UsageController < ApplicationController
   before_action :load_context
 
   def show
-    offline_screen!("use", places: @locations.map(&:id), jobs: @jobs.map { |j| [ j.id, "#{j.reference} · #{j.name}" ] }, job_id: @job&.id,
+    offline_screen!("use", places: @locations.map(&:id), job_reference: current_organization.job_references?,
                            title: current_organization.preset.use_profile[:label])
   end
 
@@ -22,15 +24,16 @@ class UsageController < ApplicationController
     return redirect_to(usage_path, status: :see_other) unless @item
     returning = params[:returned] == "1"
     @adjustment = Inventory::Adjustment.new(change: returning ? "add" : "remove", quantity: params[:quantity],
-                                            reason: returning ? "return" : "usage", note: params[:note])
+                                            reason: returning ? "return" : "usage", note: params[:note], job_reference: @job_reference)
     @adjustment.assign_attributes(organization: current_organization, actor: current_membership, item: @item, location: @location,
-                                  lot: @lot, job: @job, idempotency_key: idempotency_key_param("use"))
+                                  lot: @lot, idempotency_key: idempotency_key_param("use"))
     if @item.track_lots? && @lot.nil?
       @adjustment.errors.add(:base, "Choose which lot")
       return render(:show, status: :unprocessable_content)
     end
     if @adjustment.save
-      redirect_to usage_path(job_id: @job&.id), notice: item_message(returning), status: :see_other
+      remember_job_reference
+      redirect_to usage_path, notice: item_message(returning), status: :see_other
     else
       render :show, status: :unprocessable_content
     end
@@ -40,9 +43,7 @@ class UsageController < ApplicationController
 
   def load_context
     @locations = current_membership.visible_locations.active.ordered.select { |l| can?("stock.adjust", location: l) }
-    @jobs = current_organization.feature?("jobs") ? current_organization.jobs.open.order(:number).limit(200).to_a : []
-    session[:use_job_id] = params[:job_id].presence&.to_i if params.key?(:job_id)
-    @job = @jobs.find { |j| j.id == session[:use_job_id] }
+    @job_reference = params.key?(:job_reference) ? params[:job_reference].to_s.squish.presence : remembered_job_reference
     @kit = current_organization.kits.active.includes(lines: :item).find_by(id: params[:kit_id]) if params[:kit_id].present?
     @item = current_organization.items.active.find_by(id: params[:item_id]) if params[:item_id].present? && @kit.nil?
     @location = @locations.find { |l| l.id == params[:location_id].to_i } || default_location
@@ -79,7 +80,17 @@ class UsageController < ApplicationController
 
   def used_today
     usage_movements.where(reason: %w[usage return], created_at: current_organization.zone.now.all_day)
-                   .includes(:item, :location, stock_transaction: %i[user job]).recent.limit(TODAY_LIMIT).to_a
+                   .includes(:item, :location, stock_transaction: :user).recent.limit(TODAY_LIMIT).to_a
+  end
+
+  # The job reference used last, kept for the rest of the day: a technician logs several parts for one work order.
+  def remembered_job_reference
+    reference, day = session[:use_job_reference]
+    reference if day == current_organization.zone.today.iso8601
+  end
+
+  def remember_job_reference
+    session[:use_job_reference] = (@job_reference ? [ @job_reference, current_organization.zone.today.iso8601 ] : nil)
   end
 
   # One "Used" removal per line, all or nothing. Lot-tracked lines take the
@@ -99,9 +110,10 @@ class UsageController < ApplicationController
           @kit_error = "There's none of #{line.item.name} at #{@location&.name} to use."
           raise ActiveRecord::Rollback
         end
-        adjustment = Inventory::Adjustment.new(change: "remove", quantity: amount.to_s("F"), reason: "usage", note: "#{@kit.name}#{" · #{params[:note].strip}" if params[:note].present?}")
+        adjustment = Inventory::Adjustment.new(change: "remove", quantity: amount.to_s("F"), reason: "usage", note: "#{@kit.name}#{" · #{params[:note].strip}" if params[:note].present?}",
+                                               job_reference: @job_reference)
         adjustment.assign_attributes(organization: current_organization, actor: current_membership, item: line.item, location: @location,
-                                     lot:, job: @job, idempotency_key: "#{key}:#{line.id}")
+                                     lot:, idempotency_key: "#{key}:#{line.id}")
         unless adjustment.save
           @kit_error = "#{line.item.name}: #{adjustment.errors.full_messages.to_sentence}"
           raise ActiveRecord::Rollback
@@ -111,9 +123,10 @@ class UsageController < ApplicationController
     end
     return render(:show, status: :unprocessable_content) if @kit_error
     session[:use_location_id] = @location&.id
-    notice = "Used #{@kit.name}#{" on #{@job.reference}" if @job}."
+    remember_job_reference
+    notice = "Used #{@kit.name}#{" on #{@job_reference}" if @job_reference}."
     notice += " #{pending == 1 ? '1 item waits' : "#{pending} items wait"} for approval." if pending.positive?
-    redirect_to usage_path(job_id: @job&.id), notice:, status: :see_other
+    redirect_to usage_path, notice:, status: :see_other
   end
 
   def fefo_lot(item)
@@ -125,6 +138,6 @@ class UsageController < ApplicationController
     session[:use_location_id] = @location&.id
     what = "#{helpers.qty(Quantity.parse(@adjustment.quantity), @item)} of #{@item.name}"
     return "#{what} sent for approval (#{@adjustment.request.reference}). Stock changes once it's approved." if @adjustment.pending_approval?
-    returning ? "#{what} brought back to #{@location.name}." : "Used #{what}#{" on #{@job.reference}" if @job}."
+    returning ? "#{what} brought back to #{@location.name}." : "Used #{what}#{" on #{@job_reference}" if @job_reference}."
   end
 end

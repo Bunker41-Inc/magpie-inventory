@@ -107,28 +107,27 @@ class OfflineStockTest < ApplicationSystemTestCase
     assert_equal 1, quantity(@gloves, @shop)
   end
 
-  test "using stock on a job offline, and bringing some back" do
-    @org.update!(features: @org.features | %w[jobs])
-    job = @org.jobs.create!(name: "Smith bathroom", status: "active")
+  test "using stock on a job offline, with its job reference, and bringing some back" do
+    @org.update!(use_case: "trades")
     visit in_org(@org, "/items")
     wait_for_device_copy(items: %w[Gloves Tape], screens: %w[/use])
     go_offline
 
     open_offline("/use")
     choose_item "Tape"
-    select "#{job.reference} · Smith bathroom", from: "Job"
+    fill_in "Job reference", with: "RO 4512"
     fill_in "Quantity", with: "3"
-    click_on "Use stock"
-    assert_text "Saved on this device: used 3 ea of Tape (#{job.reference})."
+    click_button "Use on a job"
+    assert_text "Saved on this device: used 3 ea of Tape (RO 4512)."
     choose_item "Tape"
     fill_in "Quantity", with: "1"
     check "Brought back unused"
-    click_on "Use stock"
+    click_button "Use on a job"
     assert_text "Saved on this device: brought back 1 ea of Tape."
 
     go_online
     Timeout.timeout(10) { sleep 0.2 until quantity(@tape, @shop) == 2 }
-    assert_equal [ job ], StockMovement.where(item: @tape, reason: "usage").map { |m| m.stock_transaction.job }
+    assert_equal [ "RO 4512" ], StockMovement.where(item: @tape, reason: "usage").map { |m| m.stock_transaction.job_reference }
   end
 
   test "restocking a van to its minimums offline" do

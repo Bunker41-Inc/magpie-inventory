@@ -96,8 +96,9 @@ SHOTS = [
     } },
   { name: "use-job-phone", login: "plumbing.tech@example.com", path: "/use",
     step: lambda { |s|
-      s.find("select#job_id").find("option", text: /Smith bathroom/).select_option
-      s.assert_selector("select#job_id option[selected]", text: /Smith bathroom/)
+      s.find("input[name=q]").send_keys("elbow")
+      s.find("a", text: "copper elbow").click
+      s.fill_in "job_reference", with: "RO 4512"
     } },
   { name: "use-kit-phone", login: "salon.stylist@example.com", path: "/use", step: ->(s) { s.click_on("Full colour") } },
   { name: "kits-list", login: "salon.owner@example.com", path: "/kits", crop: "main" },
@@ -139,15 +140,11 @@ SHOTS = [
   { name: "sales-import-preview", login: "clothing.owner@example.com", path: "/imports", crop: "main section.mt-8",
     step: ->(s) { s.first("a", text: /square-items/).click; s.assert_selector("main section.mt-8") } },
 
-  # Check-outs, jobs and picking
+  # Check-outs and picking
   { name: "checkouts-list", path: "KESTREL/checkouts", crop: "main" },
   { name: "checkouts-new", path: "KESTREL/checkouts/new?item_id=224411", crop: "main" }, # Digital multimeter
   { name: "checkouts-check-in", path: "KESTREL/checkouts/1921/returns/new", crop: "main" }, # wheel chocks, partly returned
   { name: "checkouts-person", path: "KESTREL/people/118", crop: "main" },
-  { name: "jobs-list", path: "KESTREL/jobs", crop: "main" },
-  { name: "jobs-new", path: "KESTREL/jobs/new", crop: "main" },
-  { name: "jobs-show", path: "KESTREL/jobs/202", crop: "main" }, # J-00022, active
-  { name: "jobs-reserved", path: "KESTREL/jobs/207", crop: "main aside" }, # J-00027, planned
   { name: "pick-lists-list", path: "KESTREL/pick_lists", crop: "main" },
   { name: "pick-lists-new", path: "KESTREL/pick_lists/new", crop: "main" },
   { name: "pick-lists-picking-phone", path: "KESTREL/pick_lists/254", crop: [ "main section.card", "main div.divide-line" ] }, # PL-00040, ready to pick

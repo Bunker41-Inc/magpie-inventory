@@ -10,7 +10,7 @@ module Reports
       "inventory_summary" => InventorySummary, "valuation" => Valuation, "low_stock" => LowStock,
       "movements" => Movements, "transfers" => Transfers, "count_variance" => CountVariance, "count_accuracy" => CountAccuracy, "accuracy_trend" => AccuracyTrend,
       "user_activity" => UserActivity, "audit_log" => AuditLog, "locations" => LocationSummary, "purchase_orders" => PurchaseOrdersReport,
-      "checkouts" => CheckoutsReport, "jobs" => JobsReport, "usage" => Usage, "waste" => Waste
+      "checkouts" => CheckoutsReport, "usage" => Usage, "waste" => Waste
     }
   end
 

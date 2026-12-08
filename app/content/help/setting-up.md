@@ -48,15 +48,15 @@ The example places and folders are only added when you tick **Add example places
 | Restaurant or kitchen | Kitchen › Walk-in cooler, Freezer, Dry storage; Bar | Food, Drinks, Supplies | Lots & expiry dates |
 | Salon & spa | Salon › Back bar, Retail shelf, Storage | Retail products, Colour, Back bar, Treatment supplies, Disposables, Linens | Lots & expiry dates |
 | Warehouse | Warehouse › Receiving, Aisle 1 (› Shelf A, Shelf B), Shipping | None | Lots & expiry dates |
-| Plumbing, HVAC & electrical | Shop › Shelves; Van 1; Van 2 | Fittings, Pipe & wire, Valves & controls, Consumables, Tools | Jobs & projects, Check-in & check-out |
-| Construction | Yard; Truck 1; Job site | Lumber, Fasteners, Concrete & masonry, Electrical, Tools, Safety gear | Jobs & projects, Check-in & check-out |
-| Auto repair & body | Shop › Parts room, Bays, Paint booth | Brakes, Filters, Fluids, Body & paint, Electrical, Tires | Jobs & projects |
+| Plumbing, HVAC & electrical | Shop › Shelves; Van 1; Van 2 | Fittings, Pipe & wire, Valves & controls, Consumables, Tools | Check-in & check-out |
+| Construction | Yard; Truck 1; Job site | Lumber, Fasteners, Concrete & masonry, Electrical, Tools, Safety gear | Check-in & check-out |
+| Auto repair & body | Shop › Parts room, Bays, Paint booth | Brakes, Filters, Fluids, Body & paint, Electrical, Tires | None |
 | Tools & equipment | Shop; Truck 1 | Power tools, Hand tools, Safety gear | Serial numbers |
 | Facilities & maintenance | Maintenance shop; Truck 1 | Filters, Electrical, Plumbing, Cleaning | None |
 | Office supplies | Office › Supply closet | Paper, Printer supplies, Kitchen | None |
 | General inventory | Main location | None | None |
 
-For Auto repair & body, jobs also record a vehicle and its VIN.
+In trades, construction, auto repair and facilities, using stock and pick lists can carry a job reference, such as a work order or RO number. Any other business that has recorded one gets the field too.
 
 ### Frontline staff for each type
 Each organization has a built-in frontline role that uses the simple crew screens. Its name and the buttons on its Home come from the business type:
@@ -99,7 +99,7 @@ Owners and admins change the organization's settings in **Settings › General**
 - **Time zone**: the organization's clock. Dates in reports and exports, "today" on the crew screens, and the days in summary emails all use it. Times on screen use it too, except for anyone who has picked their own time zone in **Your account**.
 
 ### Features
-Turn on only what you need: **Check-in & check-out**, **Jobs & projects**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. Each one adds its own screens and menu entries. Turning one off hides them but deletes nothing, so you can turn it back on later.
+Turn on only what you need: **Check-in & check-out**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. Each one adds its own screens and menu entries. Turning one off hides them but deletes nothing, so you can turn it back on later.
 
 ### Stock rules
 - **Allow negative stock**: lets people remove more than Magpie thinks is there. It's off unless you turn it on; off is safer, because a removal that would go below zero is refused.

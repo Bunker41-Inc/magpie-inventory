@@ -36,7 +36,7 @@ Invitations still waiting are listed under **Pending invitations** on **Settings
 |---|---|
 | **Owner** | Everything, including **Plan & billing**, support access, transferring ownership and deleting the organization. |
 | **Admin** | Everything except billing and the owner-only tasks above. |
-| **Manager** | Runs day-to-day inventory: items, locations, stock, approvals, counts, purchasing, picking, jobs, reports, imports and exports, and sees costs. Doesn't manage people, settings or the API. |
+| **Manager** | Runs day-to-day inventory: items, locations, stock, approvals, counts, purchasing, picking, reports, imports and exports, and sees costs. Doesn't manage people, settings or the API. |
 | **Member** | Adds and edits items, updates and moves stock, counts, picks, checks items in and out, receives deliveries and views reports. Doesn't see costs. |
 | **Crew** | Frontline staff on the simple [crew screens](/help/crew-screens): counts, changes and moves stock, receives deliveries, picks and checks tools in and out. Can't edit items, see costs or view reports. |
 | **Viewer** | Looks at items, stock and reports. Can't change stock or items. |
@@ -59,8 +59,7 @@ These are the permissions in **Settings › Roles**, as they appear there. Owner
 | **Count items** | Count on counts they're assigned to, or that nobody is assigned to. | Manager, Member, Crew |
 | **Create, assign and start counts** | Set up, assign, start, edit and cancel counts, and manage count schedules. | Manager |
 | **Review counts and apply adjustments** | Review count differences and finish counts, which updates stock. | Manager |
-| **Check items out and in** | Check tools and equipment out to people and jobs, take returns, and add people. | Manager, Member, Crew |
-| **Create and manage jobs** | Add and edit jobs. | Manager |
+| **Check items out and in** | Check tools and equipment out to people, take returns, and add people. | Manager, Member, Crew |
 | **Create purchase orders and manage vendors** | Create, submit and manage purchase orders, and add and edit vendors. | Manager |
 | **Approve purchase orders** | Approve or send back orders waiting for approval. | Manager |
 | **Receive purchase orders** | Receive deliveries against purchase orders. | Manager, Member, Crew |
@@ -101,7 +100,7 @@ Either way, their API tokens and phone app sign-ins for your organization stop w
 ## Hide costs
 Costs show only to people whose role includes **See costs and inventory value**. The built-in Member, Crew and Viewer roles don't have it; to hide costs from a manager, copy the Manager role and untick it.
 
-Without it, people don't see cost or value on items and in the item list, the **Cost per unit** field when editing an item, the inventory value on Home, cost and value columns in reports and their downloads, or materials cost on jobs. The API leaves cost out for their tokens too. The selling price still shows, and purchase order totals still show to people who create purchase orders.
+Without it, people don't see cost or value on items and in the item list, the **Cost per unit** field when editing an item, the inventory value on Home, or cost and value columns in reports and their downloads. The API leaves cost out for their tokens too. The selling price still shows, and purchase order totals still show to people who create purchase orders.
 
 > Note: **Export everything** follows the person's role: without **See costs and inventory value** it leaves out the **Cost** column, and someone kept to certain places gets only those places.
 

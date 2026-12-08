@@ -1,10 +1,10 @@
 ---
 title: "Checking tools in and out"
-summary: "Lend tools and equipment to people or jobs, know who has what, and see what's overdue."
+summary: "Lend tools and equipment to people, know who has what, and see what's overdue."
 chapter: checkouts
 position: 1
 learn:
-  - How to check a tool or a quantity of stock out to a person, with an optional job and due date.
+  - How to check a tool or a quantity of stock out to a person, with an optional due date.
   - How to check it back in, all at once or a part at a time, and record its condition or a loss.
   - What happens to stock and serial numbers when something goes out and comes back.
   - When Magpie tells you something is overdue, and who hears about it.
@@ -28,15 +28,14 @@ People whose role lets them check items in and out can check things out, check t
 
 Each row shows the item (with its serial number, if it has one), when it's due, who has it and how many are still out. The due date turns red once it has passed, and the badge says **Checked out**, **Partly returned**, **Overdue**, **Returned** or **Lost**. The number next to **Check-outs** in the menu is how many are overdue.
 
-![The Check-outs list on the Out tab, with tools out to mechanics, contractors and jobs, several due dates shown in red as overdue](checkouts-list "Check-outs")
+![The Check-outs list on the Out tab, with tools out to mechanics and contractors, several due dates shown in red as overdue](checkouts-list "Check-outs")
 
 ## Check something out
-Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with **Scan an item**, or search for it by name, SKU or barcode and tap it in the results. You can also start from a job's **Send out tools** button (see [Jobs and projects](/help/jobs)), or from the **Check out a tool** button on [crew screens](/help/crew-screens).
+Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with **Scan an item**, or search for it by name, SKU or barcode and tap it in the results. You can also start from the **Check out a tool** button on [crew screens](/help/crew-screens).
 
 The form shows the item and how many are available. **Change** picks a different item. Then fill in:
 
 - **Who's taking it?**: anyone on your team (under **Team**), someone you've lent to before (under **Other people**), or **Someone new…**, which asks for their name and adds them to your people list. It starts on you.
-- **For a job (optional)**: when jobs are turned on, link the check-out to an open job. It then shows on that job's page.
 - **From**: the place it's leaving, with how many are there. Only places that have the item, and that you can see, are listed.
 - **Lot**: for an item tracked by lot, which batch is going out. It starts on the one that expires first at that place. See [Lots, expiry dates and serial numbers](/help/lots-and-serials).
 - **Serial number** or **Quantity**: for an item with serial numbers, choose the serial number on the one you're handing over; one goes out at a time. For anything else, enter how many, or use − and +.
@@ -51,10 +50,10 @@ Choose **Check out**. The stock leaves the **From** place straight away and the 
 ### What gets recorded
 A check-out is a stock change with the reason **Checked out**, so it appears in [Activity](/help/activity) and in the item's history with who did it and who has it now. On-hand stock at the **From** place goes down by what went out. A serial number shows as checked out until it comes back.
 
-Each check-out has its own page with the item, who has it (and the job), who checked it out and when, where it came from, the quantity, the due date, the condition when it left and your notes. Its **Returns** panel lists each time some came back.
+Each check-out has its own page with the item, who has it, who checked it out and when, where it came from, the quantity, the due date, the condition when it left and your notes. Its **Returns** panel lists each time some came back.
 
 ## Check it back in
-Open the check-out from the list (or from the person's or job's page) and choose **Check in**. The screen shows who it's coming back from and how many are still out.
+Open the check-out from the list (or from the person's page) and choose **Check in**. The screen shows who it's coming back from and how many are still out.
 
 1. Under **What happened?**, choose **Returned**, or **Lost or not coming back**.
 2. **Quantity**: how many. It starts at everything still out. Enter less to return part now and the rest later. Items with serial numbers come back one at a time, so there's no quantity.
@@ -89,10 +88,9 @@ Each person's page shows what they have under **Has now**, and their returned an
 ![A person's page, showing the tools they have now with due dates and their history of past check-outs](checkouts-person "Check-outs › People")
 
 ## Reports
-**Reports › Check-outs and returns** lists every check-out with the item, serial number, who had it, when it went out, when it was due and returned, the quantity and the status. Filter by dates, item, job or status (including **Overdue**), and download it as CSV, Excel or PDF. See [Reports and exports](/help/reports).
+**Reports › Check-outs and returns** lists every check-out with the item, serial number, who had it, when it went out, when it was due and returned, the quantity and the status. Filter by dates, item or status (including **Overdue**), and download it as CSV, Excel or PDF. See [Reports and exports](/help/reports).
 
 ## Related guides
-- [Jobs and projects](/help/jobs): send tools out to a job and see them on its page.
 - [Lots and serial numbers](/help/lots-and-serials): track each tool by its serial number.
 - [Crew screens for frontline staff](/help/crew-screens): the **Check out a tool** and **Return a tool** buttons.
 - [Scanning barcodes and QR codes](/help/scanning): scan a tool to check it out.

@@ -158,7 +158,7 @@ Rails.application.routes.draw do
     # Crew screens (ADR-033): what was thrown out, and deliveries to check in.
     resource :waste, only: %i[show create], controller: "waste"
     resource :deliveries, only: :show
-    # ADR-034: stock used on a job or for a service (one item or a kit), and topping up a van.
+    # ADR-034: stock used on a job (with a job reference, ADR-064) or for a service (one item or a kit), and topping up a van.
     resource :usage, only: %i[show create], controller: "usage", path: "use"
     resources :kits, except: :show
     resources :item_groups, only: %i[new create show edit update], path: "products" do
@@ -180,9 +180,6 @@ Rails.application.routes.draw do
     resources :people
     resources :checkouts, only: %i[index new create show] do
       resources :returns, only: %i[new create], controller: "checkout_returns"
-    end
-    resources :jobs do
-      resources :reservations, only: %i[create destroy], controller: "job_reservations"
     end
     get "purchase_orders/reorder" => "reorder_suggestions#index", as: :reorder_suggestions
     post "purchase_orders/reorder" => "reorder_suggestions#create"

@@ -23,7 +23,7 @@
 </section>
 <% if @modules.any? %>
   <section aria-labelledby="reports-modules" class="mb-6">
-    <h2 id="reports-modules" class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Purchase orders, check-outs and jobs</h2>
+    <h2 id="reports-modules" class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Purchase orders and check-outs</h2>
     <div class="card overflow-hidden divide-line"><% @modules.each do |key, klass| %><%= render "reports/row", key:, klass: %><% end %></div>
   </section>
 <% end %>

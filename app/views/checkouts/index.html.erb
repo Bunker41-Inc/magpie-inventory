@@ -9,7 +9,7 @@
   <%= link_to "Returned", checkouts_path(tab: "returned"), data: in_place_visit, aria: { current: @tab == "returned" } %>
 </div>
 <% if @page.empty? %>
-  <%= empty_state(title: @tab == "overdue" ? "Nothing overdue" : "Nothing checked out", body: "Check out a tool to a person or job and it shows up here until it's returned.", icon: "log-out") do %>
+  <%= empty_state(title: @tab == "overdue" ? "Nothing overdue" : "Nothing checked out", body: "Check out a tool to a person and it shows up here until it's returned.", icon: "log-out") do %>
     <% if can?("checkouts.manage") && @tab == "out" %><%= link_to "Check something out", new_checkout_path, class: "btn-primary" %><% end %>
   <% end %>
 <% else %>

@@ -39,11 +39,9 @@ SHOTS = [
   [ "cafe-waste-report", "cafe.owner@example.com", DESKTOP, "/reports/waste" ],
   [ "trades-today", "plumbing.tech@example.com", PHONE, "/" ],
   [ "trades-use", "plumbing.tech@example.com", PHONE, "/use", lambda { |s|
-    s.find("select#job_id").find("option", text: /Smith bathroom/).select_option
-    s.assert_selector("select#job_id option[selected]", text: /Smith bathroom/)
     s.find("input[name=q]").send_keys("elbow")
     s.find("a", text: "copper elbow").click
-    s.assert_text "For J-"
+    s.fill_in "job_reference", with: "RO 4512"
   } ],
   [ "trades-restock", "plumbing.tech@example.com", PHONE, "/restock" ],
   [ "trades-kits", "plumbing.tech@example.com", PHONE, "/use", ->(s) { s.click_on("Water heater install") } ],

@@ -265,6 +265,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * Rejected alternatives: asking for serial numbers only after receiving (stock would arrive without units, breaking
   the ledger's serial invariant); choosing lots only at completion (the picker would find out at the end, which is
   what this replaces).
+* Superseded by ADR-064 for job cost: jobs were removed; a job reference on the stock change replaces them.
 
 ## ADR-031 Long dropdowns are searchable lists
 * Any `select.input` with more than 10 options becomes a button that opens a searchable list
@@ -378,6 +379,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Also fixed:** an organization name with an underscore failed setup (its web address kept the underscore).
 * **Not yet:** live till connectors (Square, Shopify, Lightspeed); core charges and returns; variants in the API and on
   labels; service time or client records for salons; special-order parts tied to a job's PO.
+* Superseded by ADR-064 for jobs: no Job record, starter jobs module, vehicle or VIN; Use stock takes an optional job reference.
 
 ## ADR-035 The public demo site
 * **Context.** Prospects should try the product as their kind of business: the example businesses (café, plumbing,
@@ -544,6 +546,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   decimal comma still works). A job's Return unused starts on the reason Returned, the one that comes off the job.
   Hints that named the wrong thing were corrected. The Kestrel seed no longer fails when its history starts on a
   Monday, or when parts drawn after a line was counted would leave a cycle count below zero.
+* Superseded by ADR-064 for the job page's Return unused: jobs were removed.
 
 ## ADR-041 Loose ends from the guides
 * **Context.** Smaller gaps the same check found, left out of ADR-040 and fixed afterwards.
@@ -796,6 +799,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** replaying each screen's own form when back online (each would need its own error handling, and a
   failed replay would have no form to show it on); sending straight to the API with a device token (the web uses the
   session; the native queue already does that).
+* Superseded by ADR-064 for `job_id`: offline use sends an optional `job_reference`; a `job_id` from an old queue is ignored.
 
 ## ADR-050 Adding and editing items offline
 * **Context.** Phase 4 of offline everywhere (ADR-048): a crew member with no signal adds a product they've just
@@ -872,6 +876,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   stock updates, waste, use, restocking, deliveries, picking and check-outs work with no connection, in a browser, the
   installed web app and the native apps. Settings, billing, invitations, reports, imports and approvals stay online,
   as the owner chose.
+* Superseded by ADR-064 for jobs: check-outs go to a person only.
 
 ## ADR-054 A weak signal shows the device's copy
 * **Context.** Pages were network-first with no time limit. No signal fails at once and the device's copy shows, but
@@ -1047,6 +1052,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   and What's new move to the footer (with the badge by the logo).
 * **Consequences.** A pilot team sees a smaller product shaped like their business. Anything hidden is still a link or a
   setting away, so nothing has to be rebuilt if a team needs it.
+* Superseded by ADR-064 for the job report: jobs were removed.
 
 
 ## ADR-063 Bluetooth label printing: the page builds the bytes, the app delivers them
@@ -1067,6 +1073,29 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   app can reuse it with a different transport. The protocol isn't official: each model needs a real printer to try.
   Debug builds now add their dev server to the app-bound domains (`MAGPIE_DEV_HOST`), or a build pointed at a Mac on
   the local network spins forever.
+
+## ADR-064 Jobs removed; a job reference instead
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet, so no data, saved views,
+  labels or integrations to protect) found Jobs a second product inside the first: a list of jobs with statuses,
+  dates, clients, vehicles and VINs, reservations, check-outs to a job and job cost, all to answer "what went on this
+  job?". Trades and auto repair staff already have a work order or RO number from the system they bill from.
+* **Decision.** Remove the Job model and `jobs` table, its pages, reservations, report, module (Settings › Features),
+  permission (`jobs.manage`), job numbers and the vehicle and VIN, and `job_id` on `stock_transactions`, `checkouts`,
+  `pick_lists`, `reservations` and `adjustment_requests`. Add an optional free-text `job_reference` (60 characters) on
+  `stock_transactions`, `adjustment_requests` (kept through approval) and `pick_lists` (posted with the completed list),
+  entered on Use stock, its kits, offline use and Update stock, and shown where the business type uses stock on jobs
+  (`Organization#job_references?`: trades, construction, auto repair, facilities), where the organization has
+  recorded any (a partial index answers that), or one is already there. The ledger
+  tidies it, refuses more than 60 characters and counts it in the request fingerprint. The API takes it on adjustments
+  and returns it on transactions, webhooks and approval requests. The Usage report has a row per item, place and job
+  reference and a filter matching part of one. Check-outs go to a person (`person_id NOT NULL`; the migration moves a
+  check-out to a job alone to a contact with the job's name), and reservations belong to a pick list (`pick_list_id NOT
+  NULL`). The ledger is append-only, so `job_id` is dropped, not cleared, and old transactions keep no reference.
+  Offline, a `job_id` from a change queued before the upgrade is ignored. Audit events about jobs stay; they name a
+  record that's gone.
+* **Consequences.** No job cost or per-job totals: the Usage report filtered by a reference is the answer, in units
+  (with value on hand), not cost. Jobs can't be planned or have stock set aside ahead; a pick list made ready does
+  that. The reference is free text, so "RO 4512" and "RO-4512" are two jobs. Job sites stay as a kind of location.
 
 ## ADR-065 No comments or @mentions
 * **Context.** The 2026-12-08 product simplification review (owner-approved, no clients yet) asked what earns its
@@ -1129,7 +1158,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Adjustment approvals | Off | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units) |
 | PO approvals | Off; when on, threshold optional | Org settings |
 | Self-approval | Not allowed | `allow_self_approval` |
-| Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / jobs and check-outs (trades, construction) / jobs (auto repair) | `Organization::STARTER_FEATURES`; Settings › Features |
+| Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
+| Job reference on Use stock, Update stock and pick lists | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
 | Example places at setup | Off unless ticked | `organizations/new`, `Organizations::Presets` |
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
 | Crew Home buttons | The business type's set, less the jobs someone can't do (ADR-067) | `Organizations::Presets` (`crew_jobs`) |

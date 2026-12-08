@@ -34,11 +34,11 @@ module Marketing
                     [ "Approval limits", "Partial deliveries", "Lots and serial numbers on receiving" ],
                     shot("purchase-orders", "Purchase orders by status: one waiting for approval, others approved, ordered or partly received.")),
         Section.new("Know who has the tools",
-                    "Check tools out to a person or a job, with a due date. What's overdue is easy to see.",
-                    [ "Check out to people or jobs", "Due dates and overdue", "Serial-numbered tools" ],
-                    shot("checkouts", "Check-outs: tools out to people and jobs, each with its due date, several overdue."))
+                    "Check tools out to a person, with a due date. What's overdue is easy to see.",
+                    [ "Check out to people and contractors", "Due dates and overdue", "Serial-numbered tools" ],
+                    shot("checkouts", "Check-outs: tools out to people, each with its due date, several overdue."))
       ],
-      also: [ "Jobs and what each one used", "Pick lists", "Approvals for stock changes", "Audit log", "Valuation, usage and dead stock reports", "Labels with QR codes" ]
+      also: [ "Pick lists", "Approvals for stock changes", "Audit log", "Valuation, usage and dead stock reports", "Labels with QR codes" ]
     ),
     Industry.new(
       slug: "cafes-restaurants", name: "Cafés & restaurants", short: "Daily counts, waste and deliveries.",
@@ -72,9 +72,9 @@ module Marketing
                     [ "Simple screens for technicians", "Same app for the office", "Buttons set by your business type" ],
                     shot("trades-today", "The technician Home on a phone: Count, Use on a job, Restock my van, Check out a tool and Find an item.", phone: true)),
         Section.new("Parts used, against the job",
-                    "Pick the job, then scan or search the part, by name, barcode or any of its part numbers. Bring back what wasn't used. The job's costs count it.",
-                    [ "Job first, then parts", "Other part numbers in search", "Brought back unused" ],
-                    shot("trades-use", "Use on a job on a phone: for job J-00001, Smith bathroom, a copper elbow with how many and from where.", phone: true)),
+                    "Scan or search the part, by name, barcode or any of its part numbers, and add the work order number. Bring back what wasn't used. The usage report shows what went on each job.",
+                    [ "A job reference on each part", "Other part numbers in search", "Brought back unused" ],
+                    shot("trades-use", "Use on a job on a phone: a copper elbow with how many, from where and the job reference RO 4512.", phone: true)),
         Section.new("Restock the van in one pass",
                     "Each van has its own minimums. Restock my van lists what's short and where there's spare, and moves it in a tap.",
                     [ "Minimums per van", "From the place with the most spare", "Move one line or all" ],
@@ -84,7 +84,7 @@ module Marketing
                     [ "All or nothing", "Change amounts when a job is different", "First lot to expire" ],
                     shot("trades-kits", "Use on a job on a phone: the water heater install kit, two ball valves, thread tape and four copper elbows, ready to use.", phone: true))
       ],
-      also: [ "Tool check-outs with due dates", "Jobs and what each one used", "Purchase orders", "Counts for vans and the shop", "Labels with QR codes" ]
+      also: [ "Tool check-outs with due dates", "Usage by job reference", "Purchase orders", "Counts for vans and the shop", "Labels with QR codes" ]
     ),
     Industry.new(
       slug: "salons-spas", name: "Salons & spas", short: "Back-bar use and retail stock.",
@@ -139,11 +139,11 @@ module Marketing
                     [ "Stock in every place", "Value and minimums", "Serial numbers for single tools" ],
                     shot("tools-item", "An item on a phone: a cordless drill, 5 on hand, 4 in the shop and 1 on a truck.", phone: true)),
         Section.new("Check-outs with due dates",
-                    "Check a tool out to a person or a job and it shows here until it's back. Kestrel Steel's tool crib, in the demo.",
-                    [ "To people, contractors or jobs", "Overdue at a glance", "Returned in good order, or not" ],
-                    shot("checkouts", "Check-outs in Kestrel Steel's tool crib: tools out to people and jobs, several overdue."))
+                    "Check a tool out to a person and it shows here until it's back. Kestrel Steel's tool crib, in the demo.",
+                    [ "To your team or contractors", "Overdue at a glance", "Returned in good order, or not" ],
+                    shot("checkouts", "Check-outs in Kestrel Steel's tool crib: tools out to people, several overdue."))
       ],
-      also: [ "Serial numbers", "Labels with QR codes", "Jobs", "Consumables alongside tools", "Counts" ]
+      also: [ "Serial numbers", "Labels with QR codes", "Consumables alongside tools", "Counts" ]
     )
   ].freeze
 
@@ -168,10 +168,10 @@ module Marketing
              shot: shot("purchase-orders", "Purchase orders by status: one waiting for approval, others approved, ordered or partly received."),
              phone: nil, anchor: "ordering-and-receiving"),
     Tour.new(tab: "Check-outs", icon: "log-out", title: "Know who has the tools",
-             body: "Check tools out to a person or a job, with a due date. What's overdue is easy to see, and returns can be partial and record the condition.",
-             points: [ "To people, contractors or jobs", "Due dates and overdue", "Serial-numbered tools" ],
-             shot: shot("checkouts", "Check-outs: tools out to people and jobs, each with its due date, several overdue."),
-             phone: nil, anchor: "check-outs-jobs-and-picking"),
+             body: "Check tools out to a person, with a due date. What's overdue is easy to see, and returns can be partial and record the condition.",
+             points: [ "To your team or contractors", "Due dates and overdue", "Serial-numbered tools" ],
+             shot: shot("checkouts", "Check-outs: tools out to people, each with its due date, several overdue."),
+             phone: nil, anchor: "check-outs-and-picking"),
     Tour.new(tab: "Reports", icon: "chart", title: "Reports you can act on",
              body: "How accurate each site has been, what was used and what sat still, what it's all worth, and what was written off. Download any of them as CSV, Excel or PDF.",
              points: [ "Accuracy trend by site", "Usage and dead stock", "Valuation, waste and write-offs" ],
@@ -263,7 +263,6 @@ module Marketing
     [ "calendar", "Lots and expiry dates", "First to expire is picked first, with warnings before stock expires." ],
     [ "key", "Serial numbers", "Track single tools and units through receiving, moves and check-outs." ],
     [ "log-out", "Check-in and check-out", "Who has what, and when it's due back." ],
-    [ "briefcase", "Jobs", "What's reserved, used and returned for each job, and what it cost." ],
     [ "list-checks", "Pick lists", "Gather orders with scan-to-pick." ],
     [ "box", "Kits", "Service recipes and job kits, taken out in one tap." ],
     [ "layout-grid", "Sizes and colours", "Every variant its own item, shown as a grid." ],
@@ -313,7 +312,7 @@ module Marketing
       [ "Move", "Between any two places, with lots and serial numbers." ],
       [ "Approvals", "Stock changes can wait for an approver, above a limit if you like." ],
       [ "Nothing is lost", "Every change is recorded and can't be edited; mistakes are reversed, not erased." ],
-      [ "Use on a job or for a service", "Kits take out everything a job or service uses in one tap." ],
+      [ "Use on a job or for a service", "Kits take out everything a job or service uses in one tap. Trades can add a job reference." ],
       [ "Restock a van", "What's under its minimums, from where there's spare." ]
     ] ],
     [ "Ordering and receiving", "cart", [
@@ -327,9 +326,8 @@ module Marketing
       [ "Lots and expiry dates", "Warnings before stock expires, and the first to expire picked first." ],
       [ "Serial numbers", "Single tools and units tracked through receiving, moves, picking, check-outs and counts." ]
     ] ],
-    [ "Check-outs, jobs and picking", "briefcase", [
-      [ "Check-in and check-out", "To people or jobs, with due dates, overdue, partial returns and condition." ],
-      [ "Jobs", "What's reserved, sent out, used and returned for each job, and what it cost." ],
+    [ "Check-outs and picking", "briefcase", [
+      [ "Check-in and check-out", "To people, with due dates, overdue, partial returns and condition." ],
       [ "Pick lists", "Assigned, scanned as you pick, with shortages recorded." ],
       [ "Kits", "Service recipes and job kits." ]
     ] ],
@@ -345,7 +343,7 @@ module Marketing
       [ "Labels", "QR codes or barcodes on Avery sheets or label printer rolls, as PDFs." ]
     ] ],
     [ "Reports and alerts", "chart", [
-      [ "Reports", "Inventory summary, valuation, low stock, movements, transfers, count variance, accuracy, usage and dead stock, waste and write-offs, user activity, an audit log, locations, purchase orders, check-outs and jobs." ],
+      [ "Reports", "Inventory summary, valuation, low stock, movements, transfers, count variance, accuracy, usage and dead stock, waste and write-offs, user activity, an audit log, locations, purchase orders and check-outs." ],
       [ "Saved views and exports", "Save any report's filters; download as CSV, Excel or PDF." ],
       [ "Stock health", "Healthy, low, out and no minimum, on Home." ],
       [ "Alerts", "Low and out of stock, expiring lots, overdue check-outs and counts, in the app or by email, straight away or as a daily, weekly or monthly summary." ]
@@ -412,8 +410,7 @@ module Marketing
       [ "Lots and expiry dates", [ :yes ], [ :no, "Date fields instead" ], [ :no ] ],
       [ "Serial numbers", [ :yes ], [ :no, "A workaround with unique codes" ], [ :yes ] ],
       [ "Sizes and colours", [ :yes ], [ :yes ], [ :unknown ] ],
-      [ "Check-outs to people with due dates", [ :yes ], [ :no, "A workaround with folders" ], [ :unknown ] ],
-      [ "Jobs", [ :yes ], [ :yes ], [ :no ] ]
+      [ "Check-outs to people with due dates", [ :yes ], [ :no, "A workaround with folders" ], [ :unknown ] ]
     ] ],
     [ "Platform", [
       [ "API", [ :yes ], [ :yes ], [ :partial, "One key, 60 requests a minute" ] ],

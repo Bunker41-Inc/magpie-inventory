@@ -7,7 +7,7 @@
      data-pick-session-user-value="<%= current_user.id %>" data-pick-session-org-value="<%= current_organization.slug %>"
      data-walk-key-value="pick" data-walk-end-text-value="Anything not picked is recorded as short."
      data-action="scanner:scanned@window->pick-session#scanned<%= " counter:change->walk#changed counter:typed->walk#typed walk:change->pick-session#walked walk:sent->walk#sent" if picking %>">
-  <%= page_header(@list.name, subtitle: [@list.reference, @list.job && "Job: #{@list.job.name}", @list.destination.presence, @list.assigned_to && "Picker: #{@list.assigned_to.name}"].compact.join(" · "), back: { path: pick_lists_path, label: "Pick lists" }) do %>
+  <%= page_header(@list.name, subtitle: [@list.reference, @list.job_reference.presence && "Job: #{@list.job_reference}", @list.destination.presence, @list.assigned_to && "Picker: #{@list.assigned_to.name}"].compact.join(" · "), back: { path: pick_lists_path, label: "Pick lists" }) do %>
     <span class="<%= @list.completed? ? 'badge-success' : @list.picking? ? 'badge-accent' : @list.ready? ? 'badge-info' : 'badge-neutral' %>"><%= @list.status_label %></span>
     <%= link_to sheet_pick_list_path(@list), class: "btn-outline", target: "_blank" do %><%= icon("printer", class: "size-4") %><span class="sr-only sm:not-sr-only">Print</span><% end %>
     <% if @list.draft? && can?("picking.manage") %>
