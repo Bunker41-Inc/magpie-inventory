@@ -69,7 +69,7 @@ module Marketing
       sections: [
         Section.new("Technicians get a few big buttons",
                     "Count, Use on a job, Restock my van, Check out a tool and Find an item. That's their Home, on any phone.",
-                    [ "Simple screens for technicians", "Same app for the office", "You choose the buttons per role" ],
+                    [ "Simple screens for technicians", "Same app for the office", "Buttons set by your business type" ],
                     shot("trades-today", "The technician Home on a phone: Count, Use on a job, Restock my van, Check out a tool and Find an item.", phone: true)),
         Section.new("Parts used, against the job",
                     "Pick the job, then scan or search the part, by name, barcode or any of its part numbers. Bring back what wasn't used. The job's costs count it.",
@@ -209,7 +209,7 @@ module Marketing
   STEPS = [
     [ "layout-grid", "Choose your kind of business", "Places, folders and staff screens are set up to match. Change any of it later." ],
     [ "scan", "Count what's on the shelves", "Scan or type. Barcodes it doesn't know keep their counts until you name them, so the first count builds your list." ],
-    [ "users", "Invite your team", "Give each person a role, keep them to their own sites, and choose the buttons on their Home." ],
+    [ "users", "Invite your team", "Give each person a role and keep them to their own sites. Frontline staff get simple screens." ],
     [ "cart", "Set minimums, then reorder", "Each place keeps its own minimums. Moves come first, then purchase orders by vendor." ]
   ].freeze
 
@@ -335,7 +335,7 @@ module Marketing
     ] ],
     [ "Frontline staff", "users", [
       [ "Simple screens", "A Home with today's counts and big buttons for their everyday jobs." ],
-      [ "Buttons per role", "Log waste, use stock, deliveries, moves, restocking, tools and picking: you choose." ],
+      [ "Buttons for the job", "Log waste, use stock, deliveries, moves, restocking, tools and picking, as your kind of business needs." ],
       [ "Your business's words", "Waste for cafés, damaged or missing for shops, use on a job for technicians." ],
       [ "Set up for your business", "Fourteen business types, each with its own places, folders and staff screens." ]
     ] ],

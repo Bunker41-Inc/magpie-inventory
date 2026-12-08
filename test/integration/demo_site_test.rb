@@ -82,8 +82,9 @@ class DemoSiteTest < ActionDispatch::IntegrationTest
     get dashboard_path(org)
     assert_response :success
     assert_select "aside[aria-label='About this demo']", text: /Demo site/
-    patch settings_role_path(@cafe.role_for(:crew), **org), params: { role: { crew_screens: "1", crew_jobs: %w[find] } }
-    assert_equal %w[find], @cafe.role_for(:crew).reload.crew_jobs, "trying the settings is part of the demo"
+    manager = @cafe.role_for(:manager)
+    patch settings_role_path(manager, **org), params: { role: { crew_screens: "1" } }
+    assert manager.reload.crew_screens?, "trying the settings is part of the demo"
   end
 
   test "the nightly reset wipes everything and builds the example businesses and Kestrel Steel, with no support login" do

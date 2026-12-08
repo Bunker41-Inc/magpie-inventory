@@ -5,6 +5,10 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Crew Home buttons come from your type of business (ADR-067). Roles no longer choose their own; each person still
+  sees only the buttons for jobs they can do, and the crew screens switch in Settings › Roles lists them. Settings ›
+  Roles shows the built-in roles first, with making your own under Advanced (open once you have some).
+
 ## 1.11.0 (2026-12-07)
 
 * Print labels on a Bluetooth label printer from the iPhone and iPad app (app 2.1.0, ADR-063): a Phomemo

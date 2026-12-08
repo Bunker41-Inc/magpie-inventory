@@ -32,7 +32,7 @@ The organization starts on your device's time zone (change it in **Settings › 
 ![Set up your organization: the organization name, What will you track? with a tile for each kind of business, Currency, and Add example places to rename](setup-organization "Set up your organization")
 
 ### Why the kind of business matters
-The kind of business decides which features start switched on, what your frontline staff are called and which buttons they see, the words used for writing stock off and using it, and the role new people are invited with. Choose the closest match, or **General inventory** if none fits. It can't be changed in settings afterwards, but everything it sets up can: places and folders can be renamed or archived, features turned on or off, and each role's buttons changed.
+The kind of business decides which features start switched on, what your frontline staff are called and which buttons they see, the words used for writing stock off and using it, and the role new people are invited with. Choose the closest match, or **General inventory** if none fits. It can't be changed in settings afterwards, but everything it sets up can: places and folders can be renamed or archived, and features turned on or off.
 
 Every organization starts with six units of measure: Each, Kilogram, Pound, Liter, Meter and Foot. No business type ever adds stock or items.
 
@@ -78,7 +78,7 @@ Each organization has a built-in frontline role that uses the simple crew screen
 | Office supplies | Crew | Count, Use stock, Delivery arrived, Find an item |
 | General inventory | Crew | Count, Delivery arrived, Move stock, Find an item |
 
-A button only shows when the feature it needs is on: **Pick an order** needs **Pick lists**, and **Check out a tool** and **Return a tool** need **Check-in & check-out**. Owners and admins can choose other buttons for any role in **Settings › Roles**. See [Crew screens](/help/crew-screens).
+A button only shows when the feature it needs is on: **Pick an order** needs **Pick lists**, and **Check out a tool** and **Return a tool** need **Check-in & check-out**. Any other role that uses crew screens gets the same buttons. See [Crew screens](/help/crew-screens).
 
 Retail, Clothing & shoes, Café, Restaurant, Salon & spa, Warehouse, Plumbing, Construction, Auto repair and Facilities invite new people with the frontline role unless you choose another. The other types invite them as members. In those same ten types, people on the full app who can update stock also get a menu entry for writing stock off, under its own name.
 

@@ -58,7 +58,7 @@ module ApplicationHelper
       # Businesses with frontline staff write stock off every day (ADR-033): waste, damage, loss.
       ({ label: current_organization.preset.write_off_profile[:label], path: waste_path, icon: "trash", match: /\A#{Regexp.escape(waste_path)}\z/ } if current_organization.crew_use_case? && can?("stock.adjust")),
       # Using stock on a job or a service (with its kits) and topping up vans (ADR-034),
-      # wherever the business type or one of its roles does those jobs.
+      # where the business type's crew do those jobs.
       ({ label: current_organization.preset.use_profile[:label], path: usage_path, icon: CrewHelper::USE_ICONS.fetch(current_organization.preset.use), match: %r{/use\z|/kits} } if crew_job_in_use?("use") && can?("stock.adjust")),
       ({ label: "Restock vans", path: restock_path, icon: "refresh", match: %r{/restock\z} } if crew_job_in_use?("restock") && can?("stock.move")),
       ({ label: "Reports", path: reports_path, icon: "chart", match: section("reports", "exports") } if can?("reports.view"))
@@ -84,10 +84,7 @@ module ApplicationHelper
 
   def overdue_badge = @overdue_badge ||= current_organization.checkouts.overdue.count
 
-  def crew_job_in_use?(key)
-    @crew_jobs_in_use ||= (current_organization.preset.crew_jobs + current_organization.roles.pluck(:crew_jobs).flatten).uniq
-    @crew_jobs_in_use.include?(key)
-  end
+  def crew_job_in_use?(key) = Crew::Jobs.keys_for(current_organization).include?(key)
 
   # "Approvals" (with the waiting count) for people who can approve stock
   # changes; "My requests" for people whose changes wait for approval.
