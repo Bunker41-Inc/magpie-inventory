@@ -65,7 +65,7 @@
 
   <details class="card group" <%= "open" if !creating || item.errors.any? %>>
     <summary class="list-none flex items-center justify-between px-4 sm:px-5 py-4 cursor-pointer">
-      <span><span class="font-semibold">More details</span> <span class="text-[14px] text-muted">— SKU, folder, cost, minimum stock and more</span></span>
+      <span><span class="font-semibold">More details</span> <span class="text-[14px] text-muted">— SKU, category, cost, minimum stock and more</span></span>
       <span class="text-faint group-open:rotate-180 transition-transform"><%= icon("chevron-down", class: "size-5") %></span>
     </summary>
     <div class="px-4 sm:px-5 pb-5 space-y-5 border-t border-line pt-5">
@@ -93,14 +93,9 @@
           <%= field_error(item, :sku) %>
         </div>
         <div class="field">
-          <%= f.label :folder_id, "Folder", class: "label" %>
-          <%= f.select :folder_id, current_organization.folders.active.ordered.sort_by(&:path_name).map { |fo| [fo.path_name, fo.id] }, { include_blank: "None" }, class: "input" %>
-          <p class="hint">Where it's filed in your item list, like a folder on a computer. One per item.</p>
-        </div>
-        <div class="field">
           <%= f.label :category_id, "Category", class: "label" %>
-          <%= f.select :category_id, current_organization.categories.ordered.pluck(:name, :id), { include_blank: "None" }, class: "input" %>
-          <p class="hint">What kind of thing it is, for reports: Filters, Cleaning, Fasteners.</p>
+          <%= f.select :category_id, category_options, { include_blank: "None" }, class: "input" %>
+          <p class="hint">Where it's filed in your item list. Categories can sit inside other categories. One per item.</p>
         </div>
         <div class="field">
           <%= f.label :tag_names, "Tags", class: "label" %>

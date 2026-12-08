@@ -41,17 +41,17 @@ where a domain has enough cohesive operations to justify it.
 |---|---|---|---|
 | Accounts / Tenancy | organizations, organization settings | `Organization`, `Current` | — |
 | Identity / Access | users, memberships, roles, invitations, user_sessions, api_tokens | `Membership#can?(permission, location: nil)`, `Authorization` concern | Tenancy |
-| Inventory Catalog | items, folders, categories, tags, custom_field_definitions, units, item_barcodes, lots, item_units (serials), favorites, recent views | `Item`, `Folder`, `Barcodes::Resolver` | Tenancy |
+| Inventory Catalog | items, categories, tags, custom_field_definitions, units, item_barcodes, lots, item_units (serials), favorites, recent views | `Item`, `Category`, `Barcodes::Resolver` | Tenancy |
 | Locations | locations | `Location` (tree) | Tenancy |
 | Stock Ledger | stock_transactions, stock_movements, stock_levels | `Inventory::Ledger.post!` — **the only writer of stock** | Catalog, Locations, Access |
 | Stock Counts | stock_counts, stock_count_lines, stock_count_entries, assignments, unknown scans, count_templates | `Counts::*` operations | Ledger |
 | Transfers / Adjustments | adjustment_requests (+ ledger tables) | `Inventory::Adjustment`, `Inventory::Transfer`, `Inventory::Reversal` (form objects), `Inventory::AdjustmentApproval` (request → approve/reject/withdraw) | Ledger |
 | Purchasing | vendors, purchase_orders, purchase_order_lines, receipts, receipt_lines | `Purchasing::Workflow`, `Purchasing::Receive`, `Purchasing::ReorderSuggestions` | Ledger |
 | Pick Lists | pick_lists, pick_list_lines, reservations | `Picking::Workflow` | Ledger |
-| Jobs / Checkouts | jobs, people, checkouts, checkout_returns | `Checkouts::CheckOut`, `Checkouts::CheckIn` | Ledger |
+| Checkouts | people, checkouts, checkout_returns | `Checkouts::CheckOut`, `Checkouts::CheckIn` | Ledger |
 | Notifications / Alerts | alerts, notifications, push_devices | `Alerts::Evaluator`, `Alerts::Notifier` | all (read) |
 | Reporting | saved_reports, exports | `Reports::*` query objects, `Reports::Exporter` | all (read) |
-| Imports / Exports | imports, import_rows | `Imports::Ingest` → `Validate` → `Run` | Catalog, Ledger |
+| Imports / Exports | imports, import_rows | `Imports::Ingest` → `Validate` → `Run`; sales imports `Imports::Sales::Parse` → `Apply` (ADR-068) | Catalog, Ledger |
 | Integrations / API | api_tokens, webhook_endpoints, webhook_deliveries, offline_mutations, sync_tombstones | `Api::V1`, `Sync::Mutations`, `Webhooks::*` | all |
 | Billing | organization plan/subscription columns, processed_webhook_events, `config/plans.yml` | `Plan`, `Entitlements`, `Billing::*` | Tenancy |
 | Help | help articles (markdown files in `app/content/help`) | `HelpArticle` | — |

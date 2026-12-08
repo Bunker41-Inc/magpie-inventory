@@ -22,7 +22,7 @@
                 "/edit$",
                 "/adjustments/new",
                 "/transfers/new",
-                "/folders/new"
+                "/categories/new"
             ],
             "properties": {
                 "context": "modal",

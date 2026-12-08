@@ -63,7 +63,7 @@ class RebalanceTest < ActiveSupport::TestCase
     stock!(@gloves, @warehouse, 10, actor: @owner)
     stock!(@gloves, @north, 2, actor: @owner)
     minimum(@north, 10)
-    Reservation.create!(organization: @org, item: @gloves, location: @warehouse, quantity: 6)
+    @org.pick_lists.create!(name: "Order 12").reservations.create!(organization: @org, item: @gloves, location: @warehouse, quantity: 6)
     assert_equal [ [ "Gloves", "Warehouse", "North store", 4 ] ], moves
     assert_equal [ 4 ], reorder.call.map(&:suggested), "8 short: 4 moved, 4 bought"
   end

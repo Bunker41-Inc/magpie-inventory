@@ -16,11 +16,11 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
 
   # ---- presets ----------------------------------------------------------------------
 
-  test "every business type sets up its places, folders, modules and frontline role" do
+  test "every business type sets up its places, categories, modules and frontline role" do
     expected = {
-      "trades" => [ %w[jobs checkouts], "Technician", [ "Shop", "Shelves", "Van 1", "Van 2" ] ],
-      "construction" => [ %w[jobs checkouts], "Field crew", [ "Yard", "Truck 1", "Job site" ] ],
-      "auto_repair" => [ %w[jobs], "Technician", [ "Shop", "Parts room", "Bays", "Paint booth" ] ],
+      "trades" => [ %w[checkouts], "Technician", [ "Shop", "Shelves", "Van 1", "Van 2" ] ],
+      "construction" => [ %w[checkouts], "Field crew", [ "Yard", "Truck 1", "Job site" ] ],
+      "auto_repair" => [ [], "Technician", [ "Shop", "Parts room", "Bays", "Paint booth" ] ],
       "salon_spa" => [ %w[lots], "Service staff", [ "Salon", "Back bar", "Retail shelf", "Storage" ] ],
       "apparel" => [ [], "Store staff", [ "Store", "Sales floor", "Stockroom" ] ],
       "warehouse" => [ %w[lots], "Floor staff", [ "Warehouse", "Receiving", "Aisle 1", "Shelf A", "Shelf B", "Shipping" ] ]
@@ -30,7 +30,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
       assert_equal features.sort, org.features.sort, use_case
       assert_equal crew_name, org.role_for(:crew).name, use_case
       assert_equal places, org.locations.order(:id).map(&:name), use_case
-      assert org.folders.exists?, use_case unless use_case == "warehouse"
+      assert org.categories.exists?, use_case unless use_case == "warehouse"
     end
   end
 
@@ -125,33 +125,64 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
 
   # ---- use stock and kits -------------------------------------------------------------
 
-  test "a technician picks the job, then uses parts on it, and brings back what wasn't used" do
+  test "a technician types the job reference, uses parts on it, and brings back what wasn't used" do
     org, owner = start("trades")
     van = org.locations.find_by!(name: "Van 1")
     fitting = create_item(org, name: "1/2 in copper elbow", cost: 2)
     stock!(fitting, van, 20)
-    job = org.jobs.create!(name: "Smith bathroom", client_name: "Smith", status: "active")
     tech = create_user
     add_member(org, tech, "crew")
     sign_in tech
 
-    get usage_path(**org_path(org), job_id: job.id)
-    assert_select "select#job_id option[selected][value=?]", job.id.to_s
     get usage_path(**org_path(org), item_id: fitting.id)
-    assert_match "For #{job.reference} · Smith bathroom", response.body, "the job is kept"
-    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "6", idempotency_key: SecureRandom.uuid }
-    assert_redirected_to usage_path(**org_path(org), job_id: job.id)
+    assert_select "input#job_reference[maxlength='60']:not([value])"
+    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "6", job_reference: " RO  4512 ", idempotency_key: SecureRandom.uuid }
+    assert_redirected_to usage_path(org_path(org))
     follow_redirect!
-    assert_match "Used 6 ea of 1/2 in copper elbow on #{job.reference}.", response.body
+    assert_match "Used 6 ea of 1/2 in copper elbow on RO 4512.", response.body
+    assert_select "section[aria-labelledby=usage-today] .row", text: /Used · RO 4512 · Van 1/
     assert_equal 14, level(fitting, van)
     used = StockMovement.where(item: fitting).order(:id).last
-    assert_equal [ "usage", job.id ], [ used.reason, used.stock_transaction.job_id ]
+    assert_equal [ "usage", "RO 4512" ], [ used.reason, used.stock_transaction.job_reference ]
+    get usage_path(**org_path(org), item_id: fitting.id)
+    assert_select "input#job_reference[value='RO 4512']", 1, "kept for the next part today"
 
-    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "2", returned: "1", idempotency_key: SecureRandom.uuid }
+    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "1", job_reference: "R" * 61, idempotency_key: SecureRandom.uuid }
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", text: /Job reference is too long/
+    assert_equal 14, level(fitting, van)
+
+    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "2", returned: "1", job_reference: "", idempotency_key: SecureRandom.uuid }
     follow_redirect!
     assert_match "2 ea of 1/2 in copper elbow brought back to Van 1.", response.body
     assert_equal 16, level(fitting, van)
     assert_select "section[aria-labelledby=usage-today] .row", 2
+    assert_nil StockMovement.where(item: fitting).order(:id).last.stock_transaction.job_reference
+    get usage_path(**org_path(org), item_id: fitting.id)
+    assert_select "input#job_reference:not([value])", message: "cleared, so not filled in again"
+  end
+
+  test "using stock for a service doesn't ask for a job reference" do
+    org, owner = start("salon_spa")
+    colour = create_item(org, name: "Colour 6N")
+    stock!(colour, org.locations.find_by!(name: "Back bar"), 50)
+    sign_in owner
+    get usage_path(**org_path(org), item_id: colour.id)
+    assert_response :success
+    assert_select "input#job_reference", count: 0
+  end
+
+  test "a business that already records job references is asked for one whatever its type" do
+    org, owner = start("warehouse")
+    part = create_item(org, name: "Hydraulic hose")
+    bay = org.locations.first
+    stock!(part, bay, 20)
+    sign_in owner
+    get usage_path(**org_path(org), item_id: part.id)
+    assert_select "input#job_reference", count: 0
+    post_stock(org, org.memberships.find_by!(user: owner), ledger_line(part, bay, -1, "usage"), job_reference: "WO-2201")
+    get usage_path(**org_path(org), item_id: part.id)
+    assert_select "input#job_reference", 1
   end
 
   test "kits: set up once, used in one tap, all or nothing" do

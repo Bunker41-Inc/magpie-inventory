@@ -14,7 +14,6 @@ class Item < ApplicationRecord
   MAX_PHOTO_SIZE = 10.megabytes
   MAX_ATTACHMENT_SIZE = 25.megabytes
 
-  belongs_to :folder, optional: true
   belongs_to :category, optional: true
   belongs_to :unit, optional: true
   belongs_to :vendor, optional: true
@@ -57,7 +56,7 @@ class Item < ApplicationRecord
   validates :description, length: { maximum: 5000 }
   validate { errors.add(:part_numbers, "can hold up to 20, each up to 64 characters") if part_numbers.size > 20 || part_numbers.any? { |p| p.length > 64 } }
   validates :notes, length: { maximum: 10_000 }
-  validates_same_organization :folder, :category, :unit, :vendor, :item_group
+  validates_same_organization :category, :unit, :vendor, :item_group
   validate :serialized_and_lots_exclusive
   validate :tracking_locked_once_stock_moves, on: :update
   validate :custom_fields_are_valid
@@ -76,7 +75,7 @@ class Item < ApplicationRecord
   scope :low_anywhere, ->(levels = ReorderLevel.all) { where(id: Item.low_stock.select(:id)).or(where(id: levels.below_minimum.select(:item_id))) }
   scope :in_stock, -> { where("items.quantity_on_hand > 0") }
   scope :tagged, ->(tag_ids) { where(id: ItemTag.where(tag_id: tag_ids).select(:item_id)) }
-  scope :in_folder_tree, ->(folder) { where(folder_id: Folder.subtree_of(folder).select(:id)) }
+  scope :in_category_tree, ->(category) { where(category_id: Category.subtree_of(category).select(:id)) }
   scope :stocked_at, ->(location) {
     where(id: StockLevel.where(location_id: Location.subtree_of(location).select(:id)).where.not(quantity: 0).select(:item_id))
   }

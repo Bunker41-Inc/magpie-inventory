@@ -156,7 +156,6 @@ CREATE TABLE public.adjustment_requests (
     item_id bigint NOT NULL,
     location_id bigint NOT NULL,
     lot_id bigint,
-    job_id bigint,
     change character varying NOT NULL,
     quantity numeric(18,4) NOT NULL,
     quantity_before numeric(18,4) NOT NULL,
@@ -176,6 +175,7 @@ CREATE TABLE public.adjustment_requests (
     stock_transaction_id bigint,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    job_reference character varying(60),
     CONSTRAINT adjustment_requests_approved_check CHECK ((((status)::text <> 'approved'::text) OR (stock_transaction_id IS NOT NULL))),
     CONSTRAINT adjustment_requests_change_check CHECK (((change)::text = ANY ((ARRAY['add'::character varying, 'remove'::character varying, 'set'::character varying])::text[]))),
     CONSTRAINT adjustment_requests_decided_check CHECK ((((status)::text = 'pending'::text) OR (decided_at IS NOT NULL))),
@@ -352,8 +352,12 @@ ALTER SEQUENCE public.audit_events_id_seq OWNED BY public.audit_events.id;
 CREATE TABLE public.categories (
     id bigint NOT NULL,
     organization_id bigint NOT NULL,
+    parent_id bigint,
+    ancestor_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     name character varying NOT NULL,
     color character varying,
+    "position" integer DEFAULT 0 NOT NULL,
+    archived_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
@@ -428,8 +432,7 @@ CREATE TABLE public.checkouts (
     item_id bigint NOT NULL,
     item_unit_id bigint,
     location_id bigint NOT NULL,
-    person_id bigint,
-    job_id bigint,
+    person_id bigint NOT NULL,
     quantity numeric(18,4) NOT NULL,
     returned_quantity numeric(18,4) DEFAULT 0.0 NOT NULL,
     lost_quantity numeric(18,4) DEFAULT 0.0 NOT NULL,
@@ -445,7 +448,6 @@ CREATE TABLE public.checkouts (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     lot_id bigint,
-    CONSTRAINT checkouts_assignee_check CHECK (((person_id IS NOT NULL) OR (job_id IS NOT NULL))),
     CONSTRAINT checkouts_quantity_check CHECK ((quantity > (0)::numeric)),
     CONSTRAINT checkouts_returned_check CHECK (((returned_quantity + lost_quantity) <= quantity)),
     CONSTRAINT checkouts_status_check CHECK (((status)::text = ANY ((ARRAY['out'::character varying, 'partially_returned'::character varying, 'returned'::character varying, 'lost'::character varying])::text[])))
@@ -630,43 +632,6 @@ ALTER SEQUENCE public.favorites_id_seq OWNED BY public.favorites.id;
 
 
 --
--- Name: folders; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.folders (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    parent_id bigint,
-    ancestor_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    name character varying NOT NULL,
-    color character varying,
-    "position" integer DEFAULT 0 NOT NULL,
-    archived_at timestamp(6) without time zone,
-    created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
-);
-
-
---
--- Name: folders_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.folders_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: folders_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.folders_id_seq OWNED BY public.folders.id;
-
-
---
 -- Name: import_rows; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -732,6 +697,9 @@ CREATE TABLE public.imports (
     completed_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    kind character varying DEFAULT 'items'::character varying NOT NULL,
+    checksum character varying,
+    CONSTRAINT imports_kind_check CHECK (((kind)::text = ANY ((ARRAY['items'::character varying, 'sales'::character varying])::text[]))),
     CONSTRAINT imports_status_check CHECK (((status)::text = ANY ((ARRAY['uploaded'::character varying, 'validated'::character varying, 'importing'::character varying, 'completed'::character varying, 'failed'::character varying])::text[])))
 );
 
@@ -985,7 +953,6 @@ ALTER SEQUENCE public.item_units_id_seq OWNED BY public.item_units.id;
 CREATE TABLE public.items (
     id bigint NOT NULL,
     organization_id bigint NOT NULL,
-    folder_id bigint,
     category_id bigint,
     unit_id bigint,
     vendor_id bigint,
@@ -1040,49 +1007,6 @@ CREATE SEQUENCE public.items_id_seq
 --
 
 ALTER SEQUENCE public.items_id_seq OWNED BY public.items.id;
-
-
---
--- Name: jobs; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.jobs (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    number integer NOT NULL,
-    name character varying NOT NULL,
-    client_name character varying,
-    location_id bigint,
-    status character varying DEFAULT 'planned'::character varying NOT NULL,
-    starts_on date,
-    ends_on date,
-    notes text,
-    created_by_id bigint,
-    created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL,
-    vehicle character varying,
-    vin character varying,
-    CONSTRAINT jobs_status_check CHECK (((status)::text = ANY ((ARRAY['planned'::character varying, 'active'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[])))
-);
-
-
---
--- Name: jobs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.jobs_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: jobs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.jobs_id_seq OWNED BY public.jobs.id;
 
 
 --
@@ -1584,7 +1508,6 @@ CREATE TABLE public.pick_lists (
     status character varying DEFAULT 'draft'::character varying NOT NULL,
     outcome character varying DEFAULT 'deduct'::character varying NOT NULL,
     destination_location_id bigint,
-    job_id bigint,
     destination character varying,
     assigned_to_id bigint,
     due_on date,
@@ -1597,6 +1520,7 @@ CREATE TABLE public.pick_lists (
     cancelled_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    job_reference character varying(60),
     CONSTRAINT pick_lists_destination_check CHECK ((((outcome)::text = 'deduct'::text) OR (destination_location_id IS NOT NULL))),
     CONSTRAINT pick_lists_outcome_check CHECK (((outcome)::text = ANY ((ARRAY['deduct'::character varying, 'move'::character varying])::text[]))),
     CONSTRAINT pick_lists_status_check CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'ready'::character varying, 'picking'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[])))
@@ -1940,8 +1864,7 @@ CREATE TABLE public.reservations (
     organization_id bigint NOT NULL,
     item_id bigint NOT NULL,
     location_id bigint NOT NULL,
-    job_id bigint,
-    pick_list_id bigint,
+    pick_list_id bigint NOT NULL,
     quantity numeric(18,4) NOT NULL,
     status character varying DEFAULT 'active'::character varying NOT NULL,
     created_by_id bigint,
@@ -2006,47 +1929,6 @@ CREATE SEQUENCE public.roles_id_seq
 --
 
 ALTER SEQUENCE public.roles_id_seq OWNED BY public.roles.id;
-
-
---
--- Name: sales_imports; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.sales_imports (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    user_id bigint,
-    location_id bigint,
-    filename character varying NOT NULL,
-    status character varying DEFAULT 'previewed'::character varying NOT NULL,
-    lines jsonb DEFAULT '[]'::jsonb NOT NULL,
-    unmatched jsonb DEFAULT '[]'::jsonb NOT NULL,
-    results jsonb DEFAULT '{}'::jsonb NOT NULL,
-    applied_at timestamp(6) without time zone,
-    created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL,
-    checksum character varying,
-    CONSTRAINT sales_imports_status_check CHECK (((status)::text = ANY ((ARRAY['previewed'::character varying, 'applied'::character varying])::text[])))
-);
-
-
---
--- Name: sales_imports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.sales_imports_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: sales_imports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.sales_imports_id_seq OWNED BY public.sales_imports.id;
 
 
 --
@@ -2485,13 +2367,13 @@ CREATE TABLE public.stock_transactions (
     request_fingerprint character varying NOT NULL,
     user_id bigint,
     note text,
-    job_id bigint,
     source_type character varying,
     source_id bigint,
     reversal_of_id bigint,
     metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     occurred_at timestamp(6) without time zone NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
+    job_reference character varying(60),
     CONSTRAINT stock_transactions_kind_check CHECK (((kind)::text = ANY ((ARRAY['adjustment'::character varying, 'transfer'::character varying, 'receipt'::character varying, 'count'::character varying, 'checkout'::character varying, 'return'::character varying, 'pick'::character varying, 'import'::character varying, 'reversal'::character varying])::text[])))
 );
 
@@ -3003,13 +2885,6 @@ ALTER TABLE ONLY public.favorites ALTER COLUMN id SET DEFAULT nextval('public.fa
 
 
 --
--- Name: folders id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.folders ALTER COLUMN id SET DEFAULT nextval('public.folders_id_seq'::regclass);
-
-
---
 -- Name: import_rows id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3070,13 +2945,6 @@ ALTER TABLE ONLY public.item_units ALTER COLUMN id SET DEFAULT nextval('public.i
 --
 
 ALTER TABLE ONLY public.items ALTER COLUMN id SET DEFAULT nextval('public.items_id_seq'::regclass);
-
-
---
--- Name: jobs id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.jobs ALTER COLUMN id SET DEFAULT nextval('public.jobs_id_seq'::regclass);
 
 
 --
@@ -3245,13 +3113,6 @@ ALTER TABLE ONLY public.reservations ALTER COLUMN id SET DEFAULT nextval('public
 --
 
 ALTER TABLE ONLY public.roles ALTER COLUMN id SET DEFAULT nextval('public.roles_id_seq'::regclass);
-
-
---
--- Name: sales_imports id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.sales_imports ALTER COLUMN id SET DEFAULT nextval('public.sales_imports_id_seq'::regclass);
 
 
 --
@@ -3522,14 +3383,6 @@ ALTER TABLE ONLY public.favorites
 
 
 --
--- Name: folders folders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.folders
-    ADD CONSTRAINT folders_pkey PRIMARY KEY (id);
-
-
---
 -- Name: import_rows import_rows_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3599,14 +3452,6 @@ ALTER TABLE ONLY public.item_units
 
 ALTER TABLE ONLY public.items
     ADD CONSTRAINT items_pkey PRIMARY KEY (id);
-
-
---
--- Name: jobs jobs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.jobs
-    ADD CONSTRAINT jobs_pkey PRIMARY KEY (id);
 
 
 --
@@ -3799,14 +3644,6 @@ ALTER TABLE ONLY public.reservations
 
 ALTER TABLE ONLY public.roles
     ADD CONSTRAINT roles_pkey PRIMARY KEY (id);
-
-
---
--- Name: sales_imports sales_imports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.sales_imports
-    ADD CONSTRAINT sales_imports_pkey PRIMARY KEY (id);
 
 
 --
@@ -4168,10 +4005,17 @@ CREATE INDEX index_audit_events_on_organization_id_and_created_at ON public.audi
 
 
 --
--- Name: index_categories_on_org_lower_name; Type: INDEX; Schema: public; Owner: -
+-- Name: index_categories_on_ancestor_ids; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_categories_on_org_lower_name ON public.categories USING btree (organization_id, lower((name)::text));
+CREATE INDEX index_categories_on_ancestor_ids ON public.categories USING gin (ancestor_ids);
+
+
+--
+-- Name: index_categories_on_org_parent_lower_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_categories_on_org_parent_lower_name ON public.categories USING btree (organization_id, parent_id, lower((name)::text)) NULLS NOT DISTINCT;
 
 
 --
@@ -4207,13 +4051,6 @@ CREATE UNIQUE INDEX index_checkouts_on_organization_id_and_id ON public.checkout
 --
 
 CREATE INDEX index_checkouts_on_organization_id_and_item_id ON public.checkouts USING btree (organization_id, item_id);
-
-
---
--- Name: index_checkouts_on_organization_id_and_job_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_checkouts_on_organization_id_and_job_id ON public.checkouts USING btree (organization_id, job_id);
 
 
 --
@@ -4273,27 +4110,6 @@ CREATE UNIQUE INDEX index_favorites_on_organization_id_and_user_id_and_item_id O
 
 
 --
--- Name: index_folders_on_ancestor_ids; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_folders_on_ancestor_ids ON public.folders USING gin (ancestor_ids);
-
-
---
--- Name: index_folders_on_org_parent_lower_name; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_folders_on_org_parent_lower_name ON public.folders USING btree (organization_id, parent_id, lower((name)::text)) NULLS NOT DISTINCT;
-
-
---
--- Name: index_folders_on_organization_id_and_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_folders_on_organization_id_and_id ON public.folders USING btree (organization_id, id);
-
-
---
 -- Name: index_import_rows_on_import_id_and_row_number; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4305,6 +4121,13 @@ CREATE UNIQUE INDEX index_import_rows_on_import_id_and_row_number ON public.impo
 --
 
 CREATE INDEX index_import_rows_on_import_id_and_status ON public.import_rows USING btree (import_id, status);
+
+
+--
+-- Name: index_imports_on_organization_id_and_checksum; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_imports_on_organization_id_and_checksum ON public.imports USING btree (organization_id, checksum);
 
 
 --
@@ -4476,13 +4299,6 @@ CREATE INDEX index_items_on_organization_id_and_category_id ON public.items USIN
 
 
 --
--- Name: index_items_on_organization_id_and_folder_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_items_on_organization_id_and_folder_id ON public.items USING btree (organization_id, folder_id);
-
-
---
 -- Name: index_items_on_organization_id_and_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4529,27 +4345,6 @@ CREATE INDEX index_items_on_part_numbers ON public.items USING gin (part_numbers
 --
 
 CREATE INDEX index_items_on_search_vector ON public.items USING gin (search_vector);
-
-
---
--- Name: index_jobs_on_organization_id_and_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_jobs_on_organization_id_and_id ON public.jobs USING btree (organization_id, id);
-
-
---
--- Name: index_jobs_on_organization_id_and_number; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_jobs_on_organization_id_and_number ON public.jobs USING btree (organization_id, number);
-
-
---
--- Name: index_jobs_on_organization_id_and_status; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_jobs_on_organization_id_and_status ON public.jobs USING btree (organization_id, status);
 
 
 --
@@ -4917,13 +4712,6 @@ CREATE INDEX index_reservations_active ON public.reservations USING btree (organ
 
 
 --
--- Name: index_reservations_on_organization_id_and_job_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_reservations_on_organization_id_and_job_id ON public.reservations USING btree (organization_id, job_id);
-
-
---
 -- Name: index_reservations_on_organization_id_and_pick_list_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4949,34 +4737,6 @@ CREATE UNIQUE INDEX index_roles_on_organization_id_and_id ON public.roles USING 
 --
 
 CREATE UNIQUE INDEX index_roles_on_organization_id_and_key ON public.roles USING btree (organization_id, key);
-
-
---
--- Name: index_sales_imports_on_organization_id_and_checksum; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_sales_imports_on_organization_id_and_checksum ON public.sales_imports USING btree (organization_id, checksum);
-
-
---
--- Name: index_sales_imports_on_organization_id_and_created_at; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_sales_imports_on_organization_id_and_created_at ON public.sales_imports USING btree (organization_id, created_at);
-
-
---
--- Name: index_sales_imports_on_organization_id_and_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_sales_imports_on_organization_id_and_id ON public.sales_imports USING btree (organization_id, id);
-
-
---
--- Name: index_sales_imports_on_user_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_sales_imports_on_user_id ON public.sales_imports USING btree (user_id);
 
 
 --
@@ -5141,13 +4901,6 @@ CREATE UNIQUE INDEX index_stock_transactions_on_organization_id_and_id ON public
 
 
 --
--- Name: index_stock_transactions_on_organization_id_and_job_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_stock_transactions_on_organization_id_and_job_id ON public.stock_transactions USING btree (organization_id, job_id) WHERE (job_id IS NOT NULL);
-
-
---
 -- Name: index_stock_transactions_on_organization_id_and_occurred_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5166,6 +4919,13 @@ CREATE UNIQUE INDEX index_stock_transactions_on_organization_id_and_reversal_of_
 --
 
 CREATE INDEX index_stock_transactions_on_source ON public.stock_transactions USING btree (organization_id, source_type, source_id);
+
+
+--
+-- Name: index_stock_transactions_with_job_reference; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_stock_transactions_with_job_reference ON public.stock_transactions USING btree (organization_id) WHERE (job_reference IS NOT NULL);
 
 
 --
@@ -5379,35 +5139,11 @@ CREATE TRIGGER stock_transactions_append_only BEFORE DELETE OR UPDATE ON public.
 
 
 --
--- Name: adjustment_requests fk_adjustment_requests_job; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.adjustment_requests
-    ADD CONSTRAINT fk_adjustment_requests_job FOREIGN KEY (organization_id, job_id) REFERENCES public.jobs(organization_id, id) ON DELETE SET NULL (job_id);
-
-
---
--- Name: reservations fk_rails_01b8a05c28; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.reservations
-    ADD CONSTRAINT fk_rails_01b8a05c28 FOREIGN KEY (organization_id, job_id) REFERENCES public.jobs(organization_id, id);
-
-
---
 -- Name: stock_count_entries fk_rails_02488cae41; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.stock_count_entries
     ADD CONSTRAINT fk_rails_02488cae41 FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
-
-
---
--- Name: jobs fk_rails_031314d744; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.jobs
-    ADD CONSTRAINT fk_rails_031314d744 FOREIGN KEY (organization_id, location_id) REFERENCES public.locations(organization_id, id);
 
 
 --
@@ -6011,43 +5747,11 @@ ALTER TABLE ONLY public.memberships
 
 
 --
--- Name: sales_imports fk_rails_648a2f665a; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.sales_imports
-    ADD CONSTRAINT fk_rails_648a2f665a FOREIGN KEY (user_id) REFERENCES public.users(id);
-
-
---
--- Name: folders fk_rails_67521b0ffb; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.folders
-    ADD CONSTRAINT fk_rails_67521b0ffb FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
-
-
---
 -- Name: purchase_order_lines fk_rails_67821b4ce6; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.purchase_order_lines
     ADD CONSTRAINT fk_rails_67821b4ce6 FOREIGN KEY (organization_id, purchase_order_id) REFERENCES public.purchase_orders(organization_id, id) ON DELETE CASCADE;
-
-
---
--- Name: jobs fk_rails_6861f589d1; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.jobs
-    ADD CONSTRAINT fk_rails_6861f589d1 FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
-
-
---
--- Name: sales_imports fk_rails_6d3d49cdea; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.sales_imports
-    ADD CONSTRAINT fk_rails_6d3d49cdea FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
 --
@@ -6307,14 +6011,6 @@ ALTER TABLE ONLY public.kit_lines
 
 
 --
--- Name: items fk_rails_90a4b40542; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.items
-    ADD CONSTRAINT fk_rails_90a4b40542 FOREIGN KEY (organization_id, folder_id) REFERENCES public.folders(organization_id, id);
-
-
---
 -- Name: support_sessions fk_rails_91be47edc6; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6368,14 +6064,6 @@ ALTER TABLE ONLY public.memberships
 
 ALTER TABLE ONLY public.active_storage_variant_records
     ADD CONSTRAINT fk_rails_993965df05 FOREIGN KEY (blob_id) REFERENCES public.active_storage_blobs(id);
-
-
---
--- Name: stock_transactions fk_rails_9cafc9c262; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.stock_transactions
-    ADD CONSTRAINT fk_rails_9cafc9c262 FOREIGN KEY (organization_id, job_id) REFERENCES public.jobs(organization_id, id);
 
 
 --
@@ -6547,14 +6235,6 @@ ALTER TABLE ONLY public.item_tags
 
 
 --
--- Name: folders fk_rails_b781a930ef; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.folders
-    ADD CONSTRAINT fk_rails_b781a930ef FOREIGN KEY (organization_id, parent_id) REFERENCES public.folders(organization_id, id);
-
-
---
 -- Name: checkouts fk_rails_b8e7602101; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6568,14 +6248,6 @@ ALTER TABLE ONLY public.checkouts
 
 ALTER TABLE ONLY public.checkouts
     ADD CONSTRAINT fk_rails_b9d8b36046 FOREIGN KEY (organization_id, item_unit_id) REFERENCES public.item_units(organization_id, id);
-
-
---
--- Name: sales_imports fk_rails_ba7ed2cf1b; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.sales_imports
-    ADD CONSTRAINT fk_rails_ba7ed2cf1b FOREIGN KEY (organization_id, location_id) REFERENCES public.locations(organization_id, id);
 
 
 --
@@ -6667,14 +6339,6 @@ ALTER TABLE ONLY public.pick_lists
 
 
 --
--- Name: jobs fk_rails_c4f56411f8; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.jobs
-    ADD CONSTRAINT fk_rails_c4f56411f8 FOREIGN KEY (created_by_id) REFERENCES public.users(id);
-
-
---
 -- Name: receipts fk_rails_c57cac540e; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6723,6 +6387,14 @@ ALTER TABLE ONLY public.checkout_returns
 
 
 --
+-- Name: categories fk_rails_cd90ceda50; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.categories
+    ADD CONSTRAINT fk_rails_cd90ceda50 FOREIGN KEY (organization_id, parent_id) REFERENCES public.categories(organization_id, id);
+
+
+--
 -- Name: stock_count_entries fk_rails_cdb2be630b; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6744,14 +6416,6 @@ ALTER TABLE ONLY public.stock_count_lines
 
 ALTER TABLE ONLY public.favorites
     ADD CONSTRAINT fk_rails_d15744e438 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
-
-
---
--- Name: pick_lists fk_rails_d213ee4db4; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.pick_lists
-    ADD CONSTRAINT fk_rails_d213ee4db4 FOREIGN KEY (organization_id, job_id) REFERENCES public.jobs(organization_id, id);
 
 
 --
@@ -6899,14 +6563,6 @@ ALTER TABLE ONLY public.webhook_deliveries
 
 
 --
--- Name: checkouts fk_rails_ea8d1d4c3a; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.checkouts
-    ADD CONSTRAINT fk_rails_ea8d1d4c3a FOREIGN KEY (organization_id, job_id) REFERENCES public.jobs(organization_id, id);
-
-
---
 -- Name: tags fk_rails_eaf6ac9c85; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7051,6 +6707,9 @@ SET search_path TO "$user", public;
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261208161742'),
 ('20261208150000'),
+('20261208130000'),
+('20261208120640'),
+('20261208120000'),
 ('20261203234321'),
 ('20261202191000'),
 ('20261202190000'),

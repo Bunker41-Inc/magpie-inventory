@@ -10,7 +10,7 @@
       <%= stock_transaction.kind_label %> ·
       <% if first %><%= first.item.name %><% if item_count > 1 %> and <%= pluralize(item_count - 1, "other") %><% end %><% end %>
     </span>
-    <span class="block text-[13px] text-muted line-clamp-2 break-words"><%= stock_transaction.user&.name || "System" %> · <%= relative_time(stock_transaction.occurred_at) %><%= " · #{stock_transaction.note}" if stock_transaction.note.present? %></span>
+    <span class="block text-[13px] text-muted line-clamp-2 break-words"><%= stock_transaction.user&.name || "System" %> · <%= relative_time(stock_transaction.occurred_at) %><%= " · #{stock_transaction.job_reference}" if stock_transaction.job_reference.present? %><%= " · #{stock_transaction.note}" if stock_transaction.note.present? %></span>
   </span>
   <% if movements.size == 1 && first %>
     <span class="font-semibold tabular-nums <%= first.increase? ? 'text-success' : 'text-danger' %>"><%= first.increase? ? "+" : "−" %><%= qty(first.quantity_delta.abs, first.item) %></span>

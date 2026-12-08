@@ -3,7 +3,8 @@ module Imports
   # duplicates, and total up what the file says (so people can verify the
   # numbers before and after importing).
   class Validate
-    def self.call(import) = new(import).call
+    # A sales import (ADR-068) is checked by Sales::Parse: its rows are matched to items, not added as them.
+    def self.call(import) = import.sales? ? Sales::Parse.call(import) : new(import).call
 
     def initialize(import)
       @import = import
@@ -22,8 +23,8 @@ module Imports
       @import.rows.find_each(batch_size: 1000) do |row|
         parsed, errors = @parser.parse(row.data)
         action = nil
-        if parsed["entry_type"] == "folder"
-          action = "folder"
+        if @parser.place_row?(parsed)
+          action = "place"
         elsif errors.empty? && (parsed["variant_group"] || parsed["variant_options"]) && (outcome = apply_variant(parsed, errors)) != true
           action = outcome == :leftover ? "skip" : nil
         elsif errors.empty?

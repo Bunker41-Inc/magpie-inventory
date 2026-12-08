@@ -46,9 +46,9 @@ class TenantIsolationTest < ActionDispatch::IntegrationTest
     assert_equal 7, level(@item_b, @loc_b)
   end
 
-  test "forged folder or category ids from B are rejected on A's items" do
-    folder_b = @org_b.folders.create!(name: "B folder")
-    post items_path(script_name: "/o/#{@org_a.slug}"), params: { idempotency_key: "z", item: { name: "Mine", folder_id: folder_b.id } }
+  test "forged category ids from B are rejected on A's items" do
+    category_b = @org_b.categories.create!(name: "B category")
+    post items_path(script_name: "/o/#{@org_a.slug}"), params: { idempotency_key: "z", item: { name: "Mine", category_id: category_b.id } }
     assert_response :unprocessable_content
     assert_not @org_a.items.exists?(name: "Mine")
   end

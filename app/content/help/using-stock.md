@@ -4,25 +4,22 @@ summary: "Log parts used on a job or products used for a service, take out a who
 chapter: stock
 position: 3
 learn:
-  - How to log what was used on a job or for a service, and bring back what wasn't.
+  - How to log what was used on a job or for a service, with a job reference, and bring back what wasn't.
   - How kits take out everything a job or service uses in one go, and how to set them up.
   - How Restock my van tops a van back up to its minimums from the shop.
   - What each of these records, and how approvals and lots apply.
-keywords: [use, used, usage, consume, consumption, job, service, parts, materials, technician, stylist, back bar, kit, recipe, service recipe, bill of materials, bom, return, unused, brought back, restock, replenish, top up, van, truck, minimum]
+keywords: [use, used, usage, consume, consumption, job, job reference, work order, repair order, ro, service, parts, materials, technician, stylist, back bar, kit, recipe, service recipe, bill of materials, bom, return, unused, brought back, restock, replenish, top up, van, truck, minimum]
 ---
 Technicians, stylists and field crews take stock out all day: parts for a repair, colour for a client, fittings for an install. The **Use** screen records that in a few taps, a **kit** takes out everything a job or service always needs at once, and **Restock my van** tops a van back up from the shop.
 
 ## Where to find these screens
 These screens are buttons on the simple Home that frontline staff use (see [Crew screens for frontline staff](/help/crew-screens)). Their names depend on your kind of business: **Use on a job** for trades, construction, auto repair and facilities, **Use for a service** in salons and spas, and **Use stock** elsewhere. **Restock my van** is a button for technicians in trades and facilities. The buttons come with the type of business.
 
-On the full app, the same screens are in the menu (the sidebar on a computer, **More** on a phone) wherever your kind of business or one of your roles uses them: the use screen under its name, and **Restock vans**. People can also record use with **Update stock**: choose **Removed** and the reason **Used or sold**, and pick the job if there is one. A job's page has **Record materials used** and **Return unused** for the same thing. See [Adding, removing and correcting stock](/help/updating-stock).
+On the full app, the same screens are in the menu (the sidebar on a computer, **More** on a phone) wherever your kind of business or one of your roles uses them: the use screen under its name, and **Restock vans**. People can also record use with **Update stock**: choose **Removed** and the reason **Used or sold**. See [Adding, removing and correcting stock](/help/updating-stock).
 
 Using stock needs a role that can update stock; restocking needs one that can move stock. The built-in Owner, Admin, Manager and Member roles can do both, and so can the frontline role on crew screens.
 
 ## Use on a job, or for a service
-### Choose the job
-When jobs are turned on and there are open jobs, the screen starts with **Which job?**. Pick the job, or **Not for a job**. The job stays chosen while you log several things, so you only choose it once per job; the line above the item shows *For J-00001 · Smith bathroom* with **Change** to switch.
-
 ### Say what you used
 Under **What did you use?**:
 
@@ -35,29 +32,30 @@ Then fill in:
 1. **How much?**: in the item's own unit, so a stylist who tracks colour in millilitres enters 60. Use − and + or type it.
 2. **From where?**: shown when you can take stock from more than one place. It starts at the place you used last (a van or a back bar) if the item is there, otherwise where most of it is.
 3. **Which lot?**: for items kept in lots. It starts at the lot here that expires first. Each lot shows when it expires and how many are here.
-4. **Anything to add?**: an optional note.
+4. **Job reference**: in trades, construction, auto repair and facilities. Optional: the work order, repair order or job number it went on, up to 60 characters, such as *RO 4512*. It's filled in with the last reference you used today, so you type it once for several parts on the same job.
+5. **Anything to add?**: an optional note.
 
-Choose **Save**. The stock goes down with the reason **Used or sold**, linked to the job, and you're back at **What did you use?** for the next one.
+Choose **Save**. The stock goes down with the reason **Used or sold**, with the job reference if you gave one, and you're back at **What did you use?** for the next one.
 
 For an item with serial numbers, the screen sends you to **Update stock** to choose which serial numbers were used.
 
-![Use on a job on a phone, with the Smith bathroom job chosen, the Scan it button, the search box and the Water heater install kit](use-job-phone "Use on a job")
+![Use on a job on a phone: a copper elbow, how many and from where, with the job reference RO 4512](use-job-phone "Use on a job")
 
 ### Bring back what wasn't used
-Brought back parts you didn't need? Open the same item, tick **Brought back unused**, enter how much and where it's going back to, and choose **Save**. Stock goes up with the reason **Returned**, against the same job, so the job's materials only count what was really used.
+Brought back parts you didn't need? Open the same item, tick **Brought back unused**, enter how much and where it's going back to, and choose **Save**. Stock goes up with the reason **Returned**, with the job reference if you give one.
 
 ### Used today
-The bottom of the screen lists what was used and brought back today at your places: the item, the job, the place, who and when.
+The bottom of the screen lists what was used and brought back today at your places: the item, the job reference, the place, who and when.
 
 ## Use a kit
 A kit is everything a job or service always uses, set up once: a full colour (60 ml colour, 90 ml developer), a facial, a brake job, a water-heater install.
 
 1. Tap the kit under **Kits**.
 2. Under **How much of each**, change any amount that was different this time. Enter 0 to leave an item out.
-3. Choose **From where?** if you have more than one place, and add a note if you like.
+3. Choose **From where?** if you have more than one place. Add the job reference (in trades, construction, auto repair and facilities, or once your business has recorded one) and a note if you like.
 4. Choose **Use kit**.
 
-Every item comes out in one go, each as its own **Used or sold** change with the kit's name as the note. If any one of them can't come out (there isn't enough at that place, say), nothing does, and the screen tells you which item stopped it. Items kept in lots use the lot at that place that expires first.
+Every item comes out in one go, each as its own **Used or sold** change with the kit's name as the note and the job reference, if you gave one. If any one of them can't come out (there isn't enough at that place, say), nothing does, and the screen tells you which item stopped it. Items kept in lots use the lot at that place that expires first.
 
 ![Using the Full colour kit on a phone: permanent colour and developer with their amounts in millilitres, ready to use](use-kit-phone "Use for a service › Full colour")
 
@@ -88,8 +86,8 @@ When nothing is at or below a minimum, the screen says the van is stocked. If no
 ![Restock my van on a phone for Van 1: copper elbows and thread tape to move from the shop, and ball valves with none spare](restock-van-phone "Restock my van")
 
 ## What gets recorded
-- Using stock and bringing it back are ordinary stock changes, with the reasons **Used or sold** and **Returned**. They show in **Activity**, the item's history, the job's **Used on this job** and **Reports › Usage and dead stock**.
+- Using stock and bringing it back are ordinary stock changes, with the reasons **Used or sold** and **Returned**. They show in **Activity**, the item's history and **Reports › Usage and dead stock**. Filter that report by **Job reference** to see what went on one job.
 - Restocking makes ordinary moves, with the type **Moved** in Activity.
 - If your organization requires approval for stock changes, using stock follows the same rules as **Update stock**: a change that needs approval waits as a request and the message gives its number. For a kit, the message says how many items wait. See [Approving stock changes](/help/approving-stock-changes).
 
-See [Activity and history](/help/activity) and [Jobs and projects](/help/jobs).
+See [Activity and history](/help/activity) and [Reports and exports](/help/reports).

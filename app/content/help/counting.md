@@ -4,7 +4,7 @@ summary: "Run a count, count together by scan or by hand, review the differences
 chapter: counting
 position: 1
 learn:
-  - How to start a count of everything, a place, a folder, a category, chosen items or what hasn't been counted lately.
+  - How to start a count of everything, a place, a category, chosen items or what hasn't been counted lately.
   - How several people count together, by typing, scanning or counting in packs.
   - What happens to barcodes Magpie doesn't know yet.
   - How to review differences, ask for recounts and finish, and what that does to stock.
@@ -39,7 +39,7 @@ Under **What do you want to count?**, choose one:
 
 - **Everything**: every item in every place, with how many lines that is. If it's more than 1,000, Magpie asks you to confirm, because stock can't be updated from the count until they're all checked.
 - **A location**: tick one or more places. Each includes everything inside it.
-- **A folder** or **A category**: tick one or more. A folder includes the folders inside it.
+- **A category**: tick one or more. A category includes the categories inside it.
 - **Chosen items**: search for items and add them. Tick places above as well to count them only there. With exactly one place ticked, chosen items are listed even if there are none there yet (except items kept in lots).
 - **Not counted lately**: stock that hasn't been counted in the number of days you enter (90 to start with), including stock that's never been counted.
 
@@ -166,7 +166,7 @@ On the counting screen, **More actions** has **Download CSV** and **Printable co
 ## Accuracy
 Each completed count records how accurate your records were: the share of counted lines that matched what was expected, either exactly, within the amount you ignore, or because the reviewer kept the expected number. It shows on the completed count (for example *147 of 150 matched what was expected*), next to each count in **History**, and on Home's **Counting** card.
 
-**Reports › Accuracy trend** shows it month by month for each site, or by category, so you can see where it's getting better. See [Reports and exports](/help/reports).
+**Reports › Accuracy trend** shows it month by month for each site, or by top-level category, so you can see where it's getting better. See [Reports and exports](/help/reports).
 
 ![A completed count showing its accuracy, how many lines changed stock and the net change in value](counts-completed "Counts › Completed count")
 

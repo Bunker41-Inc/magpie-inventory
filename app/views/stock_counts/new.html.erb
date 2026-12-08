@@ -12,7 +12,7 @@
       <fieldset>
         <legend class="label mb-2">What do you want to count?</legend>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <% [["everything", "Everything", "box"], ["locations", "A location", "map-pin"], ["folders", "A folder", "folder"], ["categories", "A category", "tag"], ["items", "Chosen items", "list-checks"], ["not_counted", "Not counted lately", "history"]].each do |value, label, ico| %>
+          <% [["everything", "Everything", "box"], ["locations", "A location", "map-pin"], ["categories", "A category", "folder"], ["items", "Chosen items", "list-checks"], ["not_counted", "Not counted lately", "history"]].each do |value, label, ico| %>
             <label class="flex flex-col items-start gap-2 rounded-xl border border-line p-3 cursor-pointer hover:bg-fill has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
               <%= f.radio_button :scope_kind, value, class: "sr-only", data: { action: "count-form#toggle" } %>
               <span class="text-accent-ink"><%= icon(ico) %></span><span class="text-[14px] font-medium"><%= label %><% if value == "everything" %><span class="block text-[12px] font-normal text-muted"><%= number_with_delimiter(everything) %> to count</span><% end %></span>
@@ -32,21 +32,14 @@
         </div>
         <p class="hint">Lists stock that hasn't been counted in that time, including stock that has never been counted.</p>
       </div>
-      <div class="field" data-count-form-target="panel" data-kind="folders" <%= "hidden" unless @form.scope_kind == "folders" %>>
-        <span class="label">Folders</span>
-        <div class="grid md:grid-cols-2 gap-x-3 max-h-60 overflow-y-auto rounded-xl border border-line px-3 py-1">
-          <% current_organization.folders.active.sort_by(&:path_name).each do |folder| %>
-            <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "stock_count[folder_ids][]", folder.id, false, class: "checkbox", id: "count_folder_#{folder.id}" %><%= folder.path_name %></label>
-          <% end %>
-        </div>
-      </div>
       <div class="field" data-count-form-target="panel" data-kind="categories" <%= "hidden" unless @form.scope_kind == "categories" %>>
-        <span class="label">Categories</span>
-        <div class="grid md:grid-cols-2 gap-x-3 rounded-xl border border-line px-3 py-1">
-          <% current_organization.categories.ordered.each do |category| %>
-            <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "stock_count[category_ids][]", category.id, false, class: "checkbox", id: "count_cat_#{category.id}" %><%= category.name %></label>
+        <span class="label">Categories <span class="text-muted font-normal">(includes the categories inside)</span></span>
+        <% categories = current_organization.categories.active.to_a %>
+        <div class="grid md:grid-cols-2 gap-x-3 max-h-60 overflow-y-auto rounded-xl border border-line px-3 py-1">
+          <% Category.path_names(categories).sort_by { |_, path| path.downcase }.each do |id, path| %>
+            <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag "stock_count[category_ids][]", id, false, class: "checkbox", id: "count_cat_#{id}" %><%= path %></label>
           <% end %>
-          <% if current_organization.categories.none? %><p class="hint">No categories yet.</p><% end %>
+          <% if categories.none? %><p class="hint">No categories yet.</p><% end %>
         </div>
       </div>
       <div class="field" data-count-form-target="panel" data-kind="items" <%= "hidden" unless @form.scope_kind == "items" %>>

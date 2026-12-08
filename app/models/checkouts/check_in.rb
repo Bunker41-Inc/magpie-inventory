@@ -26,7 +26,7 @@ module Checkouts
         txn = nil
         if outcome == "returned"
           txn = Inventory::Ledger.post!(
-            organization: checkout.organization, actor:, kind: "return", idempotency_key:, job: checkout.job,
+            organization: checkout.organization, actor:, kind: "return", idempotency_key:,
             lines: [ Inventory::Ledger::Line.new(item: checkout.item, location: return_location, quantity: qty, reason: "return", item_unit: checkout.item_unit, lot: checkout.lot) ],
             note: [ "From #{checkout.holder_name}", condition.presence && "Condition: #{condition}", notes.presence ].compact.join(" — ")
           ).stock_transaction

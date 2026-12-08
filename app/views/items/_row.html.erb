@@ -5,7 +5,7 @@
     <%= render "items/thumb", item: item, size: "size-12" %>
     <span class="flex-1 min-w-0">
       <span class="block font-medium line-clamp-2 break-words"><%= item.name %></span>
-      <span class="block text-[13px] text-muted truncate"><%= [item.folder&.name, item.sku].compact.join(" · ").presence || "Item ##{item.number}" %></span>
+      <span class="block text-[13px] text-muted truncate"><%= [item.category&.name, item.sku].compact.join(" · ").presence || "Item ##{item.number}" %></span>
     </span>
     <span class="text-right shrink-0">
       <span class="block font-semibold tabular-nums"><%= qty(item.quantity_on_hand, item) %></span>

@@ -11,7 +11,7 @@ module Api
           unit: item.unit&.abbreviation, decimal_places: item.decimal_places,
           quantity_on_hand: Quantity.to_api(item.quantity_on_hand), min_quantity: Quantity.to_api(item.min_quantity),
           reorder_quantity: Quantity.to_api(item.reorder_quantity), price: item.price&.to_s("F"),
-          folder_id: item.folder_id, category_id: item.category_id, vendor_id: item.vendor_id,
+          category_id: item.category_id, vendor_id: item.vendor_id,
           barcodes: item.item_barcodes.map(&:value), tags: item.tags.map(&:name), custom_fields: item.custom_fields,
           packs: item.item_packs.map { |p| pack(p) },
           archived: item.archived?, updated_at: item.updated_at.iso8601(6)
@@ -42,7 +42,7 @@ module Api
       end
 
       def transaction(txn)
-        { id: txn.id, kind: txn.kind, note: txn.note, occurred_at: txn.occurred_at.iso8601(6), user_id: txn.user_id,
+        { id: txn.id, kind: txn.kind, note: txn.note, job_reference: txn.job_reference, occurred_at: txn.occurred_at.iso8601(6), user_id: txn.user_id,
           movements: txn.stock_movements.map do |m|
             { item_id: m.item_id, location_id: m.location_id, lot_id: m.lot_id, serial_unit_id: m.item_unit_id, reason: m.reason,
               quantity_delta: Quantity.to_api(m.quantity_delta), quantity_after: Quantity.to_api(m.quantity_after) }
@@ -53,7 +53,7 @@ module Api
         { id: request.id, reference: request.reference, status: request.status, item_id: request.item_id,
           location_id: request.location_id, lot_id: request.lot_id, change: request.change, reason: request.reason,
           quantity: Quantity.to_api(request.quantity), quantity_change: Quantity.to_api(request.quantity_change),
-          note: request.note, requested_by_user_id: request.requested_by_id, decided_by_user_id: request.decided_by_id,
+          note: request.note, job_reference: request.job_reference, requested_by_user_id: request.requested_by_id, decided_by_user_id: request.decided_by_id,
           decided_at: request.decided_at&.iso8601(6), decision_note: request.decision_note,
           stock_transaction_id: request.stock_transaction_id, created_at: request.created_at.iso8601(6) }
       end

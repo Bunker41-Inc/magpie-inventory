@@ -98,6 +98,24 @@ class ImportsTest < ActionDispatch::IntegrationTest
     drill = @org.items.find_by!(sku: "DRL-7")
     assert_equal "equipment", drill.item_type
     assert_empty drill.item_packs, "Each × 1 is the item itself"
+    assert_equal [ "PPE", "Tools" ], [ gloves.category.name, drill.category.name ], "Trakr's Category column"
+  end
+
+  test "a Category column or a Folder one files items in categories, made inside each other as the path says" do
+    tools = @org.categories.create!(name: "Tools")
+    [ "Category", "Folder" ].each do |header|
+      post imports_path(org), params: { file: Rack::Test::UploadedFile.new(StringIO.new("Name,#{header}\nDrill #{header},tools > Power tools\nRag #{header},Supplies\n"),
+                                                                           "text/csv", original_filename: "items.csv") }
+      import = @org.imports.last
+      assert_equal({ "0" => "name", "1" => "category" }, import.mapping, header)
+      patch import_path(import, **org), params: { mapping: import.mapping }
+      perform_enqueued_jobs { post start_import_path(import, **org) }
+      assert_equal "completed", import.reload.status
+      assert_equal "Tools › Power tools", @org.items.find_by!(name: "Drill #{header}").category.path_name
+      assert_equal "Supplies", @org.items.find_by!(name: "Rag #{header}").category.path_name
+    end
+    assert_equal [ tools ], @org.categories.roots.where(name: "Tools").to_a, "the category already there, found by name"
+    assert_equal 3, @org.categories.count
   end
 
   test "managers reach Import from Settings, which opens on the first section they can use; viewers get no Settings" do

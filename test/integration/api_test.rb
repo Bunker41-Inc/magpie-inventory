@@ -73,10 +73,11 @@ class ApiTest < ActionDispatch::IntegrationTest
 
   test "adjustments and transfers are idempotent by Idempotency-Key" do
     2.times do
-      post "/api/v1/adjustments", params: { item_id: @item.id, location_id: @loc.id, change: "remove", quantity: "3", reason: "usage" },
+      post "/api/v1/adjustments", params: { item_id: @item.id, location_id: @loc.id, change: "remove", quantity: "3", reason: "usage", job_reference: "RO 4512" },
                                   headers: auth.merge("Idempotency-Key" => "same-key")
     end
     assert response.parsed_body["replayed"]
+    assert_equal "RO 4512", response.parsed_body.dig("data", "job_reference"), "the work order it went to (ADR-064)"
     assert_equal 17, level(@item, @loc)
 
     post "/api/v1/transfers", params: { item_id: @item.id, from_location_id: @loc.id, to_location_id: @other_loc.id, quantity: "2" },

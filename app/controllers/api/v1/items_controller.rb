@@ -46,7 +46,7 @@ module Api
       private
 
       def item_params
-        params.expect(item: [ :name, :description, :sku, :item_type, :folder_id, :category_id, :unit_id, :vendor_id, :cost, :price,
+        params.expect(item: [ :name, :description, :sku, :item_type, :category_id, :unit_id, :vendor_id, :cost, :price,
                               :min_quantity, :reorder_quantity, :notes, :tag_names, { custom_field_values: {} } ])
       end
     end

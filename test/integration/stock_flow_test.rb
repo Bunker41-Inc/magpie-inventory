@@ -89,10 +89,10 @@ class StockFlowTest < ActionDispatch::IntegrationTest
     stock!(item, @a, 3, actor: @owner)
     [ dashboard_path(org), items_path(org), items_path(org.merge(view: "grid")), items_path(org.merge(q: "tap")), new_item_path(org),
       edit_item_path(item, **org), history_item_path(item, **org), locations_path(org), location_path(@a, **org), new_location_path(org),
-      new_adjustment_path(org), new_adjustment_path(org.merge(item_id: item.id)), new_transfer_path(org.merge(item_id: item.id)),
+      new_category_path(org), new_adjustment_path(org), new_adjustment_path(org.merge(item_id: item.id)), new_transfer_path(org.merge(item_id: item.id)),
       stock_transactions_path(org), search_path(org.merge(q: "tape")), scan_path(org), archived_items_path(org),
       settings_organization_path(org), settings_members_path(org), settings_roles_path(org), settings_custom_fields_path(org),
-      settings_units_path(org), settings_categories_path(org), settings_tags_path(org), settings_vendors_path(org),
+      settings_units_path(org), settings_tags_path(org), settings_vendors_path(org),
       new_settings_invitation_path(org), account_path, security_account_path, help_path ].each do |path|
       get path
       assert_response :success, "GET #{path} → #{response.status}"

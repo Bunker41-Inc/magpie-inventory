@@ -18,8 +18,8 @@ module Imports
       raise Authorization::NotAuthorized, "You no longer have permission to import" unless @membership&.can?("data.import") && @membership.can?("items.manage")
       @import.update!(status: "importing", started_at: @import.started_at || Time.current)
 
-      create_folder_rows
-      groups = @import.rows.where(status: "valid").where.not(action: "folder").order(:row_number).group_by { |r| r.parsed["item_key"] }
+      create_place_rows
+      groups = @import.rows.where(status: "valid").where.not(action: "place").order(:row_number).group_by { |r| r.parsed["item_key"] }
       groups.each_value { |rows| import_group(rows) }
 
       imported = StockMovement.joins(:stock_transaction).where(organization: @org, stock_transactions: { source_type: "Import", source_id: @import.id })
@@ -37,8 +37,8 @@ module Imports
 
     private
 
-    def create_folder_rows
-      @import.rows.where(status: "valid", action: "folder").find_each do |row|
+    def create_place_rows
+      @import.rows.where(status: "valid", action: "place").find_each do |row|
         path = Array(row.parsed["location_path"]) + [ row.parsed["name"] ].compact_blank
         begin
           location_for(path) if path.any?
@@ -85,9 +85,8 @@ module Imports
       attrs[:vendor_sku] = p["vendor_sku"] if p["vendor_sku"]
       attrs[:part_numbers] = (item.part_numbers + p["part_numbers"]).uniq(&:downcase).first(20) if p["part_numbers"]
       attrs[:item_type] = p["item_type"] if p["item_type"]
-      attrs[:category] = category_for(p["category"]) if p["category"]
       attrs[:vendor] = vendor_for(p["vendor"]) if p["vendor"]
-      attrs[:folder] = folder_for(p["folder_path"]) if p["folder_path"].present?
+      attrs[:category] = category_for(p["category_path"]) if p["category_path"].present?
       attrs[:unit] = unit_for(p["unit"]) if p["unit"] && !item.has_movements?
       attrs[:tag_names] = (item.persisted? ? item.tag_names : []) + p["tags"] if p["tags"]
       attrs[:custom_fields] = item.custom_fields.merge(p["custom_fields"]) if p["custom_fields"]
@@ -162,14 +161,10 @@ module Imports
     # that says "Shelf A1" uses Warehouse › Shelf A1 instead of making a second Shelf A1.
     def location_for(path) = @locations.find_or_create(path)
 
-    def folder_for(path)
-      @cache[:folders][path] ||= path.inject(nil) do |parent, name|
-        @org.folders.where(parent:).find_by("lower(name) = ?", name.downcase) || @org.folders.create!(name: name.first(100), parent:)
+    def category_for(path)
+      @cache[:categories][path] ||= path.inject(nil) do |parent, name|
+        @org.categories.where(parent:).find_by("lower(name) = ?", name.downcase) || @org.categories.create!(name: name.first(100), parent:)
       end
-    end
-
-    def category_for(name)
-      @cache[:categories][name.downcase] ||= @org.categories.find_by("lower(name) = ?", name.downcase) || @org.categories.create!(name: name.first(60))
     end
 
     def vendor_for(name)

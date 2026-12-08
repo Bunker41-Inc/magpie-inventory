@@ -21,7 +21,7 @@ class BrandAssets
       [ "review", "Review every difference", "Stock only changes when you approve it." ],
       [ "accuracy", "See how accurate your records are", "Each count records what it found and what it changed." ],
       [ "home", "Start with what needs doing", "Count, move, receive or use stock, and see what needs you." ],
-      [ "items", "Every item, in every place", "Folders, barcodes and stock levels by location." ]
+      [ "items", "Every item, in every place", "Categories, barcodes and stock levels by location." ]
     ].freeze
 
     # Output folder => capture device and canvas. Sizes are ones the stores

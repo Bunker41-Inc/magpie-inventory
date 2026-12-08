@@ -1,6 +1,6 @@
 module Reports
   # Complete export of an organization's inventory (Excel workbook): items,
-  # stock by location, locations, folders and the movement history. Used for
+  # stock by location, locations, categories and the movement history. Used for
   # backups, migration away, and before closing an account. What the person
   # asking can't see stays out: costs without "see costs", and places outside
   # theirs when they're kept to some.
@@ -18,12 +18,13 @@ module Reports
       custom_fields = @org.custom_field_definitions.ordered.to_a
 
       wb.add_worksheet(name: "Items") do |s|
-        s.add_row([ "Item #", "Code", "Name", "SKU", "Barcodes", "Type", "Folder", "Category", "Tags", "Unit", "Quantity", "Minimum", "Reorder",
+        s.add_row([ "Item #", "Code", "Name", "SKU", "Barcodes", "Type", "Category", "Tags", "Unit", "Quantity", "Minimum", "Reorder",
                     *("Cost" if @costs), "Price", "Vendor", "Vendor SKU", "Serialized", "Lots", "Archived", "Description", "Notes" ] + custom_fields.map(&:name), style: bold)
         quantities = in_places(@org.stock_levels).group(:item_id).sum(:quantity) if @places
-        @org.items.includes(:folder, :category, :unit, :vendor, :tags, :item_barcodes).find_each do |i|
+        category_paths = Category.path_names(@org.categories.to_a)
+        @org.items.includes(:unit, :vendor, :tags, :item_barcodes).find_each do |i|
           quantity = @places ? quantities.fetch(i.id, 0) : i.quantity_on_hand
-          s.add_row([ i.number, i.code, i.name, i.sku, i.barcode_values.join(", "), i.type_label, i.folder&.path_name, i.category&.name, i.tag_names.join(", "),
+          s.add_row([ i.number, i.code, i.name, i.sku, i.barcode_values.join(", "), i.type_label, category_paths[i.category_id], i.tag_names.join(", "),
                       i.unit_label, quantity.to_f, i.min_quantity&.to_f, i.reorder_quantity&.to_f, *([ i.cost&.to_f ] if @costs), i.price&.to_f, i.vendor&.name,
                       i.vendor_sku, i.serialized?, i.track_lots?, i.archived?, i.description, i.notes ] + custom_fields.map { |d| i.custom_field_value(d).to_s }.map { |v| Counts::Report.sanitize(v) })
         end

@@ -1,30 +1,27 @@
 ---
-title: "Locations, folders, categories and tags"
-summary: "Four ways to organize your inventory, when to use each, and how to set up places inside places."
+title: "Locations, categories and tags"
+summary: "Three ways to organize your inventory, when to use each, and how to set up places inside places."
 chapter: items
 position: 3
 learn:
-  - When to use a location, a folder, a category or a tag.
+  - When to use a location, a category or a tag.
   - How to set up places inside places, add several at once, and what makes a place a site.
   - How to move or archive a place.
-  - How to manage folders, categories and tags.
-keywords: [location, place, site, warehouse, store, room, shelf, bin, aisle, van, truck, vehicle, job site, sublocation, nested, hierarchy, folder, subfolder, category, tag, label, organize, structure, archive location]
+  - How to manage categories and tags.
+keywords: [location, place, site, warehouse, store, room, shelf, bin, aisle, van, truck, vehicle, job site, sublocation, nested, hierarchy, category, subcategory, folder, subfolder, group, tag, label, organize, structure, archive location]
 audience: managers
 ---
-Magpie gives you four ways to organize. Only locations say where stock physically is. The other three organize your item list and reports, and none of them changes stock.
+Magpie gives you three ways to organize. Only locations say where stock physically is. Categories and tags organize your item list and reports, and neither changes stock.
 
 ## Which one to use
 
 | Way to organize | What it answers | How many per item | Good for |
 |---|---|---|---|
 | **Location** | Where is it? | As many as it's stocked in, each with its own quantity | Warehouses, rooms, shelves, bins, vans, job sites |
-| **Folder** | Where do I file it in the list? | One | Browsing a long list: *Hydraulics › O-rings* |
-| **Category** | What kind of thing is it? | One | Reports, counts and comparisons: *Consumables*, *Wear parts* |
+| **Category** | What kind of thing is it, and where do I find it in the list? | One | Browsing, counts and reports: *Hydraulics › O-rings* |
 | **Tag** | What else is true about it? | Any number | Cross-cutting labels: *Critical spare*, *seasonal*, *client: Rivera* |
 
-If you only use one, use locations. Add folders when the item list gets long. Use categories when you want reports or counts split by kind of thing, and tags for anything that cuts across folders.
-
-A folder and a category can look alike. The difference: folders nest and are for finding things; categories are a flat list you report and count by. *Hydraulics › O-rings* is a good folder; *Consumables* is a good category, because O-rings, rags and grease are all consumables in different folders.
+If you only use one, use locations. Add categories when the item list gets long or you want counts and reports split by kind of thing. Use tags for anything that cuts across categories.
 
 ## Locations
 A location is a real place where stock sits. It can be as big as a warehouse or as small as a bin, and the same item can have stock in many of them.
@@ -75,30 +72,23 @@ To move a place, click **Edit** and choose another place in **Inside another pla
 
 To bring one back, open **Archived places** at the bottom of **Locations** and click **Restore** beside it, or click **Restore** in the Archived banner on its page. Restoring is recorded in the [audit log](/help/reports#audit-log).
 
-## Folders
-Folders organize your item list like folders on a computer: *Power tools › Drills*. Each item lives in one folder, wherever its stock is. Folders don't change where stock physically is.
-
-People who can edit items can manage folders:
-
-- **New folder**: on **Items**, click **New folder**, give it a name and choose **Inside** (or **Top level**), then **Create folder**. Opening a folder first makes the new one inside it.
-- **Rename or move**: open the folder and click the pencil. Change the name or choose another place in **Inside**, then **Save**. Its items and subfolders move with it.
-- **Delete**: in the same window, click **Delete**. Only an empty folder can be deleted; move its items and folders out first.
-- **File items**: choose the **Folder** on the item form, or tick several items in the list and use **Move to folder…**.
-
-Folders nest up to 10 levels. A count can be limited to a folder and everything in its subfolders, and several reports filter by folder. Browsing and searching folders is covered in [Finding and changing many items](/help/finding-items#browse-by-folder).
-
 ## Categories
-A category says what kind of thing an item is. Each item has at most one. Counts can be limited to categories, several reports and **Stock by site** filter by them, and the accuracy trend report compares them.
+Categories organize your item list, like folders on a computer: *Power tools › Drills*. Each item has one category, wherever its stock is. Categories don't change where stock physically is.
 
-Owners and admins manage categories in **Settings › Categories**:
+Categories can sit inside other categories, up to 10 levels. Wherever you choose a category, the categories inside it come too:
 
-- **Add category**: type a **Name** and click **Save**.
-- **Edit**: rename it. Items keep it under its new name.
-- **Delete**: its items are left with no category. The list shows how many items each one has, and the confirmation says how many will lose it.
+- **Counts**: a count of a category counts everything in it and in the categories inside it.
+- **Reports**: the **Category** filter includes the categories inside the one you choose. The accuracy trend and inventory valuation reports compare your top-level categories.
+- **Every site**: the **Every category** filter works the same way.
 
-![Settings › Categories, listing each category with how many items it has](categories-settings "Settings › Categories")
+People who can edit items can manage categories:
 
-Choose an item's category on its form, or tick several items in the list and use **Set category…**.
+- **New category**: on **Items**, click **New category**, give it a name and choose **Inside** (or **Top level**), then **Create category**. Opening a category first makes the new one inside it.
+- **Rename or move**: open the category and click the pencil. Change the name or choose another category in **Inside**, then **Save**. Its items and the categories inside it move with it.
+- **Delete**: in the same window, click **Delete**. Only an empty category can be deleted; move its items and categories out first.
+- **File items**: choose the **Category** on the item form, or tick several items in the list and use **Move to category…**.
+
+Browsing and searching categories is covered in [Finding and changing many items](/help/finding-items#browse-by-category).
 
 ## Tags
 Tags are free labels. An item can have any number, and you make a new one by typing it.

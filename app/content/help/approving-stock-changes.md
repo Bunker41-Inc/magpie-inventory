@@ -60,7 +60,7 @@ Open **Approvals**. The **Waiting** tab lists what needs a decision, oldest at t
 
 - what it does, such as *Remove 23 ea*, the item, the place and the lot;
 - **When asked**, **Now** and **After approval**: the quantity when the request was made, today's quantity, and what it will be once approved;
-- the reason, the note, the job and any serial numbers;
+- the reason, the note, the job reference and any serial numbers;
 - who asked, how long ago, and from where (**App**, **API**, **Offline device** or **New item**).
 
 Then:

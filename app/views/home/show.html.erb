@@ -164,7 +164,7 @@
 <%# Industries %>
 <section aria-labelledby="industries-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
   <%= marketing_heading(id: "industries-heading", eyebrow: "By kind of business", title: "Set up for your kind of business",
-                        lede: "Pick your business type when you sign up and you start with places, folders and staff screens that fit. Each one has a demo business to try.") %>
+                        lede: "Pick your business type when you sign up and you start with places, categories and staff screens that fit. Each one has a demo business to try.") %>
   <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <% Marketing::INDUSTRIES.each do |industry| %>
       <%= link_to industry_page_path(industry.slug), class: "group card p-6 flex flex-col lift" do %>

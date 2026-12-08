@@ -3,7 +3,7 @@ require "test_helper"
 class WorkflowPagesTest < ActionDispatch::IntegrationTest
   setup do
     @org, @user, @owner = setup_org
-    @org.update!(features: %w[checkouts jobs purchasing pick_lists])
+    @org.update!(features: %w[checkouts purchasing pick_lists])
     @shop = create_location(@org, name: "Shop")
     @item = create_item(@org, name: "Ladder", item_type: "equipment")
     stock!(@item, @shop, 3, actor: @owner)
@@ -36,25 +36,20 @@ class WorkflowPagesTest < ActionDispatch::IntegrationTest
     assert_equal 5, level(oil, @shop, lot: fresh)
   end
 
-  test "a job's Return unused starts on Returned, the reason that comes off what the job used" do
-    job = @org.jobs.create!(name: "Site A")
-    get job_path(job, **org)
-    assert_select "a[href=?]", new_adjustment_path(org.merge(job_id: job.id, change: "add", reason: "return")), text: /Return unused/
-    get new_adjustment_path(org.merge(item_id: @item.id, job_id: job.id, change: "add", reason: "return"))
+  test "Update stock can start on a reason, like Returned" do
+    get new_adjustment_path(org.merge(item_id: @item.id, change: "add", reason: "return"))
     assert_select "input[name='adjustment[reason]'][value=return][checked], select[name='adjustment[reason]'] option[selected][value=return]"
     get new_adjustment_path(org.merge(item_id: @item.id, change: "add", reason: "damage"))
     assert_select "input[name='adjustment[reason]'][value=receipt][checked], select[name='adjustment[reason]'] option[selected][value=receipt]"
   end
 
   test "every workflow screen renders" do
-    job = @org.jobs.create!(name: "Site A")
     po = @org.purchase_orders.create!(vendor: @vendor)
     po.lines.create!(organization: @org, item: @item, quantity_ordered: 2, unit_cost: 10)
-    list = @org.pick_lists.create!(name: "PL")
+    list = @org.pick_lists.create!(name: "PL", job_reference: "WO-1180")
     list.lines.create!(item: @item, location: @shop, quantity_requested: 1)
     person = @org.people.create!(name: "Pat")
     [ checkouts_path(org), new_checkout_path(org), new_checkout_path(org.merge(item_id: @item.id)), people_path(org), new_person_path(org), person_path(person, **org),
-      jobs_path(org), new_job_path(org), job_path(job, **org), edit_job_path(job, **org),
       purchase_orders_path(org), new_purchase_order_path(org), purchase_order_path(po, **org), edit_purchase_order_path(po, **org), reorder_suggestions_path(org),
       pick_lists_path(org), new_pick_list_path(org), pick_list_path(list, **org), edit_pick_list_path(list, **org),
       notifications_path(org), notifications_path(org.merge(tab: "attention")), notification_settings_path(org) ].each do |path|

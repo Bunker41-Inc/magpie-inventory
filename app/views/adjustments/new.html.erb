@@ -103,8 +103,12 @@
               data: { stepper_target: "reason", add_reasons: StockMovement::ADD_REASONS.map { |r| [r, StockMovement::REASON_LABELS[r]] }.to_json, remove_reasons: StockMovement::REMOVE_REASONS.map { |r| [r, StockMovement::REASON_LABELS[r]] }.to_json } %>
       </div>
 
-      <% if current_organization.feature?("jobs") && (jobs = current_organization.jobs.open.order(:name)).any? %>
-        <div class="field"><%= label_tag :job_id, "Job (optional)", class: "label" %><%= select_tag :job_id, options_for_select(jobs.map { |j| ["#{j.reference} · #{j.name}", j.id] }, @job&.id), include_blank: "No job", class: "input" %></div>
+      <% if current_organization.job_references? || a.job_reference.present? %>
+        <div class="field">
+          <%= f.label :job_reference, "Job reference", class: "label" %>
+          <%= f.text_field :job_reference, maxlength: Inventory::Ledger::JOB_REFERENCE_LENGTH, placeholder: "Optional: a work order or RO number", autocomplete: "off", class: input_class(a, :job_reference) %>
+          <%= field_error(a, :job_reference) %>
+        </div>
       <% end %>
       <div class="field">
         <%= f.label :note, a.change == "set" ? "Why is it changing?" : "Note", class: "label", data: { stepper_target: "noteLabel" } %>

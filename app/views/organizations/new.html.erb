@@ -40,7 +40,7 @@
         <%# Off unless asked for: most people have their own places in mind, and leftovers like
             "Main location" ended up in every location list. %>
         <%= f.check_box :starter, { checked: params.dig(:organization, :starter) == "1", class: "checkbox mt-0.5" }, "1", "0" %>
-        <span><span class="block text-[14px] font-medium">Add example places to rename</span><span class="block text-[13px] text-muted">Like Warehouse › Aisle 1 › Shelf A, with folders to match. Leave it off to add your own.</span></span>
+        <span><span class="block text-[14px] font-medium">Add example places to rename</span><span class="block text-[13px] text-muted">Like Warehouse › Aisle 1 › Shelf A, with categories to match. Leave it off to add your own.</span></span>
       </label>
     </div>
 

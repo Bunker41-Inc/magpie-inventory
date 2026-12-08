@@ -7,7 +7,7 @@
     <div class="field"><%= f.label :due_on, "Due", class: "label" %><%= f.date_field :due_on, class: "input" %></div>
     <div class="field"><%= f.label :outcome, "When completed", class: "label" %><%= f.select :outcome, PickList::OUTCOMES.invert, {}, class: "input" %></div>
     <div class="field"><%= f.label :destination_location_id, "Move to", class: "label" %><%= f.select :destination_location_id, locations.map { |l| [l.path_name, l.id] }, { include_blank: "—" }, class: "input", aria: { describedby: "pick-list-move-hint" } %><p id="pick-list-move-hint" class="hint">Only when the list moves stock.</p></div>
-    <% if current_organization.feature?("jobs") %><div class="field"><%= f.label :job_id, "Job", class: "label" %><%= f.select :job_id, current_organization.jobs.open.order(:name).map { |j| ["#{j.reference} · #{j.name}", j.id] }, { include_blank: "No job" }, class: "input" %></div><% end %>
+    <% if current_organization.job_references? || list.job_reference.present? %><div class="field"><%= f.label :job_reference, "Job reference", class: "label" %><%= f.text_field :job_reference, maxlength: Inventory::Ledger::JOB_REFERENCE_LENGTH, class: "input", placeholder: "Optional: a work order or RO number" %></div><% end %>
     <div class="field"><%= f.label :destination, "Order or customer reference", class: "label" %><%= f.text_field :destination, class: "input", placeholder: "Optional" %></div>
   </section>
   <section class="card card-pad">
