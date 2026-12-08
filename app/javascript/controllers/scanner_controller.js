@@ -63,6 +63,9 @@ export default class extends Controller {
     this.fieldSelector = event?.params?.target
     this.scanContext = event?.params?.context
 
+    // Counting one at a time: the counter's own scanner head reads it (ADR-070), so the Scan button pulls its trigger.
+    if (this.mode === "count" && window.MagpieScanHeadPull?.()) return
+
     // Prefer the native scanner when running inside the iOS/Android app.
     if (window.MagpieNative?.scan) {
       this.close()

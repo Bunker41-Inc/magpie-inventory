@@ -14,7 +14,7 @@
      data-count-session-user-value="<%= current_user.id %>"
      data-count-session-mutations-url-value="<%= offline_mutations_path %>"
      data-count-session-finished-url-value="<%= finished_stock_count_path(@count) %>"
-     data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#reconnected turbo:before-visit@document->count-session#beforeVisit turbo:render@document->count-session#pageRendered">
+     data-action="scanner:scanned@window->count-session#scanned app:online@window->count-session#reconnected turbo:before-visit@document->count-session#beforeVisit turbo:render@document->count-session#pageRendered scan-head:say->count-session#headSaid scan-head:opened->count-session#headOpened scan-head:closed->count-session#headClosed">
 
   <%= page_header(@count.name, subtitle: "#{@count.reference} · #{@count.scope_description}", back: { path: stock_counts_path, label: "Counts" }) do %>
     <%= render "stock_counts/status_badge", count: @count %>
@@ -83,7 +83,7 @@
       <section class="card p-3 sm:p-4 mb-4 sm:sticky sm:top-2 z-20" aria-label="How to count">
         <%# Typing comes first: plenty of what gets counted has no barcode. Scanning is there for what does. %>
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p class="text-[15px] font-medium min-w-0" data-count-session-target="last" aria-live="polite"
+          <p class="text-[15px] font-medium min-w-0" data-count-session-target="last" data-tally-hide aria-live="polite"
              data-list-text="Type how many you see on each line below, or use − and +. Everything saves as you go."
              data-tally-text="Tap +1 for each one you see, then go to the next item. Everything saves as you go.">Type how many you see on each line below, or use − and +. Everything saves as you go.</p>
           <p class="flex items-center gap-1.5 min-w-0 text-[13px]" data-count-session-target="sync" aria-live="polite"><span class="size-2 rounded-full bg-success shrink-0"></span><span>Saved</span></p>
@@ -103,7 +103,7 @@
             <%# One place: nothing to choose, but scans still need to know where they are. %>
             <input type="hidden" id="count-location" value="<%= @location&.id %>" data-count-session-target="location">
           <% end %>
-          <details class="sm:ml-auto group" <%= "open" if @count.lines_count.zero? %>>
+          <details class="sm:ml-auto group" data-tally-hide <%= "open" if @count.lines_count.zero? %>>
             <summary class="list-none btn-outline cursor-pointer w-full sm:w-auto"><%= icon("scan", class: "size-4") %> Have barcodes? Scan them</summary>
             <div class="mt-3 flex gap-3 items-end">
               <div class="field w-32 shrink-0">

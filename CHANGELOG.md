@@ -5,6 +5,15 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Counting one at a time has its own scanner (ADR-070). A camera window sits at the top of the counter, behind a
+  shutter, and **SCAN** at the bottom reads one barcode per press, so the camera never counts what drifts past it. A
+  read counts one (or the pack) and moves the counter to that item; **+1** counts the rest. Every scan is saved at once:
+  the last one shows under the window with what it came to and **✓ Saved**, and **Undo** takes it back. In the iPhone
+  app the volume buttons (and Camera Control on iPhone 16) press **SCAN**, and the Scan tab does too while counting.
+  With the scanner open the counter gets compact (Next beside SCAN, ten at a time under the keyboard button), so the
+  camera, the number, SCAN and Next fit an iPhone SE. In a count of several places, a scan with **All locations**
+  chosen counts the item wherever it is in the count instead of asking for a place first.
+
 * A sent order's internal notes can still be changed: **Add a note** or **Edit notes** beside its details, for people
   who manage purchase orders, recorded in the audit log. A draft changes them on Edit, as before.
 * Six reports instead of sixteen (ADR-069): **Inventory on hand** (by item or by location), **Inventory valuation**,

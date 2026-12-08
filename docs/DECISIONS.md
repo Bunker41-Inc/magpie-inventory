@@ -1195,6 +1195,31 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   the same filters: `test/models/reports_consolidation_test.rb` compares every view with output the old reports wrote
   before they were folded. The help screenshots of Reports and the audit log need capturing again.
 
+## ADR-070 The counter's scanner head: scan to find, click to count
+* **Context.** Counting one at a time (ADR-056, ADR-058) is a hand tally clicker, and the owner, counting real shelves,
+  was faster clicking than scanning. Scanning was a separate, full-screen camera that counted every code it saw: it hid
+  the number being counted, and a camera held over a shelf counted whatever drifted past. Counting is the product's
+  core (no clients yet, so the screen could change freely), and frontline staff turn over fast.
+* **Decision.** The scanner is part of the counter. A camera window sits at the top of the clicker behind a shutter,
+  and a **SCAN** trigger at the bottom reads one code per press (it gives up after 2.5 s); nothing is read until it's
+  pressed. A read is any other scan (`scanner:scanned`, mode `count`): count-session counts it (or the pack), offline
+  too, and moves the counter to its item, so a scan finds the item and **+1** counts the rest. Green means counted;
+  amber means not (a code kept to name later, or one it couldn't place); success feedback waits for the answer. Every
+  scan saves at once: the last one shows under the window (the tape) with what it came to and whether it's saved, and
+  **Undo** there takes it back off and returns to the item before. With **All locations** chosen, a scan counts the item
+  wherever it is in the count, or at the counter's place when it's in several, instead of refusing it. While the
+  scanner is open the counter is compact: Next beside SCAN, ten at a time under the keyboard button, a smaller number
+  window and plunger, no picture above; the window is as tall as each phone allows with SCAN and Next in view (measured:
+  iPhone SE, mini, 6.1" and Pro Max web views). The tab bar's Scan button, and the iOS app's Scan tab, pull the
+  counter's trigger while it's on screen. Camera: the iOS app draws it natively (`scan-head` bridge component,
+  AVFoundation, codes only from the band around the laser) in a view placed in the web view's scroll view at the
+  window's page position, and its side buttons pull the trigger (`AVCaptureEventInteraction`, iOS 17.2+). Browsers and
+  the installed web app use `getUserMedia` in the window and read the strip under the line (BarcodeDetector, else ZXing).
+* **Consequences.** One instrument with two buttons, and no accidental double counts from the camera. The native
+  window needs app 2.2; an older app build gets the full-screen scanner in count mode, as before (its web view can't
+  play camera video in place). Android uses the browser camera until it has the component. Hold-to-keep-reading isn't
+  done: one press, one read. The help screenshots of counting on a phone need capturing again.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

@@ -27,6 +27,14 @@ const MODE_KEY = "magpie:count-mode"
 // How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
 const RIB = 16
 
+// "Air filter, primary, radial seal (AF-32533)" → "Air filter, prima…seal (AF-32533)": the end usually holds the part number.
+function middleTrim(text, max) {
+  const value = String(text || "")
+  if (value.length <= max) return value
+  const tail = Math.floor((max - 1) / 2)
+  return `${value.slice(0, max - 1 - tail)}…${value.slice(-tail)}`
+}
+
 export default class extends Controller {
   static targets = ["row", "input", "location", "scanQuantity", "last", "sync", "list", "progress", "refused", "lotDialog", "lines", "icons",
                     "modeBar", "modeButton", "soundButton", "tally", "tallyTemplate", "listView", "workspace", "finishedOffline", "finishedTemplate"]
@@ -114,6 +122,25 @@ export default class extends Controller {
     this.rememberLine({ id: row.dataset.lineId, status: row.dataset.status, counted_quantity: value ? value : null }, { now: false })
   }
 
+  // A code's line anywhere in the count: the only one, or the one at the place of the item the counter is on.
+  lineAnywhere(code) {
+    const matches = this.linesForCode(code)
+    if (matches.length === 1) return matches[0]
+    const here = this.tallyLine && matches.filter(l => String(l.location_id) === String(this.tallyLine.location_id))
+    return here?.length === 1 ? here[0] : null
+  }
+
+  inSeveralPlaces(code) { return new Set(this.linesForCode(code).map(l => String(l.location_id))).size > 1 }
+
+  linesForCode(code) {
+    if (!this.index) return []
+    for (const candidate of lookupCandidates(code)) {
+      const matches = this.index.get(candidate)
+      if (matches?.length) return matches
+    }
+    return []
+  }
+
   localLine(code, locationId) {
     if (!this.index) return null
     for (const candidate of lookupCandidates(code)) {
@@ -133,12 +160,20 @@ export default class extends Controller {
     if (mode !== "count" || !code) return
     if (this.finishedShown) { this.say("Counting is finished on this device.", false); return }
     const quantity = this.hasScanQuantityTarget ? (this.scanQuantityTarget.value || "1") : "1"
-    const locationId = this.currentLocationId()
+    if (event.detail?.via === "head") this.headScanAt = Date.now()
+    // No place chosen (a count of several): the item wherever it is in the count, or, if it's in more than one, at the
+    // place of the item the counter is on. A code that isn't in the count is kept there too.
+    let locationId = this.currentLocationId()
+    let line = locationId ? this.localLine(code, locationId) : this.lineAnywhere(code)
+    if (!locationId) locationId = line?.location_id || this.tallyLine?.location_id || null
     if (!locationId) {
-      this.say("Choose where you're counting first (Counting at…), or scan a location label.", false)
+      this.scanResult(false)
+      scanFeedback(false)
+      this.say(this.inSeveralPlaces(code)
+        ? "That item is in more than one place in this count. Choose where you're counting (Counting at…), then scan it again."
+        : "Choose where you're counting first (Counting at…), or scan a location label.", false)
       return
     }
-    const line = this.localLine(code, locationId)
     if (line) {
       // Known on this device: count it immediately and send the exact line.
       // A pack's barcode counts the whole pack; the server works it out the same way.
@@ -148,11 +183,23 @@ export default class extends Controller {
         input.value = this.format((parseFloat(input.value) || 0) + (parseFloat(quantity) || 1) * packMultiplier(code, line))
       }
       if (!navigator.onLine || this.networkFailed) { scanFeedback(true, row); this.say(`${line.item_name}: counted on this device`, true) }
+      const from = this.mode === "tally" ? this.tallyId : null
+      this.scanResult(true)
       this.enqueue({ line_id: line.id, code, symbology, quantity, mode: "add", source: "scan" }, { row, label: line.item_name })
-        .then(() => this.tallyJump(line.id))
+        .then(async (op) => {
+          await this.tallyJump(line.id)
+          this.rememberScan({ lineId: line.id, quantity: (parseFloat(quantity) || 1) * packMultiplier(code, line), from, label: line.item_name })
+          const here = String(this.tallyLine?.id) === String(line.id) ? this.tallyShown : null
+          this.tapeAdd({ opId: op.id, lineId: line.id, name: line.item_name, quantity: here, state: this.online() ? "saving" : "device" })
+        })
     } else {
-      if (!navigator.onLine || this.networkFailed) this.say(`${code} saved — it will be matched when you're back online`, true)
+      this.forgetScan()
+      if (!navigator.onLine || this.networkFailed) {
+        this.scanResult(false)
+        this.say(`${code} saved — it will be matched when you're back online`, true)
+      }
       this.enqueue({ code, symbology, quantity, mode: "add", location_id: locationId, source: "scan" }, { label: code })
+        .then(op => this.tapeAdd({ opId: op.id, lineId: null, name: code, quantity: null, state: this.online() ? "saving" : "device" }))
     }
   }
 
@@ -301,6 +348,7 @@ export default class extends Controller {
     if (row) this.markRow(row, "saving")
     this.setSync("saving")
     this.flush()
+    return op
   }
 
   async flush() {
@@ -331,6 +379,7 @@ export default class extends Controller {
   }
 
   applyResult(op, state, data) {
+    this.tapeResult(op, state, data)
     if (state === "waiting") this.networkFailed = true
     if (state === "synced" || state === "conflict") { this.networkFailed = false; this.reached() }
     if (op.countId !== this.countIdValue) return
@@ -345,10 +394,12 @@ export default class extends Controller {
       } else if (data.status === "ok" && data.line) {
         this.updateRow(data.line)
         if (op.body.source === "scan" || op.body.lot_number) {
-          scanFeedback(true, this.findRow(data.line.id))
+          if (op.body.source === "scan") this.scanResult(true)
+          if (!this.justScannedByHead()) scanFeedback(true, this.findRow(data.line.id))
           this.say(`${data.line.item_name} · ${data.line.location_name}: ${data.line.display}${data.packs ? ` (+${data.packs})` : ""}${data.line.added ? " (new here)" : ""}`, true)
         }
       } else if (data.status === "unknown") {
+        this.scanResult(false)
         scanFeedback(false, this.hasListTarget ? this.listTarget : null)
         this.say(data.message, false)
         this.reloadFoundCodes()
@@ -673,6 +724,7 @@ export default class extends Controller {
   tallyStep(direction, times = 1, { quiet = false } = {}) {
     const line = this.tallyLine
     if (!line || this.finishedShown) return
+    this.forgetScan()
     const pack = this.tallyPack()
     let step = (pack ? parseFloat(pack.quantity) : 1) * times
     const current = this.tallyShown ?? 0
@@ -697,6 +749,7 @@ export default class extends Controller {
   async tallyNone() {
     const line = this.tallyLine
     if (!line) return
+    this.forgetScan()
     this.tallyShown = 0
     this.markTallied()
     await this.enqueue({ line_id: line.id, quantity: "0", mode: "set", source: "manual" }, { row: this.findRow(line.id), label: line.item_name })
@@ -705,6 +758,7 @@ export default class extends Controller {
 
   tallyTyped(event) {
     event.preventDefault()
+    this.forgetScan()
     const line = this.tallyLine
     const input = event.target.elements.quantity
     const value = input.value.trim().replace(/,/g, "")
@@ -790,6 +844,7 @@ export default class extends Controller {
 
   // The next item still to count after this one, or the end of the list.
   async tallyNext() {
+    this.forgetScan()
     const order = this.tallyOrder || []
     const at = order.findIndex(l => String(l.id) === String(this.tallyId))
     const next = order.slice(at + 1).find(l => l.status !== "counted" && String(l.id) !== String(this.tallyId))
@@ -798,6 +853,7 @@ export default class extends Controller {
   }
 
   async tallyBack() {
+    this.forgetScan()
     const order = this.tallyOrder || []
     const at = this.tallyId === "end" ? order.length : order.findIndex(l => String(l.id) === String(this.tallyId))
     if (at <= 0) return
@@ -811,11 +867,127 @@ export default class extends Controller {
     await this.renderTally({ focus: true })
   }
 
+  // ---- the scanner head (ADR-070) ----------------------------------------------
+  // While the scanner is open the counter is compact (CSS, data-scanning): Next moves beside SCAN, and the message says
+  // every scan is already saved, so Next only goes on to the next item still to count.
+  headOpened() {
+    this.scanning = true
+    this.tallyItem?.setAttribute("data-scanning", "")
+    this.showUndo(!!this.lastScan)
+    // On a phone, the compact counter at the top of the screen: camera to Next in one view.
+    if (window.innerWidth < 640) this.tallyTarget.scrollIntoView({ block: "start", behavior: "smooth" })
+    this.say("Every scan is saved as you go. Next only moves on to the next item to count.", true)
+  }
+
+  headClosed() {
+    this.scanning = false
+    this.tallyItem?.removeAttribute("data-scanning")
+    this.showUndo(!!this.lastScan)
+  }
+
+  online() { return navigator.onLine && !this.networkFailed }
+
+  // The scan tape: the last scan, what it came to and whether it's saved.
+  tapeAdd(row) {
+    this.tape = [row]
+    this.drawTape()
+  }
+
+  tapeResult(op, state, data) {
+    const row = this.tape?.find(r => r.opId === op.id)
+    if (!row) return
+    if (state === "synced" && data?.status === "unknown") Object.assign(row, { state: "new", name: `New code ${op.body.code}` })
+    else if (state === "synced" && data?.line) {
+      const counted = parseFloat(data.line.counted_quantity)
+      Object.assign(row, { state: "saved", lineId: data.line.id, name: data.line.item_name, quantity: Number.isNaN(counted) ? row.quantity : counted })
+    } else if (state === "synced") row.state = "saved"
+    else if (state === "waiting") row.state = "device"
+    else if (state === "conflict" && data?.status !== "lot_needed") row.state = "refused"
+    this.drawTape()
+  }
+
+  drawTape() {
+    const tape = this.tallyItem?.querySelector("[data-role='tape']")
+    if (!tape) return
+    const rows = this.tape || []
+    tape.hidden = rows.length === 0
+    const words = { saving: "Saving", saved: "✓ Saved", device: "On phone", new: "New code", refused: "Not saved" }
+    tape.replaceChildren(...rows.map(row => {
+      const jump = { type: "button", class: "head-tape-jump", "data-action": "count-session#tapeJump" }
+      if (row.lineId) jump["data-line-id"] = row.lineId
+      else jump.disabled = ""
+      const undoable = this.lastScan && String(this.lastScan.lineId) === String(row.lineId)
+      return el("li", { class: "head-tape-row" },
+        el("button", jump,
+          el("span", { class: "head-tape-qty" }, row.quantity === null || row.quantity === undefined ? "" : this.format(row.quantity)),
+          el("span", { class: "head-tape-name", title: row.name }, middleTrim(row.name, undoable ? 26 : 34))),
+        el("span", { class: "head-tape-state", "data-state": row.state }, words[row.state] || ""),
+        undoable ? el("button", { type: "button", class: "head-tape-undo", "data-action": "count-session#tallyUndo", "aria-label": `Undo the scan of ${row.name}` }, "Undo") : null)
+    }))
+  }
+
+  // Back to a scanned item from the tape.
+  tapeJump(event) {
+    const lineId = event.currentTarget.dataset.lineId
+    if (!lineId) return
+    this.forgetScan()
+    this.tallyId = lineId
+    this.renderTally({ focus: true })
+  }
+
+  // What the counter's scanner says (nothing read, the camera blocked), in the counter's message line.
+  headSaid(event) {
+    const { message, ok } = event.detail || {}
+    if (message) this.say(message, !!ok)
+  }
+
+  // Whether a scanned code is in this count: the scanner's light goes green, or amber for a code kept to name later.
+  scanResult(known) { window.dispatchEvent(new CustomEvent("count:scan-result", { detail: { known } })) }
+
+  // The scanner head already beeped for its own scans.
+  justScannedByHead() { return this.headScanAt && Date.now() - this.headScanAt < 4000 }
+
+  // The last scan, so a scan of the wrong thing can be taken back: it moved the counter to that item.
+  rememberScan(scan) {
+    this.lastScan = scan
+    this.showUndo(this.mode === "tally")
+  }
+
+  forgetScan() {
+    if (!this.lastScan) return
+    this.lastScan = null
+    this.showUndo(false)
+  }
+
+  showUndo(shown) {
+    const undo = this.tallyItem?.querySelector("[data-role='undo']")
+    if (undo) undo.hidden = !shown || !!this.scanning // with the scanner open, Undo sits on the tape
+    this.drawTape()
+  }
+
+  // Takes the scan back off (an entry the other way) and returns to the item the counter was on.
+  async tallyUndo() {
+    const scan = this.lastScan
+    if (!scan) return
+    this.forgetScan()
+    const row = this.findRow(scan.lineId)
+    if (row) {
+      const input = row.querySelector("[data-count-session-target='input']")
+      input.value = this.format(Math.max(0, (parseFloat(input.value) || 0) - scan.quantity))
+    }
+    await this.enqueue({ line_id: scan.lineId, quantity: this.format(-scan.quantity), mode: "add", source: "manual" }, { row, label: scan.label })
+    if (this.mode === "tally") {
+      this.tallyId = scan.from || scan.lineId
+      await this.renderTally({ focus: true })
+    }
+    this.say(`Took that scan of ${scan.label} back off.`, true) // after the move: a new item clears the message line
+  }
+
   // A scan while counting one at a time goes to the item scanned.
   tallyJump(lineId) {
     if (this.mode !== "tally" || !lineId) return
     this.tallyId = lineId
-    this.renderTally()
+    return this.renderTally()
   }
 
   // The server's answer for a tap: kept as it is while more taps for the item are still on their way.
@@ -1192,6 +1364,8 @@ export default class extends Controller {
   syncCounts(counted, total) {
     if (!Number.isFinite(counted) || !Number.isFinite(total)) return
     const remaining = Math.max(total - counted, 0)
+    const bar = this.tallyItem?.querySelector("[data-role='progress-bar']")
+    if (bar) bar.style.width = `${total ? Math.round((counted / total) * 100) : 0}%`
     const n = (x) => x.toLocaleString()
     this.element.querySelectorAll("[data-count-tab='todo']").forEach(a => { a.textContent = `To count (${n(remaining)})` })
     this.element.querySelectorAll("[data-count-tab='counted']").forEach(a => { a.textContent = `Counted (${n(counted)})` })

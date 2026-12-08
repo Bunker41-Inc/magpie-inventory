@@ -59,7 +59,7 @@
            data-offline-sync-screens-value="<%= offline_screen_paths.to_json %>" data-offline-sync-manage-value="<%= can?("items.manage") %>"></div>
     <% end %>
     <% if tenant_request? && native_app? %>
-      <div hidden data-controller="bridge--barcode-scanner bridge--haptics bridge--offline-queue"
+      <div hidden data-controller="bridge--barcode-scanner bridge--haptics bridge--offline-queue bridge--scan-head"
            data-bridge--offline-queue-organization-value="<%= current_organization.slug %>"
            data-bridge--offline-queue-token-url-value="<%= native_device_token_path %>"></div>
     <% end %>

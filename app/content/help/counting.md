@@ -76,6 +76,17 @@ Each press gives a small buzz on phones that have one. The speaker button beside
 - At the end of the list, Magpie says how many you skipped and takes you back to them, or you choose **Done counting**.
 - Scanning a barcode goes straight to that item and counts it.
 
+### Scan with the counter
+At the top of the counter, behind a shutter, is a camera window. Tap it, or press **SCAN** at the bottom of the counter, to open the scanner.
+
+- Aim so the red line crosses the barcode, then press **SCAN** or tap the picture. One press reads one code: nothing is read until you press, so the camera never counts what drifts past it. In the iPhone app the volume buttons press **SCAN** too (and Camera Control on iPhone 16), and so does the app's **Scan** tab while you're counting.
+- A read turns the window green and counts one (a pack's barcode counts the whole pack), and the counter goes to that item. Scan it again to count another, or tap **+1** for the rest: scan one, click the others.
+- Every scan is saved straight away. While the scanner is open, **Next** sits beside **SCAN**, and it only moves you on to the next item to count.
+- Under the window, the last scan shows what it came to and whether it's saved: **Saving**, **✓ Saved**, **On phone** with no connection (it's sent when you're back online), or **New code** for a barcode that isn't in the count. Tap it to go back to that item. **Undo** takes that scan back off and returns to the item you were on.
+- Amber means it wasn't counted: a barcode Magpie doesn't know yet (it's kept, to name later), or one it couldn't place.
+- With **All locations in this count**, a scan counts the item wherever it is in the count. If it's in more than one place, it counts it at the place of the item you're on.
+- With the scanner open, the counter makes room for the camera: ten at a time is under the keyboard button. Close the scanner with the × in the window.
+
 ![Counting on a phone, one item at a time: the progress card, the One at a time switch, and the tally clicker for an axle shaft, with its number at the top and +1 at the bottom](counts-counting-phone "Counts › Spot check")
 
 Every tap is saved as you go, and works without a connection too.
@@ -84,9 +95,9 @@ Every tap is saved as you go, and works without a connection too.
 In the list, type the number on each line, or use − and +. Typing a number sets the line to that number; − and + add or take away one. Press Enter to go to the next line. Everything saves as you go, and the status at the top says **Saved**. A tick shows on each counted line.
 
 ### Scan
-Open **Have barcodes? Scan them**, set **Each scan counts** (1 to start with), and choose **Scan to count**. Each scan adds that many to the item's line at the place you're counting. A hand scanner or the **Scan** button in the tab bar counts too.
+In the list, open **Have barcodes? Scan them**, set **Each scan counts** (1 to start with), and choose **Scan to count**. Each scan adds that many to the item's line at the place you're counting. A hand scanner or the **Scan** button in the tab bar counts too. One at a time, the counter has its own scanner (above).
 
-- Choose **Counting at** first, or scan a location's label to switch to that place.
+- In a count of several places, a scan counts the item where it is in the count. Choose **Counting at** to keep scans to one place, or scan a location's label to switch to that place.
 - An item found at a place where it wasn't expected is added to the count as a new line, marked *found during count*, as long as that place and item are part of the count. Otherwise Magpie says it isn't part of this count.
 - Items with serial numbers are counted by scanning each serial number, so Magpie knows which units are there. Each one counts once, however many times it's scanned.
 - If an item has several lots at the place, or is tracked by lot and has no line there yet, Magpie asks which lot it is. Choose one of the lots it lists or type the lot number, check **How many**, and choose **Count it**.
