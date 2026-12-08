@@ -1,4 +1,4 @@
-# Nested records (locations, folders) using a materialized ancestor array.
+# Nested records (locations, categories) using a materialized ancestor array.
 # Subtree queries use the GIN-indexed ancestor_ids column. Re-parenting takes a
 # per-organization advisory lock so two concurrent moves can't create a cycle.
 module Tree

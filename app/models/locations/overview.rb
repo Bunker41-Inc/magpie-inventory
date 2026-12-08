@@ -57,12 +57,13 @@ module Locations
       end
     end
 
-    # Items stocked or with a minimum in these sites. filters: q, category_id, state ("low").
+    # Items stocked or with a minimum in these sites. filters: q, category_id (with the categories inside it),
+    # state ("low").
     def items(filters = {})
       scope = @org.items.active
       scope = scope.where(id: stocked.select(:item_id)).or(scope.where(id: minimums.select(:item_id)))
       scope = scope.search(filters[:q]) if filters[:q].present?
-      scope = scope.where(category_id: filters[:category_id]) if filters[:category_id].present?
+      scope = scope.in_category_tree(filters[:category_id].to_i) if filters[:category_id].present?
       # Below a minimum here, or low against the item's own minimum (its total everywhere), as on Home.
       scope = scope.where(id: minimums.current.below_minimum.select(:item_id)).or(scope.where(id: @org.items.low_stock.select(:id))) if filters[:state] == "low"
       scope.includes(:unit).ordered

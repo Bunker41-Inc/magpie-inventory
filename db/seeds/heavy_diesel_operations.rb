@@ -20,27 +20,27 @@ class HeavyDieselSeed
     # the job starts. A job is only its job reference on stock changes and pick lists (ADR-064).
     PROJECTS = [
       { key: :site, name: "No. 7 blast furnace reline: mobile equipment support", start: -42, days: 80,
-        folders: [ "Hydraulics", "Filters", "Fasteners", "Electrical", "Ground engaging & undercarriage" ] },
+        categories: [ "Hydraulics", "Filters", "Fasteners", "Electrical", "Ground engaging & undercarriage" ] },
       { name: "Haul truck HT-07 engine in-frame rebuild", start: -56, days: 16,
-        folders: %w[Engine Filters Fasteners], reman: [ [ "Fuel injector, remanufactured", 6 ], [ "Turbocharger, remanufactured", 1 ] ] },
+        categories: %w[Engine Filters Fasteners], reman: [ [ "Fuel injector, remanufactured", 6 ], [ "Turbocharger, remanufactured", 1 ] ] },
       { key: :pm, name: "Fall PM program: haul fleet 500-hour services", start: -50, days: 75,
-        folders: %w[Filters] },
+        categories: %w[Filters] },
       { name: "Wheel loader WL-03 transmission replacement", start: -38, days: 6,
-        folders: %w[Drivetrain Filters], reman: [ [ "Torque converter, remanufactured", 1 ], [ "Transmission control valve, remanufactured", 1 ] ] },
-      { name: "Crane CR-1 annual certification", start: -31, days: 2, folders: %w[Brakes Electrical Hydraulics] },
+        categories: %w[Drivetrain Filters], reman: [ [ "Torque converter, remanufactured", 1 ], [ "Transmission control valve, remanufactured", 1 ] ] },
+      { name: "Crane CR-1 annual certification", start: -31, days: 2, categories: %w[Brakes Electrical Hydraulics] },
       { name: "Slag pot carrier SPC-3 major overhaul", start: -26, days: 45,
-        folders: [ "Hydraulics", "Drivetrain", "Brakes", "Steering & suspension" ],
+        categories: [ "Hydraulics", "Drivetrain", "Brakes", "Steering & suspension" ],
         reman: [ [ "Hydraulic pump, piston, remanufactured", 1 ], [ "Suspension cylinder, remanufactured", 2 ] ] },
-      { name: "Ladle carrier LC-2 hydraulic hose replacement", start: -19, days: 3, folders: %w[Hydraulics] },
-      { name: "Water truck WT-2 pump rebuild", start: -15, days: 4, folders: %w[Hydraulics], cancelled: true },
+      { name: "Ladle carrier LC-2 hydraulic hose replacement", start: -19, days: 3, categories: %w[Hydraulics] },
+      { name: "Water truck WT-2 pump rebuild", start: -15, days: 4, categories: %w[Hydraulics], cancelled: true },
       { name: "Dozer DZ-2 undercarriage rebuild", start: -11, days: 21,
-        folders: [ "Ground engaging & undercarriage", "Fasteners" ] },
+        categories: [ "Ground engaging & undercarriage", "Fasteners" ] },
       { key: :loco, name: "Locomotive 44 traction motor change-out", start: 6, days: 5,
-        folders: %w[Electrical Drivetrain] },
-      { name: "Forklift fleet annual inspections", start: 13, days: 10, folders: %w[Brakes Filters] }
+        categories: %w[Electrical Drivetrain] },
+      { name: "Forklift fleet annual inspections", start: 13, days: 10, categories: %w[Brakes Filters] }
     ].freeze
 
-    # Shorter work orders: task, folders the parts come from, rebuilt component installed.
+    # Shorter work orders: task, categories the parts come from, rebuilt component installed.
     REPAIRS = [
       [ "front brake reline", %w[Brakes Fasteners] ],
       [ "turbocharger replacement", %w[Engine Filters], "Turbocharger, remanufactured" ],
@@ -134,15 +134,15 @@ class HeavyDieselSeed
 
     def prepare_pools
       @items = @org.items.includes(:unit, :item_packs).index_by(&:id)
-      @pools = Hash.new { |hash, folder| hash[folder] = [] }
+      @pools = Hash.new { |hash, category| hash[category] = [] }
       @catalog.each do |entry|
         next if entry[:row][:serialized] || entry[:row][:track_lots] || !%i[shelf yard].include?(entry[:place])
-        @pools[entry[:family].folder.first] << entry[:id]
+        @pools[entry[:family].category.first] << entry[:id]
       end
       @all_parts = @pools.values.flatten
       @chemicals = @catalog.select { |e| e[:place] == :flammables }.map { |e| e[:id] }
       @oils = @catalog.select { |e| e[:place] == :oil_room }.map { |e| e[:id] }
-      @loaners = @catalog.select { |e| e[:family].folder == [ "Tools", "Loaner equipment" ] }.map { |e| e[:id] }
+      @loaners = @catalog.select { |e| e[:family].category == [ "Tools", "Loaner equipment" ] }.map { |e| e[:id] }
       @crib_units = @org.item_units.in_stock.where(location: @tool_crib).order(:id).pluck(:id)
       @truck_items = @org.reorder_levels.where(location: @trucks[1]).order(:id).pluck(:item_id)
       @vendor_rotation = (VENDORS.keys - %i[tools]).cycle
@@ -214,10 +214,10 @@ class HeavyDieselSeed
     def work_orders
       number = 48_200
       Array.new(18) do |i|
-        task, folders, reman = REPAIRS[i % REPAIRS.size]
+        task, categories, reman = REPAIRS[i % REPAIRS.size]
         unit = FLEET_UNITS.sample(random: @r)
         number += @r.rand(7..60)
-        { name: "WO-#{number} · #{unit} #{task}", start: -57 + (i * 3.4).round, days: @r.rand(1..3), folders:, reman: reman && [ [ reman, 1 ] ] }
+        { name: "WO-#{number} · #{unit} #{task}", start: -57 + (i * 3.4).round, days: @r.rand(1..3), categories:, reman: reman && [ [ reman, 1 ] ] }
       end
     end
 
@@ -258,7 +258,7 @@ class HeavyDieselSeed
 
     def work_order_usage
       job = active_jobs.reject { |j| j[:spec][:key] == :site }.sample(random: @r) if @r.rand < 0.65
-      ids = job ? job[:spec][:folders].flat_map { |f| @pools[f] } : @all_parts
+      ids = job ? job[:spec][:categories].flat_map { |f| @pools[f] } : @all_parts
       lines = stocked(ids, @r.rand(1..3)).map do |id|
         item = @items[id]
         line(item, @home[id], -[ @r.rand(1..4), on_hand(item, @home[id]).floor ].min, "usage")
@@ -414,8 +414,8 @@ class HeavyDieselSeed
 
     def site_kit(stage: :complete)
       job = job_for(:site) or return
-      ids = stocked(job[:spec][:folders].flat_map { |f| @pools[f] }, @r.rand(10..25), minimum: 3)
-      lines = ids.map { |id| [ id, @items[id].folder.name.match?(/Bolts|Nuts|Pins/) ? @r.rand(10..40) : @r.rand(1..3) ] }
+      ids = stocked(job[:spec][:categories].flat_map { |f| @pools[f] }, @r.rand(10..25), minimum: 3)
+      lines = ids.map { |id| [ id, @items[id].category.name.match?(/Bolts|Nuts|Pins/) ? @r.rand(10..40) : @r.rand(1..3) ] }
       kit = create_kit("Reline site resupply #{Date.current.strftime('%b %-d')}", job, @site, lines)
       run_kit(kit, stage, user: member(:marc))
     end
@@ -672,7 +672,7 @@ class HeavyDieselSeed
 
     def loco_kit
       job = @jobs.find { |j| j[:spec][:key] == :loco && j[:reference] } or return
-      ids = stocked(job[:spec][:folders].flat_map { |f| @pools[f] }, 6, minimum: 2)
+      ids = stocked(job[:spec][:categories].flat_map { |f| @pools[f] }, 6, minimum: 2)
       create_kit("Traction motor change-out kit · Loco 44", job, nil, ids.map { |id| [ id, 1 ] })
     end
 

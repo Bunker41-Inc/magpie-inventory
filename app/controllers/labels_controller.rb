@@ -1,6 +1,6 @@
 class LabelsController < ApplicationController
   MAX_LABELS = 1500
-  EXTRAS = { "" => "Nothing else", "sku" => "SKU", "price" => "Price", "location" => "Main location", "folder" => "Folder" }.freeze
+  EXTRAS = { "" => "Nothing else", "sku" => "SKU", "price" => "Price", "location" => "Main location", "category" => "Category" }.freeze
 
   # Labelling items is part of managing items, and labelling places part of managing places.
   before_action do
@@ -45,7 +45,7 @@ class LabelsController < ApplicationController
   end
 
   def item_entries
-    items = current_organization.items.active.where(id: Array(params[:item_ids])).includes(:folder, stock_levels: :location)
+    items = current_organization.items.active.where(id: Array(params[:item_ids])).includes(:category, stock_levels: :location)
     items.flat_map do |item|
       copies = params[:copies] == "quantity" ? [ item.quantity_on_hand.ceil, 1 ].max.clamp(1, 200) : [ params[:copies_each].to_i, 1 ].max.clamp(1, 100)
       Array.new(copies) { Labels::Sheet::Entry.new(code: item.code, title: item.name, subtitle: (item.sku if params[:extra] != "sku"), extra: extra_for(item)) }
@@ -63,7 +63,7 @@ class LabelsController < ApplicationController
     when "sku" then item.sku
     when "price" then item.price && helpers.money(item.price)
     when "location" then item.stock_levels.max_by(&:quantity)&.location&.name
-    when "folder" then item.folder&.name
+    when "category" then item.category&.name
     end
   end
 

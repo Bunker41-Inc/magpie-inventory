@@ -3,7 +3,7 @@
 # operations (e.g. Inventory::Ledger). Hiding a button is never sufficient.
 module Permissions
   ALL = {
-    "items.manage" => "Create, edit, archive and label items, and organize folders",
+    "items.manage" => "Create, edit, archive and label items, and organize categories",
     "locations.manage" => "Create, edit and label locations",
     "stock.adjust" => "Add, remove and correct stock",
     "stock.move" => "Move stock between locations",

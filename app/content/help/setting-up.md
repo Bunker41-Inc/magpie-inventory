@@ -24,7 +24,7 @@ Next comes **Set up your organization**:
 1. Type the **Organization name**, usually your business's name.
 2. Under **What will you track?**, choose the kind of business closest to yours. If you came from one of Magpie's pages for a kind of business, it's already chosen.
 3. Choose your **Currency**.
-4. Tick **Add example places to rename** if you'd like a starting set of places and folders to rename. Leave it off to add your own.
+4. Tick **Add example places to rename** if you'd like a starting set of places and categories to rename. Leave it off to add your own.
 5. Tap **Create organization**.
 
 The organization starts on your device's time zone (change it in **Settings › General**). You become its owner, and Home opens with your next step: your first count. See [Your first count](/help/getting-started).
@@ -32,14 +32,14 @@ The organization starts on your device's time zone (change it in **Settings › 
 ![Set up your organization: the organization name, What will you track? with a tile for each kind of business, Currency, and Add example places to rename](setup-organization "Set up your organization")
 
 ### Why the kind of business matters
-The kind of business decides which features start switched on, what your frontline staff are called and which buttons they see, the words used for writing stock off and using it, and the role new people are invited with. Choose the closest match, or **General inventory** if none fits. It can't be changed in settings afterwards, but everything it sets up can: places and folders can be renamed or archived, and features turned on or off.
+The kind of business decides which features start switched on, what your frontline staff are called and which buttons they see, the words used for writing stock off and using it, and the role new people are invited with. Choose the closest match, or **General inventory** if none fits. It can't be changed in settings afterwards, but everything it sets up can: places and categories can be renamed or archived, and features turned on or off.
 
 Every organization starts with six units of measure: Each, Kilogram, Pound, Liter, Meter and Foot. No business type ever adds stock or items.
 
 ### What each business type sets up
-The example places and folders are only added when you tick **Add example places to rename**. The features are switched on either way. In the table, › means the places after it are inside the one before, and a semicolon separates places of their own.
+The example places and categories are only added when you tick **Add example places to rename**. The features are switched on either way. In the table, › means the places after it are inside the one before, and a semicolon separates places of their own.
 
-| Business type | Example places | Example folders | Features on |
+| Business type | Example places | Example categories | Features on |
 |---|---|---|---|
 | Small business | Main location | Products, Supplies | None |
 | Retail | Store › Sales floor, Back room | Products | None |
@@ -130,7 +130,7 @@ Start with your sites (each store, warehouse, van or job site), then add the roo
 
 > Tip: Importing a spreadsheet creates the places named in it, so you can skip this step if your list says where things are. See [Importing from a spreadsheet](/help/importing).
 
-See [Locations, folders and categories](/help/locations-folders-categories) for moving, archiving and organizing places.
+See [Locations, categories and tags](/help/locations-and-categories) for moving, archiving and organizing places.
 
 ## Invite your team
 Owners and admins invite people from **Settings › People › Invite people**. Enter their **Email**, choose a **Role** (each one lists what it can and can't do), optionally open **Limit to certain locations** to keep them to the places they work, add a **Personal note (optional)** and tap **Send invitation**. The invitation expires in 7 days, and pending ones can be cancelled from **Settings › People**.
@@ -145,7 +145,7 @@ The rest of **Settings** is covered in its own guides:
 - **People** and **Roles**: [Team and roles](/help/team-roles).
 - **Custom fields**: [Custom fields](/help/custom-fields).
 - **Units of measure**: [Units and packs](/help/units-and-packs).
-- **Categories** and **Tags**: [Locations, folders and categories](/help/locations-folders-categories).
+- **Tags**: [Locations, categories and tags](/help/locations-and-categories). Categories are managed from **Items**.
 - **Vendors**: [Vendors](/help/vendors).
 - **API & webhooks**: [The API](/help/api).
 - **Import**: [Importing from a spreadsheet](/help/importing).

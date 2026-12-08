@@ -34,7 +34,7 @@ These Trakr columns are matched for you:
 | UOM | **Unit** |
 | Cost Price | **Cost** |
 | Retail Price | **Selling price** |
-| Category | **Category** |
+| Category | **Category (path)** |
 | Tags | **Tags** |
 | Brand | **Vendor** |
 | Count Type | **Pack name (e.g. Case)** |

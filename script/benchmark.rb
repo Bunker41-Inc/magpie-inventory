@@ -21,14 +21,14 @@ if org.nil? || org.items.count < N
   t = Benchmark.realtime do
     warehouses = 5.times.map { |w| org.locations.create!(name: "Warehouse #{w + 1}", kind: "warehouse") }
     bins = warehouses.flat_map { |w| 20.times.map { |b| org.locations.create!(name: "Bin #{b + 1}", kind: "bin", parent: w) } }
-    folders = 50.times.map { |f| org.folders.create!(name: "Folder #{f + 1}") }
-    cats = 20.times.map { |c| org.categories.create!(name: "Category #{c + 1}") }
+    groups = 10.times.map { |c| org.categories.create!(name: "Category #{c + 1}") }
+    categories = 50.times.map { |c| org.categories.create!(name: "Subcategory #{c + 1}", parent: groups[c % 10]) }
     now = Time.current
     words = %w[bolt screw washer cable drill bit glove valve pipe fitting hose filter bearing belt pump motor switch relay fuse lamp]
     N.times.each_slice(5000) do |slice|
       rows = slice.map do |i|
         { organization_id: org.id, number: i + 1, code: PublicCode.generate("I"), name: "#{words[i % 20].capitalize} #{words[(i / 20) % 20]} #{i}",
-          sku: "SKU-#{i.to_s.rjust(7, '0')}", folder_id: folders[i % 50].id, category_id: cats[i % 20].id, cost: (i % 500) / 10.0 + 1,
+          sku: "SKU-#{i.to_s.rjust(7, '0')}", category_id: categories[i % 50].id, cost: (i % 500) / 10.0 + 1,
           min_quantity: (i % 7 == 0 ? 20 : nil), item_type: "consumable", quantity_on_hand: 0, custom_fields: {}, created_at: now, updated_at: now }
       end
       Item.insert_all!(rows)
@@ -70,12 +70,12 @@ def time(n = 5)
   samples.sort[n / 2] # median
 end
 
-log.("items list page 1 (50, by name)", time { org.items.active.includes(:unit, :folder).order(:name, :id).limit(51).to_a })
+log.("items list page 1 (50, by name)", time { org.items.active.includes(:unit, :category).order(:name, :id).limit(51).to_a })
 log.("items list page 200 (offset 10k)", time { org.items.active.order(:name, :id).offset(10_000).limit(51).to_a })
 log.("search 'drill bit' (full text + trigram)", time { org.items.active.search("drill bit").order(:name).limit(30).to_a })
 log.("search exact SKU", time { org.items.active.search("SKU-0054321").limit(30).to_a })
 log.("search barcode/code lookup (resolver)", time { Barcodes::Resolver.call(organization: org, membership:, value: org.items.last.code) })
-log.("filter folder + low stock", time { org.items.active.where(folder_id: org.folders.first.id).low_stock.order(:name).limit(51).to_a })
+log.("filter category + low stock", time { org.items.active.in_category_tree(org.categories.first).low_stock.order(:name).limit(51).to_a })
 log.("dashboard stats", time { [ org.items.active.count, org.items.active.low_stock.count, org.items.active.where.not(cost: nil).sum("quantity_on_hand * cost") ] }, "")
 log.("item page stock levels", time { org.items.first.stock_levels.includes(:location).where.not(quantity: 0).to_a })
 log.("location contents (warehouse subtree, 100)", time { StockLevel.where(organization: org, location_id: org.locations.first.subtree.select(:id)).nonzero.joins(:item).order("items.name").limit(101).to_a })

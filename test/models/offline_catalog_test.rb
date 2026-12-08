@@ -27,7 +27,7 @@ class OfflineCatalogTest < ActiveSupport::TestCase
       locations: pages.flat_map { |p| p[:locations] }, tombstones: pages.flat_map { |p| p[:tombstones] } }
   end
 
-  test "a small business: every item, place, folder and level, a page at a time, then only what changed" do
+  test "a small business: every item, place, category and level, a page at a time, then only what changed" do
     first = sync(page: 2)
     assert first[:pages].size > 1, "pages of two"
     assert first[:pages].first[:reset], "the first sync starts the device from nothing"

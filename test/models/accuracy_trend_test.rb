@@ -1,7 +1,7 @@
 require "test_helper"
 
-# Accuracy trend (Reports::AccuracyTrend): per site or category, per month or
-# week, from the line results kept at completion.
+# Accuracy trend (Reports::AccuracyTrend): per site or top-level category, per
+# month or week, from the line results kept at completion.
 class AccuracyTrendTest < ActiveSupport::TestCase
   setup do
     @org, @user, @owner = setup_org
@@ -10,7 +10,7 @@ class AccuracyTrendTest < ActiveSupport::TestCase
     @shelf = create_location(@org, name: "Shelf A", parent: @shop)
     @van = create_location(@org, name: "Van")
     @tools = @org.categories.create!(name: "Tools")
-    @drill = create_item(@org, name: "Drill", category: @tools)
+    @drill = create_item(@org, name: "Drill", category: @org.categories.create!(name: "Drills", parent: @tools))
     @screws = create_item(@org, name: "Screws")
     [ [ @drill, @shelf ], [ @screws, @shelf ], [ @drill, @van ], [ @screws, @van ] ].each { |item, location| stock!(item, location, 10, actor: @owner) }
   end

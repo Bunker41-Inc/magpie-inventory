@@ -66,7 +66,6 @@ class Organization < ApplicationRecord
   has_many :api_tokens, dependent: :destroy
   has_many :reorder_levels, dependent: :delete_all # before locations and items: levels reference both
   has_many :locations, dependent: :destroy
-  has_many :folders, dependent: :destroy
   has_many :categories, dependent: :destroy
   has_many :support_grants, dependent: :delete_all
   has_many :support_sessions, dependent: :delete_all

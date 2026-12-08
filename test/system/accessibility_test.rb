@@ -221,9 +221,9 @@ class AccessibilityTest < ApplicationSystemTestCase
     overlay.("organization menu open")
     find("summary", text: "Filter").click
     overlay.("filters open")
-    click_on "New folder"
+    click_on "New category"
     assert_selector "dialog[open]"
-    check.("new folder dialog")
+    check.("new category dialog")
 
     visit in_org(@org, "/items/#{@item.id}")
     find("summary[aria-label='More actions']").click
@@ -278,12 +278,12 @@ class AccessibilityTest < ApplicationSystemTestCase
 
     # Dialogs: Escape closes and focus returns to the opener.
     visit in_org(@org, "/items")
-    opener = find("a", text: "New folder")
+    opener = find("a", text: "New category")
     opener.click
     assert_selector "dialog[open]"
     page.send_keys(:escape)
     assert_no_selector "dialog[open]"
-    assert_equal "New folder", page.evaluate_script("document.activeElement.textContent.trim()")
+    assert_equal "New category", page.evaluate_script("document.activeElement.textContent.trim()")
   end
 
   private

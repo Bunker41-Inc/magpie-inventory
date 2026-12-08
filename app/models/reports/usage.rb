@@ -11,7 +11,7 @@ module Reports
     DEFAULT_DAYS = 30
 
     report title: "Usage and dead stock", description: "What was used where over a period, or what's on hand that wasn't used at all.",
-           filters: %i[date_from date_to kind location_id folder_id category_id vendor_id tag_id job_reference], group: "Activity"
+           filters: %i[date_from date_to kind location_id category_id vendor_id tag_id job_reference], group: "Activity"
 
     def self.kind_label = "Show"
     def self.kind_blank = "Used in the period"

@@ -28,19 +28,19 @@ The page lists the six reports most teams use first: **Inventory summary**, **Lo
 ## Every report
 | Report | What it answers | Filters |
 |---|---|---|
-| **Inventory summary** | How many of each item you have, its minimum, and what it's worth. | Location, folder, category, tag, vendor |
-| **Inventory valuation** | What your stock is worth in each location, by category (quantity × cost). | Location, category, folder |
-| **Low stock** | Which items are at or below a minimum, and how many to reorder. | Location, folder, category, vendor, tag |
+| **Inventory summary** | How many of each item you have, its minimum, and what it's worth. | Location, category, tag, vendor |
+| **Inventory valuation** | What your stock is worth in each location, by top-level category (quantity × cost). | Location, category |
+| **Low stock** | Which items are at or below a minimum, and how many to reorder. | Location, category, vendor, tag |
 | **Locations** | What's in each location, counting the places inside it, what it's worth, and when it was last counted. | Location |
 | **Stock movements** | Every change to a quantity: who, what, where, why and when. | Dates, location, item, person, reason, category, tag |
 | **Transfers** | What was moved from one location to another, and by whom. | Dates, location, item, person |
 | **User activity** | How many stock changes, count entries and other actions each person made, and when they were last active. | Dates, person |
 | **Audit log** | Every change outside stock, one line each: edits to items, places and settings, people and roles, orders, approvals, imports and exports, with who, when, what changed and the device it came from. | Dates, person, about |
-| **Usage and dead stock** | What was used where over a period, or what's on hand that wasn't used at all. | Dates, show, location, folder, category, vendor, tag, job reference |
+| **Usage and dead stock** | What was used where over a period, or what's on hand that wasn't used at all. | Dates, show, location, category, vendor, tag, job reference |
 | **Waste and write-offs** | What was thrown out, damaged or lost, why, by whom and what it cost. | Dates, why, location, item, person, category |
 | **Count differences** | Every adjustment a completed count made, and who approved it. | Dates, location, count |
 | **Count accuracy** | How accurate your records were at each completed count, and what each count changed. | Dates |
-| **Accuracy trend** | How accuracy changes month by month or week by week, for each site or category. | Dates, compare, columns, location, category |
+| **Accuracy trend** | How accuracy changes month by month or week by week, for each site or top-level category. | Dates, compare, columns, location, category |
 | **Purchase orders** | Orders by vendor and status, with totals and lines that arrived short. | Dates, vendor, status |
 | **Check-outs and returns** | Who borrowed what, when it was due, what came back and what was lost. | Dates, item, status |
 
@@ -67,13 +67,13 @@ Stock changes have their own record in **Activity** (see [Activity and history](
 ### Count reports
 **Count differences** has one row per adjustment from a completed count. **Count accuracy** has one row per completed count: **Records right** is how many counted lines were within your tolerance or kept at the expected number, **Net change** is what the count changed in value, and **Total moved** adds up every change, up or down.
 
-**Accuracy trend** shows that accuracy over time. **Compare** is *Sites* or *Categories*, and **Columns** is *Months* or *Weeks*. Without dates it covers the last 6 months or 12 weeks. Pick a **Location** to compare the places inside it. **Change** is the difference between the first and last period that had counts, in percentage points. See [Counting your inventory](/help/counting) for how tolerance works.
+**Accuracy trend** shows that accuracy over time. **Compare** is *Sites* or *Categories* (your top-level categories, each with the categories inside it), and **Columns** is *Months* or *Weeks*. Without dates it covers the last 6 months or 12 weeks. Pick a **Location** to compare the places inside it. **Change** is the difference between the first and last period that had counts, in percentage points. See [Counting your inventory](/help/counting) for how tolerance works.
 
 ## Filter a report
 Choose **Filters** to open them; a number next to the word says how many are set. Each change applies straight away. **Clear filters** puts everything back.
 
 - **From** and **To** limit the dates. Reports without a default period cover everything recorded.
-- **Location** includes every place inside the one you choose, and **Folder** every folder inside it.
+- **Location** includes every place inside the one you choose, and **Category** every category inside it.
 - **Item** lets you search by name or SKU.
 - The other filters (**Reason**, **Show**, **Why**, **Status**, **Compare**, **Columns**) depend on the report.
 
@@ -108,7 +108,7 @@ It leaves out only sign-in details, API tokens and webhook signing secrets. A **
 
 The workbook has these sheets:
 
-- **Items**: every item, including archived ones, with codes, barcodes, folder, category, tags, unit, quantity, minimum, cost (for people who can see costs), price, vendor and your custom fields.
+- **Items**: every item, including archived ones, with codes, barcodes, category (its full path), tags, unit, quantity, minimum, cost (for people who can see costs), price, vendor and your custom fields.
 - **Stock**: the quantity in each location and lot, with expiry dates and when it was last counted.
 - **Minimums by location**, **Serial numbers** and **Locations**.
 - **Movements**: the full history of stock changes, with who, why and any note.

@@ -117,14 +117,14 @@ export function applyPendingItems(items, pending, units = []) {
     if (op.type === "item.create") {
       const unit = units.find(u => String(u[0]) === String(p.unit_id))
       byId.set(`new:${op.id}`, { id: `new:${op.id}`, name: p.name, sku: p.sku || null, description: p.description || null,
-        item_type: p.item_type || "consumable", folder_id: p.folder_id ? Number(p.folder_id) : null, unit: p.unit_label || unit?.[2] || "ea",
+        item_type: p.item_type || "consumable", category_id: p.category_id ? Number(p.category_id) : null, unit: p.unit_label || unit?.[2] || "ea",
         decimal_places: p.decimal_places ?? unit?.[3] ?? 0, min_quantity: p.min_quantity || null, reorder_quantity: p.reorder_quantity || null,
         barcodes: p.barcodes || [], packs: [], serialized: false, track_lots: false, pending: true })
     } else if (op.type === "item.update") {
       const item = byId.get(itemKey(p.item_id))
       if (!item) continue
       Object.assign(item, p.changes || {})
-      if (item.folder_id !== null && item.folder_id !== undefined && item.folder_id !== "") item.folder_id = Number(item.folder_id)
+      if (item.category_id !== null && item.category_id !== undefined && item.category_id !== "") item.category_id = Number(item.category_id)
       item.barcodes = [...(item.barcodes || []).filter(b => !(p.barcodes_removed || []).includes(b)), ...(p.barcodes_added || [])]
       item.edited = true
     }

@@ -6,7 +6,7 @@ class ItemGroupsController < ApplicationController
   before_action :set_group, only: %i[show edit update stock values]
 
   def new
-    @form = Items::Variants.new(options: [ { "name" => "Size" }, { "name" => "Colour" } ], shared: { "folder_id" => params[:folder_id] })
+    @form = Items::Variants.new(options: [ { "name" => "Size" }, { "name" => "Colour" } ], shared: { "category_id" => params[:category_id] })
   end
 
   def create
@@ -103,8 +103,8 @@ class ItemGroupsController < ApplicationController
   end
 
   def shared_params
-    attrs = params.permit(:folder_id, :category_id, :unit_id, :vendor_id, :cost, :price, :min_quantity).to_h.compact_blank
-    { "folder_id" => current_organization.folders, "category_id" => current_organization.categories,
+    attrs = params.permit(:category_id, :unit_id, :vendor_id, :cost, :price, :min_quantity).to_h.compact_blank
+    { "category_id" => current_organization.categories,
       "unit_id" => current_organization.units, "vendor_id" => current_organization.vendors }.each do |key, scope|
       attrs.delete(key) if attrs[key] && !scope.exists?(id: attrs[key])
     end

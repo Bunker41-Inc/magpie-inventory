@@ -32,7 +32,7 @@ Until your first count, Home leads with **Start by counting what you have**. Tap
 
 ![Home before the first count: Start by counting what you have, with Start counting, Import your list first, and steps to add places and items by hand](getting-started-home "Home, before your first count")
 
-To count only part of your stock, go to **Counts › New count** instead. Choose what to count (**Everything**, **A location**, **A folder**, **A category**, **Chosen items** or **Not counted lately**), open **Options** if you want to name the count, set a due date, choose who counts or make it a blind count, and tap **Start counting**. See [Counting your inventory](/help/counting) for every option.
+To count only part of your stock, go to **Counts › New count** instead. Choose what to count (**Everything**, **A location**, **A category**, **Chosen items** or **Not counted lately**), open **Options** if you want to name the count, set a due date, choose who counts or make it a blind count, and tap **Start counting**. See [Counting your inventory](/help/counting) for every option.
 
 ## Count what's there
 The counting screen shows how many lines are counted so far. A line is one item in one place.

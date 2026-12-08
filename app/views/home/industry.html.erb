@@ -20,7 +20,7 @@
         <%= marketing_start_link(i.use_case, class: "btn-primary btn-lg") %>
         <% if demo %><%= link_to marketing_demo_label(business), demo, class: "btn-outline btn-lg" %><% end %>
       </div>
-      <p class="mt-4 text-[14px] text-muted">Sign up as “<%= Organization::USE_CASES[i.use_case] %>” to start with places, folders and staff screens that fit.</p>
+      <p class="mt-4 text-[14px] text-muted">Sign up as “<%= Organization::USE_CASES[i.use_case] %>” to start with places, categories and staff screens that fit.</p>
     </div>
     <div class="relative glow" aria-hidden="true">
       <% if desktop %>
@@ -53,10 +53,10 @@
         <div class="mt-3 text-[15px]"><%= marketing_places(preset.places) %></div>
       </div>
       <div>
-        <h3 class="font-semibold">Folders</h3>
-        <% if preset.folders.any? %>
+        <h3 class="font-semibold">Categories</h3>
+        <% if preset.categories.any? %>
           <ul class="mt-3 flex flex-wrap gap-2">
-            <% preset.folders.each do |folder| %><li class="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1 text-[14px]"><%= icon("folder", class: "size-4 text-accent-ink") %><%= folder %></li><% end %>
+            <% preset.categories.each do |category| %><li class="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1 text-[14px]"><%= icon("folder", class: "size-4 text-accent-ink") %><%= category %></li><% end %>
           </ul>
         <% else %>
           <p class="mt-3 text-[15px] text-muted">Your own, as your list grows.</p>

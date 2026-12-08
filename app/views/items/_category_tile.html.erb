@@ -1,8 +1,8 @@
-<%# A folder shortcut above the item list. current: the folder being viewed,
-    marked for screen readers (aria-current) and with the teal outline.
-    in_place: a sideways switch (the strip of folders at this level), which
-    updates the screen in place in the native apps; going into a subfolder is
-    a new screen, so Back goes up again. %>
+<%# A category shortcut above the item list. current: the category being
+    viewed, marked for screen readers (aria-current) and with the teal outline.
+    in_place: a sideways switch (the strip of categories at this level), which
+    updates the screen in place in the native apps; going into a category
+    inside it is a new screen, so Back goes up again. %>
 <% in_place = local_assigns.fetch(:in_place, false) %>
 <%= link_to path, class: class_names("card p-3.5 flex items-center gap-3 transition-colors",
                                      current ? "ring-2 ring-accent bg-accent-soft" : "hover:bg-hover"),

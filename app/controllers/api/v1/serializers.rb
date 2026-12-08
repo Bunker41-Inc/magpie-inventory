@@ -11,7 +11,7 @@ module Api
           unit: item.unit&.abbreviation, decimal_places: item.decimal_places,
           quantity_on_hand: Quantity.to_api(item.quantity_on_hand), min_quantity: Quantity.to_api(item.min_quantity),
           reorder_quantity: Quantity.to_api(item.reorder_quantity), price: item.price&.to_s("F"),
-          folder_id: item.folder_id, category_id: item.category_id, vendor_id: item.vendor_id,
+          category_id: item.category_id, vendor_id: item.vendor_id,
           barcodes: item.item_barcodes.map(&:value), tags: item.tags.map(&:name), custom_fields: item.custom_fields,
           packs: item.item_packs.map { |p| pack(p) },
           archived: item.archived?, updated_at: item.updated_at.iso8601(6)

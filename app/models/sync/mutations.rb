@@ -28,7 +28,7 @@ module Sync
     TYPES = %w[count_entry.create count.submit adjustment.create transfer.create item.create item.update purchase_order.receive
                pick.record pick_list.complete checkout.create checkout.return].freeze
     # What an offline edit can change (ADR-050). Each field is applied unless someone else changed it meanwhile.
-    EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "folder_id" => "Folder",
+    EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "category_id" => "Category",
                  "min_quantity" => "Minimum", "reorder_quantity" => "Reorder quantity" }.freeze
 
     def self.call(**) = new(**).call
@@ -219,7 +219,7 @@ module Sync
     def create_item(id, p)
       raise Authorization::NotAuthorized, "You can't add items" unless @membership.can?("items.manage")
       attributes = p.slice("name", "sku", "description", "item_type", "unit_id", "min_quantity", "reorder_quantity")
-      attributes["folder_id"] = @org.folders.find(p["folder_id"]).id if p["folder_id"].present?
+      attributes["category_id"] = @org.categories.find(p["category_id"]).id if p["category_id"].present?
       barcodes = Array(p["barcodes"]).map(&:to_s).map(&:strip).compact_blank.uniq
       result = Items::Create.call(organization: @org, actor: @membership, attributes:, barcode: barcodes.first,
                                   initial_quantity: p["initial_quantity"], idempotency_key: "sync:u#{@membership.user_id}:#{id}",
@@ -244,7 +244,7 @@ module Sync
         clashes << { "field" => field, "label" => EDITABLE[field], "yours" => shown(item, field, value), "theirs" => shown(item, field, item.public_send(field)) }
         changes.delete(field)
       end
-      changes["folder_id"] = (@org.folders.find(changes["folder_id"]).id if changes["folder_id"].present?) if changes.key?("folder_id")
+      changes["category_id"] = (@org.categories.find(changes["category_id"]).id if changes["category_id"].present?) if changes.key?("category_id")
       item.assign_attributes(changes)
       item.save or raise ArgumentError, item.errors.full_messages.to_sentence
       Array(p["barcodes_removed"]).each { |value| item.item_barcodes.find_by(value:)&.destroy! }
@@ -266,7 +266,7 @@ module Sync
     end
 
     def shown(item, field, value)
-      return @org.folders.find_by(id: value)&.name || "no folder" if field == "folder_id"
+      return @org.categories.find_by(id: value)&.name || "no category" if field == "category_id"
       return value.blank? ? "none" : Quantity.format(value, item) if %w[min_quantity reorder_quantity].include?(field)
       value.to_s.strip.presence || "blank"
     end

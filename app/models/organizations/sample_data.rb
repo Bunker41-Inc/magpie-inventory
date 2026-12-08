@@ -4,7 +4,7 @@ module Organizations
   # the ledger like any other inventory.
   class SampleData
     ITEMS = [
-      # name, folder, unit, cost, price, min, item_type, barcode, stock by location
+      # name, category, unit, cost, price, min, item_type, barcode, stock by location
       [ "Cordless drill 18V", "Power tools", "Each", "129.00", "189.00", 2, "equipment", "0885911612617", { "Shop" => 4, "Truck 1" => 1 } ],
       [ "Impact driver", "Power tools", "Each", "99.00", "149.00", 2, "equipment", nil, { "Shop" => 1 } ],
       [ "Circular saw", "Power tools", "Each", "149.00", nil, 1, "equipment", nil, { "Shop" => 2 } ],
@@ -36,19 +36,19 @@ module Organizations
     def populate(organization)
       membership = @user.membership_for(organization)
       locations = organization.locations.index_by(&:name)
-      folders = organization.folders.index_by(&:name)
-      %w[Fasteners Supplies].each { |n| folders[n] ||= organization.folders.create!(name: n) }
+      categories = organization.categories.index_by(&:name)
+      categories["Supplies"] ||= organization.categories.create!(name: "Supplies")
+      # One inside another, to show they nest: Supplies › Fasteners.
+      categories["Fasteners"] ||= organization.categories.create!(name: "Fasteners", parent: categories["Supplies"])
       units = organization.units.index_by(&:name)
       # Nobody counts loose screws: they're tracked by the box, so the box is their unit.
       units["Box"] ||= organization.units.create!(name: "Box", abbreviation: "box", decimal_places: 0)
-      consumables = organization.categories.create!(name: "Consumables")
-      tools = organization.categories.create!(name: "Tools")
 
       lines = []
-      ITEMS.each do |name, folder, unit, cost, price, min, type, barcode, stock|
+      ITEMS.each do |name, category, unit, cost, price, min, type, barcode, stock|
         item = organization.items.create!(
-          name:, folder: folders[folder], unit: units[unit], cost:, price:, min_quantity: min, item_type: type,
-          category: type == "equipment" ? tools : consumables, created_by: @user, tag_names: [ "sample" ]
+          name:, category: categories[category], unit: units[unit], cost:, price:, min_quantity: min, item_type: type,
+          created_by: @user, tag_names: [ "sample" ]
         )
         item.item_barcodes.create!(organization:, value: barcode) if barcode
         # Gloves are counted in pairs and come in packs of 12 (ADR-026).

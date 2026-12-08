@@ -207,7 +207,7 @@ module Marketing
 
   # How a new organization gets going.
   STEPS = [
-    [ "layout-grid", "Choose your kind of business", "Places, folders and staff screens are set up to match. Change any of it later." ],
+    [ "layout-grid", "Choose your kind of business", "Places, categories and staff screens are set up to match. Change any of it later." ],
     [ "scan", "Count what's on the shelves", "Scan or type. Barcodes it doesn't know keep their counts until you name them, so the first count builds your list." ],
     [ "users", "Invite your team", "Give each person a role and keep them to their own sites. Frontline staff get simple screens." ],
     [ "cart", "Set minimums, then reorder", "Each place keeps its own minimums. Moves come first, then purchase orders by vendor." ]
@@ -276,7 +276,7 @@ module Marketing
   # partial or planned.
   FEATURE_GROUPS = [
     [ "Counting", "clipboard-check", [
-      [ "Count what you choose", "Everything, a place, a folder, a category or chosen items, with no limit on lines." ],
+      [ "Count what you choose", "Everything, a place, a category or chosen items, with no limit on lines." ],
       [ "Count together", "Several people at once, each person's counts kept, progress live for everyone." ],
       [ "Scan or type", "Each scan counts, or type what you see and use − and +. It saves as you go." ],
       [ "Count without signal", "Counts save on the device and send when the connection is back." ],
@@ -293,10 +293,10 @@ module Marketing
     [ "Items", "package", [
       [ "Everything about an item", "Photos, files, SKU, several barcodes, other part numbers, cost and price." ],
       [ "Sizes and colours", "Each variant its own item, made in one go, shown as a grid by store." ],
-      [ "Folders, categories and tags", "Organise the list however you like." ],
+      [ "Categories and tags", "Organise the list however you like, with categories inside categories." ],
       [ "Custom fields", "Text, numbers, dates, checkboxes, dropdowns, links, phone numbers and email addresses." ],
       [ "Units and packs", "Each, kilograms, litres or your own, with cases and boxes for counting and ordering." ],
-      [ "Bulk changes", "Tick several items to set a folder, category, tags, minimum or vendor, or archive them." ],
+      [ "Bulk changes", "Tick several items to set a category, tags, minimum or vendor, or archive them." ],
       [ "History", "Every change to an item, by whom and when." ],
       [ "Fast search", "By name, SKU, barcode, serial or part number, even with tens of thousands of items." ]
     ] ],
@@ -335,7 +335,7 @@ module Marketing
       [ "Simple screens", "A Home with today's counts and big buttons for their everyday jobs." ],
       [ "Buttons for the job", "Log waste, use stock, deliveries, moves, restocking, tools and picking, as your kind of business needs." ],
       [ "Your business's words", "Waste for cafés, damaged or missing for shops, use on a job for technicians." ],
-      [ "Set up for your business", "Fourteen business types, each with its own places, folders and staff screens." ]
+      [ "Set up for your business", "Fourteen business types, each with its own places, categories and staff screens." ]
     ] ],
     [ "Scanning and labels", "scan", [
       [ "Phone camera and hand scanners", "Scan in the browser, or with any scanner that types." ],

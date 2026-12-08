@@ -28,6 +28,13 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   `stock.changed` webhook) and approval requests. Check-outs go to a person (not a job), and only pick lists reserve
   stock. Upgrading drops the jobs table and every job link: a check-out to a job alone moves to a contact with the job's
   name; job-only reservations are released. A change queued offline before the upgrade still applies, without its job.
+* Folders and categories are one thing now, called categories (ADR-066). Categories sit inside each other as folders
+  did, and each item has one. They're managed from Items (New category, and the pencil to rename or move one);
+  Settings › Categories is gone, and so are the old flat categories, so items keep only what were their folders.
+  Counting a category, the report filter and Every site's filter include the categories inside it, and the accuracy
+  trend and valuation compare top-level categories. Imports read a Category or a Folder column as a path, like
+  *Tools > Power tools*; the template and exports have one Category column. Items in the API have `category_id` and
+  no `folder_id`, and phones and browsers fetch what they keep offline again.
 
 ## 1.11.0 (2026-12-07)
 

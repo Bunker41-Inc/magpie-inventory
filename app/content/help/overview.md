@@ -22,7 +22,7 @@ One login can belong to several organizations, with a different role in each. To
 
 A place that isn't inside another one is a *site*: a store, a warehouse, a van. Once you have more than one place, **Locations › Every site** shows each item's stock at each site side by side.
 
-Places are not the same as folders. A folder organizes your item list, the way folders organize files; a place is where stock physically sits. An item lives in one folder but can be stocked in many places. See [Locations, folders and categories](/help/locations-folders-categories) and [Every site at once](/help/every-site).
+Places are not the same as categories. A category organizes your item list, the way folders organize files; a place is where stock physically sits. An item has one category but can be stocked in many places. See [Locations, categories and tags](/help/locations-and-categories) and [Every site at once](/help/every-site).
 
 ## Items and stock
 An item is anything you keep track of: a part, a product, a tool, a supply. It has a name and can carry a SKU, barcodes, photos, a unit of measure, a cost and a price, a vendor and a minimum. See [Adding items](/help/adding-items).
@@ -97,7 +97,7 @@ Until your first count is done, Home leads with starting one, and a **Getting st
 **Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals and alerts you follow. **Needs attention** lists every open alert in the organization, most serious first: low and out of stock, lots expiring or expired, overdue check-outs, counts overdue or ready for review, and approvals waiting. See [Notifications and alerts](/help/notifications).
 
 ### Search
-**Search** finds items by name, SKU, barcode, serial number, the vendor's part number or other part numbers, and also finds places and folders by name. On a computer, press **/** to jump to it from anywhere. When what you type is exactly one item's barcode or serial number, an **Exact match** banner links straight to it. If nothing matches and you can add items, **Add “…” as a new item** starts one with that name. See [Finding items](/help/finding-items).
+**Search** finds items by name, SKU, barcode, serial number, the vendor's part number or other part numbers, and also finds places and categories by name. On a computer, press **/** to jump to it from anywhere. When what you type is exactly one item's barcode or serial number, an **Exact match** banner links straight to it. If nothing matches and you can add items, **Add “…” as a new item** starts one with that name. See [Finding items](/help/finding-items).
 
 ### Scan
 The round **Scan** button on a phone, the **Scan** button on Home and the scan button beside the search box all open the camera. Scanning a code opens the item or place it belongs to. On a counting screen or a pick list, a scan counts or picks instead. A code Magpie doesn't know changes nothing; people who can add items get **Create item**. A hand-held scanner works anywhere without opening anything. See [Scanning barcodes](/help/scanning).

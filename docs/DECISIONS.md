@@ -379,6 +379,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Also fixed:** an organization name with an underscore failed setup (its web address kept the underscore).
 * **Not yet:** live till connectors (Square, Shopify, Lightspeed); core charges and returns; variants in the API and on
   labels; service time or client records for salons; special-order parts tied to a job's PO.
+* Superseded by ADR-066 for folders: presets start with categories now.
 * Superseded by ADR-064 for jobs: no Job record, starter jobs module, vehicle or VIN; Use stock takes an optional job reference.
 
 ## ADR-035 The public demo site
@@ -546,6 +547,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   decimal comma still works). A job's Return unused starts on the reason Returned, the one that comes off the job.
   Hints that named the wrong thing were corrected. The Kestrel seed no longer fails when its history starts on a
   Monday, or when parts drawn after a line was counted would leave a cycle count below zero.
+* Superseded by ADR-066 for folders: the item permission now says "organize categories".
 * Superseded by ADR-064 for the job page's Return unused: jobs were removed.
 
 ## ADR-041 Loose ends from the guides
@@ -770,6 +772,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** keeping each item page as it's opened (only items opened online would work); the API's sync feed with
   a device token (the web uses the session, and the native apps run this same web code); a separate offline app (two
   versions of every screen to keep in step).
+* Superseded by ADR-066 for folders: devices keep categories (the store's version 3 fetches everything again).
 
 ## ADR-049 Moving, using and writing off stock offline
 * **Context.** Phase 3 of offline everywhere (ADR-048): a crew member with no signal moves stock, logs waste, uses
@@ -826,6 +829,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   archiving.
 * **Rejected:** last write wins (one person quietly undoes another's change); refusing a whole edit for one clashing
   field (loses what didn't clash); giving offline items server ids ahead of time (the server would hand out ranges).
+* Superseded by ADR-066 for folders: an offline edit changes the category.
 
 ## ADR-051 Checking deliveries in offline
 * **Context.** Phase 5 of offline everywhere (ADR-048) covers deliveries, pick lists and check-outs, one at a time.
@@ -1110,6 +1114,23 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Consequences.** One less thing to learn, test and explain. Conversation about the work happens outside Magpie;
   what must stay with a record goes in its notes or reason. An order's notes can only be changed while it's a draft,
   so news about a delivery has nowhere to go on the order once it's sent.
+
+## ADR-066 One nested grouping for items: categories
+* **Context.** Items had folders (nested, for finding things) and categories (a flat list, for reports and counts), plus
+  tags. The two looked alike, a help guide spent a page telling them apart, and every form, filter, import, export and
+  report had both. From the 2026-12-08 product simplification review, approved by the owner. There are no clients yet,
+  so there are no saved views, labels or integrations to keep.
+* **Decision.** One nested grouping, called categories, so the code and the screens say the same thing. The folders
+  table becomes `categories` (parent, ancestors, position, archiving) and `items.folder_id` becomes `category_id`; the
+  flat categories table, its column and Settings › Categories go. Categories are managed from Items as folders were
+  (`CategoriesController`, `/categories`). Counting a category, the report filter and Every site's filter include the
+  categories inside it; the accuracy trend and the valuation compare top-level categories. Imports read a Category
+  (path) column, with Folder as another name for it because Sortly calls them folders; exports have one Category
+  column. The API's items have `category_id` only. Devices keep a `categories` store, and the offline store's version 3
+  fetches everything again. The migration carries count scopes and report filters that named folders over, and drops
+  the old flat category choices.
+* **Consequences.** One way to file an item, and tags for anything that cuts across. Teams that want reports by kind of
+  thing use top-level categories or tags. Rolling back restores the structure only (an empty flat table).
 
 ## ADR-067 Crew buttons from the business type; your own roles under Advanced
 * **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet, so no data to keep).

@@ -11,7 +11,7 @@ learn:
 keywords: [import, csv, excel, xlsx, spreadsheet, upload, bulk, bulk add, template, migrate, migration, columns, mapping, opening stock, starting quantities, shopify, variants]
 audience: managers
 ---
-An import adds items to Magpie from a spreadsheet, with their stock in each place, and creates the places, folders, categories and vendors the file names. You check how the columns are matched and preview every row before anything is added.
+An import adds items to Magpie from a spreadsheet, with their stock in each place, and creates the places, categories and vendors the file names. You check how the columns are matched and preview every row before anything is added.
 
 ## Before you import
 People whose role lets them import data can import: owners, admins and managers, unless you've changed the roles. They open it from **Settings › Import**; anyone who can import sees **Settings** in the menu, with the sections their role allows. Before your first count, **Import your list first** on Home leads there too, and so does **Import a spreadsheet** on the Items and Locations pages while they're empty.
@@ -24,7 +24,7 @@ Your file needs:
 
 CSV files can use commas, semicolons or tabs between columns. Only a **Name** column is required; everything else is optional.
 
-Starting from nothing? On **Import a file**, **Download template** gives you a CSV with the usual columns (Name, SKU, Quantity, Unit, Location, Folder, Category, Tags, Min quantity, Reorder quantity, Cost, Price, Barcode, Vendor, Description and Notes) plus one for each of your custom fields, and an example row.
+Starting from nothing? On **Import a file**, **Download template** gives you a CSV with the usual columns (Name, SKU, Quantity, Unit, Location, Category, Tags, Min quantity, Reorder quantity, Cost, Price, Barcode, Vendor, Description and Notes) plus one for each of your custom fields, and an example row.
 
 ![The Import a file page: what's in the file (items and stock, or sales or usage), a box to choose a CSV or Excel file, Download template, and notes for files from Sortly, Trakr and Shopify and for till sales](import-new "Settings › Import › Import a file")
 
@@ -50,13 +50,12 @@ Magpie recognizes common headers (*Qty On Hand*, *Part No.*, *Unit Cost ($)*, *R
 | **Pack name (e.g. Case)**, **Units per pack** | A pack the item comes in, like a *Case* of 12, for counting and ordering. *Each* or 1 is skipped. |
 | **Description**, **Notes** | Text on the item. |
 | **Tags** | Several, separated by commas. Added to any tags the item already has. |
-| **Category** | Created if you don't have it yet. |
-| **Folder (path)** | Like *Tools > Power tools*. Folders are created if you don't have them yet. |
+| **Category (path)** | Like *Tools > Power tools*. Categories are created if you don't have them yet. A **Category** or **Folder** column matches it on its own. |
 | **Location (path)**, **Sub-location level 1** to **5** | Where the row's stock is. See [Places in the file](/help/importing#places-in-the-file). |
 | **Vendor**, **Vendor part number** | Who you buy it from, and their number for it. New vendors are created. |
 | **Other part numbers (comma-separated)** | OEM, interchange or superseded numbers. Search finds the item by any of them. |
 | **Type (stocked / equipment)**, **Is equipment (yes / no)** | Words like *equipment*, *tool* or *asset*, or a *yes*, make the item a tool or equipment. |
-| **Row type (Item / Folder)** | A row marked *Folder* creates a place instead of an item. |
+| **Row type (Item / Folder)** | Sortly's **Entry Type**. A row marked *Folder* creates a place instead of an item. |
 | **Product (groups sizes and colours)** and the option, **Size** and **Colour** fields | Sizes and colours. See [Sizes and colours](/help/importing#sizes-and-colours). |
 | **Custom field:** *name* | Fills one of your custom fields. Values are checked against the field's type. |
 
@@ -83,7 +82,7 @@ The table shows the first 50 rows, with what will happen to each under **Action*
 - **Update**: an item you already have.
 - **Add stock**: another row for an item that appears earlier in the file, adding its stock in another place.
 - **Skip**: an item you already have, while **Update items that already exist** is off.
-- **Create location**: a row marked as a folder.
+- **Create location**: a row marked *Folder* in a row type column (Sortly's **Entry Type**).
 
 **Location** shows the full place each row means, marked **(new)** when it will be created. **Problems** says what's wrong with a row: a missing name, a number that isn't one, a quantity with nowhere to go, or a place that could be more than one.
 

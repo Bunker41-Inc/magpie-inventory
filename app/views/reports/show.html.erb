@@ -70,7 +70,7 @@
       comes first so it sits at the left edge with everything to its right moving under it. %>
   <% columns = @report.visible_columns %>
   <% if (anchor = columns.find { |c| !%i[date datetime].include?(c.type) }) %><% columns = [ anchor ] + (columns - [ anchor ]) %><% end %>
-  <%# Columns with nothing in them here (no SKUs or folders yet) only take room from the ones that matter. Exports keep them. %>
+  <%# Columns with nothing in them here (no SKUs or categories yet) only take room from the ones that matter. Exports keep them. %>
   <% empty = columns.drop(1).select { |c| @rows.all? { |row| row[c.key].nil? || row[c.key] == "" } } %>
   <% columns -= empty %>
   <%# Say a preview is a preview before the rows, not 100 rows later. %>
