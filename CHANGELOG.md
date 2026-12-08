@@ -5,12 +5,14 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
-* Print labels on a Bluetooth label printer from the iPhone and iPad app (next App Store version, ADR-063): a Phomemo
+## 1.11.0 (2026-12-07)
+
+* Print labels on a Bluetooth label printer from the iPhone and iPad app (app 2.1.0, ADR-063): a Phomemo
   M110, M120 or M220, chosen once and remembered, with the same QR code or barcode, name and code as the PDF. New label
   sizes for those printers' rolls: 40 × 30 and 50 × 30 mm. In the app, Create printable PDF opens the phone's own viewer
   with Print and Share (it used to leave the page behind it stuck). On a phone, Items has Select, to label or change
   several items at once.
-* iPhone widgets (next App Store version, ADR-059): stock health, changes waiting to send and what's running low, on
+* iPhone widgets (app 2.1.0, ADR-059): stock health, changes waiting to send and what's running low, on
   the Home Screen and the Lock Screen. They show the numbers the app last fetched from the new `GET /api/v1/summary`
   (read scope) and are updated whenever the app opens, syncs or refreshes in the background.
 * The help guides, the public site and the App Store and Google Play artwork show 1.10's screens: Home with Needs you,
