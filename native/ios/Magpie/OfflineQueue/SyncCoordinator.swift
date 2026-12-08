@@ -14,6 +14,10 @@ final class SyncCoordinator {
     private var wasSatisfied = false
     private var retryTask: Task<Void, Never>?
     var onAttention: (([AttentionEntry]) -> Void)?
+    /// After each replay (the queue may be shorter): the widgets' count of changes waiting (ADR-059).
+    var onReplayed: (() -> Void)?
+    /// After a background refresh's replay: the widgets' numbers from the server.
+    var onBackgroundRefresh: (() async -> Void)?
 
     init(service: OfflineQueueService) {
         self.service = service
@@ -51,6 +55,7 @@ final class SyncCoordinator {
         if case .completed(let attention) = outcome, !attention.isEmpty {
             onAttention?(attention)
         }
+        onReplayed?()
         return outcome
     }
 
@@ -74,6 +79,7 @@ final class SyncCoordinator {
         let work = Task { [weak self] in
             guard let self else { task.setTaskCompleted(success: false); return }
             let outcome = await self.runReplay()
+            await self.onBackgroundRefresh?()
             switch outcome {
             case .failed: task.setTaskCompleted(success: false)
             default: task.setTaskCompleted(success: true)

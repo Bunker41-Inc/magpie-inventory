@@ -1,0 +1,8 @@
+- article [ref=e3]:
+  - img "Magpie" [ref=e5]
+  - generic [ref=e6]:
+    - heading "Track stock. Track tools." [level=1] [ref=e7]:
+      - text: Track stock.
+      - generic [ref=e8]: Track tools.
+    - paragraph [ref=e9]: Search your inventory by name, SKU or serial number.
+  - img "Magpie app screen" [ref=e11]

@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-04",
+  "screenshots": [
+    {
+      "file": "iphone-6.9/01-inventory-and-assets.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "cf6407b7694d3e77ab59548d27389234782d4565f4cfb89bee44b73d089974c6"
+    },
+    {
+      "file": "iphone-6.9/02-track-every-asset.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "efef3e6458596df7d5e18335739e5fefbfc453ae8eb7d7b5be3cdc5bfe8dc1c3"
+    },
+    {
+      "file": "iphone-6.9/03-count-together.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "c2c19601b8144e99ef0313a98eec37dbd76fc2ad21bfd7cb3c1e4806f4958221"
+    },
+    {
+      "file": "iphone-6.9/04-every-location.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "50c3a0dc35bdec3a2512ebeb865fc672f7abc9670dc8d515dd9868b88f525d58"
+    },
+    {
+      "file": "iphone-6.9/05-know-who-has-it.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "4573c1b8931c57a9878742447cebb5f3d5a45982bccdad242b853537872e23c2"
+    },
+    {
+      "file": "iphone-6.9/06-restock-with-confidence.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "0e00fa8339cf81e4e57b8821dba4010c592480ea7533f30b1258a958bbcd54c8"
+    },
+    {
+      "file": "iphone-6.9/07-purchasing-and-receiving.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "375a08c500c9b44978cfded5ee85712f79f56e699819d003cf09184c56101c17"
+    },
+    {
+      "file": "iphone-6.9/08-materials-by-job.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "a344105406587e7943964f8e2bf9d2697fff567f370c5650b36fb61ba429dd5c"
+    },
+    {
+      "file": "iphone-6.9/09-measure-stock-accuracy.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "1e6a22f5542c1166fe8ca54dfa3e7e20416be1508d2dffd5fb215d8543e849f3"
+    },
+    {
+      "file": "iphone-6.9/10-your-next-move.png",
+      "width": 1320,
+      "height": 2868,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "ec9238f90c4d9a2d975870b357f99c5d2b32ea52194d9627a6eb82d6727a81fd"
+    },
+    {
+      "file": "ipad-13/01-inventory-and-assets.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "eb871d196f0fc7ae64d33270e36db44518541f4361b254aaefa71bd7fc6606e4"
+    },
+    {
+      "file": "ipad-13/02-track-every-asset.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "21481e2bd0367a039e1b531d22320a4315f75d1d46e26165df72bb28502e3a68"
+    },
+    {
+      "file": "ipad-13/03-count-together.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "dfa8a1153c6f472e7d995cef7fc63a6aa4ec0529808c4aec1f067d1ffa60fd46"
+    },
+    {
+      "file": "ipad-13/04-every-location.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "30c22c16e03d601e95ab06421643820939dc470577f2e7a5e317d23713ca4c36"
+    },
+    {
+      "file": "ipad-13/05-know-who-has-it.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "4401e030e4a9f456c75024857889a9a1121bbfeef745b246aacd30b79e83356d"
+    },
+    {
+      "file": "ipad-13/06-restock-with-confidence.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "079af6284fe3d2555bec31ba468375d5e4b846b6c0a9714c04beb6d4154023c3"
+    },
+    {
+      "file": "ipad-13/07-purchasing-and-receiving.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "daee7854ef798dcdfdad3204cb50efffc3271b9110192a1de10d30033dbda62e"
+    },
+    {
+      "file": "ipad-13/08-materials-by-job.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "e08dd2399d3b5a6d4fdceca4293a305499b9d9e8b7bf7dbc08777fab66ec0a68"
+    },
+    {
+      "file": "ipad-13/09-measure-stock-accuracy.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "f6d2a827d781b87f9c9a11c54937ca62c1d3135e2e76955199c51a44efc3bde9"
+    },
+    {
+      "file": "ipad-13/10-your-next-move.png",
+      "width": 2064,
+      "height": 2752,
+      "color": "RGB, opaque, 8-bit",
+      "sha256": "9a527a90ebc5183ec74b738ef95968656325b8e0ce6f699eb415eb536701c62b"
+    }
+  ],
+  "checks": [
+    "20 upload files",
+    "Correct device dimensions",
+    "Opaque RGB PNG",
+    "Native screen content visually reviewed",
+    "Marketing copy and frame spacing visually reviewed",
+    "Tracked application source unchanged"
+  ],
+  "header": {
+    "file": "header/magpie-app-store-header-3840x1646.png",
+    "width": 3840,
+    "height": 1646,
+    "color": "RGB, opaque, 8-bit",
+    "sha256": "188f5dddeaa2c9b19e13fd098075be94db19140e3ed3dec44f67fb68c4035554",
+    "safe_area": {
+      "x": 1097,
+      "y": 493,
+      "width": 1646,
+      "height": 661
+    },
+    "key_elements_within_safe_area": true,
+    "visually_reviewed": true
+  },
+  "header_people": {
+    "date": "2026-12-05",
+    "file": "header-people/magpie-people-header-3840x1646.png",
+    "width": 3840,
+    "height": 1646,
+    "color": "RGB, opaque, 8-bit",
+    "sha256": "05a399f351743a25c366880a40caa5bdb2da4926a29f178b4b11f159fb0f7248",
+    "safe_area": {
+      "x": 1097,
+      "y": 493,
+      "width": 1646,
+      "height": 661
+    },
+    "brand_and_type_within_safe_area": true,
+    "faces_visually_checked": true,
+    "provenance": "AI-generated fictional professionals; not customer photography"
+  }
+}

@@ -1,0 +1,314 @@
+- generic [active] [ref=f2e1]:
+  - link "Skip to content" [ref=f2e2] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f2e3]:
+    - main [ref=f2e5]:
+      - generic [ref=f2e7]:
+        - generic [ref=f2e8]:
+          - heading "Check-outs" [level=1] [ref=f2e9]
+          - paragraph [ref=f2e10]: Who has what, and when it's due back.
+        - generic [ref=f2e11]:
+          - link "People" [ref=f2e12] [cursor=pointer]:
+            - /url: /o/kestrel-steel/people
+          - link "Check out" [ref=f2e19] [cursor=pointer]:
+            - /url: /o/kestrel-steel/checkouts/new
+      - group "Show" [ref=f2e23]:
+        - link "Out (35)" [ref=f2e24] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts?tab=out
+        - link "Overdue (33)" [ref=f2e25] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts?tab=overdue
+        - link "Returned" [ref=f2e26] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts?tab=returned
+      - generic [ref=f2e27]:
+        - link "Lever hoist, 3 ton (T-80675) · LE1772436 due Oct 6 · Luc Tremblay 1 ea Overdue" [ref=f2e28] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1917
+          - generic [ref=f2e32]:
+            - generic [ref=f2e33]: Lever hoist, 3 ton (T-80675) · LE1772436
+            - generic [ref=f2e34]: due Oct 6 · Luc Tremblay
+          - generic [ref=f2e35]:
+            - generic [ref=f2e36]: 1 ea
+            - generic [ref=f2e37]: Overdue
+        - link "Digital multimeter (T-48912) · DI2443149 due Oct 7 · Haul truck HT-07 engine in-frame rebuild 1 ea Overdue" [ref=f2e38] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1928
+          - generic [ref=f2e42]:
+            - generic [ref=f2e43]: Digital multimeter (T-48912) · DI2443149
+            - generic [ref=f2e44]: due Oct 7 · Haul truck HT-07 engine in-frame rebuild
+          - generic [ref=f2e45]:
+            - generic [ref=f2e46]: 1 ea
+            - generic [ref=f2e47]: Overdue
+        - link "Self-retracting lifeline, 6 ft · SE2330339 due Oct 7 · WO-48305 · HT-11 turbocharger replacement 1 ea Overdue" [ref=f2e48] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1915
+          - generic [ref=f2e52]:
+            - generic [ref=f2e53]: Self-retracting lifeline, 6 ft · SE2330339
+            - generic [ref=f2e54]: due Oct 7 · WO-48305 · HT-11 turbocharger replacement
+          - generic [ref=f2e55]:
+            - generic [ref=f2e56]: 1 ea
+            - generic [ref=f2e57]: Overdue
+        - link "Impact wrench, 1 in drive, pneumatic (T-37833) · IM2205965 due Oct 12 · Raj Patel 1 ea Overdue" [ref=f2e58] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1954
+          - generic [ref=f2e62]:
+            - generic [ref=f2e63]: Impact wrench, 1 in drive, pneumatic (T-37833) · IM2205965
+            - generic [ref=f2e64]: due Oct 12 · Raj Patel
+          - generic [ref=f2e65]:
+            - generic [ref=f2e66]: 1 ea
+            - generic [ref=f2e67]: Overdue
+        - link "Track tension gauge (T-85319) · TR1895428 due Oct 13 · Jarek Nowak 1 ea Overdue" [ref=f2e68] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1945
+          - generic [ref=f2e72]:
+            - generic [ref=f2e73]: Track tension gauge (T-85319) · TR1895428
+            - generic [ref=f2e74]: due Oct 13 · Jarek Nowak
+          - generic [ref=f2e75]:
+            - generic [ref=f2e76]: 1 ea
+            - generic [ref=f2e77]: Overdue
+        - link "Wheel chocks, pair due Oct 15 · Haul truck HT-07 engine in-frame rebuild 1 ea Overdue" [ref=f2e78] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1921
+          - generic [ref=f2e82]:
+            - generic [ref=f2e83]: Wheel chocks, pair
+            - generic [ref=f2e84]: due Oct 15 · Haul truck HT-07 engine in-frame rebuild
+          - generic [ref=f2e85]:
+            - generic [ref=f2e86]: 1 ea
+            - generic [ref=f2e87]: Overdue
+        - link "Hose cut-off saw (T-56119) · HO2278228 due Oct 15 · Kevin O'Brien 1 ea Overdue" [ref=f2e88] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1974
+          - generic [ref=f2e92]:
+            - generic [ref=f2e93]: Hose cut-off saw (T-56119) · HO2278228
+            - generic [ref=f2e94]: due Oct 15 · Kevin O'Brien
+          - generic [ref=f2e95]:
+            - generic [ref=f2e96]: 1 ea
+            - generic [ref=f2e97]: Overdue
+        - link "Cordless grease gun (T-62294) · CO2368380 due Oct 19 · Aisha Mohammed 1 ea Overdue" [ref=f2e98] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1992
+          - generic [ref=f2e102]:
+            - generic [ref=f2e103]: Cordless grease gun (T-62294) · CO2368380
+            - generic [ref=f2e104]: due Oct 19 · Aisha Mohammed
+          - generic [ref=f2e105]:
+            - generic [ref=f2e106]: 1 ea
+            - generic [ref=f2e107]: Overdue
+        - link "Infrared thermometer (T-22916) · IN1536894 due Oct 20 · Lakehead Crane Inspection (contractor) 1 ea Overdue" [ref=f2e108] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2009
+          - generic [ref=f2e112]:
+            - generic [ref=f2e113]: Infrared thermometer (T-22916) · IN1536894
+            - generic [ref=f2e114]: due Oct 20 · Lakehead Crane Inspection (contractor)
+          - generic [ref=f2e115]:
+            - generic [ref=f2e116]: 1 ea
+            - generic [ref=f2e117]: Overdue
+        - link "Wheel chocks, pair due Oct 27 · WO-48489 · HT-05 A/C repair 1 ea Overdue" [ref=f2e118] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/1996
+          - generic [ref=f2e122]:
+            - generic [ref=f2e123]: Wheel chocks, pair
+            - generic [ref=f2e124]: due Oct 27 · WO-48489 · HT-05 A/C repair
+          - generic [ref=f2e125]:
+            - generic [ref=f2e126]: 1 ea
+            - generic [ref=f2e127]: Overdue
+        - link "Borescope (T-52263) · BO2189518 due Nov 3 · Jarek Nowak 1 ea Overdue" [ref=f2e128] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2070
+          - generic [ref=f2e132]:
+            - generic [ref=f2e133]: Borescope (T-52263) · BO2189518
+            - generic [ref=f2e134]: due Nov 3 · Jarek Nowak
+          - generic [ref=f2e135]:
+            - generic [ref=f2e136]: 1 ea
+            - generic [ref=f2e137]: Overdue
+        - link "Torque multiplier, 1 in drive (T-85280) · TO1681277 due Nov 4 · Northshore Hydraulic Services (contractor) 1 ea Overdue" [ref=f2e138] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2083
+          - generic [ref=f2e142]:
+            - generic [ref=f2e143]: Torque multiplier, 1 in drive (T-85280) · TO1681277
+            - generic [ref=f2e144]: due Nov 4 · Northshore Hydraulic Services (contractor)
+          - generic [ref=f2e145]:
+            - generic [ref=f2e146]: 1 ea
+            - generic [ref=f2e147]: Overdue
+        - link "Torque wrench, 3/4 in drive, 100–600 ft-lb (T-29170) · TO1569545 due Nov 5 · Sylvie Gagnon 1 ea Overdue" [ref=f2e148] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2074
+          - generic [ref=f2e152]:
+            - generic [ref=f2e153]: Torque wrench, 3/4 in drive, 100–600 ft-lb (T-29170) · TO1569545
+            - generic [ref=f2e154]: due Nov 5 · Sylvie Gagnon
+          - generic [ref=f2e155]:
+            - generic [ref=f2e156]: 1 ea
+            - generic [ref=f2e157]: Overdue
+        - link "Cooling system pressure tester (T-40588) · CO2593120 due Nov 6 · Darnell Brooks 1 ea Overdue" [ref=f2e158] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2103
+          - generic [ref=f2e162]:
+            - generic [ref=f2e163]: Cooling system pressure tester (T-40588) · CO2593120
+            - generic [ref=f2e164]: due Nov 6 · Darnell Brooks
+          - generic [ref=f2e165]:
+            - generic [ref=f2e166]: 1 ea
+            - generic [ref=f2e167]: Overdue
+        - 'link "Drip pan, 20 L due Nov 19 · No. 7 blast furnace reline: mobile equipment support 2 ea Overdue" [ref=f2e168] [cursor=pointer]':
+          - /url: /o/kestrel-steel/checkouts/2110
+          - generic [ref=f2e172]:
+            - generic [ref=f2e173]: Drip pan, 20 L
+            - generic [ref=f2e174]: "due Nov 19 · No. 7 blast furnace reline: mobile equipment support"
+          - generic [ref=f2e175]:
+            - generic [ref=f2e176]: 2 ea
+            - generic [ref=f2e177]: Overdue
+        - link "Impact wrench, 1 in drive, pneumatic (T-63059) · IM1830151 due Nov 19 · Aisha Mohammed 1 ea Overdue" [ref=f2e178] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2141
+          - generic [ref=f2e182]:
+            - generic [ref=f2e183]: Impact wrench, 1 in drive, pneumatic (T-63059) · IM1830151
+            - generic [ref=f2e184]: due Nov 19 · Aisha Mohammed
+          - generic [ref=f2e185]:
+            - generic [ref=f2e186]: 1 ea
+            - generic [ref=f2e187]: Overdue
+        - link "Seal driver kit (T-89492) · SE2530207 due Nov 20 · Jarek Nowak 1 ea Overdue" [ref=f2e188] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2167
+          - generic [ref=f2e192]:
+            - generic [ref=f2e193]: Seal driver kit (T-89492) · SE2530207
+            - generic [ref=f2e194]: due Nov 20 · Jarek Nowak
+          - generic [ref=f2e195]:
+            - generic [ref=f2e196]: 1 ea
+            - generic [ref=f2e197]: Overdue
+        - 'link "Drip pan, 20 L due Nov 23 · No. 7 blast furnace reline: mobile equipment support 12 ea Overdue" [ref=f2e198] [cursor=pointer]':
+          - /url: /o/kestrel-steel/checkouts/2143
+          - generic [ref=f2e202]:
+            - generic [ref=f2e203]: Drip pan, 20 L
+            - generic [ref=f2e204]: "due Nov 23 · No. 7 blast furnace reline: mobile equipment support"
+          - generic [ref=f2e205]:
+            - generic [ref=f2e206]: 12 ea
+            - generic [ref=f2e207]: Overdue
+        - 'link "Lockout hasp, steel due Nov 23 · Fall PM program: haul fleet 500-hour services 1 ea Overdue" [ref=f2e208] [cursor=pointer]':
+          - /url: /o/kestrel-steel/checkouts/2128
+          - generic [ref=f2e212]:
+            - generic [ref=f2e213]: Lockout hasp, steel
+            - generic [ref=f2e214]: "due Nov 23 · Fall PM program: haul fleet 500-hour services"
+          - generic [ref=f2e215]:
+            - generic [ref=f2e216]: 1 ea
+            - generic [ref=f2e217]: Overdue
+        - link "Cordless grease gun (T-29199) · CO2553626 due Nov 24 · Lakehead Crane Inspection (contractor) 1 ea Overdue" [ref=f2e218] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2159
+          - generic [ref=f2e222]:
+            - generic [ref=f2e223]: Cordless grease gun (T-29199) · CO2553626
+            - generic [ref=f2e224]: due Nov 24 · Lakehead Crane Inspection (contractor)
+          - generic [ref=f2e225]:
+            - generic [ref=f2e226]: 1 ea
+            - generic [ref=f2e227]: Overdue
+        - link "Infrared thermometer (T-65929) · IN2361624 due Nov 25 · Darnell Brooks 1 ea Overdue" [ref=f2e228] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2171
+          - generic [ref=f2e232]:
+            - generic [ref=f2e233]: Infrared thermometer (T-65929) · IN2361624
+            - generic [ref=f2e234]: due Nov 25 · Darnell Brooks
+          - generic [ref=f2e235]:
+            - generic [ref=f2e236]: 1 ea
+            - generic [ref=f2e237]: Overdue
+        - link "Hydraulic ram kit, 10 ton (T-21731) · HY2451362 due Nov 25 · Darnell Brooks 1 ea Overdue" [ref=f2e238] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2185
+          - generic [ref=f2e242]:
+            - generic [ref=f2e243]: Hydraulic ram kit, 10 ton (T-21731) · HY2451362
+            - generic [ref=f2e244]: due Nov 25 · Darnell Brooks
+          - generic [ref=f2e245]:
+            - generic [ref=f2e246]: 1 ea
+            - generic [ref=f2e247]: Overdue
+        - link "Infrared thermometer (T-65929) · IN1574584 due Nov 25 · Luc Tremblay 1 ea Overdue" [ref=f2e248] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2145
+          - generic [ref=f2e252]:
+            - generic [ref=f2e253]: Infrared thermometer (T-65929) · IN1574584
+            - generic [ref=f2e254]: due Nov 25 · Luc Tremblay
+          - generic [ref=f2e255]:
+            - generic [ref=f2e256]: 1 ea
+            - generic [ref=f2e257]: Overdue
+        - link "Hose cut-off saw (T-69049) · HO1650737 due Nov 25 · Northshore Hydraulic Services (contractor) 1 ea Overdue" [ref=f2e258] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2123
+          - generic [ref=f2e262]:
+            - generic [ref=f2e263]: Hose cut-off saw (T-69049) · HO1650737
+            - generic [ref=f2e264]: due Nov 25 · Northshore Hydraulic Services (contractor)
+          - generic [ref=f2e265]:
+            - generic [ref=f2e266]: 1 ea
+            - generic [ref=f2e267]: Overdue
+        - link "Cordless grease gun (T-29226) · CO2005290 due Nov 25 · Kevin O'Brien 1 ea Overdue" [ref=f2e268] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2170
+          - generic [ref=f2e272]:
+            - generic [ref=f2e273]: Cordless grease gun (T-29226) · CO2005290
+            - generic [ref=f2e274]: due Nov 25 · Kevin O'Brien
+          - generic [ref=f2e275]:
+            - generic [ref=f2e276]: 1 ea
+            - generic [ref=f2e277]: Overdue
+        - link "Confined space tripod and winch · CO2405299 due Nov 26 · Mei Lin Wong 1 ea Overdue" [ref=f2e278] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2186
+          - generic [ref=f2e282]:
+            - generic [ref=f2e283]: Confined space tripod and winch · CO2405299
+            - generic [ref=f2e284]: due Nov 26 · Mei Lin Wong
+          - generic [ref=f2e285]:
+            - generic [ref=f2e286]: 1 ea
+            - generic [ref=f2e287]: Overdue
+        - link "Impact wrench, 1 in drive, pneumatic (T-66803) · IM2444711 due Nov 26 · Raj Patel 1 ea Overdue" [ref=f2e288] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2191
+          - generic [ref=f2e292]:
+            - generic [ref=f2e293]: Impact wrench, 1 in drive, pneumatic (T-66803) · IM2444711
+            - generic [ref=f2e294]: due Nov 26 · Raj Patel
+          - generic [ref=f2e295]:
+            - generic [ref=f2e296]: 1 ea
+            - generic [ref=f2e297]: Overdue
+        - 'link "Traffic cone, 28 in due Nov 27 · No. 7 blast furnace reline: mobile equipment support 9 ea Overdue" [ref=f2e298] [cursor=pointer]':
+          - /url: /o/kestrel-steel/checkouts/2162
+          - generic [ref=f2e302]:
+            - generic [ref=f2e303]: Traffic cone, 28 in
+            - generic [ref=f2e304]: "due Nov 27 · No. 7 blast furnace reline: mobile equipment support"
+          - generic [ref=f2e305]:
+            - generic [ref=f2e306]: 9 ea
+            - generic [ref=f2e307]: Overdue
+        - link "Borescope (T-24116) · BO2101651 due Nov 27 · Luc Tremblay 1 ea Overdue" [ref=f2e308] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2189
+          - generic [ref=f2e312]:
+            - generic [ref=f2e313]: Borescope (T-24116) · BO2101651
+            - generic [ref=f2e314]: due Nov 27 · Luc Tremblay
+          - generic [ref=f2e315]:
+            - generic [ref=f2e316]: 1 ea
+            - generic [ref=f2e317]: Overdue
+        - link "Borescope (T-30606) · BO2409355 due Nov 27 · Northshore Hydraulic Services (contractor) 1 ea Overdue" [ref=f2e318] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2173
+          - generic [ref=f2e322]:
+            - generic [ref=f2e323]: Borescope (T-30606) · BO2409355
+            - generic [ref=f2e324]: due Nov 27 · Northshore Hydraulic Services (contractor)
+          - generic [ref=f2e325]:
+            - generic [ref=f2e326]: 1 ea
+            - generic [ref=f2e327]: Overdue
+        - link "Seal driver kit (T-46067) · SE2056606 due Nov 30 · Dozer DZ-2 undercarriage rebuild 1 ea Overdue" [ref=f2e328] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2193
+          - generic [ref=f2e332]:
+            - generic [ref=f2e333]: Seal driver kit (T-46067) · SE2056606
+            - generic [ref=f2e334]: due Nov 30 · Dozer DZ-2 undercarriage rebuild
+          - generic [ref=f2e335]:
+            - generic [ref=f2e336]: 1 ea
+            - generic [ref=f2e337]: Overdue
+        - link "Lockout hasp, steel due Nov 30 · Dozer DZ-2 undercarriage rebuild 11 ea Overdue" [ref=f2e338] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2178
+          - generic [ref=f2e342]:
+            - generic [ref=f2e343]: Lockout hasp, steel
+            - generic [ref=f2e344]: due Nov 30 · Dozer DZ-2 undercarriage rebuild
+          - generic [ref=f2e345]:
+            - generic [ref=f2e346]: 11 ea
+            - generic [ref=f2e347]: Overdue
+        - link "Lever hoist, 3 ton (T-52646) · LE2337193 due Dec 1 · Tom Kowalski 1 ea Overdue" [ref=f2e348] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2157
+          - generic [ref=f2e352]:
+            - generic [ref=f2e353]: Lever hoist, 3 ton (T-52646) · LE2337193
+            - generic [ref=f2e354]: due Dec 1 · Tom Kowalski
+          - generic [ref=f2e355]:
+            - generic [ref=f2e356]: 1 ea
+            - generic [ref=f2e357]: Overdue
+        - link "Torque multiplier, 1 in drive (T-12465) · TO2233358 due Dec 4 · Elena Petrova 1 ea Checked out" [ref=f2e358] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2192
+          - generic [ref=f2e362]:
+            - generic [ref=f2e363]: Torque multiplier, 1 in drive (T-12465) · TO2233358
+            - generic [ref=f2e364]: due Dec 4 · Elena Petrova
+          - generic [ref=f2e365]:
+            - generic [ref=f2e366]: 1 ea
+            - generic [ref=f2e367]: Checked out
+        - link "Impact socket set, 3/4 in drive, metric (T-49744) · IM1685305 due Dec 8 · Aisha Mohammed 1 ea Checked out" [ref=f2e368] [cursor=pointer]:
+          - /url: /o/kestrel-steel/checkouts/2187
+          - generic [ref=f2e372]:
+            - generic [ref=f2e373]: Impact socket set, 3/4 in drive, metric (T-49744) · IM1685305
+            - generic [ref=f2e374]: due Dec 8 · Aisha Mohammed
+          - generic [ref=f2e375]:
+            - generic [ref=f2e376]: 1 ea
+            - generic [ref=f2e377]: Checked out
+    - navigation "Primary" [ref=f2e378]:
+      - generic [ref=f2e379]:
+        - link "Home" [ref=f2e380] [cursor=pointer]:
+          - /url: /o/kestrel-steel/
+        - link "Items" [ref=f2e385] [cursor=pointer]:
+          - /url: /o/kestrel-steel/items
+        - button "Scan a barcode" [ref=f2e392]
+        - link "Counts" [ref=f2e398] [cursor=pointer]:
+          - /url: /o/kestrel-steel/counts
+        - link "More" [ref=f2e404] [cursor=pointer]:
+          - /url: "#more"
+  - region "Messages"

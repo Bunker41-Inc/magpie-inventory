@@ -1,0 +1,2 @@
+[     161ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:4188/favicon.ico:1
+[    1987ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://127.0.0.1:4188/favicon.ico:1

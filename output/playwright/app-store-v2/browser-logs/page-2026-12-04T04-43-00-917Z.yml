@@ -1,0 +1,78 @@
+- generic [ref=e1]:
+  - complementary "About the beta" [ref=e2]:
+    - generic [ref=e3]:
+      - paragraph [ref=e4]:
+        - strong [ref=e5]: Magpie is in beta.
+        - text: Hosting is free for now, with at least 30 days' notice before anything costs money.
+        - link "What the beta means" [ref=e6] [cursor=pointer]:
+          - /url: /beta
+      - button "Hide the beta notice" [ref=e7]
+  - banner [ref=e10]:
+    - generic [ref=e11]:
+      - link [ref=e12] [cursor=pointer]:
+        - /url: /
+        - img "Magpie" [ref=e14]
+      - 'link "Beta: what it means" [ref=e16] [cursor=pointer]':
+        - /url: /beta
+        - text: Beta
+      - 'link "Open source: what it means" [ref=e17] [cursor=pointer]':
+        - /url: /open-source
+        - text: Open source
+    - navigation [ref=e21]:
+      - link "Help" [ref=e22] [cursor=pointer]:
+        - /url: /help
+      - link "Create account" [ref=e23] [cursor=pointer]:
+        - /url: /users/sign_up
+  - main [ref=e24]:
+    - generic [ref=e26]:
+      - heading "Welcome back" [level=1] [ref=e27]
+      - paragraph [ref=e28]: Sign in to Magpie
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - generic [ref=e32]: Email
+          - textbox "Email" [active] [ref=e33]
+        - generic [ref=e34]:
+          - generic [ref=e35]:
+            - generic [ref=e36]: Password
+            - link "Forgot password?" [ref=e37] [cursor=pointer]:
+              - /url: /users/password/new
+          - textbox "Password" [ref=e38]
+        - generic [ref=e39]:
+          - checkbox "Keep me signed in on this device" [ref=e40]
+          - text: Keep me signed in on this device
+        - button "Sign in" [ref=e41] [cursor=pointer]
+      - generic [ref=e42]:
+        - text: New here?
+        - link "Create an account" [ref=e43] [cursor=pointer]:
+          - /url: /users/sign_up
+    - complementary "About Magpie" [ref=e44]:
+      - paragraph [ref=e46]: Free during the beta
+      - paragraph [ref=e47]: Know what you have at every site, and trust the number.
+      - list [ref=e48]:
+        - listitem [ref=e49]:
+          - generic [ref=e55]: Count together, even offline
+        - listitem [ref=e56]:
+          - generic [ref=e61]: Move stock between sites before you buy
+        - listitem [ref=e62]:
+          - generic [ref=e69]: Simple screens for frontline staff
+        - listitem [ref=e70]:
+          - generic [ref=e76]: Every change recorded, none edited
+      - figure [ref=e77]:
+        - 'img "A count on a phone: 109 of 217 counted, with lines to type quantities into and a button to scan barcodes." [ref=e79]'
+  - contentinfo [ref=e80]:
+    - text: © 2026 Magpie · A product of
+    - link "Bunker41 Inc." [ref=e81] [cursor=pointer]:
+      - /url: https://bunker41.ca
+    - text: ·
+    - link "Terms" [ref=e82] [cursor=pointer]:
+      - /url: /legal/terms
+    - text: ·
+    - link "Privacy" [ref=e83] [cursor=pointer]:
+      - /url: /legal/privacy
+    - text: ·
+    - link "Source code" [ref=e84] [cursor=pointer]:
+      - /url: https://github.com/Bunker41-Inc/magpie-inventory/tree/v1.6.1
+    - text: ·
+    - link "Version 1.6.1" [ref=e85] [cursor=pointer]:
+      - /url: /releases
+  - region "Messages"

@@ -1,0 +1,12 @@
+- article [ref=e3]:
+  - img "Magpie" [ref=e6]
+  - generic [ref=e7]: Inventory & assets
+  - generic [ref=e8]:
+    - paragraph [ref=e9]: Asset tracking
+    - heading [level=1] [ref=e10]:
+      - text: Every asset.
+      - emphasis [ref=e11]: Every detail.
+    - paragraph [ref=e12]: Track serial numbers, locations,condition and maintenance dates.
+  - img "Actual Magpie app screen" [ref=e15]
+  - generic [ref=e16]: 02 — MAGPIE
+  - generic [ref=e17]: iPhone · Actual app screens

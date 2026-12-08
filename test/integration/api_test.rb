@@ -41,6 +41,28 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_equal "20", response.parsed_body.dig("data", "stock", 0, "quantity")
   end
 
+  test "the summary for the iPhone app's widgets: Home's stock health, and what's out or low, out first" do
+    low = create_item(@org, name: "Gloves", min_quantity: 10)
+    stock!(low, @loc, 3, actor: @owner)
+    create_item(@org, name: "Tape") # nothing on hand
+    healthy = create_item(@org, name: "Bolts", min_quantity: 1)
+    stock!(healthy, @loc, 50, actor: @owner)
+    device = ApiToken.issue!(organization: @org, user: @user, name: "Phone", kind: "device", scopes: NativeDevicesController::DEVICE_SCOPES)
+
+    get "/api/v1/summary", headers: auth(device)
+    assert_response :success
+    body = response.parsed_body
+    assert_equal({ "slug" => @org.slug, "name" => @org.name }, body["organization"])
+    assert_equal({ "healthy" => 1, "low" => 1, "out" => 1, "no_minimum" => 1, "total" => 4, "healthy_percent" => 25, "at_risk_percent" => 50 },
+                 body["health"])
+    assert_equal [ %w[Tape out 0], %w[Gloves low 3] ], body["running_low"].map { |i| i.values_at("name", "status", "quantity_on_hand") }
+    assert body["generated_at"].present?
+
+    sync_only = ApiToken.issue!(organization: @org, user: @user, name: "Sync", scopes: %w[sync])
+    get "/api/v1/summary", headers: auth(sync_only)
+    assert_response :forbidden
+  end
+
   test "scopes are enforced" do
     read_only = ApiToken.issue!(organization: @org, user: @user, name: "RO", scopes: %w[read])
     post "/api/v1/adjustments", params: { item_id: @item.id, location_id: @loc.id, change: "add", quantity: "1", reason: "receipt" },

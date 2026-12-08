@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Magpie · Search results</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#0a0d12 }
+main { position:relative; width:3840px; height:2560px; overflow:hidden; color:#ffffff; background:#0a0d12 }
+.ambient { position:absolute; inset:-4%; background:center/cover url(../headers/workplace.png); filter:blur(32px); opacity:.38 }
+.scene { position:absolute; width:5050px; left:-605px; top:458px; mask-image:linear-gradient(180deg,transparent,#000 23%,#000 74%,transparent) }
+.scene { filter:saturate(.82) }
+.shade { position:absolute; inset:0; background:radial-gradient(ellipse 1400px 600px at 50% 38%,#0a0d12 25%,#0a0d12eb 59%,transparent 100%) }
+.copy { position:absolute; left:836px; top:804px; width:2168px; display:flex; flex-direction:column; align-items:center; gap:30px }
+.brand { display:flex; align-items:center; gap:38px; height:212px }
+.brand img { height:100%; width:auto }
+.icon { border-radius:22% }
+.wordmark { filter:brightness(0) invert(1) }
+h1 { margin:0; font:750 218px/.96 "Avenir Next Condensed","Helvetica Neue",sans-serif; letter-spacing:-5px; white-space:nowrap }
+h1 span { color:#3ddbc3 }
+</style>
+<main><div class="ambient"></div><img class="scene" src="../headers/workplace.png" alt="Three professionals checking stock and equipment"><div class="shade"></div><div class="copy"><div class="brand"><img class="icon" src="../source/icon-1024.png" alt=""><img class="wordmark" src="../source/wordmark.svg" alt="Magpie"></div><h1>Track stock. <span>Track tools.</span></h1></div></main>
+</html>

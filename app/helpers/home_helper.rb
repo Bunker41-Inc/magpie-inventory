@@ -41,7 +41,7 @@ module HomeHelper
     end
   end
 
-  def health_percent(health) = health.total.zero? ? 0 : (health.counts["healthy"] * 100.0 / health.total).round
+  def health_percent(health) = health.healthy_percent
 
   private
 
