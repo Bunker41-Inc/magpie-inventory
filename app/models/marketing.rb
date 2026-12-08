@@ -360,7 +360,6 @@ module Marketing
     [ "Team, security and data", "shield", [
       [ "Roles", "Built-in and your own, with costs hidden from roles that don't need them." ],
       [ "Kept to their sites", "People can be limited to the places they work." ],
-      [ "Comments and mentions", "On items, counts, purchase orders, pick lists and jobs." ],
       [ "Several organizations", "Switch between them with one login." ],
       [ "Two-step sign-in and an audit log", "Sign-in sessions you can see and end, and a record of who did what." ],
       [ "Support only with your consent", "Support staff can only look in when the owner allows it." ],

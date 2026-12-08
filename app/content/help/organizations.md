@@ -42,7 +42,7 @@ Only owners can do this. Go to **Settings › General** and find **Transfer owne
 An organization can have more than one owner: an owner can also give someone the Owner role under **Settings › People**. Only owners can change or remove another owner, and every organization keeps at least one.
 
 ## Get your data out
-**Reports › Export everything** makes one ZIP file with all of your organization's data: an Excel workbook of your inventory (items with custom fields, stock by location and lot, minimums, serial numbers, locations and the full history of stock changes), a spreadsheet file for every other kind of record (counts, purchase orders, receipts, pick lists, jobs, check-outs, comments, the audit log and the rest) and every photo and file uploaded. You get a notification when it's ready, and it stays under **Reports › Past exports** for 7 days.
+**Reports › Export everything** makes one ZIP file with all of your organization's data: an Excel workbook of your inventory (items with custom fields, stock by location and lot, minimums, serial numbers, locations and the full history of stock changes), a spreadsheet file for every other kind of record (counts, purchase orders, receipts, pick lists, jobs, check-outs, the audit log and the rest) and every photo and file uploaded. You get a notification when it's ready, and it stays under **Reports › Past exports** for 7 days.
 
 Owners can always export everything. Admins and managers can too when their role sees every place and costs; otherwise they get the inventory workbook of what they can see. See [Reports and exports](/help/reports#export-everything).
 

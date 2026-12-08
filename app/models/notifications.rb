@@ -8,7 +8,6 @@ module Notifications
     "approval_decided" => "Decisions on your requests",
     "count_assigned" => "Counts assigned to you",
     "count_discrepancy" => "Count discrepancies",
-    "mention" => "Mentions and comments",
     "import_export" => "Imports and exports finished"
   }.freeze
 
@@ -23,7 +22,6 @@ module Notifications
     "approval_decided" => %w[in_app email push],
     "count_assigned" => %w[in_app email push],
     "count_discrepancy" => %w[in_app],
-    "mention" => %w[in_app email push],
     "import_export" => %w[in_app]
   }.freeze
 end
