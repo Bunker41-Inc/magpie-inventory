@@ -1076,8 +1076,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   public site's line. The migration also deletes mention notifications already sent and the saved setting for them;
   rolling it back brings the table back empty. Items keep their description and notes.
 * **Consequences.** One less thing to learn, test and explain. Conversation about the work happens outside Magpie;
-  what must stay with a record goes in its notes or reason. An order's notes can only be changed while it's a draft,
-  so news about a delivery has nowhere to go on the order once it's sent.
+  what must stay with a record goes in its notes or reason. A sent order's internal notes stay editable (Add a note /
+  Edit notes), so news about a delivery goes there.
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
