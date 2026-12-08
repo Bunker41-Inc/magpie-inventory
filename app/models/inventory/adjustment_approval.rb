@@ -7,8 +7,8 @@ module Inventory
   # * Optional threshold (`adjustment_approval_threshold`, in units): changes
   #   of that size or smaller post directly.
   # * Covers add / remove / set from the adjustment form, the API, offline sync
-  #   and starting stock on new items. Counts, receiving, picking, check-outs
-  #   and moves have their own controls and are not affected.
+  #   and starting stock on new items. Counts, receiving, check-outs and moves
+  #   have their own controls and are not affected.
   # * Approval posts one ledger transaction (idempotent per request) applying
   #   the difference recorded at request time, so stock that moved while the
   #   request waited is preserved, never overwritten.

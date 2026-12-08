@@ -1,6 +1,6 @@
 module Dashboard
   # What needs this person on Home (ADR-060): counts waiting for review or left too long, stock changes and orders
-  # waiting for approval, late deliveries, overdue check-outs and pick lists, and what's low. Each row says how long
+  # waiting for approval, late deliveries, overdue check-outs and what's low. Each row says how long
   # it has waited, so nothing goes stale unnoticed. Only what their role can act on, most urgent first.
   class NeedsYou
     Row = Data.define(:key, :icon, :tone, :title, :detail, :path)
@@ -13,7 +13,7 @@ module Dashboard
       @today = organization.zone.today
     end
 
-    def rows = @rows ||= [ *counts_to_review, *stale_counts, stock_approvals, order_approvals, late_deliveries, overdue_checkouts, overdue_picks, low_stock ].compact
+    def rows = @rows ||= [ *counts_to_review, *stale_counts, stock_approvals, order_approvals, late_deliveries, overdue_checkouts, low_stock ].compact
 
     def any? = rows.any?
 
@@ -83,15 +83,6 @@ module Dashboard
       return if count.zero?
       Row.new("overdue_checkouts", "log-out", :warning, "#{count} #{count == 1 ? 'check-out is' : 'check-outs are'} overdue",
               "Oldest due #{date(@org.checkouts.overdue.minimum(:due_at).in_time_zone(@org.zone).to_date)}", routes.checkouts_path(tab: "overdue"))
-    end
-
-    def overdue_picks
-      return unless @org.feature?("pick_lists")
-      late = @org.pick_lists.overdue(@today)
-      count = late.count
-      return if count.zero?
-      Row.new("overdue_picks", "list-checks", :warning, "#{count} pick #{count == 1 ? 'list is' : 'lists are'} past due",
-              "Oldest due #{date(late.minimum(:due_on))}", routes.pick_lists_path)
     end
 
     def low_stock

@@ -65,15 +65,17 @@ stock_transactions 1───* stock_movements *───1 stock_levels (project
 ```
 
 * `stock_transactions`: `kind` (adjustment, transfer, receipt, count, checkout,
-  return, pick, import, reversal), `idempotency_key` + `request_fingerprint`
+  return, import, reversal; `pick` only in history, from pick lists, removed in
+  ADR-071), `idempotency_key` + `request_fingerprint`
   (`UNIQUE (organization_id, idempotency_key)`), `user_id`, `note`, `job_reference`
   (free text, up to 60 characters, ADR-064),
-  polymorphic `source` (Receipt, StockCount, Checkout, PickList, ImportJob),
-  `reversal_of_id`.
+  polymorphic `source` (Receipt, StockCount, AdjustmentRequest, Import; a source
+  whose class is gone, such as PickList, reads as none), `reversal_of_id`.
 * `stock_movements`: signed `quantity_delta` (≠ 0), `quantity_after`, `reason`
   (initial, receipt, usage, transfer_out, transfer_in, checkout, return,
-  damage, loss, correction, count_adjustment, pick, reversal, import, found,
-  and the waste reasons expired, spoiled, spilled, made_wrong),
+  damage, loss, correction, count_adjustment, reversal, import, found, and the
+  waste reasons expired, spoiled, spilled, made_wrong; `pick` only in history,
+  ADR-071),
   `item_id`, `location_id`, `lot_id`, `item_unit_id`, `unit_cost`.
   Append-only (trigger).
 * `stock_levels`: `UNIQUE NULLS NOT DISTINCT (organization_id, item_id,
@@ -162,15 +164,9 @@ made by reversing the completion transaction.
   ordered → partially_received → received / closed / cancelled),
   purchase_order_lines, receipts (idempotency key), receipt_lines (`lot_id`;
   `item_unit_ids` for the serial units that arrived, ADR-030).
-* Pick lists: pick_lists (draft → ready → picking → completed / cancelled;
-  optional `job_reference`, carried onto the completing transaction),
-  pick_list_lines (`lot_id` for lot-tracked items, set first-to-expire-first when
-  the list is made ready, which splits a line per lot), pick_list_line_units (the
-  serial units picked on a serialized line, `UNIQUE (pick_list_line_id,
-  item_unit_id)`), reservations (made for a pick list when it's ready, so
-  `pick_list_id` is required). ADR-030.
 * Checkouts: people, checkouts (to a person, `person_id` required; out → partially_returned →
-  returned / lost), checkout_returns. The jobs table was removed in ADR-064.
+  returned / lost), checkout_returns. The jobs table was removed in ADR-064; pick_lists,
+  pick_list_lines, pick_list_line_units and reservations in ADR-071.
 * Alerts & notifications: alerts (deduplicated by `dedupe_key` while open),
   notifications (per user), push device tokens.
 * Reporting & data: saved_reports, export_jobs, import_jobs, import_rows.

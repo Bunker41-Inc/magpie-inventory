@@ -1,14 +1,14 @@
 require "application_system_test_case"
 
 # One line at a time with the tally clicker (walk_controller.js, counter_controller.js, ADR-058) outside counting:
-# receiving a delivery and picking, as on a phone (a touch screen), where it's what opens first and the choice is
+# receiving a delivery, as on a phone (a touch screen), where it's what opens first and the choice is
 # remembered. A computer opens on the list. Counting does the same (counting_test).
 class OneAtATimeTest < ApplicationSystemTestCase
   include AccessibilityAudit
 
   setup do
     @org, @user, @owner = setup_org
-    @org.update!(features: @org.features | %w[purchasing pick_lists])
+    @org.update!(features: @org.features | %w[purchasing])
     @shop = create_location(@org, name: "Shop")
     @gloves = create_item(@org, name: "Gloves")
     @tape = create_item(@org, name: "Tape")
@@ -63,48 +63,32 @@ class OneAtATimeTest < ApplicationSystemTestCase
     assert_equal [ 3, 4 ], [ tape_line, gloves_line ].map { |line| line.reload.quantity_received.to_i }
   end
 
-  test "picking: each press is a pick, up to what's requested, and a drag is one pick" do
-    stock!(@gloves, @shop, 10, actor: @owner)
-    stock!(@tape, @shop, 5, actor: @owner)
-    list = @org.pick_lists.create!(name: "Van kit")
-    gloves = list.lines.create!(item: @gloves, location: @shop, quantity_requested: 2)
-    tape = list.lines.create!(item: @tape, location: @shop, quantity_requested: 3)
-    Picking::Workflow.ready!(list:, actor: @owner)
-    visit in_org(@org, "/pick_lists/#{list.id}")
+  test "receiving: a drag of the thumbwheel counts, the end shows what's left, and a touch screen remembers the list" do
+    po = @org.purchase_orders.create!(vendor: @org.vendors.create!(name: "Supplier"), ship_to_location: @shop)
+    po.lines.create!(organization: @org, item: @tape, quantity_ordered: 10, unit_cost: 2)
+    gloves_line = po.lines.create!(organization: @org, item: @gloves, quantity_ordered: 4, unit_cost: 1)
+    po.update_columns(status: "ordered", ordered_at: Time.current)
+    visit in_org(@org, "/purchase_orders/#{po.id}/receipts/new")
 
-    assert_selector "button[aria-pressed='true']", text: "One at a time"
-    assert_selector "[data-walk-target='position']", text: /Item 1 of 2\s*: Gloves\s*· 2 to go/
-    assert_text "2 ea to pick"
-    assert_accessible "picking, one at a time"
-    3.times { find("button", exact_text: "+1").click }
-    assert_text "That's all 2 ea on this list."
-    assert_selector "[data-counter-target='wheels'][data-value='2']"
-    Timeout.timeout(5) { sleep 0.05 until gloves.reload.quantity_picked == 2 }
-    assert_selector "[data-walk-target='position']", text: /Item 1 of 2.*1 to go/m
-    click_on "Next item"
-
-    assert_text "3 ea to pick"
+    assert_text "Still expected 10 ea"
+    click_on "Next item" # the tape is left to do
+    assert_text "Still expected 4 ea"
     wheel = find("[data-counter-target='ribs']")
     page.driver.browser.action.move_to(wheel.native).click_and_hold.move_by(48, 0).release.perform
-    assert_selector "[data-counter-target='wheels'][data-value='3']"
-    Timeout.timeout(5) { sleep 0.05 until tape.reload.quantity_picked == 3 }
-    assert_selector "[data-pick-session-target='progress']", text: "100"
-    find("button[aria-label='One less']").click
-    Timeout.timeout(5) { sleep 0.05 until tape.reload.quantity_picked == 2 }
-    assert_selector "[data-walk-target='position']", text: /Item 2 of 2.*1 to go/m
+    assert_no_selector "[data-counter-target='wheels'][data-value='0']"
+    assert_equal find("[data-counter-target='wheels']")["data-value"], find("input[name='quantities[#{gloves_line.id}]']", visible: false).value
     click_on "Finish"
     within("[data-walk-target='panel']") do
       assert_selector "h2", text: "That's the end of the list"
-      assert_text "1 item still to do. Anything not picked is recorded as short."
-      assert_button "Complete pick list"
+      assert_text "1 item still to do. Add notes below if you like."
+      assert_button "Add to stock"
       click_on "Go to it"
     end
-    assert_text "3 ea to pick"
+    assert_text "Still expected 10 ea"
 
     click_on "List"
-    assert_equal "2", find("input[aria-label='Picked quantity of Tape']").value
-    assert_equal "list", page.evaluate_script("localStorage.getItem('magpie:walk-mode:pick')")
-    visit in_org(@org, "/pick_lists/#{list.id}") # remembered on a touch screen
+    assert_equal "list", page.evaluate_script("localStorage.getItem('magpie:walk-mode:receive')")
+    visit in_org(@org, "/purchase_orders/#{po.id}/receipts/new") # remembered on a touch screen
     assert_selector "button[aria-pressed='true']", text: "List"
   end
 

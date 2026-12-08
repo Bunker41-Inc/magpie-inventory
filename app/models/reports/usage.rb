@@ -1,11 +1,12 @@
 module Reports
   # What was used, per item, place and job reference (ADR-064), over a period
-  # (default the last 30 days): stock removed as "Used or sold" and picked by
-  # pick lists that deduct stock. Moves, check-outs, damage and losses aren't
-  # usage. The job reference filter matches part of a reference. The Inactive
-  # view (InactiveStock) is the stock on hand that didn't move, or wasn't used,
-  # in a number of days, most valuable first. Grouped in SQL; rows are built
-  # for one page (or one export) at a time.
+  # (default the last 30 days): stock removed as "Used or sold", and stock
+  # picked on pick lists before they were removed (ADR-071), which history
+  # keeps. Moves, check-outs, damage and losses aren't usage. The job reference
+  # filter matches part of a reference. The Inactive view (InactiveStock) is
+  # the stock on hand that didn't move, or wasn't used, in a number of days,
+  # most valuable first. Grouped in SQL; rows are built for one page (or one
+  # export) at a time.
   class Usage < Base
     USAGE_REASONS = %w[usage pick].freeze
     DEFAULT_DAYS = 30

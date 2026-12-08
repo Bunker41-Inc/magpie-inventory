@@ -77,7 +77,7 @@ different email than the one invited.
 
 `lang` on every page, a skip link, visible `:focus-visible` rings, native `<dialog>` (focus trapped, Escape closes,
 focus returns), labelled icon buttons, form labels, `prefers-reduced-motion` support, live regions on the
-counting, picking and scanner screens, typed entry as an alternative to the camera scanner, and status shown as text
+counting, receiving and scanner screens, typed entry as an alternative to the camera scanner, and status shown as text
 as well as colour.
 
 ## 4. Native apps
@@ -98,7 +98,7 @@ Most screens are the web app, so the results above apply. Native screens reviewe
   part of what real users run into.
 * Voice control and switch access on the counting screen.
 * Plain-language and cognitive review of help articles and error messages.
-* **PDF exports** (labels, count sheets, purchase orders, pick sheets) are untagged Prawn PDFs, so screen readers
+* **PDF exports** (labels, count sheets, purchase orders) are untagged Prawn PDFs, so screen readers
   can't read their structure. CSV/XLSX exports are the accessible alternatives for data.
 * HTML emails haven't been audited.
 * The public accessibility statement is [ACCESSIBILITY.md](../ACCESSIBILITY.md). Update it after the screen-reader test,

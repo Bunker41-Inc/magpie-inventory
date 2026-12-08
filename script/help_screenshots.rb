@@ -83,7 +83,7 @@ SHOTS = [
       values[0].set("S, M, L, XL")
       values[1].set("Black, Olive")
     } },
-  { name: "sizes-grid", login: "clothing.owner@example.com", path: "/products/3", crop: "main" }, # Classic tee
+  { name: "sizes-grid", login: "clothing.owner@example.com", path: "/products/#{ID["classic_tee"]}", crop: "main" }, # Classic tee
   { name: "sizes-grid-edit", login: "clothing.owner@example.com", path: "/products/#{ID["classic_tee"]}", crop: "main", step: ->(s) { s.click_on("Type in stock") } }, # Classic tee
   { name: "lots-list", path: "KESTREL/items/#{ID["anti_seize"]}/lots", crop: "main" }, # anti-seize
   { name: "serials-list", path: "KESTREL/items/#{ID["lifeline"]}/serials", crop: "main" }, # self-retracting lifeline
@@ -121,7 +121,7 @@ SHOTS = [
   { name: "counts-review", path: "KESTREL/counts/#{ID["spot_check"]}/review?filter=variances", crop: "main" },
   { name: "counts-completed", path: "KESTREL/counts/#{ID["last_count"]}/review", crop: "main" }, # the last completed count
   { name: "count-schedules-list", path: "KESTREL/counts/schedules", crop: "main" },
-  { name: "count-schedules-form", path: "KESTREL/counts/schedules/8/edit", crop: "main" },
+  { name: "count-schedules-form", path: "KESTREL/counts/schedules/#{ID["weekly_counts"]}/edit", crop: "main" },
   { name: "counts-offline-page-phone", path: "/offline", tenant: false },
   { name: "counts-offline-toolbar-phone", path: "KESTREL/counts/#{ID["spot_check"]}", crop: "section[aria-label='How to count']",
     step: ->(s) { s.click_on("List") } }, # the list's toolbar: one at a time, the counter shows its own status
@@ -144,15 +144,11 @@ SHOTS = [
   { name: "sales-import-preview", login: "clothing.owner@example.com", path: "/imports", crop: "main section.mt-8",
     step: ->(s) { s.first("a", text: /square-items/).click; s.assert_selector("main section.mt-8") } },
 
-  # Check-outs and picking
+  # Check-outs
   { name: "checkouts-list", path: "KESTREL/checkouts", crop: "main" },
   { name: "checkouts-new", path: "KESTREL/checkouts/new?item_id=#{ID["multimeter"]}", crop: "main" }, # Digital multimeter
   { name: "checkouts-check-in", path: "KESTREL/checkouts/#{ID["chocks_out"]}/returns/new", crop: "main" }, # wheel chocks, partly returned
   { name: "checkouts-person", path: "KESTREL/people/#{ID["borrower"]}", crop: "main" },
-  { name: "pick-lists-list", path: "KESTREL/pick_lists", crop: "main" },
-  { name: "pick-lists-new", path: "KESTREL/pick_lists/new", crop: "main" },
-  { name: "pick-lists-picking-phone", path: "KESTREL/pick_lists/#{ID["pick_ready"]}", crop: [ "main section.card", "main div.divide-line" ] }, # one to pick
-  { name: "pick-lists-completed", path: "KESTREL/pick_lists/#{ID["pick_short"]}", crop: "main" }, # one completed short
 
   # Frontline staff
   { name: "crew-home-phone", login: "cafe.crew@example.com", path: "/" },
@@ -332,7 +328,7 @@ Dir.mktmpdir do |tmp|
     session = sessions[shot[:camera] == true]
     browser = session.driver.browser
     browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: size[:width], height: size[:height], deviceScaleFactor: 2, mobile: size[:mobile])
-    # A phone is a touch screen, which is what starts counting, receiving and picking one at a time.
+    # A phone is a touch screen, which is what starts counting and receiving one at a time.
     browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: size[:mobile], maxTouchPoints: size[:mobile] ? 5 : 1)
     login = shot.fetch(:login, DEMO)
     if signed_in[session] != login

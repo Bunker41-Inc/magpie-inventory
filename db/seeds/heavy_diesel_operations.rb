@@ -1,9 +1,10 @@
 class HeavyDieselSeed
   # Plays HISTORY_DAYS of a busy heavy diesel stores, day by day, through the
   # app's own operations: tools checked out and back in, purchase orders from
-  # draft through approval to receipt and put-away, pick lists staged to bays
-  # and a job site, weekly cycle counts from a template, adjustment approvals,
-  # rebuilt components installed by serial number and oil drawn by lot.
+  # draft through approval to receipt and put-away, kits moved to bays and a
+  # job site and used there, weekly cycle counts from a template, adjustment
+  # approvals, rebuilt components installed by serial number and oil drawn by
+  # lot.
   #
   # Each event runs with the clock set to when it happened, in time order, so
   # balances, history and timestamps agree. Events run against the stock as it
@@ -17,7 +18,7 @@ class HeavyDieselSeed
     HAUL_TRUCKS = (1..12).map { |n| format("HT-%02d", n) }.freeze
 
     # Longer jobs and projects. start: days from today; reman: rebuilt components installed when
-    # the job starts. A job is only its job reference on stock changes and pick lists (ADR-064).
+    # the job starts. A job is only its job reference on stock changes (ADR-064).
     PROJECTS = [
       { key: :site, name: "No. 7 blast furnace reline: mobile equipment support", start: -42, days: 80,
         categories: [ "Hydraulics", "Filters", "Fasteners", "Electrical", "Ground engaging & undercarriage" ] },
@@ -35,7 +36,7 @@ class HeavyDieselSeed
       { name: "Water truck WT-2 pump rebuild", start: -15, days: 4, categories: %w[Hydraulics], cancelled: true },
       { name: "Dozer DZ-2 undercarriage rebuild", start: -11, days: 21,
         categories: [ "Ground engaging & undercarriage", "Fasteners" ] },
-      { key: :loco, name: "Locomotive 44 traction motor change-out", start: 6, days: 5,
+      { name: "Locomotive 44 traction motor change-out", start: 6, days: 5,
         categories: %w[Electrical Drivetrain] },
       { name: "Forklift fleet annual inspections", start: 13, days: 10, categories: %w[Brakes Filters] }
     ].freeze
@@ -235,23 +236,16 @@ class HeavyDieselSeed
     def active_jobs = @jobs.select { |j| j[:status] == "active" }
     def job_for(key) = @jobs.find { |j| j[:spec][:key] == key && j[:status] == "active" }
 
-    # Rebuilt components are picked from the cage by serial number for the job,
-    # and the pick list takes them out of stock with its job reference.
+    # Rebuilt components come out of the cage by serial number, used on the
+    # job with its job reference.
     def install_rebuilt(job)
       return unless job[:status] == "active"
-      picks = job[:spec][:reman].filter_map do |name, count|
-        units = @org.item_units.in_stock.where(location: @cage).joins(:item).where("items.name LIKE ?", "#{name}%").order(:id).to_a
-        units.group_by(&:item_id).values.max_by(&:size)&.first(count)
+      units = job[:spec][:reman].flat_map do |name, count|
+        in_cage = @org.item_units.in_stock.where(location: @cage).joins(:item).where("items.name LIKE ?", "#{name}%").order(:id).to_a
+        in_cage.group_by(&:item_id).values.max_by(&:size)&.first(count) || []
       end
-      return if picks.empty?
-      list = @org.pick_lists.new(name: "Rebuilt components · #{job[:spec][:name][/\b(?:HT|WL|SPC|LC|DZ|MG|FL|CR|WT)-\d+/]}", outcome: "deduct",
-                                 job_reference: job[:reference], assigned_to: member(:clerk).user, due_on: Date.current, created_by: member(:lead).user,
-                                 notes: "Cores go back to the vendor for credit")
-      picks.each_with_index { |units, i| list.lines.build(item: @items[units.first.item_id], location: @cage, quantity_requested: units.size, position: i) }
-      list.save!
-      Picking::Workflow.ready!(list:, actor: member(:lead))
-      list.lines.zip(picks).each { |line, units| units.each { |unit| Picking::Workflow.pick!(list:, actor: member(:clerk), line:, unit:) } }
-      Picking::Workflow.complete!(list:, actor: member(:clerk))
+      post("adjustment", units.map { |unit| line(@items[unit.item_id], @cage, -1, "usage", unit:) }, actor: member(:clerk),
+           job_reference: job[:reference], note: "Rebuilt components. Cores go back to the vendor for credit")
     end
 
     # ---- parts used ---------------------------------------------------------------
@@ -400,85 +394,50 @@ class HeavyDieselSeed
       end
     end
 
-    # ---- pick lists --------------------------------------------------------------------
+    # ---- kits ------------------------------------------------------------------------
 
-    def pm_kit(stage: :complete)
+    def pm_kit
       job = job_for(:pm) or return
       ids = stocked(@pools["Filters"], @r.rand(4..8), minimum: 2)
       lines = ids.map { |id| [ id, @r.rand(1..2) ] }
-      # Oil and grease too, picked from the lot that expires first.
+      # Oil and grease too, from the lot that expires first.
       lines += @oils.sample(2, random: @r).map { |id| [ id, @items[id].decimal_places.zero? ? @r.rand(2..4) : @r.rand(20..40) ] }
-      kit = create_kit("500-hour service kit · #{HAUL_TRUCKS.sample(random: @r)}", job, @bays[5], lines)
-      run_kit(kit, stage, user: member(:tom))
+      stage_kit("500-hour service kit · #{HAUL_TRUCKS.sample(random: @r)}", job, @bays[5], lines, user: member(:tom))
     end
 
-    def site_kit(stage: :complete)
+    def site_kit
       job = job_for(:site) or return
       ids = stocked(job[:spec][:categories].flat_map { |f| @pools[f] }, @r.rand(10..25), minimum: 3)
       lines = ids.map { |id| [ id, @items[id].category.name.match?(/Bolts|Nuts|Pins/) ? @r.rand(10..40) : @r.rand(1..3) ] }
-      kit = create_kit("Reline site resupply #{Date.current.strftime('%b %-d')}", job, @site, lines)
-      run_kit(kit, stage, user: member(:marc))
+      stage_kit("Reline site resupply #{Date.current.strftime('%b %-d')}", job, @site, lines, user: member(:marc))
     end
 
-    # Kits are moved to where the work is; with nowhere given, picked stock is used up.
-    def create_kit(name, job, destination, lines)
-      return if lines.empty?
-      list = @org.pick_lists.new(name:, outcome: destination ? "move" : "deduct", destination_location: destination, job_reference: job[:reference],
-                                 assigned_to: member(:clerk).user, due_on: Date.current, created_by: member(:lead).user)
-      lines.each_with_index do |(id, quantity), i|
-        have = StockLevel.where(organization_id: @org.id, item_id: id, location_id: @home[id].id).sum(:quantity) # every lot
-        list.lines.build(item: @items[id], location: @home[id], quantity_requested: [ quantity, have.floor - 1 ].min.clamp(1..), position: i)
+    # The clerk gathers a kit from the shelves (leaving one of each, and taking
+    # oil from the lot that expires first) and moves it to where the work is.
+    # It's used there later: the same day at a bay, by the next workday on site.
+    def stage_kit(name, job, destination, wanted, user:)
+      kit = wanted.filter_map do |id, quantity|
+        item, home = @items[id], @home[id]
+        lot = item.track_lots? ? lot_with(item, home, quantity) : nil
+        next if item.track_lots? && lot.nil?
+        quantity = [ quantity, on_hand(item, home).floor - 1 ].min unless lot
+        [ item, home, lot, quantity ] if quantity.positive?
       end
-      list.save!
-      list
-    end
-
-    # Ready, picked a line at a time, completed, and used at the bay or site later.
-    def run_kit(list, stage, user:)
-      return unless list
-      return if stage == :draft
-      if stage != :complete
-        Picking::Workflow.ready!(list:, actor: member(:lead))
-        list.lines.first(list.lines.size / 2).each { |l| pick_line(list, l) } if stage == :picking
-        return
-      end
-      started = Time.current
-      schedule(started + 300) { Picking::Workflow.ready!(list:, actor: member(:lead)) }
-      list.lines.each_with_index { |l, i| schedule(started + 1_200 + i * @r.rand(60..180)) { pick_line(list, l) } }
-      schedule(started + 1_500 + list.lines.size * 180) do
-        # Other work can use some of what was picked before the list is completed; as completing would then ask, the
-        # clerk lowers those lines to what's still on the shelf. Which work comes first depends on the dates.
-        list.reload.lines.each do |l|
-          left = on_hand(l.item, l.location, l.lot)
-          next unless l.quantity_picked > left && !l.item.serialized?
-          Picking::Workflow.pick!(list:, actor: member(:clerk), line: l, quantity: left.to_s("F"), mode: "set")
-        end
-        next unless list.reload.lines.any? { |l| l.quantity_picked.positive? }
-        Picking::Workflow.complete!(list:, actor: member(:clerk), shortage_reason: "Not on the shelf")
-        day = list.destination_location == @site ? workday_after(Date.current, @r.rand(0..1)) : Date.current
-        schedule(time_on(day, 10, 15)) { use_kit(list, user) }
-      end
-    end
-
-    def pick_line(list, line)
-      line = line.reload
-      want = line.quantity_requested
-      want -= 1 if want > 1 && @r.rand < 0.08
-      return if line.item.track_lots? && line.lot.nil?
-      quantity = [ want, on_hand(line.item, line.location, line.lot) ].min
-      Picking::Workflow.pick!(list:, actor: member(:clerk), line:, quantity: quantity.to_s("F"), mode: "set") if quantity.positive?
+      return if kit.empty?
+      post("transfer", kit.flat_map { |item, home, lot, quantity| [ line(item, home, -quantity, "transfer_out", lot:), line(item, destination, quantity, "transfer_in", lot:) ] },
+           actor: member(:clerk), note: name)
+      day = destination == @site ? workday_after(Date.current, @r.rand(0..1)) : Date.current
+      schedule(time_on(day, 10, 15)) { use_kit(name, job, destination, kit, user) }
     end
 
     # Members use up to 10 of anything at a time (more would need approval).
-    def use_kit(list, user)
-      to = list.destination_location
-      lines = list.lines.includes(:item, :lot).filter_map do |l|
-        have = on_hand(l.item, to, l.lot)
-        quantity = [ l.quantity_picked, have, 10 ].min
-        quantity = (quantity * @r.rand(0.6..1.0)).ceil if to == @site
-        line(l.item, to, -quantity, "usage", lot: l.lot) if quantity.positive?
+    def use_kit(name, job, at, kit, user)
+      lines = kit.filter_map do |item, _home, lot, moved|
+        quantity = [ moved, on_hand(item, at, lot), 10 ].min
+        quantity = (quantity * @r.rand(0.6..1.0)).ceil if at == @site
+        line(item, at, -quantity, "usage", lot:) if quantity.positive?
       end
-      post("adjustment", lines, actor: user, job_reference: list.job_reference, note: list.name)
+      post("adjustment", lines, actor: user, job_reference: job[:reference], note: name)
     end
 
     # ---- purchasing ------------------------------------------------------------------
@@ -646,10 +605,7 @@ class HeavyDieselSeed
         -> { %i[fasteners electrical filtration bearings].find { |key| raise_po(key, limit: 4, place: false, notes: "Waiting on the vendor to confirm pricing before it's placed") } },
         -> { request_adjustment(decide: false) },
         -> { receive_part_of_an_order },
-        -> { pm_kit(stage: :picking) },
         -> { raise_po(:engine, items: big_ticket(:engine), notes: "Spares for the SPC-3 overhaul") },
-        -> { site_kit(stage: :ready) },
-        -> { loco_kit },
         -> { request_adjustment(decide: false) }
       ]
       from = [ @zone.local(day.year, day.month, day.day, 0, 5), @real_now - 5.hours ].max
@@ -668,12 +624,6 @@ class HeavyDieselSeed
     def big_ticket(key)
       candidates = @org.items.where(vendor: @vendors.fetch(key), serialized: false).where("cost > 1500").where.not(id: @on_order.to_a).order(:number).limit(8)
       candidates.map { |i| @items[i.id] }.each_with_object([]) { |item, picked| picked << item if picked.sum(&:cost) < 6_000 }
-    end
-
-    def loco_kit
-      job = @jobs.find { |j| j[:spec][:key] == :loco && j[:reference] } or return
-      ids = stocked(job[:spec][:categories].flat_map { |f| @pools[f] }, 6, minimum: 2)
-      create_kit("Traction motor change-out kit · Loco 44", job, nil, ids.map { |id| [ id, 1 ] })
     end
 
     # A count started this morning and half done.

@@ -16,8 +16,6 @@ module Permissions
     "purchasing.manage" => "Create purchase orders and manage vendors",
     "purchasing.approve" => "Approve purchase orders",
     "purchasing.receive" => "Receive purchase orders",
-    "picking.perform" => "Pick items on pick lists",
-    "picking.manage" => "Create and assign pick lists",
     "reports.view" => "View reports",
     "data.export" => "Export data",
     "data.import" => "Import data",
@@ -47,16 +45,16 @@ module Permissions
       permissions: %w[
         items.manage locations.manage stock.adjust stock.move stock.approve_adjustments stock.view_cost
         counts.perform counts.manage counts.approve checkouts.manage
-        purchasing.manage purchasing.approve purchasing.receive picking.perform picking.manage
+        purchasing.manage purchasing.approve purchasing.receive
         reports.view data.export data.import audit.view
       ]
     },
     "member" => {
       name: "Member",
-      description: "Adds items, updates stock, counts, picks and checks items in and out.",
+      description: "Adds items, updates stock, counts and checks items in and out.",
       permissions: %w[
         items.manage stock.adjust stock.move counts.perform checkouts.manage
-        purchasing.receive picking.perform reports.view
+        purchasing.receive reports.view
       ]
     },
     # Frontline staff on the simple crew screens (ADR-033, ADR-034): today's
@@ -65,7 +63,7 @@ module Permissions
     "crew" => {
       name: "Crew",
       description: "Counts and does the everyday jobs (waste, deliveries, moves, using stock), on simple screens.",
-      permissions: %w[counts.perform stock.adjust stock.move purchasing.receive picking.perform checkouts.manage],
+      permissions: %w[counts.perform stock.adjust stock.move purchasing.receive checkouts.manage],
       crew_screens: true
     },
     "viewer" => {

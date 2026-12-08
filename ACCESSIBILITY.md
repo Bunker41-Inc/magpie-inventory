@@ -28,7 +28,7 @@ something gets in your way. The full audit, and how the checks work: [docs/ACCES
 * **Nobody who uses assistive technology has tested Magpie yet.** Screen readers (VoiceOver, NVDA, JAWS, TalkBack),
   voice control and switch access are untested by the people who use them, and automated checks catch only part of
   what they run into.
-* **PDF exports** (labels, count sheets, purchase orders, pick sheets) aren't tagged, so screen readers can't follow
+* **PDF exports** (labels, count sheets, purchase orders) aren't tagged, so screen readers can't follow
   their structure. The same data exports as CSV or Excel.
 * **HTML emails** haven't been audited.
 * **In the iOS and Android apps:** the scanner has no "type a code" option (use search instead), Android doesn't

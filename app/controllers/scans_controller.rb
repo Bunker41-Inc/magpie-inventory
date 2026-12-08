@@ -1,13 +1,13 @@
 # The platform-neutral scan endpoint. Web camera, keyboard-wedge scanners and
 # the native iOS/Android scanners all POST here with the same contract:
 #
-#   POST /o/:org/scan  { code:, symbology:, mode: lookup|adjust|move|capture|count|checkout|receive|pick|waste|deliver|use, context: {} }
+#   POST /o/:org/scan  { code:, symbology:, mode: lookup|adjust|move|capture|count|checkout|receive|waste|deliver|use, context: {} }
 #
 # and receive { status: found|unknown|invalid, kind:, item:, location:, unit:, next_url:, message: }.
 # Workflows decide what to do with the result; no business logic lives in the
 # native apps.
 class ScansController < ApplicationController
-  MODES = %w[lookup adjust move capture checkout return receive pick waste deliver use].freeze
+  MODES = %w[lookup adjust move capture checkout return receive waste deliver use].freeze
 
   def show
     @mode = params[:mode].presence_in(MODES) || "lookup"

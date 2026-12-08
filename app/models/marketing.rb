@@ -38,7 +38,7 @@ module Marketing
                     [ "Check out to people and contractors", "Due dates and overdue", "Serial-numbered tools" ],
                     shot("checkouts", "Check-outs: tools out to people, each with its due date, several overdue."))
       ],
-      also: [ "Pick lists", "Approvals for stock changes", "Audit log", "Valuation, usage and inactive inventory reports", "Labels with QR codes" ]
+      also: [ "Approvals for stock changes", "Audit log", "Valuation, usage and inactive inventory reports", "Labels with QR codes" ]
     ),
     Industry.new(
       slug: "cafes-restaurants", name: "Cafés & restaurants", short: "Daily counts, waste and deliveries.",
@@ -171,7 +171,7 @@ module Marketing
              body: "Check tools out to a person, with a due date. What's overdue is easy to see, and returns can be partial and record the condition.",
              points: [ "To your team or contractors", "Due dates and overdue", "Serial-numbered tools" ],
              shot: shot("checkouts", "Check-outs: tools out to people, each with its due date, several overdue."),
-             phone: nil, anchor: "check-outs-and-picking"),
+             phone: nil, anchor: "check-outs-and-kits"),
     Tour.new(tab: "Reports", icon: "chart", title: "Reports you can act on",
              body: "How accurate each site has been, what was used and what sat still, what it's all worth, and what was written off. Download any of them as CSV, Excel or PDF.",
              points: [ "Accuracy trend by site", "Stock usage and inactive inventory", "Valuation, waste and write-offs" ],
@@ -263,7 +263,6 @@ module Marketing
     [ "calendar", "Lots and expiry dates", "First to expire is picked first, with warnings before stock expires." ],
     [ "key", "Serial numbers", "Track single tools and units through receiving, moves and check-outs." ],
     [ "log-out", "Check-in and check-out", "Who has what, and when it's due back." ],
-    [ "list-checks", "Pick lists", "Gather orders with scan-to-pick." ],
     [ "box", "Kits", "Service recipes and job kits, taken out in one tap." ],
     [ "layout-grid", "Sizes and colours", "Every variant its own item, shown as a grid." ],
     [ "upload", "Imports", "Spreadsheets, Sortly, Trakr and Shopify exports, and till sales." ],
@@ -326,16 +325,15 @@ module Marketing
     ] ],
     [ "Lots, expiry and serials", "calendar", [
       [ "Lots and expiry dates", "Warnings before stock expires, and the first to expire picked first." ],
-      [ "Serial numbers", "Single tools and units tracked through receiving, moves, picking, check-outs and counts." ]
+      [ "Serial numbers", "Single tools and units tracked through receiving, moves, check-outs and counts." ]
     ] ],
-    [ "Check-outs and picking", "briefcase", [
+    [ "Check-outs and kits", "briefcase", [
       [ "Check-in and check-out", "To people, with due dates, overdue, partial returns and condition." ],
-      [ "Pick lists", "Assigned, scanned as you pick, with shortages recorded." ],
       [ "Kits", "Service recipes and job kits." ]
     ] ],
     [ "Frontline staff", "users", [
       [ "Simple screens", "A Home with today's counts and big buttons for their everyday jobs." ],
-      [ "Buttons for the job", "Log waste, use stock, deliveries, moves, restocking, tools and picking, as your kind of business needs." ],
+      [ "Buttons for the job", "Log waste, use stock, deliveries, moves, restocking and tools, as your kind of business needs." ],
       [ "Your business's words", "Waste for cafés, damaged or missing for shops, use on a job for technicians." ],
       [ "Set up for your business", "Fourteen business types, each with its own places, categories and staff screens." ]
     ] ],
@@ -405,8 +403,7 @@ module Marketing
     [ "Ordering", [
       [ "Purchase orders", [ :yes ], [ :yes ], [ :no, "A reorder report to export" ] ],
       [ "Purchase order approvals", [ :yes ], [ :yes ], [ :no ] ],
-      [ "Partial deliveries", [ :yes ], [ :yes ], [ :partial, "Separate receipts, added up by hand" ] ],
-      [ "Pick lists that change stock", [ :yes ], [ :yes ], [ :no ] ]
+      [ "Partial deliveries", [ :yes ], [ :yes ], [ :partial, "Separate receipts, added up by hand" ] ]
     ] ],
     [ "Tracking", [
       [ "Lots and expiry dates", [ :yes ], [ :no, "Date fields instead" ], [ :no ] ],

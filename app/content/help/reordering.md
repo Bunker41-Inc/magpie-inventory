@@ -80,7 +80,7 @@ If an item has a pack marked **For orders** (a case of 12, say), the suggestion 
 ### Move before you buy
 Before buying for a place, Magpie checks whether another location can spare the stock. Those moves are listed first, under **Move before you buy**, with the **Move** amount, **From** and **To**.
 
-Stock can be spared when moving it keeps the place it comes from, and any location around it that has a minimum, above that minimum, and it isn't reserved. Stock with no minimum around it can all be moved. The biggest piles are used first.
+Stock can be spared when moving it keeps the place it comes from, and any location around it that has a minimum, above that minimum. Stock with no minimum around it can all be moved. The biggest piles are used first.
 
 Tick the moves you want and choose **Make selected moves**. Each one is recorded as an ordinary move, with the note "Moved to cover the minimum at" the place. You need permission to move stock at both places; otherwise the row can't be ticked. For items with serial numbers, choose **Choose units** to pick them on the move screen. If stock has changed since the list was made, Magpie only makes the moves that are still needed.
 

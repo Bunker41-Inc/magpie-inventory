@@ -17,9 +17,10 @@ class UsageReportTest < ActiveSupport::TestCase
   end
 
   # The ledger is append-only and stamps movements with the database clock, so
-  # backdating means posting while Inventory::Clock says it's earlier.
+  # backdating means posting while Inventory::Clock says it's earlier. "pick" is
+  # stock a pick list took off before they were removed (ADR-071).
   def move(item, location, quantity, reason, days_ago: 0)
-    post = -> { post_stock(@org, @owner, ledger_line(item, location, quantity, reason), kind: reason == "pick" ? "pick" : "adjustment") }
+    post = -> { reason == "pick" ? old_pick!(@org, @user, item, location, -quantity) : post_stock(@org, @owner, ledger_line(item, location, quantity, reason)) }
     return post.call if days_ago.zero?
     original = Inventory::Clock.method(:now)
     Inventory::Clock.define_singleton_method(:now) { days_ago.days.ago }
@@ -30,7 +31,7 @@ class UsageReportTest < ActiveSupport::TestCase
 
   def report(**filters) = Reports::Usage.build(organization: @org, membership: @owner, filters:)
 
-  test "usage is stock used or sold and picked, per item and place, over the last 30 days by default" do
+  test "usage is stock used or sold, and picked before pick lists went, per item and place, over the last 30 days by default" do
     move(@gloves, @shop, -5, "usage")
     move(@gloves, @shop, -3, "pick")
     move(@gloves, @van, -1, "usage")

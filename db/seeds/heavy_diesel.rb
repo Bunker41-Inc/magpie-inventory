@@ -5,7 +5,7 @@ require_relative "heavy_diesel_operations"
 # heavy diesel stores of a steelworks, about 30,000 parts for a mobile fleet
 # (haul trucks, loaders, slag pot carriers, locomotives), with every module in
 # use: serial-numbered tools and rebuilt components, oil and chemicals by lot
-# and expiry date, job references, check-outs, purchase orders with approval, pick lists,
+# and expiry date, job references, check-outs, purchase orders with approval,
 # cycle counts and adjustment approvals. The company, people, vendors and part
 # numbers are all made up.
 #
@@ -152,7 +152,7 @@ class HeavyDieselSeed
     org = Organizations::Setup.call(user: @user, name: NAME, use_case: "warehouse", starter: false, currency: "CAD", time_zone: ZONE)
     # Big-ticket orders need a second person's approval; members' adjustments
     # of more than 10 units wait for a manager.
-    org.update!(features: %w[purchasing checkouts pick_lists lots serials],
+    org.update!(features: %w[purchasing checkouts lots serials],
                 po_approval_required: true, po_approval_threshold: 5_000, allow_self_approval: false,
                 require_adjustment_approval: true, adjustment_approval_threshold: 10, expiry_warning_days: 60)
     org

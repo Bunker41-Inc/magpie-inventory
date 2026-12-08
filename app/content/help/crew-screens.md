@@ -6,7 +6,7 @@ position: 1
 learn:
   - What crew see on their Home, and what their shorter menu leaves out.
   - Which buttons each type of business has, and what each button is called there.
-  - How crew log waste, check in deliveries, use stock, restock, handle tools and pick.
+  - How crew log waste, check in deliveries, use stock, restock and handle tools.
   - How an owner or admin turns crew screens on for a role.
   - Why crew screens change what people see but not what they're allowed to do.
 keywords: [crew, staff, frontline, barista, technician, store staff, floor staff, service staff, field crew, stylist, shift, cafe, coffee, restaurant, kitchen, salon, spa, warehouse, trades, plumbing, waste, spoilage, write off, damaged, missing, delivery, simple mode, kiosk, buttons, home screen]
@@ -41,7 +41,7 @@ Each type of business, chosen when the organization was set up, has its own butt
 | Café or coffee shop, Restaurant or kitchen | Count, Log waste, Delivery arrived, Move stock, Find an item |
 | Salon & spa | Count, Use for a service, Log waste, Delivery arrived, Find an item |
 | Retail, Clothing & shoes | Count, Delivery arrived, Move stock, Damaged or missing, Find an item |
-| Warehouse | Count, Pick an order, Delivery arrived, Move stock, Find an item |
+| Warehouse | Count, Delivery arrived, Move stock, Find an item |
 | Plumbing, HVAC & electrical | Count, Use on a job, Restock my van, Check out a tool, Find an item |
 | Construction | Count, Use on a job, Check out a tool, Return a tool, Find an item |
 | Auto repair & body | Count, Use on a job, Delivery arrived, Check out a tool, Find an item |
@@ -57,7 +57,6 @@ A button only shows for someone who can do that job:
 
 - Writing off and using stock need permission to add and remove stock.
 - **Delivery arrived** needs permission to add stock, or purchase orders turned on and permission to receive.
-- **Pick an order** needs pick lists turned on and permission to pick.
 - **Move stock** and **Restock my van** need permission to move stock.
 - **Check out a tool** and **Return a tool** need check-in and check-out turned on and permission to check items in and out.
 - **Find an item** opens Search, for everyone.
@@ -92,16 +91,15 @@ Logged something by mistake? A manager can reverse it from [Activity](/help/acti
 
 Both are covered step by step in [Using stock on jobs and services](/help/using-stock).
 
-## Tools and picking
+## Tools
 - **Check out a tool** opens **Check out**: scan or search for the tool, then fill in **Who's taking it?** and, if you like, **Due back**.
 - **Return a tool** opens the check-outs list: open the tool's check-out and tap **Check in**.
-- **Pick an order** opens the pick lists assigned to that person, under **Mine**.
 
-See [Checking tools in and out](/help/checkouts) and [Pick lists](/help/pick-lists).
+See [Checking tools in and out](/help/checkouts).
 
 ## Set up crew screens
 ### Who gets them
-Businesses with frontline staff (shops, cafés, restaurants, salons and spas, warehouses, trades, construction, auto repair and facilities) invite new people to the built-in frontline role unless you choose another role on the invitation. That role uses crew screens from the start. Its name follows your business: **Crew** in cafés and restaurants, **Store staff** in shops, **Service staff** in salons and spas, **Floor staff** in warehouses, **Technician** in trades, auto repair and facilities, and **Field crew** in construction. It can count, add and remove stock, move stock, receive purchase orders, pick, and check items in and out. It can't edit items, see costs or view reports.
+Businesses with frontline staff (shops, cafés, restaurants, salons and spas, warehouses, trades, construction, auto repair and facilities) invite new people to the built-in frontline role unless you choose another role on the invitation. That role uses crew screens from the start. Its name follows your business: **Crew** in cafés and restaurants, **Store staff** in shops, **Service staff** in salons and spas, **Floor staff** in warehouses, **Technician** in trades, auto repair and facilities, and **Field crew** in construction. It can count, add and remove stock, move stock, receive purchase orders, and check items in and out. It can't edit items, see costs or view reports.
 
 Any other role except Owner can use crew screens too. Owners always get the full app.
 

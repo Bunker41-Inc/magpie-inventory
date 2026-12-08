@@ -51,9 +51,9 @@ class PdfUnicodeTest < ActiveSupport::TestCase
     loc = create_location(org, name: "倉庫 A")
     item = create_item(org, name: "Gants de sécurité ☐ — Ölfilter 日本")
     stock!(item, loc, 2, actor: owner)
-    list = org.pick_lists.create!(name: "Liste ✓")
-    list.lines.create!(item:, location: loc, quantity_requested: 1)
-    assert Picking::Sheet.render(list).start_with?("%PDF")
+    po = org.purchase_orders.create!(vendor: org.vendors.create!(name: "Fournisseur ✓"), vendor_notes: "Livraison ☐ — 日本")
+    po.lines.create!(organization: org, item:, quantity_ordered: 1, unit_cost: 12.5)
+    assert Purchasing::Pdf.render(po).start_with?("%PDF")
     entries = [ Labels::Sheet::Entry.new(code: item.code, title: item.name, subtitle: "€12,50", extra: loc.name) ]
     assert Labels::Sheet.new(entries:, template: Labels::Template.find("avery_5160"), base_url: "https://x.example").render.start_with?("%PDF")
   end

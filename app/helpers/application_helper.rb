@@ -50,7 +50,6 @@ module ApplicationHelper
       { label: "Items", path: items_path, icon: "package", match: section("items") },
       { label: "Locations", path: locations_path, icon: "map-pin", match: section("locations", "sites") },
       ({ label: "Check-outs", path: checkouts_path, icon: "log-out", match: section("checkouts", "people"), badge: overdue_badge } if current_organization.feature?("checkouts")),
-      ({ label: "Pick lists", path: pick_lists_path, icon: "list-checks", match: section("pick_lists") } if current_organization.feature?("pick_lists")),
       ({ label: "Purchase orders", path: purchase_orders_path, icon: "cart", match: section("purchase_orders") } if current_organization.feature?("purchasing")),
       approvals_navigation,
       { label: "Activity", path: stock_transactions_path, icon: "history", match: section("activity") },

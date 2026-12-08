@@ -1,6 +1,6 @@
 module Inventory
   # The single writer of stock. Every quantity change in the system — manual
-  # adjustments, transfers, receipts, count reconciliation, checkouts, picks,
+  # adjustments, transfers, receipts, count reconciliation, checkouts,
   # imports, offline sync — is posted here so that:
   #
   #   1. permissions are verified for every affected location,
@@ -41,15 +41,16 @@ module Inventory
       end
     end
 
-    KINDS = %w[adjustment transfer receipt count checkout return pick import reversal].freeze
+    # "pick" transactions (pick lists, removed in ADR-071) stay in history, labelled by StockTransaction; none are new.
+    KINDS = %w[adjustment transfer receipt count checkout return import reversal].freeze
     # A work order or RO number the stock went to (ADR-064): free text, kept on the transaction.
     JOB_REFERENCE_LENGTH = 60
-    REASONS = StockMovement::REASON_LABELS.keys.freeze
+    REASONS = (StockMovement::REASON_LABELS.keys - StockMovement::HISTORY_REASONS).freeze
 
     PERMISSIONS = {
       "adjustment" => "stock.adjust", "transfer" => "stock.move", "receipt" => "purchasing.receive",
       "count" => "counts.approve", "checkout" => "checkouts.manage", "return" => "checkouts.manage",
-      "pick" => "picking.perform", "import" => "data.import", "reversal" => "stock.approve_adjustments"
+      "import" => "data.import", "reversal" => "stock.approve_adjustments"
     }.freeze
 
     # Reasons allowed on archived items/locations (cleanup and audit only).

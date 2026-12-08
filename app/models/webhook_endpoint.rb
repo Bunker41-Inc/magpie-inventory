@@ -3,7 +3,7 @@ class WebhookEndpoint < ApplicationRecord
   include TenantScoped
 
   EVENTS = {
-    "stock.changed" => "Stock changed (any adjustment, move, receipt, count, pick…)",
+    "stock.changed" => "Stock changed (any adjustment, move, receipt, count, check-out…)",
     "item.low_stock" => "Item fell to or below a minimum (for all locations or one)",
     "stock_count.completed" => "A count was completed",
     "purchase_order.status_changed" => "A purchase order changed status",

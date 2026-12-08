@@ -632,7 +632,7 @@ paths:
 webhooks:
   stock.changed:
     post:
-      summary: Stock changed (any adjustment, move, receipt, count, pick…)
+      summary: Stock changed (any adjustment, move, receipt, count, check-out…)
       parameters:
         - $ref: "#/components/parameters/WebhookId"
         - $ref: "#/components/parameters/WebhookSignature"

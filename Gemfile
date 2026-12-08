@@ -23,7 +23,7 @@ gem "devise", "~> 5.0"
 # QR code generation for labels (pure Ruby, no native deps)
 gem "rqrcode", "~> 3.2"
 
-# PDF generation: labels, purchase orders, pick lists, count reports
+# PDF generation: labels, purchase orders, count reports
 gem "prawn", "~> 2.5"
 gem "prawn-table", "~> 0.2"
 

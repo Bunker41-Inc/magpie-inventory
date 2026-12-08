@@ -4,6 +4,7 @@
 class StockTransaction < ApplicationRecord
   include TenantScoped
 
+  # "pick" is only in history: stock picked on pick lists, removed in ADR-071.
   KIND_LABELS = {
     "adjustment" => "Stock updated", "transfer" => "Moved", "receipt" => "Received",
     "count" => "Count adjustment", "checkout" => "Checked out", "return" => "Returned",
@@ -17,6 +18,14 @@ class StockTransaction < ApplicationRecord
   has_many :stock_movements, -> { order(:id) }, inverse_of: :stock_transaction
 
   scope :recent, -> { order(occurred_at: :desc, id: :desc) }
+
+  # The ledger is append-only, so transactions outlive the kinds of record that made them (pick lists went in
+  # ADR-071): a source the app no longer has reads as none, instead of failing to load.
+  def self.polymorphic_class_for(name)
+    super
+  rescue NameError
+    nil
+  end
 
   def readonly? = persisted?
 

@@ -9,7 +9,6 @@ class Organization < ApplicationRecord
   FEATURES = {
     "checkouts" => { label: "Check-in & check-out", description: "Lend tools and equipment to people, with due dates." },
     "purchasing" => { label: "Purchase orders", description: "Order from vendors, approve, and receive stock." },
-    "pick_lists" => { label: "Pick lists", description: "Gather items for orders with scan-to-pick." },
     "lots" => { label: "Lots & expiry dates", description: "Track batches and get warned before stock expires." },
     "serials" => { label: "Serial numbers", description: "Track individual units of tools and equipment." }
   }.freeze
@@ -90,10 +89,8 @@ class Organization < ApplicationRecord
   has_many :sync_tombstones
   has_many :people, dependent: :destroy
   has_many :checkouts, dependent: :destroy
-  has_many :reservations, dependent: :destroy
   has_many :purchase_orders, dependent: :destroy
   has_many :receipts, dependent: :destroy
-  has_many :pick_lists, dependent: :destroy
   has_many :alerts, dependent: :destroy
   has_many :saved_reports, dependent: :destroy
   has_many :exports, dependent: :destroy
@@ -155,7 +152,7 @@ class Organization < ApplicationRecord
   # Why stock gets written off here: waste for food, damage and loss for shops (ADR-034).
   def write_off_reasons = preset.write_off_profile[:reasons]
   # Where staff use stock on a job (trades, construction, auto repair, facilities), or anywhere that already
-  # records them, using stock and pick lists ask for an optional job reference: a work order or RO number (ADR-064).
+  # records them, using stock asks for an optional job reference: a work order or RO number (ADR-064).
   def job_references? = preset.use == "job" || job_references_recorded?
 
   def job_references_recorded?

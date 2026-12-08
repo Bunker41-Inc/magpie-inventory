@@ -36,9 +36,9 @@ Invitations still waiting are listed under **Pending invitations** on **Settings
 |---|---|
 | **Owner** | Everything, including **Plan & billing**, support access, transferring ownership and deleting the organization. |
 | **Admin** | Everything except billing and the owner-only tasks above. |
-| **Manager** | Runs day-to-day inventory: items, locations, stock, approvals, counts, purchasing, picking, reports, imports and exports, and sees costs. Doesn't manage people, settings or the API. |
-| **Member** | Adds and edits items, updates and moves stock, counts, picks, checks items in and out, receives deliveries and views reports. Doesn't see costs. |
-| **Crew** | Frontline staff on the simple [crew screens](/help/crew-screens): counts, changes and moves stock, receives deliveries, picks and checks tools in and out. Can't edit items, see costs or view reports. |
+| **Manager** | Runs day-to-day inventory: items, locations, stock, approvals, counts, purchasing, reports, imports and exports, and sees costs. Doesn't manage people, settings or the API. |
+| **Member** | Adds and edits items, updates and moves stock, counts, checks items in and out, receives deliveries and views reports. Doesn't see costs. |
+| **Crew** | Frontline staff on the simple [crew screens](/help/crew-screens): counts, changes and moves stock, receives deliveries and checks tools in and out. Can't edit items, see costs or view reports. |
 | **Viewer** | Looks at items, stock and reports. Can't change stock or items. |
 
 The Crew role is named for your kind of business, like *Technician*, *Store staff* or *Floor staff*. A built-in role's permissions can't be changed. Go to **Settings › Roles** and choose **View** next to a role to see exactly what it includes.
@@ -63,8 +63,6 @@ These are the permissions in **Settings › Roles**, as they appear there. Owner
 | **Create purchase orders and manage vendors** | Create, submit and manage purchase orders, and add and edit vendors. | Manager |
 | **Approve purchase orders** | Approve or send back orders waiting for approval. | Manager |
 | **Receive purchase orders** | Receive deliveries against purchase orders. | Manager, Member, Crew |
-| **Pick items on pick lists** | Pick. | Manager, Member, Crew |
-| **Create and assign pick lists** | Create, edit and assign pick lists. | Manager |
 | **View reports** | Open **Reports** and save views. | Manager, Member, Viewer |
 | **Export data** | Download reports and use **Export everything**. | Manager |
 | **Import data** | Import spreadsheets and sales from your till. | Manager |

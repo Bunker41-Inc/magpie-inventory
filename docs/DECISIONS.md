@@ -200,6 +200,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   units.
 * A location filled exactly to its minimum is still "low" (≤), as before. Reorder suggestions no longer re-order what's
   on order when it fills a location exactly to its minimum.
+* Superseded by ADR-071 for reserved stock: pick lists, the only thing that reserved it, were removed.
 
 ## ADR-028 From a finished count to an order
 * Context: a count tells you what's low. Trakr exports a spreadsheet to order from. Magpie should go from the count to
@@ -266,6 +267,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   the ledger's serial invariant); choosing lots only at completion (the picker would find out at the end, which is
   what this replaces).
 * Superseded by ADR-064 for job cost: jobs were removed; a job reference on the stock change replaces them.
+* Superseded by ADR-071 for picking: pick lists were removed.
 
 ## ADR-031 Long dropdowns are searchable lists
 * Any `select.input` with more than 10 options becomes a button that opens a searchable list
@@ -382,6 +384,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   labels; service time or client records for salons; special-order parts tied to a job's PO.
 * Superseded by ADR-066 for folders: presets start with categories now.
 * Superseded by ADR-064 for jobs: no Job record, starter jobs module, vehicle or VIN; Use stock takes an optional job reference.
+* Superseded by ADR-071 for Pick an order: pick lists were removed, and warehouse crew have four buttons.
 
 ## ADR-035 The public demo site
 * **Context.** Prospects should try the product as their kind of business: the example businesses (café, plumbing,
@@ -592,6 +595,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   * **Serial status.** `retired` covers every unit that isn't here, including one registered before it arrives, so
     it reads **Not in stock** (the stored value is unchanged, so the API and data don't move).
   * **Type hint** says what Type does (the icon and the item list filter); any item can be checked out.
+* Superseded by ADR-071 for draft pick lists: pick lists were removed.
 
 ## ADR-042 Production on the shared droplet
 * **Context.** Production was written for managed services: PostgreSQL with point-in-time recovery, a private S3
@@ -864,6 +868,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   conflict on *Waiting to send*.
 * **Not offline:** picking serial-numbered items (which units is chosen from the server's list), creating or editing
   pick lists, cancelling one.
+* Superseded by ADR-071: pick lists were removed; a pick queued on a device before then comes back rejected.
 
 ## ADR-053 Checking things out and in offline
 * **Context.** The last of phase 5 (ADR-051, ADR-052): lending tools and equipment to people or jobs, and taking them
@@ -989,6 +994,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   native rewrite, ADR-056); sound on by default (back rooms and shared spaces); the name "Not Boring", another
   company's brand; a label preview drawn as label-maker tape (labels print on sheets, and the preview shows what
   prints).
+* Superseded by ADR-071 for picking: pick lists were removed, so one line at a time is on receiving only.
 
 ## ADR-059 iPhone widgets read a snapshot the app keeps
 * **Context.** Direction D's plan gave the iPhone app widgets for stock health, changes waiting to send and what's
@@ -1029,6 +1035,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   started, and expired lots are "use or throw out first".
 * **Consequences.** Home answers "what do I need to do, and what's waiting on me" in one screen. Freshness and accuracy
   are one tap further, on the page about counting. Favorites need Filter › Only my favorites (or Search).
+* Superseded by ADR-071 for overdue pick lists: pick lists were removed.
 
 ## ADR-061 On iPad, the app's tabs are a sidebar when there's room
 * **Context.** On iPad (iOS 18 and later) a tab bar controller draws its tabs as a floating bar along the top. The web
@@ -1103,6 +1110,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Consequences.** No job cost or per-job totals: the Usage report filtered by a reference is the answer, in units
   (with value on hand), not cost. Jobs can't be planned or have stock set aside ahead; a pick list made ready does
   that. The reference is free text, so "RO 4512" and "RO-4512" are two jobs. Job sites stay as a kind of location.
+* Superseded by ADR-071 for pick lists and reservations: both were removed, with the pick list's job reference.
 
 ## ADR-065 No comments or @mentions
 * **Context.** The 2026-12-08 product simplification review (owner-approved, no clients yet) asked what earns its
@@ -1220,6 +1228,32 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   play camera video in place). Android uses the browser camera until it has the component. Hold-to-keep-reading isn't
   done: one press, one read. The help screenshots of counting on a phone need capturing again.
 
+## ADR-071 Pick lists removed
+* **Context.** Owner decision, 2026-12-08, from the same product simplification review (no clients yet, so no lists,
+  labels or integrations to keep). Pick lists' main use, staging parts for a work order, went with Jobs (ADR-064). What
+  was left was a second workflow for taking stock out or moving it: statuses, assignment, due dates, reservations, lot
+  allocation, serial picking, a printed sheet, picking offline and a crew button. Kits (on Use stock) already take out
+  what a job or service uses in one go, and moves take stock to a bay, van or site. Reservations came only from pick
+  lists, and only Move before you buy read them.
+* **Decision.** Remove pick lists outright: the PickList, PickListLine, PickListLineUnit and Reservation models and their
+  tables (`pick_lists` with its `job_reference`, `pick_list_lines`, `pick_list_line_units`, `reservations`), `Picking`
+  (the workflow, lot allocation, the sheet), the pages, routes and the `pick` scan mode, the module in Settings ›
+  Features, the permissions `picking.perform` and `picking.manage`, the warehouse crew's Pick an order button, the Needs
+  you row for overdue lists, offline picks (`pick.record`, `pick_list.complete`), the help guide and its screenshots, and
+  the public site's lines. Move before you buy no longer holds reserved stock back. The migration drops the tables and
+  takes the module out of organizations' features, the permissions out of roles, pick list numbering out of
+  `number_sequences` and any alerts or notifications about pick lists; rolling it back restores the structure only.
+  History stays: the ledger is append-only, so `pick` stays a transaction kind and a movement reason with its label
+  (*Picked*), and Usage still counts it, but the ledger takes no new ones (`StockMovement::HISTORY_REASONS`), and
+  Activity's and Stock movements' filters only offer what's still recorded. A transaction's `source` reads as none when
+  its class is gone (`StockTransaction.polymorphic_class_for`), as an audit event's does (ADR-064). A pick queued on a
+  device before the upgrade comes back rejected, saying pick lists were removed, and changes nothing
+  (`Sync::Mutations::REMOVED`).
+* **Consequences.** Nothing is set aside ahead of use: what's on hand is what's available. Parts for a job are moved
+  where the work is, or taken out with a kit and a job reference; there's no assigned list, due date or record of
+  shortages. Warehouse crew have four buttons. The Kestrel demo moves its PM and site kits to the bay and the site and
+  uses them there, and takes rebuilt components out by serial number.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1228,13 +1262,13 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | PO approvals | Off; when on, threshold optional | Org settings |
 | Self-approval | Not allowed | `allow_self_approval` |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
-| Job reference on Use stock, Update stock and pick lists | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
+| Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
 | Example places at setup | Off unless ticked | `organizations/new`, `Organizations::Presets` |
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
 | Crew Home buttons | The business type's set, less the jobs someone can't do (ADR-067) | `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
-| How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving and picking the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |
+| How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |
 | The tally clicker's click sound | Off until turned on; each device remembers it (the haptic is always on) | `count_session_controller.js` (`soundOn`) |
 | "Use these first" on crew Home | Lots expiring within 3 days | `Crew::Today::USE_FIRST_DAYS` |
 | Inactive stock (Stock usage and inactive inventory › Inactive) | No movement in 90 days; count adjustments and corrections don't count | `Reports::InactiveStock::DEFAULT_DAYS`; any number of days, or only usage, on the report |

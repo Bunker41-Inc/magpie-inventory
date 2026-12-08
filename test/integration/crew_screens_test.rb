@@ -25,7 +25,7 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     role = @org.role_for(:crew)
     assert role.system?
     assert role.crew_screens?
-    assert_equal %w[checkouts.manage counts.perform picking.perform purchasing.receive stock.adjust stock.move], role.permissions
+    assert_equal %w[checkouts.manage counts.perform purchasing.receive stock.adjust stock.move], role.permissions
     assert_equal %w[owner admin manager member crew viewer], @org.roles.ordered.map(&:key)
     refute @org.role_for(:member).crew_screens?
   end

@@ -1,7 +1,7 @@
 <% content_for :title, "Activity" %>
 <%= page_header("Activity", subtitle: "Every stock change, who made it and why.") %>
 <%= form_with url: stock_transactions_path, method: :get, class: "card card-pad mb-5 grid grid-cols-2 lg:grid-cols-5 gap-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
-  <div class="field"><%= label_tag :kind, "Type", class: "label" %><%= select_tag :kind, options_for_select([["All", ""]] + StockTransaction::KIND_LABELS.invert.to_a, @filters[:kind]), class: "input", data: { action: "autosubmit#submit" } %></div>
+  <div class="field"><%= label_tag :kind, "Type", class: "label" %><%= select_tag :kind, options_for_select([["All", ""]] + StockTransaction::KIND_LABELS.slice(*Inventory::Ledger::KINDS).invert.to_a, @filters[:kind]), class: "input", data: { action: "autosubmit#submit" } %></div>
   <div class="field"><%= label_tag :user_id, "Person", class: "label" %><%= select_tag :user_id, options_for_select([["Anyone", ""]] + current_organization.users.order(:name).pluck(:name, :id), @filters[:user_id]), class: "input", data: { action: "autosubmit#submit" } %></div>
   <div class="field"><%= label_tag :location_id, "Location", class: "label" %><%= select_tag :location_id, options_for_select([["Anywhere", ""]] + current_membership.visible_locations.ordered.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, @filters[:location_id]), class: "input", data: { action: "autosubmit#submit" } %></div>
   <div class="field"><%= label_tag :from, "From", class: "label" %><%= date_field_tag :from, @filters[:from], class: "input", data: { action: "autosubmit#submit" } %></div>

@@ -7,7 +7,7 @@ learn:
   - How to turn on lot or serial number tracking, and for which items.
   - How lots get their numbers and expiry dates, and how first-to-expire works.
   - When Magpie warns you about expiring stock.
-  - How serial numbers move through receiving, moves, picking, check-outs and counts.
+  - How serial numbers move through receiving, moves, check-outs and counts.
 keywords: [lot, batch, lot number, batch number, expiry, expiration, expiry date, best before, use by, fefo, fifo, first expired first out, shelf life, serial, serial number, s/n, serialized, asset, unit, warranty, maintenance, calibration, traceability, recall]
 features: [lots, serials]
 ---
@@ -53,12 +53,11 @@ Wherever you take stock out, Magpie puts the lot that expires first at the front
 | **Update stock › Removed** or **Set to** | Choose the **Lot** from the lots at that place, listed first to expire first, with how many are in each. |
 | **Move stock** | The **Lot** list starts on the first to expire at the place you're moving from. The lot keeps its number at the new place. |
 | Using stock and logging waste | **Which lot?** starts on the first to expire there. A kit takes the lot that expires first automatically. |
-| **Pick lists** | When a list is made **Ready to pick**, each lot-tracked line is split by lot, first to expire first. Expired lots are skipped, and so is stock other open lists will take. The picker can switch a line to the lot that's actually on the shelf. |
 | **Check-outs** | The **Lot** list starts on the first to expire at the place it's leaving. The check-out remembers the lot, and it goes back into that lot when it's checked in. |
 | **Importing sales** | Each sale comes out of the lot that expires first at that place. |
 | **Counts** | Each lot with stock at a place gets its own line when the count starts, so each batch is counted separately. A scan of an item with several lots there asks which lot it is, and **Another lot here** adds a lot that turns up. |
 
-See [Using stock](/help/using-stock), [Moving stock](/help/moving-stock), [Pick lists](/help/pick-lists), [Check-outs](/help/checkouts), [Importing sales](/help/importing-sales) and [Counting your inventory](/help/counting).
+See [Using stock](/help/using-stock), [Moving stock](/help/moving-stock), [Check-outs](/help/checkouts), [Importing sales](/help/importing-sales) and [Counting your inventory](/help/counting).
 
 ### Expiry warnings
 Once a day, Magpie looks for lots with stock that expire soon. Each one raises an alert saying the lot *expires* on its date, or *has expired* once the date has passed, with how many are where. People who can edit items or manage purchasing are told in the app and by email, unless they've changed **Expiring stock** in their notification settings. See [Notifications and alerts](/help/notifications).
@@ -101,7 +100,6 @@ Wherever a serialized item moves, you say which units:
 
 - **Removing**: on **Update stock › Removed**, tick the serial numbers in stock at that place. Removing with the reason **Lost** marks them **Lost**; other reasons mark them **Not in stock**.
 - **Moving**: on **Move stock**, tick the serial numbers to move. See [Moving stock](/help/moving-stock).
-- **Picking**: scan each unit's serial number or choose it from the **Serial** list of units at that place. A unit can't be on two open pick lists, and typed quantities aren't accepted for these lines. See [Pick lists](/help/pick-lists).
 - **Check-outs**: choose the **Serial number** on the unit you're lending. It shows as **Checked out** until it's checked in, or **Lost** if it's recorded as **Lost or not coming back**. See [Check-outs](/help/checkouts).
 - **Counts**: scan each unit's serial number. Each unit counts once, however often it's scanned. When you use the count, units in stock there that weren't scanned are marked **Lost**, and scanned units that weren't in stock come back in. If someone typed a number instead, finishing the count stops and asks you to scan the serial numbers or keep the expected number. See [Counting your inventory](/help/counting).
 

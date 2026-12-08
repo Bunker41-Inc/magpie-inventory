@@ -7,8 +7,8 @@ const RIB = 16
 
 const format = n => String(Math.round(n * 10000) / 10000)
 
-// The hand tally clicker (ADR-058) for screens outside counting where one number is entered by hand: receiving and
-// picking, one line at a time (walk_controller). The window of digit wheels (tap it to type), a thumbwheel to drag
+// The hand tally clicker (ADR-058) for screens outside counting where one number is entered by hand: receiving, one
+// line at a time (walk_controller). The window of digit wheels (tap it to type), a thumbwheel to drag
 // with keys for ten at a time, then −1, the +1 plunger and a keyboard key at the bottom, where a thumb rests.
 //
 // It only shows and changes the number, from zero up to the max if there is one. What the number means is the

@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 const format = n => String(Math.round(n * 10000) / 10000)
 
 // One line at a time (ADR-058), for lists where each line gets a number entered by hand, often on a phone with full
-// hands: receiving a delivery and picking. The list is still the page's own: this shows only the current line, with
+// hands: receiving a delivery. The list is still the page's own: this shows only the current line, with
 // the tally clicker under it (the panel, shared/_walk_panel), and a switch back to the whole list. Touch screens
 // start one at a time and remember the choice, per screen; computers always open on the list.
 //
@@ -31,7 +31,7 @@ export default class extends Controller {
     this.inflight = 0
     this.scrollOnce = true
     this.modeBarTarget.hidden = false
-    // Lines the page draws again (picking re-renders a line after each pick) are marked again.
+    // Lines the page draws again are marked again.
     this.observer = new MutationObserver(() => this.mark())
     this.observer.observe(this.element, { childList: true, subtree: true })
     this.apply()
@@ -151,7 +151,7 @@ export default class extends Controller {
   }
 
   // The end: the lines put away, what's still to do (with a way back to it), and the page's own finishing button
-  // (Add to stock, Complete pick list), pressed for it so its checks and offline saving still apply.
+  // (Add to stock), pressed for it so its checks and offline saving still apply.
   finish() {
     const left = this.steps.filter(step => !this.done(step))
     this.ended = this.current

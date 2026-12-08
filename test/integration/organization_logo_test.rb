@@ -87,17 +87,14 @@ class OrganizationLogoTest < ActionDispatch::IntegrationTest
     assert_equal [ ORGANIZATION_LOGO ], image_sizes(Purchasing::Pdf.render(po.reload))
   end
 
-  test "pick sheets, count sheets and report PDFs swap Magpie's logo for the organization's" do
+  test "count sheets and report PDFs swap Magpie's logo for the organization's" do
     loc = create_location(@org, name: "Shelf")
     item = create_item(@org, name: "Gloves")
     stock!(item, loc, 3, actor: @owner)
-    list = @org.pick_lists.create!(name: "Van")
-    list.lines.create!(item:, location: loc, quantity_requested: 1)
     form = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything")
     assert form.save, form.errors.full_messages.to_sentence
     pdfs = lambda do
-      { pick: Picking::Sheet.render(list.reload),
-        count: Counts::Report.pdf(form.count.reload, Counts::Analysis.for(form.count), show_expected: true),
+      { count: Counts::Report.pdf(form.count.reload, Counts::Analysis.for(form.count), show_expected: true),
         report: get(report_path("inventory_summary", **org, format: :pdf)) && response.body }
     end
 

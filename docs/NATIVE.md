@@ -34,7 +34,7 @@ a hidden element rendered only for native requests inside an organization.
 
 | Direction | Event | Data |
 |---|---|---|
-| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"pick"\|"receive"\|"waste"\|"deliver"\|"use", continuous: Bool, title: String }` |
+| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"receive"\|"waste"\|"deliver"\|"use", continuous: Bool, title: String }` |
 | native → web | reply (repeatable for continuous) | `{ code: String, symbology: String }` |
 | native → web | reply | `{ cancelled: true }` when the person closes the scanner |
 | native → web | reply | `{ error: "camera_denied" \| "unavailable" }` |

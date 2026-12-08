@@ -196,15 +196,6 @@ Rails.application.routes.draw do
       end
       resources :receipts, only: %i[new create], controller: "purchase_order_receipts"
     end
-    resources :pick_lists do
-      member do
-        post :ready
-        post :complete
-        post :cancel
-        get :sheet
-      end
-      resources :picks, only: :create, controller: "pick_list_picks"
-    end
     resources :reports, only: %i[index show]
     resources :saved_reports, only: %i[create destroy]
     resources :exports, only: %i[index create show]
