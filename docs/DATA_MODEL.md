@@ -23,7 +23,7 @@ Conventions
 | organizations | tenant | `slug` unique; `settings jsonb` (typed accessors) |
 | users | Devise accounts (confirmable, lockable, trackable) | `lower(email)` unique |
 | memberships | user ↔ organization with role | `UNIQUE (organization_id, user_id)` |
-| roles | named permission sets per org; `crew_screens` shows the simple store-staff screens (ADR-033), `crew_jobs` their Home buttons (ADR-034) | `UNIQUE (organization_id, key)` |
+| roles | named permission sets per org; `crew_screens` shows the simple store-staff screens (ADR-033), with the business type's Home buttons (ADR-067) | `UNIQUE (organization_id, key)` |
 | kits / kit_lines | items used together, taken out in one go (ADR-034) | `UNIQUE (kit_id, item_id)`; quantity > 0 |
 | item_groups | a product with sizes, colours or other options; `option_names` (ADR-034) | `UNIQUE (organization_id, lower(name))` |
 | imports / import_rows | an uploaded spreadsheet, row by row, with its column `mapping`; `kind` items, or sales (what sold or was used, taken off stock, ADR-068), whose rows keep their item, place and result; `checksum` (SHA-256) spots the same sales file again | kind items / sales; status uploaded → validated → importing → completed / failed |

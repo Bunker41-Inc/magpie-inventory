@@ -103,8 +103,7 @@ database level (triggers reject UPDATE/DELETE on `stock_transactions`,
   organization. A profile photo (`User#avatar`) is served to its owner, and
   under an organization's path to that organization's members (active or
   suspended); outside an organization's path only your own photo is served.
-  `user_avatar` shows initials wherever the photo wouldn't be served (a former
-  member's comments). Only variants declared for an attachment are generated.
+  Only variants declared for an attachment are generated.
 * Cache keys for tenant data include the organization id.
 
 **PostgreSQL Row-Level Security** was evaluated (see DECISIONS.md, ADR-004) and

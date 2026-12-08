@@ -5,7 +5,11 @@ module Settings
     before_action -> { authorize!("members.manage") }
     before_action :set_role, only: %i[show edit update destroy]
 
-    def index = @roles = current_organization.roles.ordered.includes(:memberships)
+    # The built-in roles up front; your own under Advanced (ADR-067).
+    def index
+      @built_in, @custom = current_organization.roles.ordered.includes(:memberships).partition(&:system?)
+    end
+
     def show = redirect_to(edit_settings_role_path(@role))
     # from: start from an existing role's permissions ("Copy to a new role").
     def new
@@ -31,7 +35,6 @@ module Settings
       # Built-in roles keep their permissions; only the crew screens switch changes.
       if @role.system?
         @role.crew_screens = params.dig(:role, :crew_screens) == "1"
-        @role.crew_jobs = crew_jobs_param if params[:role]&.key?(:crew_jobs)
       else
         @role.assign_attributes(role_params)
       end
@@ -58,17 +61,9 @@ module Settings
     def set_role = @role = current_organization.roles.find(params[:id])
 
     def role_params
-      permitted = params.expect(role: [ :name, :description, :crew_screens, { permissions: [], crew_jobs: [] } ])
+      permitted = params.expect(role: [ :name, :description, :crew_screens, { permissions: [] } ])
       permitted[:permissions] = Array(permitted[:permissions]).compact_blank
-      permitted[:crew_jobs] = crew_jobs_param if permitted.key?(:crew_jobs)
       permitted
-    end
-
-    # In the order ticked; none ticked is stored as "none", since an empty
-    # list means the business type's own buttons.
-    def crew_jobs_param
-      jobs = Array(params.dig(:role, :crew_jobs)).compact_blank.select { |key| Crew::Jobs::KEYS.include?(key) }.uniq
-      jobs.presence || %w[none]
     end
 
     def ensure_grantable!(role)

@@ -337,6 +337,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   tabs for crew (needs an app release).
 
 ## ADR-034 Industry presets, and what each industry needed
+*Superseded in part by ADR-067: roles no longer choose their own crew Home buttons.*
+
 * **Context.** Crew screens (ADR-033) were built for cafés. Warehouses, trades, construction, auto repair, salons and
   spas, and clothing and shoe stores have the same split between a manager and frontline staff, but different everyday
   jobs, words and gaps: variants for clothing, back-bar usage for salons, parts on jobs and vehicles for auto repair.
@@ -1066,6 +1068,36 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   Debug builds now add their dev server to the app-bound domains (`MAGPIE_DEV_HOST`), or a build pointed at a Mac on
   the local network spins forever.
 
+## ADR-065 No comments or @mentions
+* **Context.** The 2026-12-08 product simplification review (owner-approved, no clients yet) asked what earns its
+  place. Comments with @mentions sat on items, counts, purchase orders, pick lists and jobs: a second place for notes,
+  with its own table, notification kind, setting and help guide. Nothing depended on them. Count completion and
+  recount notes, reasons for sending an order back, stock change notes, shortage reasons and an order's notes each
+  have their own field.
+* **Decision.** Remove them outright: the `comments` table, its controller and route, the thread on each page, @mention
+  matching and highlighting, the "Mentions and comments" notification kind and its setting, the help guide and the
+  public site's line. The migration also deletes mention notifications already sent and the saved setting for them;
+  rolling it back brings the table back empty. Items keep their description and notes.
+* **Consequences.** One less thing to learn, test and explain. Conversation about the work happens outside Magpie;
+  what must stay with a record goes in its notes or reason. An order's notes can only be changed while it's a draft,
+  so news about a delivery has nowhere to go on the order once it's sent.
+
+## ADR-067 Crew buttons from the business type; your own roles under Advanced
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet, so no data to keep).
+  Each role could pick its own crew Home buttons (`roles.crew_jobs`, ADR-034), a checklist of ten in Settings › Roles,
+  while every business type already sets sensible ones. The Roles page also led with Add role, and listed the built-in
+  roles, which most teams use, among custom ones with their full permission checklist.
+* **Decision.** Crew Home buttons come only from the business type (`Organizations::Presets` `crew_jobs`), less any job
+  the person can't do there (`Crew::Jobs.available?`: permissions and modules). The per-role picker, `roles.crew_jobs`
+  and its params are removed; a role keeps only the crew screens switch, which now lists the buttons it brings. The
+  full app's Use stock and Restock vans follow the business type alone. Settings › Roles lists the built-in roles
+  first; making and editing your own roles is under an "Advanced: your own roles" disclosure, open once there are
+  some. Permissions, custom roles and authorization are unchanged. There is no user-editable wording: presets supply
+  it (write-off and use labels, the frontline role's name).
+* **Consequences.** One less setting to explain, and crew Homes match the business type everywhere. A team that wants
+  a button gone changes what the role allows, or the business type's set changes for everyone. Custom roles are a
+  click further away, but the invitation and Hide costs still point to them.
+
 ## ADR-068 Till sales are a kind of import
 * **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet) found two ways to import
   a file: Imports, for items and stock, and Sales imports (ADR-034), with their own table, pages and routes, offered
@@ -1100,7 +1132,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / jobs and check-outs (trades, construction) / jobs (auto repair) | `Organization::STARTER_FEATURES`; Settings › Features |
 | Example places at setup | Off unless ticked | `organizations/new`, `Organizations::Presets` |
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
-| Crew Home buttons | The business type's set until a role picks its own | Settings › Roles; `Organizations::Presets` (`crew_jobs`) |
+| Crew Home buttons | The business type's set, less the jobs someone can't do (ADR-067) | `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
 | How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving and picking the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |

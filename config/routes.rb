@@ -217,7 +217,6 @@ Rails.application.routes.draw do
         get :errors
       end
     end
-    resources :comments, only: %i[create destroy]
     resource :notification_settings, only: %i[show update]
     resources :notifications, only: %i[index update] do
       post :read_all, on: :collection

@@ -426,7 +426,6 @@ class AccessibilityTest < ApplicationSystemTestCase
     b.save
     Inventory::AdjustmentApproval.approve!(request: b.request, actor: manager)
 
-    @org.comments.create!(commentable: @item, user: @user, body: "Check the shelf label")
     Imports::Ingest.call(organization: @org, user: @user, file: Rack::Test::UploadedFile.new(file_fixture("sortly_export.csv"), "text/csv"))
     @org.exports.create!(user: @user, kind: "full_inventory", format: "xlsx")
     @org.saved_reports.create!(user: @user, report_key: "low_stock", name: "My low stock", filters: {})

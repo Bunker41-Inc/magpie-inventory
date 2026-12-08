@@ -100,7 +100,7 @@ Reports with more than 2,000 rows are prepared in the background. Magpie takes y
 **Reports › Export everything** (or **Export everything** on the Exports page) makes one ZIP file with all of your organization's data:
 
 - **inventory.xlsx**, an Excel workbook to read (its sheets are listed below).
-- A **data** folder with a spreadsheet file (CSV) for every other kind of record: counts and their lines, purchase orders, receipts, pick lists, jobs, check-outs, kits, vendors, people, comments, roles, settings, the audit log and the rest. **members.csv** says who each person in the other files is.
+- A **data** folder with a spreadsheet file (CSV) for every other kind of record: counts and their lines, purchase orders, receipts, pick lists, jobs, check-outs, kits, vendors, people, roles, settings, the audit log and the rest. **members.csv** says who each person in the other files is.
 - A **files** folder with every photo and file uploaded: item photos and attachments, your logo and the spreadsheets you imported.
 
 It leaves out only sign-in details, API tokens and webhook signing secrets. A **README.txt** inside explains how the files fit together.

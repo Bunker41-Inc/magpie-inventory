@@ -472,43 +472,6 @@ ALTER SEQUENCE public.checkouts_id_seq OWNED BY public.checkouts.id;
 
 
 --
--- Name: comments; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.comments (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    commentable_type character varying NOT NULL,
-    commentable_id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    body text NOT NULL,
-    mentioned_user_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    deleted_at timestamp(6) without time zone,
-    created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
-);
-
-
---
--- Name: comments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.comments_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: comments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.comments_id_seq OWNED BY public.comments.id;
-
-
---
 -- Name: count_templates; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2025,8 +1988,7 @@ CREATE TABLE public.roles (
     system boolean DEFAULT false NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    crew_screens boolean DEFAULT false NOT NULL,
-    crew_jobs character varying[] DEFAULT '{}'::character varying[] NOT NULL
+    crew_screens boolean DEFAULT false NOT NULL
 );
 
 
@@ -2975,13 +2937,6 @@ ALTER TABLE ONLY public.checkouts ALTER COLUMN id SET DEFAULT nextval('public.ch
 
 
 --
--- Name: comments id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.comments ALTER COLUMN id SET DEFAULT nextval('public.comments_id_seq'::regclass);
-
-
---
 -- Name: count_templates id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3487,14 +3442,6 @@ ALTER TABLE ONLY public.checkout_returns
 
 ALTER TABLE ONLY public.checkouts
     ADD CONSTRAINT checkouts_pkey PRIMARY KEY (id);
-
-
---
--- Name: comments comments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.comments
-    ADD CONSTRAINT comments_pkey PRIMARY KEY (id);
 
 
 --
@@ -4228,13 +4175,6 @@ CREATE INDEX index_checkouts_on_organization_id_and_person_id ON public.checkout
 --
 
 CREATE INDEX index_checkouts_on_organization_id_and_status_and_due_at ON public.checkouts USING btree (organization_id, status, due_at);
-
-
---
--- Name: index_comments_on_commentable; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_comments_on_commentable ON public.comments USING btree (organization_id, commentable_type, commentable_id, created_at);
 
 
 --
@@ -5397,14 +5337,6 @@ ALTER TABLE ONLY public.jobs
 
 
 --
--- Name: comments fk_rails_03de2dc08c; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.comments
-    ADD CONSTRAINT fk_rails_03de2dc08c FOREIGN KEY (user_id) REFERENCES public.users(id);
-
-
---
 -- Name: pick_list_lines fk_rails_05a9dc9ce8; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6525,14 +6457,6 @@ ALTER TABLE ONLY public.item_tags
 
 
 --
--- Name: comments fk_rails_b5b64d6bc9; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.comments
-    ADD CONSTRAINT fk_rails_b5b64d6bc9 FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
-
-
---
 -- Name: folders fk_rails_b781a930ef; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7027,6 +6951,8 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208161742'),
+('20261208150000'),
 ('20261208130000'),
 ('20261203234321'),
 ('20261202191000'),

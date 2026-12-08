@@ -1,0 +1,5 @@
+<div class="row">
+  <span class="flex-1 min-w-0"><span class="block font-medium"><%= role.name %><%= tag.span("Crew screens", class: "badge-accent ml-2") if role.crew_screens? %></span><span class="block text-[13px] text-muted"><%= role.description.presence || "#{role.permissions.size} permissions" %></span></span>
+  <span class="text-[13px] text-muted"><%= pluralize(role.memberships.size, "person") %></span>
+  <%= link_to role.system? ? "View" : "Edit", edit_settings_role_path(role), class: "btn-ghost btn-sm" %>
+</div>
