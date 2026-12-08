@@ -47,8 +47,8 @@
     </div>
 
     <div class="relative mt-14 sm:mt-20 max-w-5xl mx-auto pr-[12%] sm:pr-[10%] glow">
-      <%= marketing_shot(Marketing.shot("dashboard", "Home for Kestrel Steel: big buttons to carry on counting, move, receive and use stock, what needs you (counts left open, approvals waiting), stock health and 30,000 items."), eager: true) %>
-      <%= marketing_shot(Marketing.shot("count-phone", "Counting on a phone, one item at a time, with a tally clicker: the number at the top and +1 at the bottom.", phone: true), eager: true,
+      <%= marketing_shot(Marketing.shot("dashboard", "Home for Kestrel Steel: big buttons to carry on counting, move, receive and use stock, what needs you (approvals waiting, a late delivery, overdue check-outs), stock health and 30,000 items."), eager: true) %>
+      <%= marketing_shot(Marketing.shot("count-phone", "Counting on a phone with the tally clicker: an item's number in rolling digit wheels, the +1 plunger, and SCAN at the bottom to open the scanner.", phone: true), eager: true,
                          class_name: "absolute -bottom-6 sm:-bottom-10 right-0 w-[27%] max-w-60") %>
       <p class="hidden md:flex absolute -left-8 top-[44%] items-center gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] font-medium shadow-pop">
         <span class="size-7 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("building-warehouse", class: "size-4") %></span> Every site on one Home
@@ -71,8 +71,8 @@
 
 <%# Where stock goes wrong %>
 <section aria-labelledby="gaps-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28">
-  <%= marketing_heading(id: "gaps-heading", eyebrow: "Where stock goes wrong", title: "Inventory breaks in the gaps between people and places",
-                        lede: "#{Brand.name} is built around the moments where the numbers usually drift.") %>
+  <%= marketing_heading(id: "gaps-heading", eyebrow: "Where stock goes wrong", title: "Know what you have. Know where it is. Stop guessing.",
+                        lede: "Inventory breaks in the gaps between people and places. #{Brand.name} is built around the moments where the numbers usually drift.") %>
   <div class="mt-10 grid sm:grid-cols-2 gap-4">
     <% Marketing::PROBLEMS.each do |ico, problem, answer| %>
       <div class="card p-6 sm:p-7">
@@ -122,7 +122,7 @@
 
 <%# How it works %>
 <section aria-labelledby="steps-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
-  <%= marketing_heading(id: "steps-heading", eyebrow: "Getting started", title: "From sign-up to your first order") %>
+  <%= marketing_heading(id: "steps-heading", eyebrow: "Getting started", title: "Count it. Track it. Move on.", lede: "From sign-up to your first order, in four steps.") %>
   <ol class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <% Marketing::STEPS.each_with_index do |(ico, title, body), i| %>
       <li class="relative card p-6">

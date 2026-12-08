@@ -70,7 +70,7 @@ There are several ways to record a pick:
 
 A line turns green once it's fully picked, and the progress at the top shows how far along the list is. You can't pick more than a line asks for. Picks are saved straight away, so someone else can pick up where you left off, but they need a connection.
 
-![A pick list on a phone, one line at a time: 0% picked, the Scan to pick button, an air filter with where to pick it and how many are there, and the tally clicker under it with 1 ea to pick](pick-lists-picking-phone "Picking a list")
+![A pick list on a phone, one line at a time: 50% picked, the Scan to pick button, an oil filter with where to pick it and how many are there, and the tally clicker under it with 2 ea to pick](pick-lists-picking-phone "Picking a list")
 
 ### Items with serial numbers
 Pick each one by its serial number: scan the serial number's label, or choose it from the **Serial** list on the line. Only serial numbers in stock at that place, and not already on another open list, are offered. The serial numbers picked appear on the line; × takes one off.

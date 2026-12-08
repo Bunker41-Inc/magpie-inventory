@@ -20,11 +20,11 @@ module Marketing
         Section.new("Count a shelf at a time, all year",
                     "Cycle counts on a schedule, spot checks when something happens, and blind counts so people count what's really there. Every finished count records how accurate it was.",
                     [ "Count schedules and cycle counts", "Blind counts", "Accuracy by site, month by month" ],
-                    shot("counts", "The Counts page: three counts in progress, a spot check 109 of 217 counted, then how counting is going: the last count 97.3 percent accurate and how recently everything was counted.")),
+                    shot("counts", "The Counts page: a spot check in progress, 108 of 216 counted, then how counting is going: the last count 97.3 percent accurate and how recently everything was counted.")),
         Section.new("Count on a phone, together",
-                    "Press +1 for each one you see, type a number or scan barcodes. It saves as you go, keeps counting without signal, and stock that moves during the count is accounted for.",
+                    "A counter that clicks, with a scanner built in. Scan a part to find it and count it, then press +1 for the rest. One press reads one barcode, so nothing is counted twice, and in the iPhone app the volume buttons pull the trigger. It saves as you go, keeps counting without signal, and stock that moves during the count is accounted for.",
                     [ "Several people count at once", "Works without signal", "Differences reviewed before stock changes" ],
-                    shot("count-phone", "Counting on a phone, one item at a time: an axle shaft, the number at the top, and +1, −1 and a button to type it at the bottom.", phone: true)),
+                    shot("count-scan-phone", "Counting on a phone with the scanner open: a part's barcode under the red line in the counter's camera window, the scan counted and saved, and +1 and SCAN under it.", phone: true)),
         Section.new("Move before you buy",
                     "What to reorder looks at every site first. Stock another place can spare is moved, and only the rest becomes a purchase order.",
                     [ "Minimums for each site, van or shelf", "Moves suggested before purchases", "Draft orders by vendor" ],
@@ -152,10 +152,10 @@ module Marketing
   Tour = Data.define(:tab, :icon, :title, :body, :points, :shot, :phone, :anchor)
   FEATURES = [
     Tour.new(tab: "Counting", icon: "clipboard-check", title: "Count together, even offline",
-             body: "Scan shelf by shelf with a phone or a hand scanner, or type what you see. Everyone's counts land in one place, new barcodes keep their counts until you name them, and stock only changes after you review the differences.",
-             points: [ "Start before your item list exists", "Blind counts and count schedules", "Accuracy recorded for every count" ],
-             shot: shot("counts", "The Counts page: three counts in progress, a spot check 109 of 217 counted, then how counting is going: the last count 97.3 percent accurate and how recently everything was counted."),
-             phone: shot("count-phone", "Counting on a phone, one item at a time: an axle shaft, the number at the top, and +1, −1 and a button to type it at the bottom.", phone: true),
+             body: "A counter that clicks and a scanner with a trigger. Scan to find an item, press +1 for the rest: one press reads one barcode, so nothing is counted twice. Everyone's counts land in one place, new barcodes keep their counts until you name them, and stock only changes after you review the differences.",
+             points: [ "Scan to find, click to count", "Start before your item list exists", "Blind counts and count schedules" ],
+             shot: shot("counts", "The Counts page: a spot check in progress, 108 of 216 counted, then how counting is going: the last count 97.3 percent accurate and how recently everything was counted."),
+             phone: shot("count-scan-phone", "Counting on a phone with the scanner open: a part's barcode under the red line in the counter's camera window, the scan counted and saved, and +1 and SCAN under it.", phone: true),
              anchor: "counting"),
     Tour.new(tab: "Reordering", icon: "cart", title: "Move before you buy",
              body: "What to reorder looks at every site first. Stock another place can spare is moved, and only the rest becomes a purchase order, grouped by vendor.",
@@ -175,7 +175,7 @@ module Marketing
     Tour.new(tab: "Reports", icon: "chart", title: "Reports you can act on",
              body: "How accurate each site has been, what was used and what sat still, what it's all worth, and what was written off. Download any of them as CSV, Excel or PDF.",
              points: [ "Accuracy trend by site", "Stock usage and inactive inventory", "Valuation, waste and write-offs" ],
-             shot: shot("accuracy", "The accuracy trend report: overall accuracy 95.6 percent, month by month for the stores."),
+             shot: shot("accuracy", "The accuracy trend report: overall accuracy 95.9 percent, month by month for the stores."),
              phone: nil, anchor: "reports-and-alerts"),
     Tour.new(tab: "Sizes & colours", icon: "layout-grid", title: "Every size and colour, as a grid",
              body: "Add a product in every size and colour at once, each with its own SKU and barcode, see stock as a grid for any store, and type starting stock straight in.",
@@ -208,7 +208,7 @@ module Marketing
   # How a new organization gets going.
   STEPS = [
     [ "layout-grid", "Choose your kind of business", "Places, categories and staff screens are set up to match. Change any of it later." ],
-    [ "scan", "Count what's on the shelves", "Scan or type. Barcodes it doesn't know keep their counts until you name them, so the first count builds your list." ],
+    [ "scan", "Count what's on the shelves", "Click +1 or pull the scanner's trigger. Barcodes it doesn't know keep their counts until you name them, so the first count builds your list." ],
     [ "users", "Invite your team", "Give each person a role and keep them to their own sites. Frontline staff get simple screens." ],
     [ "cart", "Set minimums, then reorder", "Each place keeps its own minimums. Moves come first, then purchase orders by vendor." ]
   ].freeze
@@ -239,7 +239,7 @@ module Marketing
       ([ "How much does it cost?",
          "Nothing during the beta, with every feature and no limits on items, places or people. When paid plans arrive for the hosted service, every owner gets at least #{Beta.notice_days} days' notice by email, and nothing is charged unless you choose a plan. Running it on your own server is free under the AGPL." ] if Beta.enabled?),
       [ "Do I need a barcode scanner?",
-        "No. Any phone's camera scans barcodes and QR codes in the browser. A hand scanner that types what it scans works too." ],
+        "No. When you count, the counter has a scanner built in: point the phone's camera, press SCAN, and it reads one barcode. Everywhere else any phone's camera scans barcodes and QR codes in the browser, and a hand scanner that types what it scans works too." ],
       [ "Is there an app to download?",
         "On iPhone and iPad, yes: Magpie is on the App Store. On Android and computers it runs in the browser and can be added to the home screen like an app; it isn't on Google Play yet." ],
       [ "What if there's no signal in the stockroom?",
@@ -259,7 +259,7 @@ module Marketing
 
   # Everything else, briefly.
   MORE = [
-    [ "barcode", "Barcodes and QR labels", "Scan with a phone camera or a hand scanner, and print labels." ],
+    [ "barcode", "Barcodes and QR labels", "Scan with the counter's trigger, a phone camera or a hand scanner, and print labels." ],
     [ "calendar", "Lots and expiry dates", "First to expire is picked first, with warnings before stock expires." ],
     [ "key", "Serial numbers", "Track single tools and units through receiving, moves and check-outs." ],
     [ "log-out", "Check-in and check-out", "Who has what, and when it's due back." ],
@@ -278,7 +278,9 @@ module Marketing
     [ "Counting", "clipboard-check", [
       [ "Count what you choose", "Everything, a place, a category or chosen items, with no limit on lines." ],
       [ "Count together", "Several people at once, each person's counts kept, progress live for everyone." ],
-      [ "Scan or type", "Each scan counts, or type what you see and use − and +. It saves as you go." ],
+      [ "A counter that clicks", "One item at a time on a hand tally clicker: +1 for each one you see, −1, ten at a time, or type the number." ],
+      [ "A scanner with a trigger", "The camera is built into the counter. One press reads one barcode and counts it, and +1 counts the rest. In the iPhone app the volume buttons pull the trigger." ],
+      [ "Saves as you go", "Every tap and scan is saved at once. The last scan shows its saved tick, with Undo beside it." ],
       [ "Count without signal", "Counts save on the device and send when the connection is back." ],
       [ "Your first count builds your list", "Unknown barcodes keep their counts until you name them." ],
       [ "Blind counts", "Counters don't see what's expected, so they count what's there." ],

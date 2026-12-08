@@ -43,7 +43,7 @@ The item page has a **Lots** box with the first ten lots, first to expire first,
 
 **Manage** opens the **Lots** page: every lot, its **Expires** date and how many are **In stock** across your places. People who can edit items can click a lot number to change its number, expiry date or notes, or click **Add lot** to set one up before the stock arrives. Adding a lot here doesn't add stock.
 
-![The Lots page for an item, with an expired lot in red at the top and two later lots below](lots-list "An item's Lots")
+![The Lots page for an item, with two lots, each with its expiry date and how many are in stock](lots-list "An item's Lots")
 
 ### First to expire, first out
 Wherever you take stock out, Magpie puts the lot that expires first at the front, so the oldest stock goes first. Lots with no expiry date come after the ones with dates.
@@ -94,7 +94,7 @@ Statuses change only as stock moves. People who can edit items can click a seria
 
 On its **Next maintenance** date, Magpie raises a **Maintenance due** alert for that unit, and the date shows in red on the page. After the work is done, set the next date. **Maintenance every (days)** is a reminder of how often; it doesn't change the date by itself.
 
-![The Serial numbers page with units in stock at the tool crib, one checked out, and maintenance dates in red](serials-list "An item's Serial numbers")
+![The Serial numbers page with units in stock at the tool crib, and maintenance dates that have passed in red](serials-list "An item's Serial numbers")
 
 ### Serial numbers in everyday work
 Wherever a serialized item moves, you say which units:

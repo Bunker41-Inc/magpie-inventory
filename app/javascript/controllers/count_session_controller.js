@@ -27,12 +27,15 @@ const MODE_KEY = "magpie:count-mode"
 // How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
 const RIB = 16
 
-// "Air filter, primary, radial seal (AF-32533)" → "Air filter, prima…seal (AF-32533)": the end usually holds the part number.
+// Shortens a long item name from the middle, keeping its end, where the part number usually is: a part number in
+// brackets stays whole ("Transmission friction disc (TR-23661)" → "Transmissi… (TR-23661)").
 function middleTrim(text, max) {
   const value = String(text || "")
   if (value.length <= max) return value
+  const code = value.match(/\s(\([^()]{1,14}\))$/)?.[1]
+  if (code && code.length < max - 4) return `${value.slice(0, max - code.length - 2).trimEnd()}… ${code}`
   const tail = Math.floor((max - 1) / 2)
-  return `${value.slice(0, max - 1 - tail)}…${value.slice(-tail)}`
+  return `${value.slice(0, max - 1 - tail).trimEnd()}…${value.slice(-tail).trimStart()}`
 }
 
 export default class extends Controller {
@@ -912,16 +915,21 @@ export default class extends Controller {
     const rows = this.tape || []
     tape.hidden = rows.length === 0
     const words = { saving: "Saving", saved: "✓ Saved", device: "On phone", new: "New code", refused: "Not saved" }
+    const marks = { saving: "…", saved: "✓", device: "⌂", new: "?", refused: "!" }
     tape.replaceChildren(...rows.map(row => {
       const jump = { type: "button", class: "head-tape-jump", "data-action": "count-session#tapeJump" }
       if (row.lineId) jump["data-line-id"] = row.lineId
       else jump.disabled = ""
       const undoable = this.lastScan && String(this.lastScan.lineId) === String(row.lineId)
+      // With Undo beside it, the state is a mark (the word stays for screen readers), so the name keeps its room.
+      const state = undoable
+        ? [ el("span", { "aria-hidden": "true" }, marks[row.state] || ""), el("span", { class: "sr-only" }, words[row.state] || "") ]
+        : [ words[row.state] || "" ]
       return el("li", { class: "head-tape-row" },
         el("button", jump,
           el("span", { class: "head-tape-qty" }, row.quantity === null || row.quantity === undefined ? "" : this.format(row.quantity)),
-          el("span", { class: "head-tape-name", title: row.name }, middleTrim(row.name, undoable ? 26 : 34))),
-        el("span", { class: "head-tape-state", "data-state": row.state }, words[row.state] || ""),
+          el("span", { class: "head-tape-name", title: row.name }, middleTrim(row.name, undoable ? 22 : 34))),
+        el("span", { class: "head-tape-state", "data-state": row.state }, ...state),
         undoable ? el("button", { type: "button", class: "head-tape-undo", "data-action": "count-session#tallyUndo", "aria-label": `Undo the scan of ${row.name}` }, "Undo") : null)
     }))
   }

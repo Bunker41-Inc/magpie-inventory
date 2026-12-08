@@ -292,9 +292,9 @@ export default class extends Controller {
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width
       canvas.height = height
-      this.context = canvas.getContext("2d", { willReadFrequently: true })
+      this.drawing = canvas.getContext("2d", { willReadFrequently: true })
     }
-    this.context.drawImage(video, (video.videoWidth - shownWidth) / 2, (video.videoHeight - band) / 2, shownWidth, band, 0, 0, width, height)
+    this.drawing.drawImage(video, (video.videoWidth - shownWidth) / 2, (video.videoHeight - band) / 2, shownWidth, band, 0, 0, width, height)
     return canvas
   }
 }
