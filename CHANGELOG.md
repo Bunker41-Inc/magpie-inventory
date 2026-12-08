@@ -5,6 +5,17 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Jobs are gone (ADR-064): the Jobs page and menu item, Jobs & projects in Settings › Features, the "Create and manage
+  jobs" permission, job cost, the Jobs report, reserving stock for a job, and the vehicle and VIN for auto repair. In
+  their place, an optional **Job reference** (up to 60 characters, such as a work order or RO number) on Use on a job
+  (and its kits, and offline), on Update stock and on pick lists, for businesses whose staff use stock on jobs. It's
+  filled in with the last one you used today, shows on Used today, in Activity and on approval requests, and goes on the
+  stock change when a pick list is completed. The Usage report has a Job reference column and filter, to see what went
+  on one job. The API takes `job_reference` on `POST /api/v1/adjustments` and returns it on transactions (and the
+  `stock.changed` webhook) and approval requests. Check-outs go to a person (not a job), and only pick lists reserve
+  stock. Upgrading drops the jobs table and every job link: a check-out to a job alone moves to a contact with the job's
+  name; job-only reservations are released. A change queued offline before the upgrade still applies, without its job.
+
 ## 1.11.0 (2026-12-07)
 
 * Print labels on a Bluetooth label printer from the iPhone and iPad app (app 2.1.0, ADR-063): a Phomemo

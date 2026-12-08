@@ -9,7 +9,7 @@ module Api
 
       def adjust
         item = current_organization.items.find(params.require(:item_id))
-        adjustment = Inventory::Adjustment.new(params.permit(:change, :quantity, :reason, :note, :expected_quantity, :lot_number).to_h)
+        adjustment = Inventory::Adjustment.new(params.permit(:change, :quantity, :reason, :note, :expected_quantity, :lot_number, :job_reference).to_h)
         adjustment.organization = current_organization
         adjustment.actor = current_membership
         adjustment.item = item

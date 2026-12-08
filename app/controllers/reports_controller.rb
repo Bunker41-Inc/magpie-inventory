@@ -4,7 +4,7 @@ class ReportsController < ApplicationController
 
   # The reports most teams open, first; the ones about a module only when it's on; the rest folded away (ADR-062).
   CORE = %w[inventory_summary low_stock count_accuracy movements usage audit_log].freeze
-  MODULES = { "purchase_orders" => "purchasing", "checkouts" => "checkouts", "jobs" => "jobs" }.freeze
+  MODULES = { "purchase_orders" => "purchasing", "checkouts" => "checkouts" }.freeze
 
   def index
     permitted = Reports.registry.select { |key, klass| can?(klass.permission) && (!MODULES.key?(key) || current_organization.feature?(MODULES[key])) }

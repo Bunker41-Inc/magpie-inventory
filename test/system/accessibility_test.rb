@@ -413,7 +413,6 @@ class AccessibilityTest < ApplicationSystemTestCase
     person = @org.people.create!(name: "Pat Field")
     Checkouts::CheckOut.new(organization: @org, actor: @owner, item: drill, location: @shop, item_unit: unit, person:,
                             due_at: 3.days.from_now, idempotency_key: "co").save
-    @org.jobs.create!(name: "Site A")
     @org.pick_lists.create!(name: "Morning run").lines.create!(item: @item, location: @shop, quantity_requested: 1)
 
     a = Inventory::Adjustment.new(change: "remove", quantity: "1", reason: "damage", note: "Cracked")

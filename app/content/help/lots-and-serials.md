@@ -86,7 +86,7 @@ On **Add item**, the starting quantity isn't used for a serialized item. Add its
 | Status | Means |
 |---|---|
 | **In stock** | At a place, shown in **Location**. |
-| **Checked out** | Lent to a person or job. |
+| **Checked out** | Lent to a person. |
 | **Not in stock** | Taken out of stock (sold, used or thrown out, say), or registered but not yet added. |
 | **Lost** | Removed as lost, missing at a count, or not coming back from a check-out. |
 

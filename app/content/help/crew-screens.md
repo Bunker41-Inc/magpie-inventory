@@ -86,7 +86,7 @@ Logged something by mistake? A manager can reverse it from [Activity](/help/acti
 ![The Delivery arrived screen on a phone, with one order on the way and the Add an item button](crew-deliveries-phone "Delivery arrived")
 
 ## Use stock and restock a van
-**Use on a job** and **Use for a service** take out what was used: choose the job when jobs are turned on, then scan, search, or tap an item or a kit, and say how much and from where. Tick **Brought back unused** to put stock back instead.
+**Use on a job** and **Use for a service** take out what was used: scan, search, or tap an item or a kit, and say how much and from where. In trades, construction, auto repair and facilities, add the job reference (a work order or RO number) if you like. Tick **Brought back unused** to put stock back instead.
 
 **Restock my van** lists what's at or below the minimum in a van (or any place with its own minimums) and where there's spare. Tap **Move** on a line, or move them all at once.
 

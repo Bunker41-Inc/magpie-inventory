@@ -1,7 +1,7 @@
 class Comment < ApplicationRecord
   include TenantScoped
 
-  COMMENTABLE = %w[Item StockCount PurchaseOrder PickList Job].freeze
+  COMMENTABLE = %w[Item StockCount PurchaseOrder PickList].freeze
   MENTION = /(?<![\w@])@([\p{L}\p{N}][\p{L}\p{N}._-]{0,40})/
 
   belongs_to :commentable, polymorphic: true
@@ -23,7 +23,6 @@ class Comment < ApplicationRecord
     when StockCount then "/counts/#{commentable_id}"
     when PurchaseOrder then "/purchase_orders/#{commentable_id}"
     when PickList then "/pick_lists/#{commentable_id}"
-    when Job then "/jobs/#{commentable_id}"
     else "/items/#{commentable_id}"
     end + "#comments"
   end

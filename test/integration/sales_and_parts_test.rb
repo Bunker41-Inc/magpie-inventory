@@ -1,7 +1,6 @@
 require "test_helper"
 
-# Sales from a till system's export, and auto repair's vehicles and part
-# numbers (ADR-034).
+# Sales from a till system's export, and auto repair's part numbers (ADR-034).
 class SalesAndPartsTest < ActionDispatch::IntegrationTest
   setup do
     @org, @user, = setup_org(use_case: "apparel")
@@ -111,27 +110,6 @@ class SalesAndPartsTest < ActionDispatch::IntegrationTest
   end
 
   # ---- auto repair --------------------------------------------------------------------
-
-  test "auto repair jobs have a vehicle and VIN, shown on the job and when using parts" do
-    shop, owner = setup_org(use_case: "auto_repair", features: %w[jobs])
-    sign_in owner
-    path = { script_name: "/o/#{shop.slug}" }
-    get new_job_path(path)
-    assert_select "input[name='job[vin]']"
-    post jobs_path(path), params: { job: { name: "Brake job", client_name: "Patel", vehicle: "2019 Honda Civic", vin: "2hgfc2f5 9kh123456", status: "active" } }
-    job = shop.jobs.last
-    assert_equal "2HGFC2F59KH123456", job.vin
-    get job_path(job, **path)
-    assert_match "2019 Honda Civic", response.body
-    assert_match "VIN 2HGFC2F59KH123456", response.body
-    get usage_path(path)
-    assert_select "select#job_id option", text: /Brake job · Patel · 2019 Honda Civic/
-
-    post jobs_path(path), params: { job: { name: "Bad VIN", vin: "OIQ12", status: "active" } }
-    assert_response :unprocessable_content
-    get new_job_path(script_name: "/o/#{@org.slug}")
-    assert_select "input[name='job[vin]']", count: 0, message: "only businesses that work on vehicles see it"
-  end
 
   test "a part is found by any of its other part numbers or the vendor's" do
     pads = create_item(@org, name: "Brake pads (front)", vendor_sku: "BP-5521")

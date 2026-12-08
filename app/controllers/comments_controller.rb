@@ -35,8 +35,7 @@ class CommentsController < ApplicationController
     type = params.dig(:comment, :commentable_type).to_s
     raise ActiveRecord::RecordNotFound unless Comment::COMMENTABLE.include?(type)
     record = { "Item" => current_organization.items, "StockCount" => current_organization.stock_counts,
-               "PurchaseOrder" => current_organization.purchase_orders, "PickList" => current_organization.pick_lists,
-               "Job" => current_organization.jobs }.fetch(type).find(params.dig(:comment, :commentable_id))
+               "PurchaseOrder" => current_organization.purchase_orders, "PickList" => current_organization.pick_lists }.fetch(type).find(params.dig(:comment, :commentable_id))
     record
   end
 end

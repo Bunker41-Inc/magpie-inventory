@@ -48,7 +48,7 @@ where a domain has enough cohesive operations to justify it.
 | Transfers / Adjustments | adjustment_requests (+ ledger tables) | `Inventory::Adjustment`, `Inventory::Transfer`, `Inventory::Reversal` (form objects), `Inventory::AdjustmentApproval` (request → approve/reject/withdraw) | Ledger |
 | Purchasing | vendors, purchase_orders, purchase_order_lines, receipts, receipt_lines | `Purchasing::Workflow`, `Purchasing::Receive`, `Purchasing::ReorderSuggestions` | Ledger |
 | Pick Lists | pick_lists, pick_list_lines, reservations | `Picking::Workflow` | Ledger |
-| Jobs / Checkouts | jobs, people, checkouts, checkout_returns | `Checkouts::CheckOut`, `Checkouts::CheckIn` | Ledger |
+| Checkouts | people, checkouts, checkout_returns | `Checkouts::CheckOut`, `Checkouts::CheckIn` | Ledger |
 | Notifications / Alerts | alerts, notifications, push_devices | `Alerts::Evaluator`, `Alerts::Notifier` | all (read) |
 | Reporting | saved_reports, exports | `Reports::*` query objects, `Reports::Exporter` | all (read) |
 | Imports / Exports | imports, import_rows | `Imports::Ingest` → `Validate` → `Run` | Catalog, Ledger |

@@ -7,18 +7,17 @@ class Organization < ApplicationRecord
   # sensible set, and owners can toggle them in Settings. Core features
   # (items, locations, stock, counts, labels, reports) are always on.
   FEATURES = {
-    "checkouts" => { label: "Check-in & check-out", description: "Lend tools and equipment to people or jobs, with due dates." },
-    "jobs" => { label: "Jobs & projects", description: "Track what's reserved, sent out, used and returned per job." },
+    "checkouts" => { label: "Check-in & check-out", description: "Lend tools and equipment to people, with due dates." },
     "purchasing" => { label: "Purchase orders", description: "Order from vendors, approve, and receive stock." },
-    "pick_lists" => { label: "Pick lists", description: "Gather items for orders or jobs with scan-to-pick." },
+    "pick_lists" => { label: "Pick lists", description: "Gather items for orders with scan-to-pick." },
     "lots" => { label: "Lots & expiry dates", description: "Track batches and get warned before stock expires." },
     "serials" => { label: "Serial numbers", description: "Track individual units of tools and equipment." }
   }.freeze
 
   # New organizations start counting-first: only the modules that change how
-  # counting works (lots, serial numbers), plus jobs and check-outs where the
-  # frontline's daily work runs through them (trades, construction, auto
-  # repair; ADR-034). The rest are one switch away in Settings › Features.
+  # counting works (lots, serial numbers), plus check-outs where the
+  # frontline's daily work runs through them (trades, construction; ADR-034).
+  # The rest are one switch away in Settings › Features.
   STARTER_FEATURES = Organizations::Presets::ALL.transform_values(&:starter_features).freeze
 
   # Frontline staff (cafés, stores, warehouses, technicians…) are invited to
@@ -92,7 +91,6 @@ class Organization < ApplicationRecord
   has_many :stock_counts, dependent: :destroy
   has_many :sync_tombstones
   has_many :people, dependent: :destroy
-  has_many :jobs, dependent: :destroy
   has_many :checkouts, dependent: :destroy
   has_many :reservations, dependent: :destroy
   has_many :purchase_orders, dependent: :destroy
@@ -159,6 +157,9 @@ class Organization < ApplicationRecord
   def uses_sizes_and_colours? = use_case.nil? || VARIANT_USE_CASES.include?(use_case) || item_groups.exists?
   # Why stock gets written off here: waste for food, damage and loss for shops (ADR-034).
   def write_off_reasons = preset.write_off_profile[:reasons]
+  # Where staff use stock on a job (trades, construction, auto repair, facilities), using stock and pick lists
+  # ask for an optional job reference: a work order or RO number (ADR-064).
+  def job_references? = preset.use == "job"
   def default_invite_role = roles.find_by(key: crew_use_case? ? "crew" : "member") || role_for(:member)
 
   # Anyone here on the crew screens? Then counts default to blind: crew count

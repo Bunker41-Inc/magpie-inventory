@@ -3,23 +3,6 @@
 <div class="max-w-xl mx-auto">
   <%= page_header(u[:label], back: { path: dashboard_path, label: "Home" }) %>
 
-  <% if @jobs.any? %>
-    <% if @item || @kit %>
-      <p class="mb-3 flex items-center gap-2 text-[14px]">
-        <%= icon("briefcase", class: "size-4 text-muted shrink-0") %>
-        <span class="flex-1 min-w-0 truncate"><%= @job ? "For #{@job.reference} · #{@job.name}" : "Not for a job" %></span>
-        <%= link_to "Change", usage_path, class: "link", data: in_place_visit %>
-      </p>
-    <% else %>
-      <%# The job first, then what went into it: kept while several items are logged. %>
-      <%= form_with url: usage_path, method: :get, class: "card card-pad mb-4", data: { controller: "autosubmit", turbo_action: "replace" } do %>
-        <%= label_tag :job_id, "Which job?", class: "label" %>
-        <%= select_tag :job_id, options_for_select(@jobs.map { |j| [ [ j.reference, j.name, j.client_name, j.vehicle ].compact_blank.join(" · "), j.id ] }, @job&.id),
-                       include_blank: "Not for a job", class: "input", data: { action: "change->autosubmit#submit" } %>
-      <% end %>
-    <% end %>
-  <% end %>
-
   <% if @kit %>
     <%= form_with url: usage_path, method: :post, class: "card card-pad space-y-5", data: { turbo_action: "replace" } do %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
@@ -53,6 +36,7 @@
       <% else %>
         <%= hidden_field_tag :location_id, @location&.id %>
       <% end %>
+      <%= render "usage/job_reference" %>
       <div class="field"><%= label_tag :note, "Anything to add?", class: "label" %><%= text_field_tag :note, params[:note], maxlength: 400, placeholder: "Optional", class: "input" %></div>
       <%= submit_tag "Use kit", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
     <% end %>
@@ -109,7 +93,7 @@
 
   <% elsif @item.serialized? %>
     <%= empty_state(title: @item.name, body: "This item has serial numbers, so choose which ones on Update stock.", icon: "box") do %>
-      <%= link_to "Update stock", new_adjustment_path(item_id: @item.id, change: "remove", job_id: @job&.id), class: "btn-primary" %>
+      <%= link_to "Update stock", new_adjustment_path(item_id: @item.id, change: "remove", job_reference: @job_reference), class: "btn-primary" %>
       <%= link_to "Something else", usage_path, class: "btn-secondary", data: in_place_visit %>
     <% end %>
 
@@ -163,9 +147,10 @@
 
       <label class="flex items-start gap-3 text-[14px]">
         <%= check_box_tag :returned, "1", params[:returned] == "1", class: "checkbox mt-0.5" %>
-        <span><span class="block font-medium">Brought back unused</span><span class="block text-[13px] text-muted">Puts it back into stock<%= " from the job" if @job %> instead.</span></span>
+        <span><span class="block font-medium">Brought back unused</span><span class="block text-[13px] text-muted">Puts it back into stock instead.</span></span>
       </label>
 
+      <%= render "usage/job_reference" %>
       <div class="field"><%= label_tag :note, "Anything to add?", class: "label" %><%= text_field_tag :note, params[:note], maxlength: 500, placeholder: "Optional", class: "input" %></div>
       <%= submit_tag "Save", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
     <% end %>

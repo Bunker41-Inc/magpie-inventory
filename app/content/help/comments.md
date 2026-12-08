@@ -1,6 +1,6 @@
 ---
 title: "Comments and mentions"
-summary: "Talk about an item, count, order, pick list or job right where the work is, and @mention people to bring them in."
+summary: "Talk about an item, count, order or pick list right where the work is, and @mention people to bring them in."
 chapter: team
 position: 2
 learn:
@@ -18,7 +18,6 @@ A **Comments** section sits on these pages:
 - an item's page,
 - a purchase order,
 - a pick list,
-- a job,
 - a count's review screen, once counting is done and the count has been sent for review or completed.
 
 Everyone in your organization who can open the page sees its comments and can add one.

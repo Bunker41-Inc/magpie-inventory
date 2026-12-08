@@ -3,7 +3,7 @@ require "test_helper"
 class WorkflowsTest < ActiveSupport::TestCase
   setup do
     @org, @user, @owner = setup_org
-    @org.update!(features: %w[checkouts jobs purchasing pick_lists serials])
+    @org.update!(features: %w[checkouts purchasing pick_lists serials])
     @shop = create_location(@org, name: "Shop")
     @van = create_location(@org, name: "Van")
   end
@@ -44,8 +44,11 @@ class WorkflowsTest < ActiveSupport::TestCase
   test "partial returns and losses of quantity checkouts" do
     rope = create_item(@org, name: "Rope (m)")
     stock!(rope, @shop, 10, actor: @owner)
-    job = @org.jobs.create!(name: "Bridge job")
-    form = Checkouts::CheckOut.new(organization: @org, actor: @owner, item: rope, location: @shop, job:, quantity: "6", idempotency_key: "c")
+    nobody = Checkouts::CheckOut.new(organization: @org, actor: @owner, item: rope, location: @shop, quantity: "6", idempotency_key: "c")
+    assert_not nobody.save
+    assert_includes nobody.errors.full_messages, "Choose who it's going to"
+    form = Checkouts::CheckOut.new(organization: @org, actor: @owner, item: rope, location: @shop, person: @org.people.create!(name: "Bridge crew"),
+                                   quantity: "6", idempotency_key: "c")
     assert form.save
     checkout = form.checkout
     Checkouts::CheckIn.new(checkout:, actor: @owner, quantity: "4", idempotency_key: "r1").save
@@ -191,13 +194,15 @@ class WorkflowsTest < ActiveSupport::TestCase
     assert_no_enqueued_emails { NotificationDigestJob.perform_now }
   end
 
-  test "job consumption and cost come from the ledger" do
+  test "a job reference is kept on the stock change, tidied, at most 60 characters, and part of what a retry must match (ADR-064)" do
     pipe = create_item(@org, name: "Pipe", cost: "4.00")
     stock!(pipe, @shop, 10, actor: @owner)
-    job = @org.jobs.create!(name: "Remodel")
-    post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), job:)
-    post_stock(@org, @owner, ledger_line(pipe, @shop, 1, "return"), job:)
-    assert_equal [ 2 ], job.consumption.map { |r| r[:quantity].to_i }
-    assert_equal 8, job.total_cost
+    used = post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), key: "used", job_reference: "  RO   4512 ")
+    assert_equal "RO 4512", used.stock_transaction.job_reference
+    assert post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), key: "used", job_reference: "RO 4512").replayed?
+    assert_raises(Inventory::Ledger::IdempotencyConflict) { post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), key: "used", job_reference: "RO 4513") }
+    assert_raises(Inventory::Ledger::InvalidLine) { post_stock(@org, @owner, ledger_line(pipe, @shop, -1, "usage"), job_reference: "R" * 61) }
+    assert_nil post_stock(@org, @owner, ledger_line(pipe, @shop, -1, "usage"), job_reference: " ").stock_transaction.job_reference
+    assert_equal 6, level(pipe, @shop)
   end
 end

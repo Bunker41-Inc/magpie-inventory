@@ -5,7 +5,7 @@ module Picking
     def render(list)
       PdfDocument.new(page_size: "LETTER", margin: 40, info: { Title: list.reference, Producer: Brand.name }).tap do |pdf|
         pdf.font_size 10
-        meta = [ list.status_label, list.job && "Job: #{list.job.name}", list.destination.presence && "For: #{list.destination}",
+        meta = [ list.status_label, list.job_reference.presence && "Job: #{list.job_reference}", list.destination.presence && "For: #{list.destination}",
                  list.assigned_to && "Picker: #{list.assigned_to.name}", list.due_on && "Due #{list.due_on.to_fs(:long)}" ].compact
         PdfDocument.header(pdf, organization: list.organization) do
           pdf.text "#{list.reference} · #{list.name}", size: 15, style: :bold

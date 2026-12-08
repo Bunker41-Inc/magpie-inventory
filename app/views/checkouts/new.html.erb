@@ -22,9 +22,6 @@
               class: "input", data: { action: "holder#toggle", holder_target: "select" } %>
         <%= text_field_tag :new_person_name, params[:new_person_name], placeholder: "Their name", class: "input mt-2", hidden: params[:holder] != "new", data: { holder_target: "newName" }, aria: { label: "New person's name" } %>
       </div>
-      <% if @jobs.any? %>
-        <div class="field"><%= label_tag :job_id, "For a job (optional)", class: "label" %><%= select_tag :job_id, options_for_select(@jobs.map { |j| ["#{j.reference} · #{j.name}", j.id] }, params[:job_id]), include_blank: "No job", class: "input" %></div>
-      <% end %>
       <div class="field">
         <%= label_tag :location_id, "From", class: "label" %>
         <%= select_tag :location_id, options_for_select(@levels.group_by(&:location).map { |place, levels| ["#{place.path_name} — #{qty(levels.sum(&:quantity), @item)}", place.id] }, @location&.id), class: "input",

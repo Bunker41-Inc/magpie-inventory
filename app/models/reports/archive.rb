@@ -3,7 +3,7 @@ require "zip"
 
 module Reports
   # Everything an organization has in Magpie, as one ZIP: the inventory workbook (FullExport) to read, a CSV of every
-  # table its data lives in (counts, orders, jobs, check-outs, comments, the audit log and the rest) for a complete
+  # table its data lives in (counts, orders, check-outs, comments, the audit log and the rest) for a complete
   # copy, and every photo and file uploaded to it. This is what "export everything" promises, before an organization
   # is deleted and at any other time.
   #
@@ -115,7 +115,7 @@ module Reports
         inventory.xlsx  Your items, stock by location and lot, minimums, serial numbers, locations and stock history,
                         to read in Excel, Numbers or Google Sheets.
         data/           Everything else, one CSV file per kind of record: counts, purchase orders, receipts, pick
-                        lists, jobs, check-outs, kits, vendors, people, comments, the audit log and the rest. Columns
+                        lists, check-outs, kits, vendors, people, comments, the audit log and the rest. Columns
                         ending in _id refer to the id column of another file; data/members.csv says who each user_id
                         is. Times are UTC.
         files/          Every photo and file uploaded: files/<kind of record>/<id>-<what it is>-<name>. The id is that

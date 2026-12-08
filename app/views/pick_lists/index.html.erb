@@ -1,5 +1,5 @@
 <% content_for :title, "Pick lists" %>
-<%= page_header("Pick lists", subtitle: "Gather items for orders or jobs. Stock changes when a list is completed.") do %>
+<%= page_header("Pick lists", subtitle: "Gather items for orders. Stock changes when a list is completed.") do %>
   <% if can?("picking.manage") %><%= link_to new_pick_list_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> New pick list<% end %><% end %>
 <% end %>
 <div class="segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label="Status">

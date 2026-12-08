@@ -7,9 +7,10 @@ class AdjustmentsController < ApplicationController
     offline_screen!("adjust", places: @locations.map(&:id), reasons: Inventory::Adjustment::CHANGES.to_h { |c| [ c, reason_options(Inventory::Adjustment.reasons_for(c)) ] })
     return render(:pick_item) unless @item
     change = params[:change].presence_in(Inventory::Adjustment::CHANGES) || "add"
-    # A link can start on a reason, like a job's Return unused on "Returned".
+    # A link can start on a reason, like "Returned".
     reason = params[:reason].presence_in(Inventory::Adjustment.reasons_for(change)) || (change == "remove" ? "usage" : "receipt")
-    @adjustment = Inventory::Adjustment.new(change:, reason:)
+    # Use stock sends a serial-numbered item here with its job reference (ADR-064).
+    @adjustment = Inventory::Adjustment.new(change:, reason:, job_reference: params[:job_reference].presence)
     assign_context(@adjustment)
     @adjustment.expected_quantity = @adjustment.current_quantity.to_s
   end
@@ -41,7 +42,6 @@ class AdjustmentsController < ApplicationController
     @location = current_membership.visible_locations.find_by(id: params[:location_id]) if params[:location_id].present?
     @location ||= default_location
     @lot = @item.lots.find_by(id: params[:lot_id]) if @item&.track_lots? && params[:lot_id].present?
-    @job = current_organization.jobs.open.find_by(id: params[:job_id]) if params[:job_id].present? && current_organization.feature?("jobs")
     @query_results = current_organization.items.active.search(params[:q]).ordered.limit(20) if @item.nil? && params[:q].present?
   end
 
@@ -68,10 +68,9 @@ class AdjustmentsController < ApplicationController
     adjustment.location = @location
     adjustment.lot = @lot
     adjustment.unit_ids = params[:unit_ids]
-    adjustment.job = @job
   end
 
   def adjustment_params
-    params.expect(adjustment: %i[change quantity reason note expected_quantity lot_number lot_expires_on serial_numbers])
+    params.expect(adjustment: %i[change quantity reason note expected_quantity lot_number lot_expires_on serial_numbers job_reference])
   end
 end

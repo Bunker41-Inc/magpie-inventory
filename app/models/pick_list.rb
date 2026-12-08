@@ -12,7 +12,6 @@ class PickList < ApplicationRecord
   OUTCOMES = { "deduct" => "Remove from stock (shipped or used)", "move" => "Move to another location" }.freeze
 
   belongs_to :destination_location, class_name: "Location", optional: true
-  belongs_to :job, optional: true
   belongs_to :assigned_to, class_name: "User", optional: true
   belongs_to :created_by, class_name: "User", optional: true
   belongs_to :completion_transaction, class_name: "StockTransaction", optional: true
@@ -25,7 +24,10 @@ class PickList < ApplicationRecord
   validates :status, inclusion: { in: STATUSES.keys }
   validates :outcome, inclusion: { in: OUTCOMES.keys }
   validates :destination_location, presence: true, if: -> { outcome == "move" }
-  validates_same_organization :destination_location, :job
+  # The work order or RO number it's for (ADR-064), recorded on the stock change when it's completed.
+  normalizes :job_reference, with: ->(value) { value.squish.presence }
+  validates :job_reference, length: { maximum: Inventory::Ledger::JOB_REFERENCE_LENGTH }
+  validates_same_organization :destination_location
 
   before_validation { self.number ||= organization&.next_number("pick_list") }
 

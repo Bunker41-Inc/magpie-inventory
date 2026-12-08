@@ -63,7 +63,9 @@ module IndustryExamples
     valve = org.items.create!(name: "1/2 in ball valve", cost: 12.40)
     stock(org, actor, [ [ elbow, shop, 120, nil ], [ elbow, van, 4, nil ], [ tape, shop, 40, nil ], [ valve, van, 1, nil ] ])
     { elbow => 20, tape => 6, valve => 3 }.each { |item, min| org.reorder_levels.create!(item:, location: van, min_quantity: min) }
-    org.jobs.create!(name: "Smith bathroom", client_name: "Smith", status: "active")
+    # Two elbows that went on a job, with its work order number (ADR-064).
+    Inventory::Ledger.post!(organization: org, actor:, kind: "adjustment", idempotency_key: SecureRandom.uuid, job_reference: "WO-1042 Smith bathroom",
+                            lines: [ Inventory::Ledger::Line.new(item: elbow, location: van, quantity: -2, reason: "usage") ])
     org.kits.create!(name: "Water heater install", lines_attributes: [ { item_id: valve.id, quantity: 2 }, { item_id: tape.id, quantity: 1 }, { item_id: elbow.id, quantity: 4 } ])
   end
 

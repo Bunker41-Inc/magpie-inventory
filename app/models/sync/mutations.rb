@@ -13,7 +13,8 @@ module Sync
   #   queued, so no new status is introduced.
   # * Sent by the native apps' queue (API token) and by the web app's offline
   #   queue (session, OfflineMutationsController; ADR-049). Lot-tracked stock
-  #   names its lot (lot_id); use on a job names the job (job_id).
+  #   names its lot (lot_id); use on a job can carry a job reference (job_reference, ADR-064). A job_id
+  #   from a change queued before jobs were removed is ignored.
   # * Items can be added and edited offline (ADR-050). An item added offline is
   #   named "new:<the id of the operation that adds it>" by what follows it, so
   #   it can be moved, counted or edited before it reaches the server. An edit
@@ -97,11 +98,10 @@ module Sync
         { "count_id" => count.id, "count_status" => count.reload.status }
       when "adjustment.create"
         item = find_item(p.fetch("item_id"))
-        op = Inventory::Adjustment.new(p.slice("change", "quantity", "reason", "note", "expected_quantity", "lot_number", "lot_expires_on"))
+        op = Inventory::Adjustment.new(p.slice("change", "quantity", "reason", "note", "expected_quantity", "lot_number", "lot_expires_on", "job_reference"))
         op.organization, op.actor, op.item = @org, @membership, item
         op.location = @membership.visible_locations.find(p.fetch("location_id"))
         op.lot = item.lots.find(p["lot_id"]) if p["lot_id"].present?
-        op.job = @org.jobs.open.find(p["job_id"]) if p["job_id"].present? && @org.feature?("jobs")
         op.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
         op.request_source = "offline"
         if op.change == "set" && op.expected_quantity.blank?
@@ -136,7 +136,7 @@ module Sync
     end
 
     # Lending something out offline (ADR-053), as the check-out screen does: to a contact, a team member ("user:5",
-    # who gets a contact on first use), someone new by name, or a job. Serial-numbered items are lent online.
+    # who gets a contact on first use) or someone new by name. Serial-numbered items are lent online.
     def check_out(id, p)
       raise Authorization::NotAuthorized, "Check-outs are turned off" unless @org.feature?("checkouts")
       raise Authorization::NotAuthorized, "You can't check things out" unless @membership.can?("checkouts.manage")
@@ -145,7 +145,6 @@ module Sync
       form.organization, form.actor, form.item = @org, @membership, item
       form.location = @membership.visible_locations.find(p.fetch("location_id"))
       form.lot = item.lots.find(p["lot_id"]) if p["lot_id"].present?
-      form.job = @org.jobs.open.find(p["job_id"]) if p["job_id"].present? && @org.feature?("jobs")
       form.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
       ActiveRecord::Base.transaction do # someone new isn't kept if lending fails
         form.person = holder(p)
@@ -277,7 +276,8 @@ module Sync
       op.valid? or raise ArgumentError, op.errors.full_messages.to_sentence
       op.instance_variable_set(:@result, Inventory::Ledger.post!(
         organization: op.organization, actor: op.actor, kind: op.is_a?(Inventory::Transfer) ? "transfer" : "adjustment",
-        idempotency_key: op.idempotency_key, lines: op.send(:lines), note: op.note, job: (op.job if op.respond_to?(:job))
+        idempotency_key: op.idempotency_key, lines: op.send(:lines), note: op.note,
+        job_reference: (op.job_reference if op.respond_to?(:job_reference))
       ))
       txn = op.result.stock_transaction
       { "transaction_id" => txn&.id, "changed" => !op.result.noop? }

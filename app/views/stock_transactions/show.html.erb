@@ -20,6 +20,7 @@
   <aside class="space-y-4">
     <div class="card card-pad text-[14px] space-y-2">
       <% if @transaction.note.present? %><p class="whitespace-pre-line"><%= @transaction.note %></p><% end %>
+      <% if @transaction.job_reference.present? %><p><span class="text-muted">Job reference:</span> <%= @transaction.job_reference %></p><% end %>
       <% if (count = @transaction.source).is_a?(StockCount) %>
         <p>From the count <%= link_to "#{count.reference} #{count.name}", review_stock_count_path(count), class: "link" %></p>
       <% end %>

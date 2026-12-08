@@ -85,7 +85,7 @@ Some changes can't be reversed:
 
 When the original change can't be reversed, record a correction with **Update stock** instead.
 
-> Warning: Reversing changes stock and nothing else. If the change came from a count, a delivery, a check-out or a pick list, that count, order, check-out or pick list stays as it was. A reversed change does stop counting toward a job's materials.
+> Warning: Reversing changes stock and nothing else. If the change came from a count, a delivery, a check-out or a pick list, that count, order, check-out or pick list stays as it was.
 
 ## Other records of who did what
 Activity covers stock. Other actions are recorded too:
