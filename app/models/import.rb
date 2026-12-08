@@ -3,13 +3,19 @@ class Import < ApplicationRecord
 
   MAX_ROWS = 50_000
   MAX_FILE_SIZE = 20.megabytes
+  # What a file brings in: items with their stock, or what sold or was used, taken off stock (ADR-068).
+  KINDS = %w[items sales].freeze
 
   belongs_to :user
   has_many :rows, -> { order(:row_number) }, class_name: "ImportRow", dependent: :delete_all
   has_one_attached :file
 
   scope :recent, -> { order(created_at: :desc) }
+  scope :sales, -> { where(kind: "sales") }
 
+  validates :kind, inclusion: { in: KINDS }
+
+  def sales? = kind == "sales"
   def option(key) = options[key.to_s]
   def finished? = status.in?(%w[completed failed])
   def progress_percent = valid_count.zero? ? 0 : (processed_count * 100.0 / valid_count).round

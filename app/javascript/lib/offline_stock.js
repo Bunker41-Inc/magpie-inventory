@@ -345,16 +345,17 @@ export class StockScreen {
 
   useFields(form) {
     const levels = levelsAt(this.data, this.item, this.places)
-    const jobs = this.config.jobs || []
-    const job = jobs.length ? select([["", "No job"], ...jobs], this.config.job_id || "", { required: false }) : null
+    // Where staff use stock on jobs, the work order or RO number it went on (ADR-064).
+    const jobReference = this.config.job_reference ? textInput("Optional: a work order or RO number") : null
+    if (jobReference) jobReference.maxLength = 60
     const place = this.placeSelect(levels, null, { all: true })
     const lots = this.lotSlot(levels, place)
     const quantity = numberInput()
     const back = el("input", { type: "checkbox", class: "checkbox" })
     const noteInput = textInput("Optional")
-    form.append(job ? field("Job", job) : null, field("Quantity", quantity), field("From", place), lots,
+    form.append(field("Quantity", quantity), field("From", place), lots,
       el("label", { class: "flex items-center gap-3 min-h-11 text-[14px]" }, back, "Brought back unused"),
-      field("Note", noteInput), this.button(this.heading, "btn-primary btn-lg w-full", null, "submit"))
+      jobReference ? field("Job reference", jobReference) : null, field("Note", noteInput), this.button(this.heading, "btn-primary btn-lg w-full", null, "submit"))
     return () => {
       const lot = lots.lots?.value
       const returning = back.checked
@@ -362,14 +363,14 @@ export class StockScreen {
       if (!positive(quantity.value)) return this.error(form, "Enter how many, like 2 or 2.5.")
       if (!returning && Number(amount(quantity.value)) > have) return this.error(form, `Only ${quantityText(have, this.item)} there, as far as this device knows.`)
       if (this.item.track_lots && !lot) return this.error(form, "Choose which lot.")
-      const jobLabel = job?.value ? ` (${jobs.find(([id]) => String(id) === job.value)?.[1].split(" · ")[0]})` : ""
+      const reference = jobReference?.value.trim().replace(/\s+/g, " ") || null
       this.save("adjustment.create", { location_id: Number(place.value), change: returning ? "add" : "remove", reason: returning ? "return" : "usage", quantity: amount(quantity.value),
-        job_id: job?.value ? Number(job.value) : null, note: noteInput.value.trim() || null, ...this.lotPayload(lot) },
-        `${returning ? "brought back" : "used"} ${quantityText(amount(quantity.value), this.item)} of ${this.item.name}${jobLabel}`)
+        job_reference: reference, note: noteInput.value.trim() || null, ...this.lotPayload(lot) },
+        `${returning ? "brought back" : "used"} ${quantityText(amount(quantity.value), this.item)} of ${this.item.name}${reference ? ` (${reference})` : ""}`)
     }
   }
 
-  // Lending something out (CheckoutsController, ADR-053): to whom or which job, from where, until when.
+  // Lending something out (CheckoutsController, ADR-053): to whom, from where, until when.
   checkoutFields(form) {
     const levels = levelsAt(this.data, this.item, this.places)
     if (!levels.length) {
@@ -381,27 +382,25 @@ export class StockScreen {
     const newName = textInput("Their name")
     const newSlot = el("div", { hidden: true }, field("Name", newName))
     who.addEventListener("change", () => { newSlot.hidden = who.value !== "new" })
-    const jobs = this.config.jobs || []
-    const job = jobs.length ? select([["", "No job"], ...jobs], "", { required: false }) : null
     const place = this.placeSelect(levels)
     const lots = this.lotSlot(levels, place)
     const quantity = numberInput()
     const due = el("input", { type: "date", class: "input", value: this.config.due_on || "" })
     const condition = textInput("Optional")
     const noteInput = textInput("Optional")
-    form.append(field("Who's taking it", who), newSlot, job ? field("Job", job) : null, field("From", place), lots, field("Quantity", quantity),
+    form.append(field("Who's taking it", who), newSlot, field("From", place), lots, field("Quantity", quantity),
       field("Due back", due), field("Condition", condition), field("Note", noteInput), this.button("Check out", "btn-primary btn-lg w-full", null, "submit"))
     return () => {
       const lot = lots.lots?.value
       const have = this.available(levels, place.value, lot)
-      if (!who.value && !job?.value) return this.error(form, "Choose who or which job it's going to.")
+      if (!who.value) return this.error(form, "Choose who it's going to.")
       if (who.value === "new" && !newName.value.trim()) return this.error(form, "Enter their name.")
       if (!positive(quantity.value)) return this.error(form, "Enter how many, like 2 or 2.5.")
       if (Number(amount(quantity.value)) > have) return this.error(form, `Only ${quantityText(have, this.item)} there, as far as this device knows.`)
       if (this.item.track_lots && !lot) return this.error(form, "Choose which lot.")
-      const to = who.value === "new" ? newName.value.trim() : (holders.find(([value]) => value === who.value)?.[1].replace(/ \(team\)$/, "") || jobs.find(([id]) => String(id) === job?.value)?.[1])
+      const to = who.value === "new" ? newName.value.trim() : holders.find(([value]) => value === who.value)?.[1].replace(/ \(team\)$/, "")
       this.save("checkout.create", { location_id: Number(place.value), quantity: amount(quantity.value), holder: who.value || null, new_person_name: who.value === "new" ? newName.value.trim() : null,
-        job_id: job?.value ? Number(job.value) : null, due_at: due.value || null, condition_out: condition.value.trim() || null, notes: noteInput.value.trim() || null, ...this.lotPayload(lot) },
+        due_at: due.value || null, condition_out: condition.value.trim() || null, notes: noteInput.value.trim() || null, ...this.lotPayload(lot) },
         `checked out ${quantityText(amount(quantity.value), this.item)} of ${this.item.name} to ${to}`)
     }
   }

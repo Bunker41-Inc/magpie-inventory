@@ -10,10 +10,10 @@ class SearchesController < ApplicationController
           @favorites = items.joins(:favorites).where(favorites: { user_id: current_user.id }).order(:name).limit(6)
         end
         if @query.present?
-          @items = current_organization.items.active.search(@query).includes(:unit, :folder, photos_attachments: :blob).ordered.limit(30)
+          @items = current_organization.items.active.search(@query).includes(:unit, :category, photos_attachments: :blob).ordered.limit(30)
           like = "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%"
           @locations = current_membership.visible_locations.active.where("name ILIKE ?", like).ordered.limit(10)
-          @folders = current_organization.folders.active.where("name ILIKE ?", like).ordered.limit(10)
+          @categories = current_organization.categories.active.where("name ILIKE ?", like).ordered.limit(10)
           # An exact scan-style match jumps straight to the record.
           resolution = Barcodes::Resolver.call(organization: current_organization, membership: current_membership, value: @query)
           @exact = resolution if resolution.found? && params[:exact] != "0"

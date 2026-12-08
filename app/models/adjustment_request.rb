@@ -11,7 +11,6 @@ class AdjustmentRequest < ApplicationRecord
   belongs_to :item
   belongs_to :location
   belongs_to :lot, optional: true
-  belongs_to :job, optional: true
   belongs_to :requested_by, class_name: "User"
   belongs_to :decided_by, class_name: "User", optional: true
   belongs_to :stock_transaction, optional: true
@@ -22,7 +21,8 @@ class AdjustmentRequest < ApplicationRecord
   validates :reason, :idempotency_key, presence: true
   validates :quantity_change, numericality: { other_than: 0 }
   validates :note, :decision_note, length: { maximum: 2000 }
-  validates_same_organization :item, :location, :lot, :job, :stock_transaction
+  validates :job_reference, length: { maximum: Inventory::Ledger::JOB_REFERENCE_LENGTH }
+  validates_same_organization :item, :location, :lot, :stock_transaction
 
   before_validation(on: :create) { self.number ||= organization&.next_number("adjustment_request") }
 

@@ -1,23 +1,24 @@
 module Reports
-  # What was used, per item and place, over a period (default the last 30
-  # days): stock removed as "Used or sold" and picked by pick lists that
-  # deduct stock. Moves, check-outs, damage and losses aren't usage. The
-  # Inactive view (InactiveStock) is the stock on hand that didn't move, or
-  # wasn't used, in a number of days, most valuable first. Grouped in SQL;
-  # rows are built for one page (or one export) at a time.
+  # What was used, per item, place and job reference (ADR-064), over a period
+  # (default the last 30 days): stock removed as "Used or sold" and picked by
+  # pick lists that deduct stock. Moves, check-outs, damage and losses aren't
+  # usage. The job reference filter matches part of a reference. The Inactive
+  # view (InactiveStock) is the stock on hand that didn't move, or wasn't used,
+  # in a number of days, most valuable first. Grouped in SQL; rows are built
+  # for one page (or one export) at a time.
   class Usage < Base
     USAGE_REASONS = %w[usage pick].freeze
     DEFAULT_DAYS = 30
 
     report title: "Stock usage and inactive inventory", description: "What was used where over a period, and stock on hand that hasn't moved in a while.",
-           filters: %i[date_from date_to location_id folder_id category_id vendor_id tag_id], group: "Activity"
+           filters: %i[date_from date_to location_id category_id vendor_id tag_id job_reference], group: "Activity"
     views "used" => [ "Used", "Usage" ], "inactive" => [ "Inactive", "InactiveStock" ]
 
     def columns
       [ Column.new(key: :item, label: "Item"), Column.new(key: :sku, label: "SKU", type: :code), Column.new(key: :location, label: "Location"),
-        Column.new(key: :uses, label: "Times used", type: :integer), Column.new(key: :used, label: "Used", type: :quantity),
+        (Column.new(key: :job_reference, label: "Job reference") unless unused?), Column.new(key: :uses, label: "Times used", type: :integer), Column.new(key: :used, label: "Used", type: :quantity),
         Column.new(key: :last_used, label: "Last used", type: :datetime), Column.new(key: :on_hand, label: "On hand", type: :quantity),
-        Column.new(key: :value, label: "Value on hand", type: :money, cost: true) ]
+        Column.new(key: :value, label: "Value on hand", type: :money, cost: true) ].compact
     end
 
     def unused? = false # the Inactive view's
@@ -52,11 +53,15 @@ module Reports
     private
 
     def used_query
-      scope = StockMovement.where(organization:, reason: USAGE_REASONS, location_id: location_scope_ids, created_at: period).joins(:item)
-      filter_items(scope).group("stock_movements.item_id", "stock_movements.location_id")
-                         .select("stock_movements.item_id, stock_movements.location_id, COUNT(*) AS uses, SUM(-stock_movements.quantity_delta) AS used, " \
-                                 "MAX(stock_movements.created_at) AS last_used")
-                         .order(Arel.sql("SUM(-stock_movements.quantity_delta) DESC"), "stock_movements.item_id", "stock_movements.location_id")
+      scope = StockMovement.where(organization:, reason: USAGE_REASONS, location_id: location_scope_ids, created_at: period).joins(:item, :stock_transaction)
+      if filters[:job_reference]
+        scope = scope.where("stock_transactions.job_reference ILIKE ?", "%#{StockTransaction.sanitize_sql_like(filters[:job_reference].to_s.squish)}%")
+      end
+      filter_items(scope).group("stock_movements.item_id", "stock_movements.location_id", "stock_transactions.job_reference")
+                         .select("stock_movements.item_id, stock_movements.location_id, stock_transactions.job_reference, COUNT(*) AS uses, " \
+                                 "SUM(-stock_movements.quantity_delta) AS used, MAX(stock_movements.created_at) AS last_used")
+                         .order(Arel.sql("SUM(-stock_movements.quantity_delta) DESC"), "stock_movements.item_id", "stock_movements.location_id",
+                                "stock_transactions.job_reference")
     end
 
     # Stock on hand with no usage movement at that item and place in the period.
@@ -78,12 +83,12 @@ module Reports
       items = organization.items.where(id: pairs.map(&:first)).index_by(&:id)
       locations = organization.locations.where(id: pairs.map(&:last)).index_by(&:id)
       on_hand = unused? ? records.to_h { |r| [ [ r.item_id, r.location_id ], r.on_hand.to_d ] } : on_hand_for(pairs)
-      last_used = unused? ? last_used_for(pairs) : records.to_h { |r| [ [ r.item_id, r.location_id ], r.last_used ] }
+      last_used = last_used_for(pairs) if unused?
       records.map do |r|
         item, key = items[r.item_id], [ r.item_id, r.location_id ]
         quantity = on_hand[key] || 0
-        { item: item.name, sku: item.sku, location: locations[r.location_id].path_name,
-          uses: unused? ? 0 : r.uses.to_i, used: unused? ? 0 : r.used.to_d, last_used: last_used[key],
+        { item: item.name, sku: item.sku, location: locations[r.location_id].path_name, job_reference: (r.job_reference unless unused?),
+          uses: unused? ? 0 : r.uses.to_i, used: unused? ? 0 : r.used.to_d, last_used: unused? ? last_used[key] : r.last_used,
           on_hand: quantity, value: item.cost && quantity * item.cost, unit: item.unit_label, links: { item: } }
       end
     end

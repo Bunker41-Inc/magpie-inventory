@@ -5,6 +5,7 @@ module Reports
   # are the ones on *Every site* (Locations::Overview): the top-level locations
   # the member can see, or the locations inside the one filtered to.
   # Count accuracy and differences' Trend view (ADR-069).
+  # Categories are the top-level ones, each with the categories inside it.
   class AccuracyTrend < Base
     PERIODS = { "month" => 6, "week" => 12 }.freeze
     MAX_PERIODS = 24
@@ -96,10 +97,11 @@ module Reports
       period = Arel.sql(StockCount.sanitize_sql_array([ "date_trunc(?, timezone(?, timezone('UTC', stock_counts.completed_at)))", weekly? ? "week" : "month", zone ]))
       scope = StockCountLine.joins(:stock_count).where(organization_id: organization.id, location_id: site_of.keys)
                             .where(stock_counts: { status: "completed", completed_at: range.begin.utc..range.end.utc }).where.not(matched: nil)
-      scope = scope.joins(:item).where(items: { category_id: filters[:category_id] }) if filters[:category_id]
-      key = by_category? ? "items.category_id" : "stock_count_lines.location_id"
+      scope = scope.joins(:item).where(items: { category_id: category_subtree.select(:id) }) if filters[:category_id]
+      key = by_category? ? "COALESCE(categories.ancestor_ids[1], categories.id)" : "stock_count_lines.location_id"
       scope = scope.joins(:item) if by_category? && !filters[:category_id]
-      scope.group(period, key).pluck(period, key, Arel.sql("COUNT(*)"), Arel.sql("COUNT(*) FILTER (WHERE stock_count_lines.matched)"))
+      scope = scope.joins("LEFT JOIN categories ON categories.id = items.category_id") if by_category?
+      scope.group(period, Arel.sql(key)).pluck(period, Arel.sql(key), Arel.sql("COUNT(*)"), Arel.sql("COUNT(*) FILTER (WHERE stock_count_lines.matched)"))
     end
 
     # Visible location id => the site it's in (the location filtered to

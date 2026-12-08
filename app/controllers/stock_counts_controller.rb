@@ -26,9 +26,8 @@ class StockCountsController < ApplicationController
     @form = Counts::Create.new(params.expect(stock_count: %i[name scope_kind blind due_on notes start_now not_counted_days]))
     @form.organization = current_organization
     @form.actor = current_membership
-    selections = params.fetch(:stock_count, {}).permit(location_ids: [], folder_ids: [], category_ids: [], item_ids: [], assignee_ids: [])
+    selections = params.fetch(:stock_count, {}).permit(location_ids: [], category_ids: [], item_ids: [], assignee_ids: [])
     @form.location_ids = selections[:location_ids]
-    @form.folder_ids = selections[:folder_ids]
     @form.category_ids = selections[:category_ids]
     @form.item_ids = selections[:item_ids]
     @form.assignee_ids = selections[:assignee_ids]

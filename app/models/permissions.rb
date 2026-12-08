@@ -3,7 +3,7 @@
 # operations (e.g. Inventory::Ledger). Hiding a button is never sufficient.
 module Permissions
   ALL = {
-    "items.manage" => "Create, edit, archive and label items, and organize folders",
+    "items.manage" => "Create, edit, archive and label items, and organize categories",
     "locations.manage" => "Create, edit and label locations",
     "stock.adjust" => "Add, remove and correct stock",
     "stock.move" => "Move stock between locations",
@@ -13,7 +13,6 @@ module Permissions
     "counts.manage" => "Create, assign and start counts",
     "counts.approve" => "Review counts and apply adjustments",
     "checkouts.manage" => "Check items out and in",
-    "jobs.manage" => "Create and manage jobs",
     "purchasing.manage" => "Create purchase orders and manage vendors",
     "purchasing.approve" => "Approve purchase orders",
     "purchasing.receive" => "Receive purchase orders",
@@ -47,7 +46,7 @@ module Permissions
       description: "Runs day-to-day inventory: counts, purchasing, approvals and reports.",
       permissions: %w[
         items.manage locations.manage stock.adjust stock.move stock.approve_adjustments stock.view_cost
-        counts.perform counts.manage counts.approve checkouts.manage jobs.manage
+        counts.perform counts.manage counts.approve checkouts.manage
         purchasing.manage purchasing.approve purchasing.receive picking.perform picking.manage
         reports.view data.export data.import audit.view
       ]

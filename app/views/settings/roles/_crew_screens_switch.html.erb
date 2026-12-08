@@ -1,0 +1,9 @@
+<%# The crew screens switch (ADR-033). Their Home buttons are the business type's (ADR-067). Locals: f (a role form) %>
+<label class="flex items-start gap-3 text-[14px]">
+  <%= f.check_box :crew_screens, class: "checkbox mt-0.5" %>
+  <span>
+    <span class="block font-medium">Use the simple crew screens</span>
+    <span class="block text-[13px] text-muted">For frontline staff: Home shows today's counts and big buttons for their everyday jobs, with a shorter menu. It doesn't change what this role is allowed to do.</span>
+    <span class="block text-[13px] text-muted mt-1">Their buttons come with your business type (<%= current_organization.preset.label %>): <%= marketing_crew_buttons(current_organization.preset).map(&:first).to_sentence %>. A button only shows for people who can do that job.</span>
+  </span>
+</label>

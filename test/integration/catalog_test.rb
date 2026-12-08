@@ -103,19 +103,19 @@ class CatalogTest < ActionDispatch::IntegrationTest
   end
 
   test "bulk edit applies to this organization's selected items only" do
-    folder = @org.folders.create!(name: "Power tools")
+    category = @org.categories.create!(name: "Power tools")
     a = create_item(@org, name: "Drill A")
     b = create_item(@org, name: "Drill B", tag_names: "Cordless")
     other_org = create_organization
     foreign = create_item(other_org, name: "Foreign drill")
 
-    patch bulk_items_path(org), params: { item_ids: [ a.id, b.id, foreign.id ], folder_id: folder.id, min_quantity: "3", add_tags: "Makita" }
+    patch bulk_items_path(org), params: { item_ids: [ a.id, b.id, foreign.id ], category_id: category.id, min_quantity: "3", add_tags: "Makita" }
     [ a, b ].each(&:reload)
-    assert_equal [ folder.id, folder.id ], [ a.folder_id, b.folder_id ]
+    assert_equal [ category.id, category.id ], [ a.category_id, b.category_id ]
     assert_equal [ 3, 3 ], [ a.min_quantity, b.min_quantity ]
     assert_equal [ "Makita" ], a.tags.map(&:name)
     assert_equal %w[Cordless Makita], b.tags.map(&:name)
-    assert_nil foreign.reload.folder_id
+    assert_nil foreign.reload.category_id
 
     patch bulk_items_path(org), params: { item_ids: [ a.id, foreign.id ], bulk_action: "archive" }
     assert a.reload.archived?
@@ -162,46 +162,84 @@ class CatalogTest < ActionDispatch::IntegrationTest
     assert_select "summary", text: /Archived vendors/, count: 0
   end
 
-  test "folder tiles stay on screen with the open folder marked" do
-    tools = @org.folders.create!(name: "Tools")
-    drills = @org.folders.create!(name: "Drills", parent: tools)
-    @org.folders.create!(name: "Saws", parent: tools)
-    @org.folders.create!(name: "Supplies")
-    @org.folders.create!(name: "Old stuff").archive!
-    create_item(@org, name: "Hammer", folder: tools)
-    create_item(@org, name: "Cordless drill", folder: drills)
-    tiles = "nav[aria-label=Folders] a"
+  test "category tiles stay on screen with the open category marked" do
+    tools = @org.categories.create!(name: "Tools")
+    drills = @org.categories.create!(name: "Drills", parent: tools)
+    @org.categories.create!(name: "Saws", parent: tools)
+    @org.categories.create!(name: "Supplies")
+    @org.categories.create!(name: "Old stuff").archive!
+    create_item(@org, name: "Hammer", category: tools)
+    create_item(@org, name: "Cordless drill", category: drills)
+    tiles = "nav[aria-label=Categories] a"
 
     get items_path(**org)
     assert_select "#{tiles}[aria-current=page]", count: 1, text: /All items/
     assert_select tiles, text: /Tools/
     assert_select tiles, text: /Old stuff/, count: 0
 
-    # Inside a top-level folder: the same row, that folder marked, and its
-    # subfolders below.
-    get items_path(**org, folder: tools.id)
+    # Inside a top-level category: the same row, that category marked, and
+    # the categories inside it below.
+    get items_path(**org, category: tools.id)
     assert_select "#{tiles}[aria-current=page]", count: 1, text: /Tools/
     assert_select tiles, text: /All items/
     assert_select tiles, text: /Supplies/
-    assert_select "#subfolders-heading", text: "Folders in Tools"
-    assert_select "section[aria-labelledby=subfolders-heading] a", text: /Drills/
+    assert_select "#subcategories-heading", text: "Categories in Tools"
+    assert_select "section[aria-labelledby=subcategories-heading] a", text: /Drills/
     assert_select "a", text: "Hammer"
     assert_select "a", text: "Cordless drill", count: 0
 
-    # Inside a subfolder: its siblings, with the way up in the page header.
-    get items_path(**org, folder: drills.id)
+    # Inside a category inside another: its siblings, with the way up in the page header.
+    get items_path(**org, category: drills.id)
     assert_select "#{tiles}[aria-current=page]", count: 1, text: /Drills/
     assert_select tiles, text: /Saws/
     assert_select tiles, text: /All items|Supplies/, count: 0
-    assert_select "#subfolders-heading", count: 0
-    assert_select "a[href=?]", items_path(**org, folder: tools.id), text: /Tools/
+    assert_select "#subcategories-heading", count: 0
+    assert_select "a[href=?]", items_path(**org, category: tools.id), text: /Tools/
 
-    # Searching hides the row, as before.
-    get items_path(**org, folder: tools.id, q: "drill")
+    # Searching hides the row, as before, and looks inside the categories in it too.
+    get items_path(**org, category: tools.id, q: "drill")
     assert_select tiles, count: 0
+    assert_select "a", text: "Cordless drill"
+
+    # An empty category says so, with a way to add an item to it.
+    get items_path(**org, category: @org.categories.find_by!(name: "Saws").id)
+    assert_select "h2", text: "This category is empty"
   end
 
-  test "filters by tag, folder, category and stock state" do
+  test "categories: one made inside another, moved, filed on items, and deleted only once empty" do
+    get new_category_path(**org)
+    assert_select "h1", text: "New category"
+    post categories_path(**org), params: { category: { name: "Tools" } }
+    tools = @org.categories.find_by!(name: "Tools")
+    assert_redirected_to items_path(**org, category: tools.id)
+    post categories_path(**org), params: { category: { name: "Drills", parent_id: tools.id } }
+    drills = @org.categories.find_by!(name: "Drills")
+    assert_equal "Tools › Drills", drills.path_name
+    assert_equal "category.created", AuditEvent.where(auditable: drills).sole.action
+
+    get edit_category_path(drills, **org)
+    assert_select "select#category_parent_id option", text: "Tools"
+    get edit_category_path(tools, **org)
+    assert_select "select#category_parent_id option", text: "Tools › Drills", count: 0, message: "not inside itself"
+
+    patch category_path(drills, **org), params: { category: { name: "Drills", parent_id: "" } }
+    assert_nil drills.reload.parent_id
+
+    post items_path(**org), params: { idempotency_key: SecureRandom.uuid, item: { name: "Cordless drill", category_id: drills.id } }
+    drill = @org.items.find_by!(name: "Cordless drill")
+    assert_equal drills, drill.category
+    get item_path(drill, **org)
+    assert_select "a[href=?]", items_path(**org, category: drills.id), text: "Drills"
+
+    delete category_path(drills, **org)
+    assert_match "Move the items and categories out", flash[:alert]
+    assert @org.categories.exists?(drills.id)
+    drill.update!(category: nil)
+    delete category_path(drills, **org)
+    assert_not @org.categories.exists?(drills.id)
+  end
+
+  test "filters by tag and stock state" do
     tag_item = create_item(@org, name: "Tagged thing", tag_names: "Fragile")
     low = create_item(@org, name: "Low thing", min_quantity: 5)
     stock!(low, @shelf, 2)

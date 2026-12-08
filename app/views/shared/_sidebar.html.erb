@@ -26,7 +26,7 @@
   <div class="px-3 py-3 border-t border-line space-y-0.5">
     <%= nav_link_to "Notifications", notifications_path, icon: "bell", match: %r{/notifications}, badge: unread_notifications_count %>
     <% if (settings_path = settings_entry_path) %>
-      <%= nav_link_to "Settings", settings_path, icon: "settings", match: %r{/settings|/imports|/sales_imports} %>
+      <%= nav_link_to "Settings", settings_path, icon: "settings", match: %r{/settings|/imports} %>
     <% end %>
     <%= nav_link_to "Help", help_path, icon: "help", match: %r{/help(/|\z)} %>
     <%= nav_link_to "Send feedback", new_feedback_path(from: request.fullpath), icon: "message", match: %r{/feedback} unless shared_login? %>

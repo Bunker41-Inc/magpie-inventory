@@ -1,5 +1,5 @@
 <%= form_with url: items_path, method: :get, class: "mb-5 space-y-3", data: { controller: "autosubmit", turbo_action: "replace" } do |f| %>
-  <%= hidden_field_tag :folder, folder&.id %>
+  <%= hidden_field_tag :category, category&.id %>
   <div class="flex gap-2">
     <label class="relative flex-1">
       <span class="sr-only">Search items</span>
@@ -12,7 +12,7 @@
     <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
       <summary class="list-none btn-outline cursor-pointer">
         <%= icon("filter", class: "size-4") %><span class="sr-only sm:not-sr-only">Filter</span>
-        <% active = filters.slice(:location, :category, :tag, :vendor, :stock, :counted, :type, :starred).values.count(&:present?) %>
+        <% active = filters.slice(:location, :tag, :vendor, :stock, :counted, :type, :starred).values.count(&:present?) %>
         <% if active.positive? %><span class="badge-accent"><%= active %><span class="sr-only"> active</span></span><% end %>
       </summary>
       <div class="absolute right-0 mt-1 z-30 w-72 rounded-xl bg-raised shadow-pop p-4 space-y-3">
@@ -34,10 +34,6 @@
           <%= select_tag :location, options_for_select([["Anywhere", ""]] + current_membership.visible_locations.active.ordered.map { |l| [l.path_name, l.id] }, filters[:location]), class: "input", data: { action: "autosubmit#submit" } %>
         </div>
         <div class="field">
-          <%= label_tag :category, "Category", class: "label" %>
-          <%= select_tag :category, options_for_select([["Any", ""]] + current_organization.categories.ordered.pluck(:name, :id), filters[:category]), class: "input", data: { action: "autosubmit#submit" } %>
-        </div>
-        <div class="field">
           <%= label_tag :tag, "Tag", class: "label" %>
           <%= select_tag :tag, options_for_select([["Any", ""]] + current_organization.tags.ordered.pluck(:name, :id), filters[:tag]), class: "input", data: { action: "autosubmit#submit" } %>
         </div>
@@ -45,7 +41,7 @@
           <%= label_tag :type, "Type", class: "label" %>
           <%= select_tag :type, options_for_select([["Any", ""]] + Item::TYPES.invert.to_a, filters[:type]), class: "input", data: { action: "autosubmit#submit" } %>
         </div>
-        <%= link_to "Clear all", items_path(folder: folder&.id), class: "btn-secondary w-full" %>
+        <%= link_to "Clear all", items_path(category: category&.id), class: "btn-secondary w-full" %>
       </div>
     </details>
   </div>

@@ -1,0 +1,8 @@
+<%# The work order or RO number this went on (ADR-064): where staff use stock on jobs, or when one came along. %>
+<% if current_organization.job_references? || @job_reference %>
+  <div class="field">
+    <%= label_tag :job_reference, "Job reference", class: "label" %>
+    <%= text_field_tag :job_reference, @job_reference, maxlength: Inventory::Ledger::JOB_REFERENCE_LENGTH, placeholder: "Optional: a work order or RO number",
+                       autocomplete: "off", class: "input" %>
+  </div>
+<% end %>

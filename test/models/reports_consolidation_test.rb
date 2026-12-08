@@ -58,6 +58,10 @@ class ReportsConsolidationTest < ActiveSupport::TestCase
   # The dead stock view lost two columns that were always 0 there (Times used, Used) and its total's name.
   LOOSE = [ "dead stock", "dead stock, van manager" ].freeze
 
+  # Columns that changed for other reasons after the recording: folders became categories (ADR-066), so Inventory
+  # summary's Folder column went, and usage gained a Job reference column (ADR-064). Every other value must match.
+  LATER = { removed: { "Folder" => "folder" }, added: { "Job reference" => "job_reference" } }.freeze
+
   setup do
     @clock = Inventory::Clock.method(:now)
     Inventory::Clock.define_singleton_method(:now) { Time.current }
@@ -72,7 +76,7 @@ class ReportsConsolidationTest < ActiveSupport::TestCase
     travel_to(BASE) do
       CASES.each do |name, (_old_key, _old_filters, as, key, filters)|
         report = Reports.find(key).build(organization: @org, membership: member(as), filters: resolve(filters))
-        now, before = snapshot(report), golden.fetch(name)
+        before, now = later_columns(golden.fetch(name), :removed), later_columns(snapshot(report), :added)
         if LOOSE.include?(name)
           kept = report.visible_columns.map { |c| c.key.to_s } + [ "unit" ]
           before, now = [ before, now ].map { |s| { rows: s["rows"].map { |row| row.slice(*kept) }, count: s["count"], totals: s["summary"]&.values } }
@@ -229,6 +233,12 @@ class ReportsConsolidationTest < ActiveSupport::TestCase
 
   # What a reader sees: column names, rows (without links and transaction numbers, which differ from run to run), the
   # row count, the totals and the period note.
+  # A snapshot without the columns LATER lists, so the comparison is about what the old report said.
+  def later_columns(snap, which)
+    snap.merge("columns" => snap["columns"] - LATER[which].keys,
+               "rows" => snap["rows"].map { |row| row.except(*LATER[which].values) })
+  end
+
   def snapshot(report)
     { "columns" => report.visible_columns.map(&:label),
       "rows" => report.rows.map { |row| row.except(:links, :reference).transform_keys(&:to_s).transform_values { |v| plain(v) } },

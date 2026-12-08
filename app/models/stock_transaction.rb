@@ -11,7 +11,6 @@ class StockTransaction < ApplicationRecord
   }.freeze
 
   belongs_to :user, optional: true
-  belongs_to :job, optional: true
   belongs_to :source, polymorphic: true, optional: true
   belongs_to :reversal_of, class_name: "StockTransaction", optional: true
   has_one :reversal, class_name: "StockTransaction", foreign_key: :reversal_of_id, inverse_of: :reversal_of

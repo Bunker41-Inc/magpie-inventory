@@ -71,7 +71,7 @@ A checkbox can't be required: unticked is an answer, so **Required on every item
 - **Imports**: on the column matching screen, each field is offered as **Custom field:** followed by its name. A column whose heading matches a field's name is matched automatically. See [Importing your items](/help/importing).
 - **The API**: each item carries its custom field values. See [The API](/help/api).
 
-Custom fields aren't shown in the item list, and the item list's search and filters don't look at them. To search or filter by something, use a tag, a category or a folder instead. See [Locations, folders, categories and tags](/help/locations-folders-categories).
+Custom fields aren't shown in the item list, and the item list's search and filters don't look at them. To search or filter by something, use a tag or a category instead. See [Locations, categories and tags](/help/locations-and-categories).
 
 ## Change a field
 Click **Edit** next to a field to change its name, its dropdown choices or whether it's required, then click **Save**. Values are kept when you rename a field.

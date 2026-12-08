@@ -1,6 +1,6 @@
 module Reports
   class Base
-    FILTERS = %i[view date_from date_to days location_id folder_id category_id tag_id vendor_id user_id item_id kind status job_id stock_count_id].freeze
+    FILTERS = %i[view date_from date_to days location_id category_id tag_id vendor_id user_id item_id kind status job_reference stock_count_id].freeze
     PREVIEW_LIMIT = 100
 
     class << self
@@ -99,9 +99,11 @@ module Reports
       ids & Location.subtree_of(filters[:location_id].to_i).where(organization:).pluck(:id)
     end
 
+    # The category filtered to and the ones inside it.
+    def category_subtree = Category.subtree_of(filters[:category_id].to_i).where(organization:)
+
     def filter_items(scope)
-      scope = scope.where(items: { folder_id: Folder.subtree_of(filters[:folder_id].to_i).where(organization:).select(:id) }) if filters[:folder_id]
-      scope = scope.where(items: { category_id: filters[:category_id] }) if filters[:category_id]
+      scope = scope.where(items: { category_id: category_subtree.select(:id) }) if filters[:category_id]
       scope = scope.where(items: { vendor_id: filters[:vendor_id] }) if filters[:vendor_id]
       scope = scope.where(items: { id: ItemTag.where(organization:, tag_id: filters[:tag_id]).select(:item_id) }) if filters[:tag_id]
       scope = scope.where(items: { id: filters[:item_id] }) if filters[:item_id]

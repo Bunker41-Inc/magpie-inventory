@@ -254,13 +254,13 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     assert_select "input[type=radio][name='invitation[role_id]'][checked][value=?]", other.role_for(:member).id.to_s
   end
 
-  test "a café starts with its places, folders and use-by dates" do
+  test "a café starts with its places, categories and use-by dates" do
     user = create_user
     sign_in user
     post organizations_path, params: { organization: { name: "Bean There", use_case: "cafe", starter: "1", currency: "CAD" } }
     created = Organization.find_by!(name: "Bean There")
     assert_equal [ "Café", "Back room", "Fridge", "Freezer", "Front counter" ], created.locations.order(:id).map(&:name)
-    assert_includes created.folders.map(&:name), "Cups & lids"
+    assert_includes created.categories.map(&:name), "Cups & lids"
     assert_equal %w[lots], created.features
   end
 

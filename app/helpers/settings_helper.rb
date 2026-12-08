@@ -16,12 +16,11 @@ module SettingsHelper
       [ "Items", [
         ([ "Custom fields", settings_custom_fields_path, settings_custom_fields_path ] if can?("settings.manage")),
         ([ "Units of measure", settings_units_path, settings_units_path ] if can?("settings.manage")),
-        ([ "Categories", settings_categories_path, settings_categories_path ] if can?("settings.manage")),
         ([ "Tags", settings_tags_path, settings_tags_path ] if can?("settings.manage")),
         [ "Vendors", settings_vendors_path, settings_vendors_path ]
       ] ],
       [ "Data", [
-        ([ "Import", imports_path, [ "#{org}/imports", "#{org}/sales_imports" ] ] if can?("data.import")),
+        ([ "Import", imports_path, [ "#{org}/imports" ] ] if can?("data.import")),
         ([ "API & webhooks", settings_developers_path, settings_developers_path ] if can?("api.manage"))
       ] ],
       # Reports until ADR-069, with the same permissions.

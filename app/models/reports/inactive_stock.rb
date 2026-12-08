@@ -11,7 +11,7 @@ module Reports
     RECORD_FIXES = %w[count_adjustment correction].freeze
 
     report title: "Inactive stock", description: "Stock on hand that hasn't moved in a number of days, most valuable first.",
-           filters: %i[days kind location_id] + (FILTERS & %i[folder_id category_id vendor_id tag_id]), group: "Activity"
+           filters: %i[days kind location_id] + (FILTERS & %i[category_id vendor_id tag_id]), group: "Activity"
 
     def self.kind_label = "Inactive means"
     def self.kind_blank = "Nothing moved"

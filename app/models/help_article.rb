@@ -14,11 +14,11 @@ class HelpArticle
     Chapter.new("stock", "Stock changes", "arrow-right-left", "Adding, removing, correcting and moving stock, using it on jobs, approvals, and the record of every change."),
     Chapter.new("counting", "Counting", "clipboard-check", "Counting together by scan or by hand, reviewing differences, schedules, and counting without a connection."),
     Chapter.new("ordering", "Ordering and receiving", "cart", "Minimums, what to reorder, purchase orders and deliveries, vendors, and sales from your till."),
-    Chapter.new("checkouts", "Check-outs, jobs and picking", "briefcase", "Tools out to people and jobs, what each job used, and pick lists."),
+    Chapter.new("checkouts", "Check-outs and picking", "briefcase", "Tools out to people, and pick lists."),
     Chapter.new("frontline", "Frontline staff", "users", "Simple screens with big buttons for the everyday jobs of the people on the floor."),
     Chapter.new("scanning", "Scanning and labels", "scan", "Phone cameras and hand scanners, and labels for items and shelves."),
     Chapter.new("reports", "Reports and alerts", "chart", "Every report and export, and the alerts that tell you when something needs doing."),
-    Chapter.new("team", "Team, security and data", "shield", "People and roles, comments, sign-in security, support access, organizations, your data and the API."),
+    Chapter.new("team", "Team, security and data", "shield", "People and roles, sign-in security, support access, organizations, your data and the API."),
     Chapter.new("troubleshooting", "Troubleshooting", "wrench", "When the camera won't scan or changes won't send.")
   ].freeze
 

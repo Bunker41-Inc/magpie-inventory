@@ -34,11 +34,11 @@ module Marketing
                     [ "Approval limits", "Partial deliveries", "Lots and serial numbers on receiving" ],
                     shot("purchase-orders", "Purchase orders by status: one waiting for approval, others approved, ordered or partly received.")),
         Section.new("Know who has the tools",
-                    "Check tools out to a person or a job, with a due date. What's overdue is easy to see.",
-                    [ "Check out to people or jobs", "Due dates and overdue", "Serial-numbered tools" ],
-                    shot("checkouts", "Check-outs: tools out to people and jobs, each with its due date, several overdue."))
+                    "Check tools out to a person, with a due date. What's overdue is easy to see.",
+                    [ "Check out to people and contractors", "Due dates and overdue", "Serial-numbered tools" ],
+                    shot("checkouts", "Check-outs: tools out to people, each with its due date, several overdue."))
       ],
-      also: [ "Jobs and what each one used", "Pick lists", "Approvals for stock changes", "Audit log", "Valuation, usage and inactive inventory reports", "Labels with QR codes" ]
+      also: [ "Pick lists", "Approvals for stock changes", "Audit log", "Valuation, usage and inactive inventory reports", "Labels with QR codes" ]
     ),
     Industry.new(
       slug: "cafes-restaurants", name: "Cafés & restaurants", short: "Daily counts, waste and deliveries.",
@@ -69,12 +69,12 @@ module Marketing
       sections: [
         Section.new("Technicians get a few big buttons",
                     "Count, Use on a job, Restock my van, Check out a tool and Find an item. That's their Home, on any phone.",
-                    [ "Simple screens for technicians", "Same app for the office", "You choose the buttons per role" ],
+                    [ "Simple screens for technicians", "Same app for the office", "Buttons set by your business type" ],
                     shot("trades-today", "The technician Home on a phone: Count, Use on a job, Restock my van, Check out a tool and Find an item.", phone: true)),
         Section.new("Parts used, against the job",
-                    "Pick the job, then scan or search the part, by name, barcode or any of its part numbers. Bring back what wasn't used. The job's costs count it.",
-                    [ "Job first, then parts", "Other part numbers in search", "Brought back unused" ],
-                    shot("trades-use", "Use on a job on a phone: for job J-00001, Smith bathroom, a copper elbow with how many and from where.", phone: true)),
+                    "Scan or search the part, by name, barcode or any of its part numbers, and add the work order number. Bring back what wasn't used. The usage report shows what went on each job.",
+                    [ "A job reference on each part", "Other part numbers in search", "Brought back unused" ],
+                    shot("trades-use", "Use on a job on a phone: a copper elbow with how many, from where and the job reference RO 4512.", phone: true)),
         Section.new("Restock the van in one pass",
                     "Each van has its own minimums. Restock my van lists what's short and where there's spare, and moves it in a tap.",
                     [ "Minimums per van", "From the place with the most spare", "Move one line or all" ],
@@ -84,7 +84,7 @@ module Marketing
                     [ "All or nothing", "Change amounts when a job is different", "First lot to expire" ],
                     shot("trades-kits", "Use on a job on a phone: the water heater install kit, two ball valves, thread tape and four copper elbows, ready to use.", phone: true))
       ],
-      also: [ "Tool check-outs with due dates", "Jobs and what each one used", "Purchase orders", "Counts for vans and the shop", "Labels with QR codes" ]
+      also: [ "Tool check-outs with due dates", "Usage by job reference", "Purchase orders", "Counts for vans and the shop", "Labels with QR codes" ]
     ),
     Industry.new(
       slug: "salons-spas", name: "Salons & spas", short: "Back-bar use and retail stock.",
@@ -139,11 +139,11 @@ module Marketing
                     [ "Stock in every place", "Value and minimums", "Serial numbers for single tools" ],
                     shot("tools-item", "An item on a phone: a cordless drill, 5 on hand, 4 in the shop and 1 on a truck.", phone: true)),
         Section.new("Check-outs with due dates",
-                    "Check a tool out to a person or a job and it shows here until it's back. Kestrel Steel's tool crib, in the demo.",
-                    [ "To people, contractors or jobs", "Overdue at a glance", "Returned in good order, or not" ],
-                    shot("checkouts", "Check-outs in Kestrel Steel's tool crib: tools out to people and jobs, several overdue."))
+                    "Check a tool out to a person and it shows here until it's back. Kestrel Steel's tool crib, in the demo.",
+                    [ "To your team or contractors", "Overdue at a glance", "Returned in good order, or not" ],
+                    shot("checkouts", "Check-outs in Kestrel Steel's tool crib: tools out to people, several overdue."))
       ],
-      also: [ "Serial numbers", "Labels with QR codes", "Jobs", "Consumables alongside tools", "Counts" ]
+      also: [ "Serial numbers", "Labels with QR codes", "Consumables alongside tools", "Counts" ]
     )
   ].freeze
 
@@ -168,10 +168,10 @@ module Marketing
              shot: shot("purchase-orders", "Purchase orders by status: one waiting for approval, others approved, ordered or partly received."),
              phone: nil, anchor: "ordering-and-receiving"),
     Tour.new(tab: "Check-outs", icon: "log-out", title: "Know who has the tools",
-             body: "Check tools out to a person or a job, with a due date. What's overdue is easy to see, and returns can be partial and record the condition.",
-             points: [ "To people, contractors or jobs", "Due dates and overdue", "Serial-numbered tools" ],
-             shot: shot("checkouts", "Check-outs: tools out to people and jobs, each with its due date, several overdue."),
-             phone: nil, anchor: "check-outs-jobs-and-picking"),
+             body: "Check tools out to a person, with a due date. What's overdue is easy to see, and returns can be partial and record the condition.",
+             points: [ "To your team or contractors", "Due dates and overdue", "Serial-numbered tools" ],
+             shot: shot("checkouts", "Check-outs: tools out to people, each with its due date, several overdue."),
+             phone: nil, anchor: "check-outs-and-picking"),
     Tour.new(tab: "Reports", icon: "chart", title: "Reports you can act on",
              body: "How accurate each site has been, what was used and what sat still, what it's all worth, and what was written off. Download any of them as CSV, Excel or PDF.",
              points: [ "Accuracy trend by site", "Stock usage and inactive inventory", "Valuation, waste and write-offs" ],
@@ -207,9 +207,9 @@ module Marketing
 
   # How a new organization gets going.
   STEPS = [
-    [ "layout-grid", "Choose your kind of business", "Places, folders and staff screens are set up to match. Change any of it later." ],
+    [ "layout-grid", "Choose your kind of business", "Places, categories and staff screens are set up to match. Change any of it later." ],
     [ "scan", "Count what's on the shelves", "Scan or type. Barcodes it doesn't know keep their counts until you name them, so the first count builds your list." ],
-    [ "users", "Invite your team", "Give each person a role, keep them to their own sites, and choose the buttons on their Home." ],
+    [ "users", "Invite your team", "Give each person a role and keep them to their own sites. Frontline staff get simple screens." ],
     [ "cart", "Set minimums, then reorder", "Each place keeps its own minimums. Moves come first, then purchase orders by vendor." ]
   ].freeze
 
@@ -263,7 +263,6 @@ module Marketing
     [ "calendar", "Lots and expiry dates", "First to expire is picked first, with warnings before stock expires." ],
     [ "key", "Serial numbers", "Track single tools and units through receiving, moves and check-outs." ],
     [ "log-out", "Check-in and check-out", "Who has what, and when it's due back." ],
-    [ "briefcase", "Jobs", "What's reserved, used and returned for each job, and what it cost." ],
     [ "list-checks", "Pick lists", "Gather orders with scan-to-pick." ],
     [ "box", "Kits", "Service recipes and job kits, taken out in one tap." ],
     [ "layout-grid", "Sizes and colours", "Every variant its own item, shown as a grid." ],
@@ -277,7 +276,7 @@ module Marketing
   # partial or planned.
   FEATURE_GROUPS = [
     [ "Counting", "clipboard-check", [
-      [ "Count what you choose", "Everything, a place, a folder, a category or chosen items, with no limit on lines." ],
+      [ "Count what you choose", "Everything, a place, a category or chosen items, with no limit on lines." ],
       [ "Count together", "Several people at once, each person's counts kept, progress live for everyone." ],
       [ "Scan or type", "Each scan counts, or type what you see and use − and +. It saves as you go." ],
       [ "Count without signal", "Counts save on the device and send when the connection is back." ],
@@ -294,10 +293,10 @@ module Marketing
     [ "Items", "package", [
       [ "Everything about an item", "Photos, files, SKU, several barcodes, other part numbers, cost and price." ],
       [ "Sizes and colours", "Each variant its own item, made in one go, shown as a grid by store." ],
-      [ "Folders, categories and tags", "Organise the list however you like." ],
+      [ "Categories and tags", "Organise the list however you like, with categories inside categories." ],
       [ "Custom fields", "Text, numbers, dates, checkboxes, dropdowns, links, phone numbers and email addresses." ],
       [ "Units and packs", "Each, kilograms, litres or your own, with cases and boxes for counting and ordering." ],
-      [ "Bulk changes", "Tick several items to set a folder, category, tags, minimum or vendor, or archive them." ],
+      [ "Bulk changes", "Tick several items to set a category, tags, minimum or vendor, or archive them." ],
       [ "History", "Every change to an item, by whom and when." ],
       [ "Fast search", "By name, SKU, barcode, serial or part number, even with tens of thousands of items." ]
     ] ],
@@ -313,7 +312,7 @@ module Marketing
       [ "Move", "Between any two places, with lots and serial numbers." ],
       [ "Approvals", "Stock changes can wait for an approver, above a limit if you like." ],
       [ "Nothing is lost", "Every change is recorded and can't be edited; mistakes are reversed, not erased." ],
-      [ "Use on a job or for a service", "Kits take out everything a job or service uses in one tap." ],
+      [ "Use on a job or for a service", "Kits take out everything a job or service uses in one tap. Trades can add a job reference." ],
       [ "Restock a van", "What's under its minimums, from where there's spare." ]
     ] ],
     [ "Ordering and receiving", "cart", [
@@ -327,17 +326,16 @@ module Marketing
       [ "Lots and expiry dates", "Warnings before stock expires, and the first to expire picked first." ],
       [ "Serial numbers", "Single tools and units tracked through receiving, moves, picking, check-outs and counts." ]
     ] ],
-    [ "Check-outs, jobs and picking", "briefcase", [
-      [ "Check-in and check-out", "To people or jobs, with due dates, overdue, partial returns and condition." ],
-      [ "Jobs", "What's reserved, sent out, used and returned for each job, and what it cost." ],
+    [ "Check-outs and picking", "briefcase", [
+      [ "Check-in and check-out", "To people, with due dates, overdue, partial returns and condition." ],
       [ "Pick lists", "Assigned, scanned as you pick, with shortages recorded." ],
       [ "Kits", "Service recipes and job kits." ]
     ] ],
     [ "Frontline staff", "users", [
       [ "Simple screens", "A Home with today's counts and big buttons for their everyday jobs." ],
-      [ "Buttons per role", "Log waste, use stock, deliveries, moves, restocking, tools and picking: you choose." ],
+      [ "Buttons for the job", "Log waste, use stock, deliveries, moves, restocking, tools and picking, as your kind of business needs." ],
       [ "Your business's words", "Waste for cafés, damaged or missing for shops, use on a job for technicians." ],
-      [ "Set up for your business", "Fourteen business types, each with its own places, folders and staff screens." ]
+      [ "Set up for your business", "Fourteen business types, each with its own places, categories and staff screens." ]
     ] ],
     [ "Scanning and labels", "scan", [
       [ "Phone camera and hand scanners", "Scan in the browser, or with any scanner that types." ],
@@ -345,7 +343,7 @@ module Marketing
       [ "Labels", "QR codes or barcodes on Avery sheets or label printer rolls, as PDFs." ]
     ] ],
     [ "Reports and alerts", "chart", [
-      [ "Reports", "Six: inventory on hand, valuation, low and out of stock, stock movements (with transfers, waste and write-offs), count accuracy and differences, and stock usage and inactive inventory. Purchase order, check-out and job reports when you use them." ],
+      [ "Reports", "Six: inventory on hand, valuation, low and out of stock, stock movements (with transfers, waste and write-offs), count accuracy and differences, and stock usage and inactive inventory. Purchase order and check-out reports when you use them." ],
       [ "Saved views and exports", "Save any report's filters; download as CSV, Excel or PDF." ],
       [ "Stock health", "Healthy, low, out and no minimum, on Home." ],
       [ "Alerts", "Low and out of stock, expiring lots, overdue check-outs and counts, in the app or by email, straight away or as a daily, weekly or monthly summary." ]
@@ -360,7 +358,6 @@ module Marketing
     [ "Team, security and data", "shield", [
       [ "Roles", "Built-in and your own, with costs hidden from roles that don't need them." ],
       [ "Kept to their sites", "People can be limited to the places they work." ],
-      [ "Comments and mentions", "On items, counts, purchase orders, pick lists and jobs." ],
       [ "Several organizations", "Switch between them with one login." ],
       [ "Two-step sign-in and an audit log", "Sign-in sessions you can see and end, and a record of who did what." ],
       [ "Support only with your consent", "Support staff can only look in when the owner allows it." ],
@@ -413,8 +410,7 @@ module Marketing
       [ "Lots and expiry dates", [ :yes ], [ :no, "Date fields instead" ], [ :no ] ],
       [ "Serial numbers", [ :yes ], [ :no, "A workaround with unique codes" ], [ :yes ] ],
       [ "Sizes and colours", [ :yes ], [ :yes ], [ :unknown ] ],
-      [ "Check-outs to people with due dates", [ :yes ], [ :no, "A workaround with folders" ], [ :unknown ] ],
-      [ "Jobs", [ :yes ], [ :yes ], [ :no ] ]
+      [ "Check-outs to people with due dates", [ :yes ], [ :no, "A workaround with folders" ], [ :unknown ] ]
     ] ],
     [ "Platform", [
       [ "API", [ :yes ], [ :yes ], [ :partial, "One key, 60 requests a minute" ] ],

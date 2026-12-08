@@ -12,7 +12,7 @@ keywords: [label, labels, print, printing, bluetooth, phomemo, m110, m120, m220,
 ---
 Every item and place in Magpie has its own label code, shown as **Label code** on an item and **Location code** on a place. A label prints that code as a QR code or a barcode, with the name beside it, so anyone can scan a shelf, a bin or a tool to open it in Magpie.
 
-Labels for items are printed by people whose role can **Create, edit, archive and label items, and organize folders** (owners, admins, managers and members), and labels for places by people whose role can **Create, edit and label locations** (owners, admins and managers). Everyone else can scan labels but doesn't see the buttons to print them.
+Labels for items are printed by people whose role can **Create, edit, archive and label items, and organize categories** (owners, admins, managers and members), and labels for places by people whose role can **Create, edit and label locations** (owners, admins and managers). Everyone else can scan labels but doesn't see the buttons to print them.
 
 ## Choose what to label
 - **One item**: open the item, open its **⋯** menu (**More actions**) and choose **Print label**.
@@ -27,7 +27,7 @@ The **Print labels** screen lists everything you chose under **What to label**, 
 - **Code type**: **QR code** or **Barcode** (see below).
 - **Label size**: an Avery sheet or a label printer size (see [Label sizes](/help/printing-labels#label-sizes)). Magpie remembers the size you last printed on, and starts there next time.
 - **How many per item**: **A set number**, with how many in **Copies** (1 to 100), or **One per unit in stock**, which prints one for each unit on hand (at least 1, at most 200 per item). Use one per unit for tools or equipment that each need a tag.
-- **Also show**: one more detail on item labels: **SKU**, **Price**, **Main location** (the place holding the most of the item), **Folder**, or **Nothing else**.
+- **Also show**: one more detail on item labels: **SKU**, **Price**, **Main location** (the place holding the most of the item), **Category**, or **Nothing else**.
 - **Start at label #**: where on the first sheet to start (see [Finish a part-used sheet](/help/printing-labels#finish-a-part-used-sheet)).
 
 The **Preview** beside the form shows how a label will look, and switches when you change the code type. **How many per item**, **Copies** and **Also show** only appear when you're printing items.
@@ -98,4 +98,4 @@ The labels print one after another, with the same QR code or barcode, name and c
 
 In a browser, use **Create printable PDF** and print from the printer's own app.
 
-Once your labels are up, scanning a place's label opens it with what's stored there, and on a count it switches where you're counting. See [Scanning barcodes and QR codes](/help/scanning) and [Locations, folders and categories](/help/locations-folders-categories).
+Once your labels are up, scanning a place's label opens it with what's stored there, and on a count it switches where you're counting. See [Scanning barcodes and QR codes](/help/scanning) and [Locations, categories and tags](/help/locations-and-categories).

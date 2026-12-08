@@ -19,6 +19,23 @@ class AdjustmentRequestsTest < ActionDispatch::IntegrationTest
     @org.adjustment_requests.order(:id).last
   end
 
+  test "a use waiting for approval keeps its job reference, and the stock change gets it when approved (ADR-064)" do
+    @org.update!(use_case: "trades")
+    sign_in @member_user
+    post usage_path(org), params: { item_id: @item.id, location_id: @shelf.id, quantity: "3", job_reference: "RO 4512", idempotency_key: SecureRandom.uuid }
+    request = @org.adjustment_requests.order(:id).last
+    assert_equal [ "usage", "RO 4512" ], [ request.reason, request.job_reference ]
+    assert_equal 10, @item.reload.quantity_on_hand
+
+    sign_in @manager_user
+    get adjustment_request_path(request, **org)
+    assert_select "p", text: /Job reference:\s*RO 4512/
+    post approve_adjustment_request_path(request, **org)
+    assert_equal [ 7, "RO 4512" ], [ @item.reload.quantity_on_hand, request.reload.stock_transaction.job_reference ]
+    get stock_transaction_path(request.stock_transaction, **org)
+    assert_select "p", text: /Job reference:\s*RO 4512/
+  end
+
   test "a member asks, sees it waiting, and a manager approves it" do
     sign_in @member_user
     get new_adjustment_path(**org, item_id: @item.id, location_id: @shelf.id)

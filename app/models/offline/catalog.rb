@@ -1,5 +1,5 @@
 module Offline
-  # What a phone or browser keeps to work with no connection (ADR-048): the items, places, folders, stock and places'
+  # What a phone or browser keeps to work with no connection (ADR-048): the items, places, categories, stock and places'
   # minimums a person works with, sent a page at a time, then only what changed since (lib/offline_store.js keeps it).
   #
   # Which items: all of them while the business has up to SMALL; past that, the ones stocked at the places the person
@@ -13,7 +13,7 @@ module Offline
     PAGE = 1_000
     SMALL = 5_000
     OVERLAP = 5.seconds
-    KINDS = %i[items levels locations folders minimums].freeze
+    KINDS = %i[items levels locations categories minimums].freeze
     EPOCH = [ "1970-01-01T00:00:00Z", 0 ].freeze
 
     def self.call(membership:, cursor: nil, page: PAGE, small: SMALL) = new(membership, cursor, page:, small:).call
@@ -70,10 +70,10 @@ module Offline
         items: preload(items).map { |item| item_json(item) },
         levels: data[:levels].map { |level| level_json(level) },
         locations: data[:locations].map { |location| location_json(location) },
-        folders: data[:folders].map { |folder| { id: folder.id, name: folder.name, parent_id: folder.parent_id } },
+        categories: data[:categories].map { |category| { id: category.id, name: category.name, parent_id: category.parent_id } },
         # A place's own minimum for an item (ADR-025), for restocking it offline.
         minimums: data[:minimums].map { |m| { id: m.id, item_id: m.item_id, location_id: m.location_id, min_quantity: Quantity.to_api(m.min_quantity), reorder_quantity: Quantity.to_api(m.reorder_quantity) } },
-        tombstones: tombstones.filter_map { |t| { type: t.record_type, id: t.record_id } if %w[Item Location Folder ReorderLevel].include?(t.record_type) }
+        tombstones: tombstones.filter_map { |t| { type: t.record_type, id: t.record_id } if %w[Item Location Category ReorderLevel].include?(t.record_type) }
       }
     end
 
@@ -98,7 +98,7 @@ module Offline
       when :items then item_scope
       when :levels then StockLevel.where(organization_id: @organization.id, location_id: visible_locations.select(:id)).includes(:lot)
       when :locations then visible_locations.active
-      when :folders then @organization.folders.active
+      when :categories then @organization.categories.active
       when :minimums then ReorderLevel.where(organization_id: @organization.id, location_id: visible_locations.select(:id))
       end
     end
@@ -128,7 +128,7 @@ module Offline
     def item_json(item)
       { id: item.id, number: item.number, code: item.code, name: item.name, sku: item.sku, description: item.description, item_type: item.item_type,
         unit: item.unit_label, decimal_places: item.decimal_places, serialized: item.serialized?, track_lots: item.track_lots?,
-        folder_id: item.folder_id, min_quantity: Quantity.to_api(item.min_quantity), reorder_quantity: Quantity.to_api(item.reorder_quantity),
+        category_id: item.category_id, min_quantity: Quantity.to_api(item.min_quantity), reorder_quantity: Quantity.to_api(item.reorder_quantity),
         barcodes: item.item_barcodes.map(&:value),
         packs: item.item_packs.map { |p| { id: p.id, name: p.name, quantity: Quantity.to_api(p.quantity), barcodes: item.item_barcodes.select { |b| b.item_pack_id == p.id }.map(&:value) } },
         updated_at: item.updated_at.iso8601(6) }

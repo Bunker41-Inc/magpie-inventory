@@ -1,8 +1,7 @@
 <div class="fixed bottom-20 lg:bottom-6 inset-x-4 lg:left-72 lg:right-8 z-20 mx-auto max-w-3xl" data-bulk-select-target="bar" hidden>
   <div class="rounded-2xl bg-raised shadow-pop p-3 flex flex-wrap items-center gap-2">
     <span class="font-medium px-2"><span data-bulk-select-target="count">0</span> selected</span>
-    <%= select_tag :folder_id, options_for_select([["Move to folder…", ""]] + current_organization.folders.active.ordered.map { |f| [f.path_name, f.id] }), class: "input h-9 py-0 w-auto", aria: { label: "Move to folder" } %>
-    <%= select_tag :category_id, options_for_select([["Set category…", ""]] + current_organization.categories.ordered.pluck(:name, :id)), class: "input h-9 py-0 w-auto", aria: { label: "Set category" } %>
+    <%= select_tag :category_id, options_for_select([["Move to category…", ""]] + category_options), class: "input h-9 py-0 w-auto", aria: { label: "Move to category" } %>
     <% vendors = current_organization.vendors.active.ordered.pluck(:name, :id) %>
     <% if vendors.any? %><%= select_tag :vendor_id, options_for_select([["Set vendor…", ""]] + vendors), class: "input h-9 py-0 w-auto", aria: { label: "Set vendor" } %><% end %>
     <%= text_field_tag :add_tags, nil, placeholder: "Add tags", class: "input h-9 w-32", aria: { label: "Add tags" } %>

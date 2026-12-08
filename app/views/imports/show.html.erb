@@ -1,10 +1,10 @@
 <% content_for :title, "Import · #{@import.filename}" %>
 <% i = @import %>
 <div class="max-w-5xl mx-auto">
-  <%= page_header(i.filename, subtitle: "#{pluralize(i.row_count, 'row')}#{" · looks like a #{i.source.capitalize} export" if %w[sortly trakr].include?(i.source)}", back: { path: imports_path, label: "Imports" }) %>
+  <%= page_header(i.filename, subtitle: "#{pluralize(i.row_count, 'row')}#{" · looks like a #{i.source.capitalize} export" if %w[sortly trakr].include?(i.source)}#{' · sales or usage' if i.sales?}", back: { path: imports_path, label: "Imports" }) %>
 
   <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] mb-6" aria-label="Steps">
-    <% [["uploaded", "Match columns"], ["validated", "Review"], ["importing", "Import"], ["completed", "Done"]].each_with_index do |(state, label), idx| %>
+    <% [["uploaded", "Match columns"], ["validated", "Review"], ["importing", i.sales? ? "Take off stock" : "Import"], ["completed", "Done"]].each_with_index do |(state, label), idx| %>
       <% order = %w[uploaded validated importing completed] %>
       <% reached = order.index(i.status == "failed" ? "importing" : i.status).to_i >= idx %>
       <li class="flex items-center gap-2 <%= reached ? 'text-ink font-medium' : 'text-faint' %>"><span class="size-6 rounded-full flex items-center justify-center text-[12px] <%= reached ? 'bg-accent text-on-accent' : 'bg-fill' %>"><%= idx + 1 %></span><%= label %><%= tag.span("›", class: "text-faint") if idx < 3 %></li>
@@ -14,9 +14,9 @@
   <% if i.status.in?(%w[uploaded validated]) %>
     <%= form_with url: import_path(i), method: :patch, class: "space-y-5" do %>
       <section class="card overflow-hidden">
-        <div class="px-4 sm:px-5 pt-4 pb-2"><h2 class="font-semibold">Match your columns</h2><p class="text-[14px] text-muted">We guessed where we could. Choose “Ignore” for columns you don't need. Only Name is required.</p></div>
+        <div class="px-4 sm:px-5 pt-4 pb-2"><h2 class="font-semibold">Match your columns</h2><p class="text-[14px] text-muted">We guessed where we could. Choose “Ignore” for columns you don't need. <%= i.sales? ? "Quantity sold or used is required, with SKU, Barcode or Item name to find each item." : "Only Name is required." %></p></div>
         <div class="divide-line">
-          <% options = Imports::Fields.options_for_select(current_organization.custom_field_definitions.active.ordered) %>
+          <% options = i.sales? ? Imports::Sales::Parse.options_for_select : Imports::Fields.options_for_select(current_organization.custom_field_definitions.active.ordered) %>
           <% i.headers.each_with_index do |header, index| %>
             <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_16rem] gap-2 items-center px-4 sm:px-5 py-3">
               <p class="font-medium text-[14px] truncate"><%= header.presence || "(blank header)" %></p>
@@ -26,17 +26,25 @@
           <% end %>
         </div>
       </section>
+      <% if i.sales? %>
+        <section class="card card-pad">
+          <div class="field sm:max-w-sm"><%= label_tag :default_location_id, "Sold at", class: "label" %><%= select_tag :default_location_id, options_for_select(sales_locations.map { |l| [l.path_name, l.id] }, i.option(:default_location_id)), include_blank: "Use the file's Location column", class: "input" %><p class="hint">Used for rows without a place of their own.</p></div>
+        </section>
+      <% else %>
       <section class="card card-pad grid sm:grid-cols-2 gap-4">
         <div class="field"><%= label_tag :default_location_id, "Put quantities in", class: "label" %><%= select_tag :default_location_id, options_for_select(current_membership.visible_locations.active.ordered.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, i.option(:default_location_id)), include_blank: "Only rows with a location", class: "input" %><p class="hint">Used when a row has no location. Places in the file are matched to yours (“Shelf A1” finds Warehouse › Shelf A1), and any that don't exist yet are created.</p></div>
         <div class="field"><%= label_tag :match_by, "Match existing items by", class: "label" %><%= select_tag :match_by, options_for_select([["SKU (or name if blank)", "sku"], ["Barcode", "barcode"], ["Name", "name"]], i.option(:match_by)), class: "input" %></div>
         <label class="flex items-start gap-3"><%= check_box_tag :update_existing, "1", i.option(:update_existing), class: "checkbox mt-0.5" %><span><span class="block text-[14px] font-medium">Update items that already exist</span><span class="block text-[13px] text-muted">Otherwise they're skipped.</span></span></label>
         <label class="flex items-start gap-3"><%= check_box_tag :update_quantities, "1", i.option(:update_quantities), class: "checkbox mt-0.5" %><span><span class="block text-[14px] font-medium">Set stock of existing items to the file's quantity</span><span class="block text-[13px] text-muted">Recorded as an import correction in the history.</span></span></label>
       </section>
+      <% end %>
       <div class="flex justify-end"><%= submit_tag (i.status == "validated" ? "Check again" : "Check the file"), class: i.status == "validated" ? "btn-secondary" : "btn-primary", data: { turbo_submits_with: "Checking…" } %></div>
     <% end %>
   <% end %>
 
-  <% if i.status == "validated" %>
+  <% if i.sales? && i.status.in?(%w[validated completed failed]) %>
+    <%= render "sales_review", i: %>
+  <% elsif i.status == "validated" %>
     <section class="mt-8">
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         <div class="card p-4"><p class="text-[13px] text-muted">Ready</p><p class="text-[22px] font-semibold tabular-nums text-success"><%= i.valid_count %></p></div>
@@ -55,7 +63,7 @@
               <tr class="<%= 'row-danger' if row.status == 'invalid' %>">
                 <td class="pinned"><%= row.parsed["name"] %></td>
                 <td class="text-muted tabular-nums"><%= row.row_number %></td>
-                <td class="whitespace-nowrap"><%= { "create" => "Add", "update" => "Update", "same_item" => "Add stock", "skip" => "Skip", "folder" => "Create location" }.fetch(row.action.to_s, "—") %></td>
+                <td class="whitespace-nowrap"><%= { "create" => "Add", "update" => "Update", "same_item" => "Add stock", "skip" => "Skip", "place" => "Create location" }.fetch(row.action.to_s, "—") %></td>
                 <td class="num"><%= row.parsed["quantity"] && qty(row.parsed["quantity"]) %></td>
                 <td class="wide text-muted"><%= row.parsed["location_label"].presence || Array(row.parsed["location_path"]).join(" › ").presence || (row.parsed["quantity"] ? default_place : "") %></td>
                 <% extra.each_key do |key| %>
@@ -76,7 +84,7 @@
     </section>
   <% elsif i.status == "importing" %>
     <section class="card card-pad text-center py-10" data-controller="auto-refresh">
-      <p class="font-semibold">Importing… <%= i.progress_percent %>%</p>
+      <p class="font-semibold"><%= i.sales? ? "Taking off stock…" : "Importing…" %> <%= i.progress_percent %>%</p>
       <div class="mt-3 h-2 rounded-full bg-fill overflow-hidden max-w-md mx-auto"><div class="h-full bg-accent" style="width: <%= i.progress_percent %>%"></div></div>
       <p class="mt-2 text-[14px] text-muted">You can leave this page — we'll notify you when it's done.</p>
     </section>

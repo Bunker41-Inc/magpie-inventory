@@ -49,7 +49,7 @@ SHOTS = [
   { name: "setup-settings", path: "KESTREL/settings/organization", crop: "main" },
   { name: "setup-add-location", path: "KESTREL/locations/new", crop: "main", step: ->(s) { s.find("summary", text: /Adding several/).click } },
   { name: "setup-invite", path: "KESTREL/settings/invitations/new", crop: "main" },
-  { name: "import-new", path: "KESTREL/imports/new", crop: "main" },
+  { name: "import-new", login: "clothing.owner@example.com", path: "/imports/new", crop: "main" }, # a shop, so Sales or usage is offered (ADR-068)
   { name: "devices-sidebar", path: "KESTREL/", crop: "aside[aria-label='Main']", max: 800 },
   { name: "devices-account", path: "/account", tenant: false },
 
@@ -67,7 +67,6 @@ SHOTS = [
     } },
   { name: "locations-tree", path: "KESTREL/locations", crop: "main",
     step: ->(s) { s.find("button[aria-label='Sublocations of Heavy Diesel Stores']").click } },
-  { name: "categories-settings", path: "KESTREL/settings/categories", crop: "main" },
   { name: "custom-fields-list", path: "KESTREL/settings/custom_fields", crop: "main" },
   { name: "custom-fields-on-item", path: "KESTREL/items/207738", crop: "main aside > section:first-child" }, # an O-ring
   { name: "units-list", path: "KESTREL/settings/units", crop: "main" },
@@ -96,8 +95,9 @@ SHOTS = [
     } },
   { name: "use-job-phone", login: "plumbing.tech@example.com", path: "/use",
     step: lambda { |s|
-      s.find("select#job_id").find("option", text: /Smith bathroom/).select_option
-      s.assert_selector("select#job_id option[selected]", text: /Smith bathroom/)
+      s.find("input[name=q]").send_keys("elbow")
+      s.find("a", text: "copper elbow").click
+      s.fill_in "job_reference", with: "RO 4512"
     } },
   { name: "use-kit-phone", login: "salon.stylist@example.com", path: "/use", step: ->(s) { s.click_on("Full colour") } },
   { name: "kits-list", login: "salon.owner@example.com", path: "/kits", crop: "main" },
@@ -133,19 +133,17 @@ SHOTS = [
   { name: "po-receive-phone", path: "KESTREL/purchase_orders/245/receipts/new", crop: "main section.overflow-x-auto" }, # one line at a time
   { name: "vendors-list", path: "KESTREL/settings/vendors", crop: "main" },
   { name: "vendors-show", path: "KESTREL/settings/vendors/133", crop: "main" }, # Northern Filtration Supply
-  { name: "sales-import-new", login: "clothing.owner@example.com", path: "/sales_imports/new", crop: "main" },
-  { name: "sales-import-preview", login: "clothing.owner@example.com", path: "/sales_imports", crop: "main",
-    step: ->(s) { s.first("a", text: /square-items/).click } },
+  # A sales import (ADR-068): its columns and where it sold, then the preview below them.
+  { name: "sales-import-new", login: "clothing.owner@example.com", path: "/imports", crop: "main form:has(input[name=_method][value=patch])",
+    step: ->(s) { s.first("a", text: /square-items/).click; s.assert_selector("h2", text: "Match your columns") } },
+  { name: "sales-import-preview", login: "clothing.owner@example.com", path: "/imports", crop: "main section.mt-8",
+    step: ->(s) { s.first("a", text: /square-items/).click; s.assert_selector("main section.mt-8") } },
 
-  # Check-outs, jobs and picking
+  # Check-outs and picking
   { name: "checkouts-list", path: "KESTREL/checkouts", crop: "main" },
   { name: "checkouts-new", path: "KESTREL/checkouts/new?item_id=224411", crop: "main" }, # Digital multimeter
   { name: "checkouts-check-in", path: "KESTREL/checkouts/1921/returns/new", crop: "main" }, # wheel chocks, partly returned
   { name: "checkouts-person", path: "KESTREL/people/118", crop: "main" },
-  { name: "jobs-list", path: "KESTREL/jobs", crop: "main" },
-  { name: "jobs-new", path: "KESTREL/jobs/new", crop: "main" },
-  { name: "jobs-show", path: "KESTREL/jobs/202", crop: "main" }, # J-00022, active
-  { name: "jobs-reserved", path: "KESTREL/jobs/207", crop: "main aside" }, # J-00027, planned
   { name: "pick-lists-list", path: "KESTREL/pick_lists", crop: "main" },
   { name: "pick-lists-new", path: "KESTREL/pick_lists/new", crop: "main" },
   { name: "pick-lists-picking-phone", path: "KESTREL/pick_lists/254", crop: [ "main section.card", "main div.divide-line" ] }, # PL-00040, ready to pick
@@ -193,8 +191,6 @@ SHOTS = [
   { name: "team-people", path: "KESTREL/settings/members", crop: "main" },
   { name: "team-invite", path: "KESTREL/settings/members", crop: "main", step: ->(s) { s.click_on("Invite people") } },
   { name: "team-roles-manager", path: "KESTREL/settings/roles/63/edit", crop: "main" }, # the built-in Manager role
-  { name: "comments-po", path: "KESTREL/purchase_orders/249", crop: "#comments",
-    step: ->(s) { s.find("#comments textarea").send_keys("@pri") } },
   { name: "security-account", path: "/account", tenant: false, crop: "main" },
   { name: "security-devices", path: "/account/security", tenant: false, max: 330, # two-step, and the first devices
     crop: [ "main section.card-pad:has(+ section.overflow-hidden)", "main section.overflow-hidden" ] },

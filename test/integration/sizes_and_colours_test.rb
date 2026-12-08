@@ -8,7 +8,7 @@ class SizesAndColoursTest < ActionDispatch::IntegrationTest
     @org, @user, = setup_org(use_case: "apparel")
     @store = create_location(@org, name: "Queen St", kind: "store")
     @other = create_location(@org, name: "King St", kind: "store")
-    @tops = @org.folders.create!(name: "Tops")
+    @tops = @org.categories.create!(name: "Tops")
     sign_in @user
   end
 
@@ -16,7 +16,7 @@ class SizesAndColoursTest < ActionDispatch::IntegrationTest
 
   def make_tee
     post item_groups_path(org), params: { name: "Classic tee", sku_base: "TEE", option_1_name: "Size", option_1_values: "S, M, L",
-                                          option_2_name: "Colour", option_2_values: "Black, White", folder_id: @tops.id, price: "25", min_quantity: "2" }
+                                          option_2_name: "Colour", option_2_values: "Black, White", category_id: @tops.id, price: "25", min_quantity: "2" }
     @org.item_groups.find_by!(name: "Classic tee")
   end
 
@@ -26,7 +26,7 @@ class SizesAndColoursTest < ActionDispatch::IntegrationTest
     items = group.items
     assert_equal 6, items.size
     tee = items.find { |i| i.variant_options == { "Size" => "M", "Colour" => "Black" } }
-    assert_equal [ "Classic tee – M / Black", "TEE-M-BLACK", @tops.id, 25, 2 ], [ tee.name, tee.sku, tee.folder_id, tee.price.to_i, tee.min_quantity.to_i ]
+    assert_equal [ "Classic tee – M / Black", "TEE-M-BLACK", @tops.id, 25, 2 ], [ tee.name, tee.sku, tee.category_id, tee.price.to_i, tee.min_quantity.to_i ]
     assert_equal "M / Black", tee.variant_label
   end
 
@@ -58,7 +58,7 @@ class SizesAndColoursTest < ActionDispatch::IntegrationTest
     xl = group.reload.items.select { |i| i.variant_options["Size"] == "XL" }
     assert_equal [ "Classic tee – XL / Black", "Classic tee – XL / White" ], xl.map(&:name).sort
     assert_equal [ "TEE-XL-BLACK", "TEE-XL-WHITE" ], xl.map(&:sku).sort
-    assert_equal [ @tops.id ], xl.map(&:folder_id).uniq
+    assert_equal [ @tops.id ], xl.map(&:category_id).uniq
   end
 
   test "the item page lists its sizes and colours, and renaming the product renames them" do

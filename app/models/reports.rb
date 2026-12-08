@@ -12,7 +12,7 @@ module Reports
     {
       "inventory_summary" => InventorySummary, "valuation" => Valuation, "low_stock" => LowStock, "movements" => Movements,
       "count_accuracy" => CountAccuracy, "usage" => Usage, "purchase_orders" => PurchaseOrdersReport,
-      "checkouts" => CheckoutsReport, "jobs" => JobsReport
+      "checkouts" => CheckoutsReport
     }
   end
 

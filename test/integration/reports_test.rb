@@ -3,7 +3,7 @@ require "test_helper"
 class ReportsTest < ActionDispatch::IntegrationTest
   setup do
     @org, @user, @owner = setup_org
-    @org.update!(features: %w[checkouts jobs purchasing])
+    @org.update!(features: %w[checkouts purchasing])
     @loc = create_location(@org, name: "Main")
     @item = create_item(@org, name: "Filters", cost: "2.00", min_quantity: 10)
     stock!(@item, @loc, 4, actor: @owner)
@@ -44,7 +44,7 @@ class ReportsTest < ActionDispatch::IntegrationTest
   end
 
   test "a report about another area lights up only Reports in the sidebar" do
-    { [ "inventory_summary", "locations" ] => "Locations", [ "purchase_orders" ] => "Purchase orders", [ "checkouts" ] => "Check-outs", [ "jobs" ] => "Jobs" }.each do |(key, view), area|
+    { [ "inventory_summary", "locations" ] => "Locations", [ "purchase_orders" ] => "Purchase orders", [ "checkouts" ] => "Check-outs" }.each do |(key, view), area|
       get report_path(key, **org, view:)
       assert_select "nav[aria-label=Primary] a[aria-current=page]", 1, key
       assert_select "nav[aria-label=Primary] a[aria-current=page]", text: "Reports"

@@ -143,7 +143,7 @@
       <h2 id="crew-heading" class="display-lg">Simple screens for frontline staff</h2>
       <p class="mt-4 lede">Baristas, technicians, stylists and store staff get a Home with today's counts and big buttons for their everyday jobs, named the way your business talks.</p>
       <ul class="mt-7 space-y-3 text-[15px]">
-        <% [ "Log waste, use stock on a job, check in deliveries", "Restock a van, check out a tool, find an item", "You choose the buttons for each role", "No costs, reports or settings in the way" ].each do |point| %>
+        <% [ "Log waste, use stock on a job, check in deliveries", "Restock a van, check out a tool, find an item", "Only the jobs each person can do", "No costs, reports or settings in the way" ].each do |point| %>
           <li class="flex items-start gap-2.5"><%= icon("check-circle", class: "size-5 text-accent-ink shrink-0 mt-0.5") %><span><%= point %></span></li>
         <% end %>
       </ul>
@@ -164,7 +164,7 @@
 <%# Industries %>
 <section aria-labelledby="industries-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
   <%= marketing_heading(id: "industries-heading", eyebrow: "By kind of business", title: "Set up for your kind of business",
-                        lede: "Pick your business type when you sign up and you start with places, folders and staff screens that fit. Each one has a demo business to try.") %>
+                        lede: "Pick your business type when you sign up and you start with places, categories and staff screens that fit. Each one has a demo business to try.") %>
   <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <% Marketing::INDUSTRIES.each do |industry| %>
       <%= link_to industry_page_path(industry.slug), class: "group card p-6 flex flex-col lift" do %>

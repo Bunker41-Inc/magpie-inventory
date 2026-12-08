@@ -45,7 +45,7 @@ module Items
       combos = fresh.empty? ? [] : lists.first.product(*lists.drop(1))
       raise ArgumentError, "That would make more than #{ItemGroup::MAX_VARIANTS} variants" if group.active_items.size + combos.size > ItemGroup::MAX_VARIANTS
       base = sku_base_of(template)
-      shared = template.attributes.slice(*%w[folder_id category_id unit_id vendor_id cost price item_type min_quantity reorder_quantity description])
+      shared = template.attributes.slice(*%w[category_id unit_id vendor_id cost price item_type min_quantity reorder_quantity description])
       runner = new(organization: group.organization, actor:)
       ActiveRecord::Base.transaction { combos.map { |vals| runner.create_variant(group, vals, shared, base) } }
     end

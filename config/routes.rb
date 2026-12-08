@@ -143,7 +143,7 @@ Rails.application.routes.draw do
         patch :restore
       end
     end
-    resources :folders, except: :index
+    resources :categories, except: :index
 
     resources :adjustments, only: %i[new create]
     resources :adjustment_requests, only: %i[index show] do
@@ -158,12 +158,9 @@ Rails.application.routes.draw do
     # Crew screens (ADR-033): what was thrown out, and deliveries to check in.
     resource :waste, only: %i[show create], controller: "waste"
     resource :deliveries, only: :show
-    # ADR-034: stock used on a job or for a service (one item or a kit), and topping up a van.
+    # ADR-034: stock used on a job (with a job reference, ADR-064) or for a service (one item or a kit), and topping up a van.
     resource :usage, only: %i[show create], controller: "usage", path: "use"
     resources :kits, except: :show
-    resources :sales_imports, only: %i[index new create show] do
-      post :apply, on: :member
-    end
     resources :item_groups, only: %i[new create show edit update], path: "products" do
       member do
         patch :stock
@@ -183,9 +180,6 @@ Rails.application.routes.draw do
     resources :people
     resources :checkouts, only: %i[index new create show] do
       resources :returns, only: %i[new create], controller: "checkout_returns"
-    end
-    resources :jobs do
-      resources :reservations, only: %i[create destroy], controller: "job_reservations"
     end
     get "purchase_orders/reorder" => "reorder_suggestions#index", as: :reorder_suggestions
     post "purchase_orders/reorder" => "reorder_suggestions#create"
@@ -220,7 +214,6 @@ Rails.application.routes.draw do
         get :errors
       end
     end
-    resources :comments, only: %i[create destroy]
     resource :notification_settings, only: %i[show update]
     resources :notifications, only: %i[index update] do
       post :read_all, on: :collection
@@ -275,7 +268,6 @@ Rails.application.routes.draw do
         patch :restore, on: :member
       end
       resources :units, except: :show
-      resources :categories, except: :show
       resources :tags, only: %i[index update destroy]
       resources :vendors do
         patch :restore, on: :member

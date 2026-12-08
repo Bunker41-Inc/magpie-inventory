@@ -265,6 +265,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * Rejected alternatives: asking for serial numbers only after receiving (stock would arrive without units, breaking
   the ledger's serial invariant); choosing lots only at completion (the picker would find out at the end, which is
   what this replaces).
+* Superseded by ADR-064 for job cost: jobs were removed; a job reference on the stock change replaces them.
 
 ## ADR-031 Long dropdowns are searchable lists
 * Any `select.input` with more than 10 options becomes a button that opens a searchable list
@@ -338,6 +339,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   tabs for crew (needs an app release).
 
 ## ADR-034 Industry presets, and what each industry needed
+*Superseded in part by ADR-067: roles no longer choose their own crew Home buttons.*
+
 * **Context.** Crew screens (ADR-033) were built for cafés. Warehouses, trades, construction, auto repair, salons and
   spas, and clothing and shoe stores have the same split between a manager and frontline staff, but different everyday
   jobs, words and gaps: variants for clothing, back-bar usage for salons, parts on jobs and vehicles for auto repair.
@@ -371,11 +374,14 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   barcode, then exact name with variation; rows added up per item and place; negative quantities are returns. Preview
   first; applying is one adjustment per line, so a line that can't apply (usually not enough on hand) is recorded and
   retried alone later. A live connector to one till system needs its developer account and a choice of which first.
+* **Superseded by ADR-068** for the sales import: it's now a kind of import, through the same screens as any other.
 * **Auto repair:** jobs carry a vehicle and VIN (shown when the business type works on vehicles, or once filled);
   items carry other part numbers (OEM, aftermarket, superseded) and search matches them and the vendor's number.
 * **Also fixed:** an organization name with an underscore failed setup (its web address kept the underscore).
 * **Not yet:** live till connectors (Square, Shopify, Lightspeed); core charges and returns; variants in the API and on
   labels; service time or client records for salons; special-order parts tied to a job's PO.
+* Superseded by ADR-066 for folders: presets start with categories now.
+* Superseded by ADR-064 for jobs: no Job record, starter jobs module, vehicle or VIN; Use stock takes an optional job reference.
 
 ## ADR-035 The public demo site
 * **Context.** Prospects should try the product as their kind of business: the example businesses (café, plumbing,
@@ -543,6 +549,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   decimal comma still works). A job's Return unused starts on the reason Returned, the one that comes off the job.
   Hints that named the wrong thing were corrected. The Kestrel seed no longer fails when its history starts on a
   Monday, or when parts drawn after a line was counted would leave a cycle count below zero.
+* Superseded by ADR-066 for folders: the item permission now says "organize categories".
+* Superseded by ADR-064 for the job page's Return unused: jobs were removed.
 
 ## ADR-041 Loose ends from the guides
 * **Context.** Smaller gaps the same check found, left out of ADR-040 and fixed afterwards.
@@ -766,6 +774,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** keeping each item page as it's opened (only items opened online would work); the API's sync feed with
   a device token (the web uses the session, and the native apps run this same web code); a separate offline app (two
   versions of every screen to keep in step).
+* Superseded by ADR-066 for folders: devices keep categories (the store's version 3 fetches everything again).
 
 ## ADR-049 Moving, using and writing off stock offline
 * **Context.** Phase 3 of offline everywhere (ADR-048): a crew member with no signal moves stock, logs waste, uses
@@ -795,6 +804,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** replaying each screen's own form when back online (each would need its own error handling, and a
   failed replay would have no form to show it on); sending straight to the API with a device token (the web uses the
   session; the native queue already does that).
+* Superseded by ADR-064 for `job_id`: offline use sends an optional `job_reference`; a `job_id` from an old queue is ignored.
 
 ## ADR-050 Adding and editing items offline
 * **Context.** Phase 4 of offline everywhere (ADR-048): a crew member with no signal adds a product they've just
@@ -821,6 +831,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   archiving.
 * **Rejected:** last write wins (one person quietly undoes another's change); refusing a whole edit for one clashing
   field (loses what didn't clash); giving offline items server ids ahead of time (the server would hand out ranges).
+* Superseded by ADR-066 for folders: an offline edit changes the category.
 
 ## ADR-051 Checking deliveries in offline
 * **Context.** Phase 5 of offline everywhere (ADR-048) covers deliveries, pick lists and check-outs, one at a time.
@@ -871,6 +882,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   stock updates, waste, use, restocking, deliveries, picking and check-outs work with no connection, in a browser, the
   installed web app and the native apps. Settings, billing, invitations, reports, imports and approvals stay online,
   as the owner chose.
+* Superseded by ADR-064 for jobs: check-outs go to a person only.
 
 ## ADR-054 A weak signal shows the device's copy
 * **Context.** Pages were network-first with no time limit. No signal fails at once and the device's copy shows, but
@@ -1047,6 +1059,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   and What's new move to the footer (with the badge by the logo).
 * **Consequences.** A pilot team sees a smaller product shaped like their business. Anything hidden is still a link or a
   setting away, so nothing has to be rebuilt if a team needs it.
+* Superseded by ADR-064 for the job report: jobs were removed.
 
 
 ## ADR-063 Bluetooth label printing: the page builds the bytes, the app delivers them
@@ -1067,6 +1080,100 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   app can reuse it with a different transport. The protocol isn't official: each model needs a real printer to try.
   Debug builds now add their dev server to the app-bound domains (`MAGPIE_DEV_HOST`), or a build pointed at a Mac on
   the local network spins forever.
+
+## ADR-064 Jobs removed; a job reference instead
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet, so no data, saved views,
+  labels or integrations to protect) found Jobs a second product inside the first: a list of jobs with statuses,
+  dates, clients, vehicles and VINs, reservations, check-outs to a job and job cost, all to answer "what went on this
+  job?". Trades and auto repair staff already have a work order or RO number from the system they bill from.
+* **Decision.** Remove the Job model and `jobs` table, its pages, reservations, report, module (Settings › Features),
+  permission (`jobs.manage`), job numbers and the vehicle and VIN, and `job_id` on `stock_transactions`, `checkouts`,
+  `pick_lists`, `reservations` and `adjustment_requests`. Add an optional free-text `job_reference` (60 characters) on
+  `stock_transactions`, `adjustment_requests` (kept through approval) and `pick_lists` (posted with the completed list),
+  entered on Use stock, its kits, offline use and Update stock, and shown where the business type uses stock on jobs
+  (`Organization#job_references?`: trades, construction, auto repair, facilities), where the organization has
+  recorded any (a partial index answers that), or one is already there. The ledger
+  tidies it, refuses more than 60 characters and counts it in the request fingerprint. The API takes it on adjustments
+  and returns it on transactions, webhooks and approval requests. The Usage report has a row per item, place and job
+  reference and a filter matching part of one. Check-outs go to a person (`person_id NOT NULL`; the migration moves a
+  check-out to a job alone to a contact with the job's name), and reservations belong to a pick list (`pick_list_id NOT
+  NULL`). The ledger is append-only, so `job_id` is dropped, not cleared, and old transactions keep no reference.
+  Offline, a `job_id` from a change queued before the upgrade is ignored. Audit events about jobs stay; they name a
+  record that's gone.
+* **Consequences.** No job cost or per-job totals: the Usage report filtered by a reference is the answer, in units
+  (with value on hand), not cost. Jobs can't be planned or have stock set aside ahead; a pick list made ready does
+  that. The reference is free text, so "RO 4512" and "RO-4512" are two jobs. Job sites stay as a kind of location.
+
+## ADR-065 No comments or @mentions
+* **Context.** The 2026-12-08 product simplification review (owner-approved, no clients yet) asked what earns its
+  place. Comments with @mentions sat on items, counts, purchase orders, pick lists and jobs: a second place for notes,
+  with its own table, notification kind, setting and help guide. Nothing depended on them. Count completion and
+  recount notes, reasons for sending an order back, stock change notes, shortage reasons and an order's notes each
+  have their own field.
+* **Decision.** Remove them outright: the `comments` table, its controller and route, the thread on each page, @mention
+  matching and highlighting, the "Mentions and comments" notification kind and its setting, the help guide and the
+  public site's line. The migration also deletes mention notifications already sent and the saved setting for them;
+  rolling it back brings the table back empty. Items keep their description and notes.
+* **Consequences.** One less thing to learn, test and explain. Conversation about the work happens outside Magpie;
+  what must stay with a record goes in its notes or reason. An order's notes can only be changed while it's a draft,
+  so news about a delivery has nowhere to go on the order once it's sent.
+
+## ADR-066 One nested grouping for items: categories
+* **Context.** Items had folders (nested, for finding things) and categories (a flat list, for reports and counts), plus
+  tags. The two looked alike, a help guide spent a page telling them apart, and every form, filter, import, export and
+  report had both. From the 2026-12-08 product simplification review, approved by the owner. There are no clients yet,
+  so there are no saved views, labels or integrations to keep.
+* **Decision.** One nested grouping, called categories, so the code and the screens say the same thing. The folders
+  table becomes `categories` (parent, ancestors, position, archiving) and `items.folder_id` becomes `category_id`; the
+  flat categories table, its column and Settings › Categories go. Categories are managed from Items as folders were
+  (`CategoriesController`, `/categories`). Counting a category, the report filter and Every site's filter include the
+  categories inside it; the accuracy trend and the valuation compare top-level categories. Imports read a Category
+  (path) column, with Folder as another name for it because Sortly calls them folders; exports have one Category
+  column. The API's items have `category_id` only. Devices keep a `categories` store, and the offline store's version 3
+  fetches everything again. The migration carries count scopes and report filters that named folders over, and drops
+  the old flat category choices.
+* **Consequences.** One way to file an item, and tags for anything that cuts across. Teams that want reports by kind of
+  thing use top-level categories or tags. Rolling back restores the structure only (an empty flat table).
+
+## ADR-067 Crew buttons from the business type; your own roles under Advanced
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet, so no data to keep).
+  Each role could pick its own crew Home buttons (`roles.crew_jobs`, ADR-034), a checklist of ten in Settings › Roles,
+  while every business type already sets sensible ones. The Roles page also led with Add role, and listed the built-in
+  roles, which most teams use, among custom ones with their full permission checklist.
+* **Decision.** Crew Home buttons come only from the business type (`Organizations::Presets` `crew_jobs`), less any job
+  the person can't do there (`Crew::Jobs.available?`: permissions and modules). The per-role picker, `roles.crew_jobs`
+  and its params are removed; a role keeps only the crew screens switch, which now lists the buttons it brings. The
+  full app's Use stock and Restock vans follow the business type alone. Settings › Roles lists the built-in roles
+  first; making and editing your own roles is under an "Advanced: your own roles" disclosure, open once there are
+  some. Permissions, custom roles and authorization are unchanged. There is no user-editable wording: presets supply
+  it (write-off and use labels, the frontline role's name).
+* **Consequences.** One less setting to explain, and crew Homes match the business type everywhere. A team that wants
+  a button gone changes what the role allows, or the business type's set changes for everyone. Custom roles are a
+  click further away, but the invitation and Hide costs still point to them.
+
+## ADR-068 Till sales are a kind of import
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet) found two ways to import
+  a file: Imports, for items and stock, and Sales imports (ADR-034), with their own table, pages and routes, offered
+  where the business sells over a counter (ADR-062). Both read a CSV or Excel file and preview it before stock
+  changes, but only Imports let people correct how the columns were read.
+* **Decision.** Imports have a kind (`imports.kind`): items, or sales, shown as **Sales or usage** on Import a file and
+  preselected by Import sales on Imports. A sales import has the same steps as any import: upload, match columns (SKU,
+  Barcode, Item name, Variation, Quantity sold or used, Location, Date, guessed from a till's headings), choose where it
+  sold, check, preview, then Take off stock in `ImportJob`. The matching, the adding up per item and place and the
+  taking off are the old code moved (`Sales::Parse`, `Sales::Apply` and `SalesImport` became `Imports::Sales::Parse`,
+  `Apply` and `Lines`), so each line is still one "Used or sold" (or "Returned") change through
+  `Inventory::Adjustment`, with the same note, lot, approval and negative-stock rules; tests recorded side by side with
+  the old code show the same movements. Each row keeps its item, place and result, and the file's SHA-256
+  (`imports.checksum`) still stops the same file coming off stock twice. A sales import needs Import data and Change
+  stock; where it sold is one of the places the person can change stock at, and the changes are recorded as made by
+  whoever chose Take off stock. The dates only say which days the file covers: backdating would split a line by day
+  and change what is recorded. The kind is offered where `sells_over_a_counter?` (the business type, or a sales import already made), and
+  from any link that asks for it. Idempotency keys are `import:<id>:sales:<item>:<place>`, since the old
+  `sales:<id>:…` keys stay in the ledger and could match a new import's id.
+* **Consequences.** One import screen to learn and keep up. Sales imports gain column matching, the download of rows
+  with problems and a notification when stock has come off; a big file no longer holds the page open. The
+  `sales_imports` table is dropped with its rows rather than copied into imports; audit events about them read as
+  deleted records.
 
 ## ADR-069 Six reports
 * **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet, so no saved views,
@@ -1095,10 +1202,11 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Adjustment approvals | Off | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units) |
 | PO approvals | Off; when on, threshold optional | Org settings |
 | Self-approval | Not allowed | `allow_self_approval` |
-| Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / jobs and check-outs (trades, construction) / jobs (auto repair) | `Organization::STARTER_FEATURES`; Settings › Features |
+| Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
+| Job reference on Use stock, Update stock and pick lists | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
 | Example places at setup | Off unless ticked | `organizations/new`, `Organizations::Presets` |
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
-| Crew Home buttons | The business type's set until a role picks its own | Settings › Roles; `Organizations::Presets` (`crew_jobs`) |
+| Crew Home buttons | The business type's set, less the jobs someone can't do (ADR-067) | `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
 | How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving and picking the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |

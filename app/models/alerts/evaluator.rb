@@ -88,7 +88,7 @@ module Alerts
                                                             url_path: "/items/#{lot.item_id}"))
       end
 
-      organization.checkouts.open.where(due_at: ...Time.current).includes(:item, :person, :job, :checked_out_by).find_each do |checkout|
+      organization.checkouts.open.where(due_at: ...Time.current).includes(:item, :person, :checked_out_by).find_each do |checkout|
         alert, created = open_with_flag(organization, kind: "checkout_overdue", key: "checkout:#{checkout.id}:overdue", subject: checkout,
                                         title: "#{checkout.item.name} is overdue from #{checkout.holder_name}",
                                         body: "Was due #{checkout.due_at.to_date.to_fs(:long)}", url_path: "/checkouts/#{checkout.id}")

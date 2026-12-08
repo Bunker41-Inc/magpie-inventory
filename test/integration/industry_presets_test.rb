@@ -1,7 +1,7 @@
 require "test_helper"
 
-# Business types as presets and the buttons a role's crew Home shows
-# (ADR-034), with the jobs they added: use stock on a job or for a service,
+# Business types as presets and the buttons their crew Home shows (ADR-034,
+# ADR-067), with the jobs they added: use stock on a job or for a service,
 # kits, and restocking a van.
 class IndustryPresetsTest < ActionDispatch::IntegrationTest
   def org_path(org) = { script_name: "/o/#{org.slug}" }
@@ -16,11 +16,11 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
 
   # ---- presets ----------------------------------------------------------------------
 
-  test "every business type sets up its places, folders, modules and frontline role" do
+  test "every business type sets up its places, categories, modules and frontline role" do
     expected = {
-      "trades" => [ %w[jobs checkouts], "Technician", [ "Shop", "Shelves", "Van 1", "Van 2" ] ],
-      "construction" => [ %w[jobs checkouts], "Field crew", [ "Yard", "Truck 1", "Job site" ] ],
-      "auto_repair" => [ %w[jobs], "Technician", [ "Shop", "Parts room", "Bays", "Paint booth" ] ],
+      "trades" => [ %w[checkouts], "Technician", [ "Shop", "Shelves", "Van 1", "Van 2" ] ],
+      "construction" => [ %w[checkouts], "Field crew", [ "Yard", "Truck 1", "Job site" ] ],
+      "auto_repair" => [ [], "Technician", [ "Shop", "Parts room", "Bays", "Paint booth" ] ],
       "salon_spa" => [ %w[lots], "Service staff", [ "Salon", "Back bar", "Retail shelf", "Storage" ] ],
       "apparel" => [ [], "Store staff", [ "Store", "Sales floor", "Stockroom" ] ],
       "warehouse" => [ %w[lots], "Floor staff", [ "Warehouse", "Receiving", "Aisle 1", "Shelf A", "Shelf B", "Shipping" ] ]
@@ -30,7 +30,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
       assert_equal features.sort, org.features.sort, use_case
       assert_equal crew_name, org.role_for(:crew).name, use_case
       assert_equal places, org.locations.order(:id).map(&:name), use_case
-      assert org.folders.exists?, use_case unless use_case == "warehouse"
+      assert org.categories.exists?, use_case unless use_case == "warehouse"
     end
   end
 
@@ -64,31 +64,33 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     assert_equal [ "Count", "Pick an order" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").first(2).map(&:text)
   end
 
-  test "a role's buttons can be chosen and put in order, and none at all is kept as none" do
+  test "crew buttons come from the business type, less what the person can't do, on any role with crew screens" do
     org, owner = start("cafe")
-    role = org.role_for(:crew)
     sign_in owner
-    get edit_settings_role_path(role, **org_path(org))
-    assert_select "input[type=checkbox][name='role[crew_jobs][]'][checked]", 5
-    patch settings_role_path(role, **org_path(org)), params: { role: { crew_screens: "1", crew_jobs: [ "", "find", "use" ] } }
-    assert_equal %w[find use], role.reload.crew_jobs
+    get edit_settings_role_path(org.role_for(:crew), **org_path(org))
+    assert_select "input[type=checkbox][name*=crew_jobs]", count: 0, message: "roles don't pick their own buttons"
+    assert_select "label", text: /Their buttons come with your business type \(Café or coffee shop\): Count, Log waste, Delivery arrived, Move stock, and Find an item\./
 
-    staff = create_user
-    add_member(org, staff, "crew")
-    sign_in staff
+    member_role = org.role_for(:member)
+    patch settings_role_path(member_role, **org_path(org)), params: { role: { crew_screens: "1" } }
+    assert member_role.reload.crew_screens?
+    stocker = create_user
+    add_member(org, stocker, "member")
+    sign_in stocker
     get dashboard_path(org_path(org))
-    assert_equal [ "Find an item", "Use stock" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").map(&:text)
-    assert_equal [ "Home", "Counts", "Use stock", "Items" ], css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }
+    assert_equal [ "Count", "Log waste", "Delivery arrived", "Move stock", "Find an item" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").map(&:text)
 
     sign_in owner
-    patch settings_role_path(role, **org_path(org)), params: { role: { crew_screens: "1", crew_jobs: [ "" ] } }
-    assert_equal %w[none], role.reload.crew_jobs
-    sign_in staff
+    post settings_roles_path(org_path(org)), params: { role: { name: "Counter", permissions: %w[counts.perform], crew_screens: "1" } }
+    counter = create_user
+    add_member(org, counter, org.roles.find_by!(name: "Counter").key)
+    sign_in counter
     get dashboard_path(org_path(org))
-    assert_select "nav[aria-label='Everyday jobs']", count: 0
+    assert_equal [ "Count", "Find an item" ], css_select("nav[aria-label='Everyday jobs'] a span.font-display").map(&:text), "a button only for a job they can do"
+    assert_equal [ "Home", "Counts", "Items" ], css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }
   end
 
-  test "the full app reaches Use stock, its kits and Restock where the business type or a role does those jobs" do
+  test "the full app reaches Use stock, its kits and Restock where the business type does those jobs" do
     trades, = start("trades")
     get dashboard_path(org_path(trades))
     links = css_select("aside nav[aria-label=Primary] a").map { |a| [ a.text.squish, a["href"] ] }.to_h
@@ -102,9 +104,6 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
     texts = css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }
     assert_not_includes texts, "Use stock"
     assert_not_includes texts, "Restock vans"
-    general.roles.find_by!(key: "crew").update!(crew_jobs: %w[use find])
-    get dashboard_path(org_path(general))
-    assert_includes css_select("aside nav[aria-label=Primary] a").map { |a| a.text.squish }, "Use stock"
   end
 
   test "shops write off damaged and missing stock, not waste" do
@@ -126,33 +125,64 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
 
   # ---- use stock and kits -------------------------------------------------------------
 
-  test "a technician picks the job, then uses parts on it, and brings back what wasn't used" do
+  test "a technician types the job reference, uses parts on it, and brings back what wasn't used" do
     org, owner = start("trades")
     van = org.locations.find_by!(name: "Van 1")
     fitting = create_item(org, name: "1/2 in copper elbow", cost: 2)
     stock!(fitting, van, 20)
-    job = org.jobs.create!(name: "Smith bathroom", client_name: "Smith", status: "active")
     tech = create_user
     add_member(org, tech, "crew")
     sign_in tech
 
-    get usage_path(**org_path(org), job_id: job.id)
-    assert_select "select#job_id option[selected][value=?]", job.id.to_s
     get usage_path(**org_path(org), item_id: fitting.id)
-    assert_match "For #{job.reference} · Smith bathroom", response.body, "the job is kept"
-    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "6", idempotency_key: SecureRandom.uuid }
-    assert_redirected_to usage_path(**org_path(org), job_id: job.id)
+    assert_select "input#job_reference[maxlength='60']:not([value])"
+    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "6", job_reference: " RO  4512 ", idempotency_key: SecureRandom.uuid }
+    assert_redirected_to usage_path(org_path(org))
     follow_redirect!
-    assert_match "Used 6 ea of 1/2 in copper elbow on #{job.reference}.", response.body
+    assert_match "Used 6 ea of 1/2 in copper elbow on RO 4512.", response.body
+    assert_select "section[aria-labelledby=usage-today] .row", text: /Used · RO 4512 · Van 1/
     assert_equal 14, level(fitting, van)
     used = StockMovement.where(item: fitting).order(:id).last
-    assert_equal [ "usage", job.id ], [ used.reason, used.stock_transaction.job_id ]
+    assert_equal [ "usage", "RO 4512" ], [ used.reason, used.stock_transaction.job_reference ]
+    get usage_path(**org_path(org), item_id: fitting.id)
+    assert_select "input#job_reference[value='RO 4512']", 1, "kept for the next part today"
 
-    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "2", returned: "1", idempotency_key: SecureRandom.uuid }
+    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "1", job_reference: "R" * 61, idempotency_key: SecureRandom.uuid }
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", text: /Job reference is too long/
+    assert_equal 14, level(fitting, van)
+
+    post usage_path(org_path(org)), params: { item_id: fitting.id, location_id: van.id, quantity: "2", returned: "1", job_reference: "", idempotency_key: SecureRandom.uuid }
     follow_redirect!
     assert_match "2 ea of 1/2 in copper elbow brought back to Van 1.", response.body
     assert_equal 16, level(fitting, van)
     assert_select "section[aria-labelledby=usage-today] .row", 2
+    assert_nil StockMovement.where(item: fitting).order(:id).last.stock_transaction.job_reference
+    get usage_path(**org_path(org), item_id: fitting.id)
+    assert_select "input#job_reference:not([value])", message: "cleared, so not filled in again"
+  end
+
+  test "using stock for a service doesn't ask for a job reference" do
+    org, owner = start("salon_spa")
+    colour = create_item(org, name: "Colour 6N")
+    stock!(colour, org.locations.find_by!(name: "Back bar"), 50)
+    sign_in owner
+    get usage_path(**org_path(org), item_id: colour.id)
+    assert_response :success
+    assert_select "input#job_reference", count: 0
+  end
+
+  test "a business that already records job references is asked for one whatever its type" do
+    org, owner = start("warehouse")
+    part = create_item(org, name: "Hydraulic hose")
+    bay = org.locations.first
+    stock!(part, bay, 20)
+    sign_in owner
+    get usage_path(**org_path(org), item_id: part.id)
+    assert_select "input#job_reference", count: 0
+    post_stock(org, org.memberships.find_by!(user: owner), ledger_line(part, bay, -1, "usage"), job_reference: "WO-2201")
+    get usage_path(**org_path(org), item_id: part.id)
+    assert_select "input#job_reference", 1
   end
 
   test "kits: set up once, used in one tap, all or nothing" do

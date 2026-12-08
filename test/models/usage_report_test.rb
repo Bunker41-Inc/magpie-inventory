@@ -58,6 +58,20 @@ class UsageReportTest < ActiveSupport::TestCase
     assert_not_includes inactive, "Used widget"
   end
 
+  test "a row per job reference, and the filter finds part of one whatever the case (ADR-064)" do
+    post_stock(@org, @owner, ledger_line(@gloves, @shop, -2, "usage"), job_reference: "RO 4512")
+    post_stock(@org, @owner, ledger_line(@gloves, @shop, -3, "usage"), job_reference: "RO 4512")
+    post_stock(@org, @owner, ledger_line(@gloves, @shop, -1, "usage"), job_reference: "WO-1180")
+    move(@gloves, @shop, -4, "usage")
+
+    rows = report.rows.map { |r| r.values_at(:job_reference, :uses, :used) }
+    assert_equal [ [ "RO 4512", 2, 5 ], [ nil, 1, 4 ], [ "WO-1180", 1, 1 ] ], rows
+    assert_equal 3, report.count
+    assert_equal [ [ "Gloves", "RO 4512", 5 ] ], report(job_reference: " ro 45 ").rows.map { |r| r.values_at(:item, :job_reference, :used) }
+    assert_includes report.columns.map(&:label), "Job reference"
+    assert_not_includes report(view: "inactive", kind: "unused").columns.map(&:label), "Job reference", "inactive stock isn't about jobs"
+  end
+
   test "dead stock: on hand and not used in the period, most valuable first, with when it was last used" do
     move(@gloves, @shop, -5, "usage")
     move(@old, @shop, -1, "usage", days_ago: 100)
