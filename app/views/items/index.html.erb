@@ -84,7 +84,14 @@
     <% else %>
       <div class="card overflow-hidden">
         <%# Mobile: rows. Desktop: table. %>
-        <div class="md:hidden divide-line"><%= render partial: "items/row", collection: @page.records, as: :item %></div>
+        <%# Phones: Select shows a tick box on each row, for labels and the other bulk changes (the table has them always). %>
+        <% if can?("items.manage") %>
+          <div class="md:hidden flex items-center justify-between gap-2 px-4 py-1.5 border-b border-line">
+            <span class="text-[13px] text-muted" data-bulk-select-target="hint" hidden>Tick items, then choose Labels or another change below.</span>
+            <button type="button" class="btn-ghost btn-sm ml-auto" data-action="bulk-select#toggleSelecting" data-bulk-select-target="selectButton" aria-pressed="false">Select</button>
+          </div>
+        <% end %>
+        <div class="md:hidden divide-line"><%= render partial: "items/row", collection: @page.records, as: :item, locals: { selectable: can?("items.manage") } %></div>
         <%= scroll_table(label: "Items", card: false, inset: true, wrapper_class: "hidden md:block") do %>
           <table class="table">
             <thead>

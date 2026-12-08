@@ -9,7 +9,8 @@
     <%= text_field_tag :min_quantity, nil, placeholder: "Min qty", class: "input h-9 w-24", inputmode: "decimal", aria: { label: "Set minimum quantity" } %>
     <div class="flex-1"></div>
     <button type="submit" name="bulk_action" value="update" class="btn-primary btn-sm">Apply</button>
-    <button type="submit" formaction="<%= new_labels_path %>" formmethod="get" class="btn-secondary btn-sm"><%= icon("printer", class: "size-4") %> Labels</button>
+    <%# Opens Print labels with just the ticked items (not the form's other fields and token in the address). %>
+    <button type="button" data-action="bulk-select#labels" data-url="<%= new_labels_path %>" class="btn-secondary btn-sm"><%= icon("printer", class: "size-4") %> Labels</button>
     <button type="submit" name="bulk_action" value="archive" class="btn-danger-ghost btn-sm" data-turbo-confirm="Archive the selected items? You can restore them later.">Archive</button>
   </div>
 </div>

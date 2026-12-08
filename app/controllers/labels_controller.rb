@@ -21,10 +21,19 @@ class LabelsController < ApplicationController
     return redirect_back(fallback_location: items_path, alert: "Choose at least one item or location to label.", status: :see_other) if entries.empty?
     return redirect_back(fallback_location: items_path, alert: "That's more than #{MAX_LABELS} labels — print in smaller batches.", status: :see_other) if entries.size > MAX_LABELS
 
-    pdf = Labels::Sheet.new(entries:, template:, symbology: params[:symbology], base_url: label_base_url, start_position: params[:start_position]).render
     remember_template(template.key)
-    AuditEvent.record("labels.printed", data: { count: entries.size, template: template.key, symbology: params[:symbology] })
-    send_data pdf, filename: "labels-#{Date.current}.pdf", type: "application/pdf", disposition: "inline"
+    respond_to do |format|
+      # For a Bluetooth label printer in the apps (ADR-063): each label as data, drawn and sent by the page.
+      format.json do
+        AuditEvent.record("labels.printed", data: { count: entries.size, template: template.key, symbology: params[:symbology], to: "bluetooth" })
+        render json: Labels::Drawing.new(entries:, template:, symbology: params[:symbology], base_url: label_base_url)
+      end
+      format.any do
+        pdf = Labels::Sheet.new(entries:, template:, symbology: params[:symbology], base_url: label_base_url, start_position: params[:start_position]).render
+        AuditEvent.record("labels.printed", data: { count: entries.size, template: template.key, symbology: params[:symbology] })
+        send_data pdf, filename: "labels-#{Date.current}.pdf", type: "application/pdf", disposition: "inline"
+      end
+    end
   end
 
   private

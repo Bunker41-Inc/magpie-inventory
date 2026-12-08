@@ -55,6 +55,9 @@ targets:
       configs:
         Debug:
           MAGPIE_BASE_URL: http://localhost:3000
+          # A Debug build pointed at a Mac on the local network names its host here too (MAGPIE_DEV_HOST=10.0.0.5),
+          # or iOS turns off the page scripts Hotwire Native needs for any host not app-bound, and it spins forever.
+          MAGPIE_DEV_HOST: localhost
           # Enables the Debug-only ATS exception for local networking in Info.plist.
           INFOPLIST_PREPROCESSOR_DEFINITIONS: MAGPIE_DEBUG_ATS=1
         Release:

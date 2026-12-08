@@ -22,6 +22,7 @@
 		5C9016B213EF3F224DBE02F9 /* Tabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C477FFFA1052E369C31B97A /* Tabs.swift */; };
 		6713EFB259ACE705A483E2FA /* WidgetSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62AABCEAAE4741DF9994D0E2 /* WidgetSnapshotTests.swift */; };
 		67842A0DA9C9273D847A6388 /* OfflineQueueComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C54B123365E7C05F338EF8 /* OfflineQueueComponent.swift */; };
+		6B006C2DFF5BC67FFDBFEBCA /* LabelPrintJobTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B00707A47C1A8E743EDA87 /* LabelPrintJobTests.swift */; };
 		6C07DEE52876250CE92741A9 /* IPadSidebarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1570A355049DE5ABD63644E2 /* IPadSidebarTests.swift */; };
 		6E5E71F9FCFFF1E3FA00D70F /* Banner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82D002DC3E4D16535A9F0FDC /* Banner.swift */; };
 		79BA2E850B794DA3CFA09A05 /* OfflineQueueService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983C6A8B1EEF797DB2DE1086 /* OfflineQueueService.swift */; };
@@ -30,6 +31,7 @@
 		8277FF0D2FA96DD07B334473 /* ScanHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D9532E12B3F95C35E3C786 /* ScanHandoff.swift */; };
 		90DFE33508998330594C9316 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F6F109C0BB77B0850C3AEA4 /* SceneDelegate.swift */; };
 		9531332D1F464762E0F0A168 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D670B2D3F52FD26C01A65F /* AppDelegate.swift */; };
+		962C49251F3AFA2492B43B17 /* LabelPrinterComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C49FB81F197457614990A29 /* LabelPrinterComponent.swift */; };
 		996069BE1B3ECEAEA7CA5611 /* ScannerLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5A285EC4C1936D115AE30E /* ScannerLogicTests.swift */; };
 		9EC93DC746A1E47F4C9DBE9B /* BarcodeScannerComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 768A718DCF82FE8E75323FCA /* BarcodeScannerComponent.swift */; };
 		A39246E6DDE77373A0C72885 /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0E957310F2347F77EA8F4A /* AppServices.swift */; };
@@ -39,6 +41,7 @@
 		B39111ECFEEF9CC7748B0316 /* OfflineQueueServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88EFF0B4FBB9B4414D5E5B27 /* OfflineQueueServiceTests.swift */; };
 		B52515649B9A2407444EACE6 /* HapticsComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 149149D176958F376A3E715D /* HapticsComponent.swift */; };
 		B7CF3E4D2EE41A64634FDE3E /* QueueFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E6AA9778F47A1AA473F240 /* QueueFileStore.swift */; };
+		BCC5725841F045A74E8913DD /* BluetoothLabelPrinter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F992D5C1AFD825093C28A895 /* BluetoothLabelPrinter.swift */; };
 		BCC9DAA4E1B5B9BA000C3A78 /* SessionChangeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7653B61A13D336F025E61BD /* SessionChangeTests.swift */; };
 		BE19F9A772C7EA8BD6EB58F2 /* path-configuration.json in Resources */ = {isa = PBXBuildFile; fileRef = 3B95B1D8EC17449B31C7A648 /* path-configuration.json */; };
 		BE2939DCA8F037C4AB3B18ED /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 983CE78DE55E3D4A06E3CD94 /* SwiftUI.framework */; };
@@ -46,6 +49,7 @@
 		CE777E7555E29E7B399B0816 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FE1067460B67B8A32DDEF3 /* WidgetSnapshot.swift */; };
 		D3E3D81E13DBD3E89DD89D97 /* SessionChange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42D106B4BF04407559677597 /* SessionChange.swift */; };
 		D58079286C54E7F259BF3A76 /* MagpieWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D2B3BB7E60F42D1C3DA97EA7 /* MagpieWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D7521787A87493CE980B254D /* LabelPrintJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78B03F25C1F76C99B516FD8 /* LabelPrintJob.swift */; };
 		DF2FD48F0698B609640C6D56 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBE3BE9A5E8C45F1DC19DCF0 /* Assets.xcassets */; };
 		FF5A5F71FED33DD4727C052B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 851E66F136722C9356832E61 /* WidgetKit.framework */; };
 /* End PBXBuildFile section */
@@ -97,7 +101,9 @@
 		4414C4BAF67B66B8DA33313F /* ScanDebouncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanDebouncer.swift; sourceTree = "<group>"; };
 		507E2FF572AE10F52A083F0E /* SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretStore.swift; sourceTree = "<group>"; };
 		5C477FFFA1052E369C31B97A /* Tabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tabs.swift; sourceTree = "<group>"; };
+		5C49FB81F197457614990A29 /* LabelPrinterComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelPrinterComponent.swift; sourceTree = "<group>"; };
 		62AABCEAAE4741DF9994D0E2 /* WidgetSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotTests.swift; sourceTree = "<group>"; };
+		65B00707A47C1A8E743EDA87 /* LabelPrintJobTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelPrintJobTests.swift; sourceTree = "<group>"; };
 		6EC29BE409220893E1192EA1 /* MagpieWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MagpieWidgets.entitlements; sourceTree = "<group>"; };
 		6F6F109C0BB77B0850C3AEA4 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		768A718DCF82FE8E75323FCA /* BarcodeScannerComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarcodeScannerComponent.swift; sourceTree = "<group>"; };
@@ -117,6 +123,7 @@
 		B0E6AA9778F47A1AA473F240 /* QueueFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueFileStore.swift; sourceTree = "<group>"; };
 		BBE3BE9A5E8C45F1DC19DCF0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C3EF631B6AF6FBE2264703DC /* Magpie.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Magpie.entitlements; sourceTree = "<group>"; };
+		C78B03F25C1F76C99B516FD8 /* LabelPrintJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelPrintJob.swift; sourceTree = "<group>"; };
 		D25071980AA654A8D92C310B /* DeepLinkRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouter.swift; sourceTree = "<group>"; };
 		D2B3BB7E60F42D1C3DA97EA7 /* MagpieWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MagpieWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D4E09B812EEAB95EBC9281FE /* AppBoundDomainsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBoundDomainsTests.swift; sourceTree = "<group>"; };
@@ -126,6 +133,7 @@
 		EB0E957310F2347F77EA8F4A /* AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppServices.swift; sourceTree = "<group>"; };
 		F3D9532E12B3F95C35E3C786 /* ScanHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanHandoff.swift; sourceTree = "<group>"; };
 		F7C54B123365E7C05F338EF8 /* OfflineQueueComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineQueueComponent.swift; sourceTree = "<group>"; };
+		F992D5C1AFD825093C28A895 /* BluetoothLabelPrinter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothLabelPrinter.swift; sourceTree = "<group>"; };
 		FA7CCC5A69CDDC52057017F5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -220,6 +228,7 @@
 			children = (
 				768A718DCF82FE8E75323FCA /* BarcodeScannerComponent.swift */,
 				149149D176958F376A3E715D /* HapticsComponent.swift */,
+				5C49FB81F197457614990A29 /* LabelPrinterComponent.swift */,
 				F7C54B123365E7C05F338EF8 /* OfflineQueueComponent.swift */,
 			);
 			path = Bridge;
@@ -240,6 +249,7 @@
 			children = (
 				D4E09B812EEAB95EBC9281FE /* AppBoundDomainsTests.swift */,
 				1570A355049DE5ABD63644E2 /* IPadSidebarTests.swift */,
+				65B00707A47C1A8E743EDA87 /* LabelPrintJobTests.swift */,
 				88EFF0B4FBB9B4414D5E5B27 /* OfflineQueueServiceTests.swift */,
 				AC5A285EC4C1936D115AE30E /* ScannerLogicTests.swift */,
 				D7653B61A13D336F025E61BD /* SessionChangeTests.swift */,
@@ -267,6 +277,7 @@
 				935FD4894743843CCB0801A5 /* Bridge */,
 				BDFAA5128DB3738F9C97ABC3 /* Navigation */,
 				595F798FEB4C4EB7DF52F8AA /* OfflineQueue */,
+				F696385617FAA4B49EA3ABC1 /* Printing */,
 				54C4C58978EB4AADD2AC08B7 /* Resources */,
 				E550753ED25037F3061A3B1D /* Scanner */,
 			);
@@ -295,6 +306,15 @@
 				8A8B1C9371FBF89B4E206768 /* ScanSymbology.swift */,
 			);
 			path = Scanner;
+			sourceTree = "<group>";
+		};
+		F696385617FAA4B49EA3ABC1 /* Printing */ = {
+			isa = PBXGroup;
+			children = (
+				F992D5C1AFD825093C28A895 /* BluetoothLabelPrinter.swift */,
+				C78B03F25C1F76C99B516FD8 /* LabelPrintJob.swift */,
+			);
+			path = Printing;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -425,6 +445,7 @@
 			files = (
 				7A5F5EAD9416FF727CC5FE96 /* AppBoundDomainsTests.swift in Sources */,
 				6C07DEE52876250CE92741A9 /* IPadSidebarTests.swift in Sources */,
+				6B006C2DFF5BC67FFDBFEBCA /* LabelPrintJobTests.swift in Sources */,
 				B39111ECFEEF9CC7748B0316 /* OfflineQueueServiceTests.swift in Sources */,
 				996069BE1B3ECEAEA7CA5611 /* ScannerLogicTests.swift in Sources */,
 				BCC9DAA4E1B5B9BA000C3A78 /* SessionChangeTests.swift in Sources */,
@@ -442,10 +463,13 @@
 				A39246E6DDE77373A0C72885 /* AppServices.swift in Sources */,
 				6E5E71F9FCFFF1E3FA00D70F /* Banner.swift in Sources */,
 				9EC93DC746A1E47F4C9DBE9B /* BarcodeScannerComponent.swift in Sources */,
+				BCC5725841F045A74E8913DD /* BluetoothLabelPrinter.swift in Sources */,
 				0A4444D95B9F650E14B6AFEC /* DeepLinkRouter.swift in Sources */,
 				0B8DE095AF53AC85DBE3723F /* ErrorView.swift in Sources */,
 				B52515649B9A2407444EACE6 /* HapticsComponent.swift in Sources */,
 				168971E0A6BCDDB7356B50DE /* IPadSidebar.swift in Sources */,
+				D7521787A87493CE980B254D /* LabelPrintJob.swift in Sources */,
+				962C49251F3AFA2492B43B17 /* LabelPrinterComponent.swift in Sources */,
 				1BD3CD68143AFEA10421D2E2 /* MagpieWebViewController.swift in Sources */,
 				67842A0DA9C9273D847A6388 /* OfflineQueueComponent.swift in Sources */,
 				3269C9236E72150856FBE279 /* OfflineQueueModels.swift in Sources */,
@@ -546,6 +570,7 @@
 					"@executable_path/Frameworks",
 				);
 				MAGPIE_BASE_URL = "http://localhost:3000";
+				MAGPIE_DEV_HOST = localhost;
 				PRODUCT_NAME = Magpie;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;

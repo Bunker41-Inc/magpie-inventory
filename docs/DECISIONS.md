@@ -1045,6 +1045,26 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Consequences.** A pilot team sees a smaller product shaped like their business. Anything hidden is still a link or a
   setting away, so nothing has to be rebuilt if a team needs it.
 
+
+## ADR-063 Bluetooth label printing: the page builds the bytes, the app delivers them
+* **Context.** Trakr prints from its phone app to a Phomemo M110 over Bluetooth (COMPETITOR_TRAKR.md); Magpie only made
+  PDFs. Phomemo has no public SDK, but its M110/M120/M220 commands are documented by projects that recorded its app's
+  Bluetooth traffic (pyphomemo, MIT; phomemo-tools, GPL): ESC/POS-style speed, darkness and paper type, a `GS v 0`
+  raster image at 8 dots per mm on a 384-dot head, and a feed, sent to characteristic `FF02` of service `FF00` in small
+  pieces with pauses. Browsers can't reach Bluetooth on iPhone (no Web Bluetooth in WebKit), and the apps' web views
+  can't either. In the app, loading a PDF into the web view also left the page behind it stuck.
+* **Decision.** The iPhone and iPad app first. The server returns each label as data (`Labels::Drawing`: QR modules or
+  Code 128 bars, the name and details, the size in mm); the page draws it at the printer's resolution with the same
+  layout as the PDF (`lib/label_raster.js`) and builds the commands (`lib/printers/phomemo.js`, our own code from the
+  documented bytes). A `label-printer` bridge component delivers them over CoreBluetooth (`BluetoothLabelPrinter`):
+  it scans and asks once which printer to use, remembers it, and keeps the pauses. The same component shows the PDF
+  in QuickLook instead of the web view. Two common M110 roll sizes (40 × 30, 50 × 30 mm) are added. On phones, Items
+  gets Select, so several items can be labelled.
+* **Consequences.** The printer logic is JavaScript, so Chrome on Android and computers (Web Bluetooth) and the Android
+  app can reuse it with a different transport. The protocol isn't official: each model needs a real printer to try.
+  Debug builds now add their dev server to the app-bound domains (`MAGPIE_DEV_HOST`), or a build pointed at a Mac on
+  the local network spins forever.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
