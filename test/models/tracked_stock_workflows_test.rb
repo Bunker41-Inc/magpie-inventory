@@ -1,62 +1,30 @@
 require "test_helper"
 
-# Lots and serial numbers through receiving and picking, and what counts as
-# used on a job (ADR-030).
+# Lots and serial numbers through receiving and picking (ADR-030), and a pick
+# list's job reference (ADR-064).
 class TrackedStockWorkflowsTest < ActiveSupport::TestCase
   setup do
     @org, @user, @owner = setup_org
-    @org.update!(features: %w[checkouts jobs purchasing pick_lists lots serials])
+    @org.update!(features: %w[checkouts purchasing pick_lists lots serials])
     @shop = create_location(@org, name: "Shop")
     @van = create_location(@org, name: "Van")
     @vendor = @org.vendors.create!(name: "Acme Supply")
   end
 
-  # ---- job cost ------------------------------------------------------------------
+  # ---- job references ----------------------------------------------------------
 
-  test "a tool lent to a job and returned costs the job nothing" do
-    drill = create_item(@org, name: "Drill", item_type: "equipment", cost: "300.00", serialized: true)
-    unit = drill.item_units.create!(organization: @org, serial_number: "D-1", status: "retired")
-    post_stock(@org, @owner, ledger_line(drill, @shop, 1, "initial", item_unit: unit))
-    job = @org.jobs.create!(name: "Bridge")
-    out = Checkouts::CheckOut.new(organization: @org, actor: @owner, item: drill, location: @shop, item_unit: unit, job:, idempotency_key: "co")
-    assert out.save
-    assert_empty job.consumption, "lent, not used"
-    assert Checkouts::CheckIn.new(checkout: out.checkout, actor: @owner, idempotency_key: "ci").save
-    assert_empty job.consumption
-    assert_equal 0, job.total_cost
-  end
-
-  test "parts used, picked for the job and handed back make up its cost, at what they cost then" do
+  test "a pick list's job reference goes onto the stock change when it's completed (ADR-064)" do
     pipe = create_item(@org, name: "Pipe", cost: "4.00")
     stock!(pipe, @shop, 20, actor: @owner)
-    job = @org.jobs.create!(name: "Remodel")
-    post_stock(@org, @owner, ledger_line(pipe, @shop, -5, "usage"), job:)
-    post_stock(@org, @owner, ledger_line(pipe, @shop, 1, "return"), job:)
-    pipe.update!(cost: "10.00")
-
-    list = @org.pick_lists.create!(name: "For the job", job:)
+    list = @org.pick_lists.create!(name: "For the job", job_reference: " WO-1180  Smith ")
+    assert_equal "WO-1180 Smith", list.job_reference
     line = list.lines.create!(item: pipe, location: @shop, quantity_requested: 3)
     Picking::Workflow.ready!(list:, actor: @owner)
+    assert_equal [ list ], @org.reservations.active.map(&:pick_list)
     Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 3, mode: "set")
     Picking::Workflow.complete!(list:, actor: @owner)
-
-    moved = @org.pick_lists.create!(name: "To the van", job:, outcome: "move", destination_location: @van)
-    moved_line = moved.lines.create!(item: pipe, location: @shop, quantity_requested: 2)
-    Picking::Workflow.ready!(list: moved, actor: @owner)
-    Picking::Workflow.pick!(list: moved, actor: @owner, line: moved_line, quantity: 2, mode: "set")
-    Picking::Workflow.complete!(list: moved, actor: @owner)
-
-    assert_equal [ 7 ], job.consumption.map { |r| r[:quantity].to_i }, "5 used − 1 back + 3 picked; moving stock isn't using it"
-    assert_equal BigDecimal("46"), job.total_cost, "4 × 4.00 at the old cost + 3 × 10.00"
-  end
-
-  test "a reversed change no longer counts against the job" do
-    pipe = create_item(@org, name: "Pipe", cost: "4.00")
-    stock!(pipe, @shop, 10, actor: @owner)
-    job = @org.jobs.create!(name: "Remodel")
-    used = post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), job:)
-    Inventory::Reversal.call(transaction: used.stock_transaction, actor: @owner, note: "Wrong job")
-    assert_empty job.consumption
+    assert_equal "WO-1180 Smith", list.reload.completion_transaction.job_reference
+    assert_not @org.pick_lists.new(name: "Too long", job_reference: "W" * 61).valid?
   end
 
   # ---- receiving -------------------------------------------------------------------
@@ -230,14 +198,13 @@ class TrackedStockWorkflowsTest < ActiveSupport::TestCase
     pump = create_item(@org, name: "Pump, rebuilt", serialized: true)
     unit = pump.item_units.create!(organization: @org, serial_number: "P-1", status: "retired")
     post_stock(@org, @owner, ledger_line(pump, @shop, 1, "initial", item_unit: unit))
-    job = @org.jobs.create!(name: "Overhaul")
-    list = @org.pick_lists.create!(name: "Pump", job:)
+    list = @org.pick_lists.create!(name: "Pump", job_reference: "Overhaul")
     line = list.lines.create!(item: pump, location: @shop, quantity_requested: 1)
     Picking::Workflow.ready!(list:, actor: @owner)
     Picking::Workflow.pick!(list:, actor: @owner, line:, unit:)
     Picking::Workflow.complete!(list:, actor: @owner)
     assert_equal "retired", unit.reload.status
-    assert_equal [ 1 ], job.consumption.map { |r| r[:quantity].to_i }
+    assert_equal [ "Overhaul", -1 ], [ list.reload.completion_transaction.job_reference, list.completion_transaction.stock_movements.sum(:quantity_delta) ]
   end
 
   private

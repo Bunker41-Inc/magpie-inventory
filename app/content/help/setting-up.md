@@ -32,7 +32,7 @@ The organization starts on your device's time zone (change it in **Settings › 
 ![Set up your organization: the organization name, What will you track? with a tile for each kind of business, Currency, and Add example places to rename](setup-organization "Set up your organization")
 
 ### Why the kind of business matters
-The kind of business decides which features start switched on, what your frontline staff are called and which buttons they see, the words used for writing stock off and using it, and the role new people are invited with. Choose the closest match, or **General inventory** if none fits. It can't be changed in settings afterwards, but everything it sets up can: places and categories can be renamed or archived, features turned on or off, and each role's buttons changed.
+The kind of business decides which features start switched on, what your frontline staff are called and which buttons they see, the words used for writing stock off and using it, and the role new people are invited with. Choose the closest match, or **General inventory** if none fits. It can't be changed in settings afterwards, but everything it sets up can: places and categories can be renamed or archived, and features turned on or off.
 
 Every organization starts with six units of measure: Each, Kilogram, Pound, Liter, Meter and Foot. No business type ever adds stock or items.
 
@@ -48,15 +48,15 @@ The example places and categories are only added when you tick **Add example pla
 | Restaurant or kitchen | Kitchen › Walk-in cooler, Freezer, Dry storage; Bar | Food, Drinks, Supplies | Lots & expiry dates |
 | Salon & spa | Salon › Back bar, Retail shelf, Storage | Retail products, Colour, Back bar, Treatment supplies, Disposables, Linens | Lots & expiry dates |
 | Warehouse | Warehouse › Receiving, Aisle 1 (› Shelf A, Shelf B), Shipping | None | Lots & expiry dates |
-| Plumbing, HVAC & electrical | Shop › Shelves; Van 1; Van 2 | Fittings, Pipe & wire, Valves & controls, Consumables, Tools | Jobs & projects, Check-in & check-out |
-| Construction | Yard; Truck 1; Job site | Lumber, Fasteners, Concrete & masonry, Electrical, Tools, Safety gear | Jobs & projects, Check-in & check-out |
-| Auto repair & body | Shop › Parts room, Bays, Paint booth | Brakes, Filters, Fluids, Body & paint, Electrical, Tires | Jobs & projects |
+| Plumbing, HVAC & electrical | Shop › Shelves; Van 1; Van 2 | Fittings, Pipe & wire, Valves & controls, Consumables, Tools | Check-in & check-out |
+| Construction | Yard; Truck 1; Job site | Lumber, Fasteners, Concrete & masonry, Electrical, Tools, Safety gear | Check-in & check-out |
+| Auto repair & body | Shop › Parts room, Bays, Paint booth | Brakes, Filters, Fluids, Body & paint, Electrical, Tires | None |
 | Tools & equipment | Shop; Truck 1 | Power tools, Hand tools, Safety gear | Serial numbers |
 | Facilities & maintenance | Maintenance shop; Truck 1 | Filters, Electrical, Plumbing, Cleaning | None |
 | Office supplies | Office › Supply closet | Paper, Printer supplies, Kitchen | None |
 | General inventory | Main location | None | None |
 
-For Auto repair & body, jobs also record a vehicle and its VIN.
+In trades, construction, auto repair and facilities, using stock and pick lists can carry a job reference, such as a work order or RO number. Any other business that has recorded one gets the field too.
 
 ### Frontline staff for each type
 Each organization has a built-in frontline role that uses the simple crew screens. Its name and the buttons on its Home come from the business type:
@@ -78,7 +78,7 @@ Each organization has a built-in frontline role that uses the simple crew screen
 | Office supplies | Crew | Count, Use stock, Delivery arrived, Find an item |
 | General inventory | Crew | Count, Delivery arrived, Move stock, Find an item |
 
-A button only shows when the feature it needs is on: **Pick an order** needs **Pick lists**, and **Check out a tool** and **Return a tool** need **Check-in & check-out**. Owners and admins can choose other buttons for any role in **Settings › Roles**. See [Crew screens](/help/crew-screens).
+A button only shows when the feature it needs is on: **Pick an order** needs **Pick lists**, and **Check out a tool** and **Return a tool** need **Check-in & check-out**. Any other role that uses crew screens gets the same buttons. See [Crew screens](/help/crew-screens).
 
 Retail, Clothing & shoes, Café, Restaurant, Salon & spa, Warehouse, Plumbing, Construction, Auto repair and Facilities invite new people with the frontline role unless you choose another. The other types invite them as members. In those same ten types, people on the full app who can update stock also get a menu entry for writing stock off, under its own name.
 
@@ -99,7 +99,7 @@ Owners and admins change the organization's settings in **Settings › General**
 - **Time zone**: the organization's clock. Dates in reports and exports, "today" on the crew screens, and the days in summary emails all use it. Times on screen use it too, except for anyone who has picked their own time zone in **Your account**.
 
 ### Features
-Turn on only what you need: **Check-in & check-out**, **Jobs & projects**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. Each one adds its own screens and menu entries. Turning one off hides them but deletes nothing, so you can turn it back on later.
+Turn on only what you need: **Check-in & check-out**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. Each one adds its own screens and menu entries. Turning one off hides them but deletes nothing, so you can turn it back on later.
 
 ### Stock rules
 - **Allow negative stock**: lets people remove more than Magpie thinks is there. It's off unless you turn it on; off is safer, because a removal that would go below zero is refused.

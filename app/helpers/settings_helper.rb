@@ -20,7 +20,7 @@ module SettingsHelper
         [ "Vendors", settings_vendors_path, settings_vendors_path ]
       ] ],
       [ "Data", [
-        ([ "Import", imports_path, [ "#{org}/imports", "#{org}/sales_imports" ] ] if can?("data.import")),
+        ([ "Import", imports_path, [ "#{org}/imports" ] ] if can?("data.import")),
         ([ "API & webhooks", settings_developers_path, settings_developers_path ] if can?("api.manage"))
       ] ]
     ].map { |group, entries| [ group, entries.compact ] }.reject { |_, entries| entries.empty? }

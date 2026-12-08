@@ -13,36 +13,31 @@ class HeavyDieselSeed
   module Operations
     Event = Struct.new(:time, :seq, :block)
 
-    DEPARTMENTS = { "HT" => "Raw materials yard", "WL" => "Raw materials yard", "SPC" => "Steelmaking: slag handling",
-                    "LC" => "Steelmaking: ladle transport", "DZ" => "Coke yard", "MG" => "Roads and services",
-                    "FL" => "Shipping and finishing", "CR" => "Mobile maintenance", "WT" => "Roads and services" }.freeze
     FLEET_UNITS = %w[HT-02 HT-04 HT-05 HT-09 HT-11 WL-01 WL-05 SPC-1 SPC-4 LC-1 LC-3 DZ-1 MG-2 FL-03 FL-08 CR-2 WT-1].freeze
     HAUL_TRUCKS = (1..12).map { |n| format("HT-%02d", n) }.freeze
 
-    # Longer jobs and projects. start: days from today; at: :site, a service bay number or nil;
-    # reman: rebuilt components installed when the job starts.
+    # Longer jobs and projects. start: days from today; reman: rebuilt components installed when
+    # the job starts. A job is only its job reference on stock changes and pick lists (ADR-064).
     PROJECTS = [
-      { key: :site, name: "No. 7 blast furnace reline: mobile equipment support", client: "Iron making", start: -42, days: 80, at: :site,
-        categories: [ "Hydraulics", "Filters", "Fasteners", "Electrical", "Ground engaging & undercarriage" ],
-        notes: "Loaders, cranes and carriers working the reline. Parts are staged at the site container." },
-      { name: "Haul truck HT-07 engine in-frame rebuild", client: "Raw materials yard", start: -56, days: 16, at: 2,
+      { key: :site, name: "No. 7 blast furnace reline: mobile equipment support", start: -42, days: 80,
+        categories: [ "Hydraulics", "Filters", "Fasteners", "Electrical", "Ground engaging & undercarriage" ] },
+      { name: "Haul truck HT-07 engine in-frame rebuild", start: -56, days: 16,
         categories: %w[Engine Filters Fasteners], reman: [ [ "Fuel injector, remanufactured", 6 ], [ "Turbocharger, remanufactured", 1 ] ] },
-      { key: :pm, name: "Fall PM program: haul fleet 500-hour services", client: "Mobile maintenance", start: -50, days: 75, at: 6,
-        categories: %w[Filters], notes: "Service kits are picked to bay 6 on Mondays and Wednesdays." },
-      { name: "Wheel loader WL-03 transmission replacement", client: "Raw materials yard", start: -38, days: 6, at: 3,
+      { key: :pm, name: "Fall PM program: haul fleet 500-hour services", start: -50, days: 75,
+        categories: %w[Filters] },
+      { name: "Wheel loader WL-03 transmission replacement", start: -38, days: 6,
         categories: %w[Drivetrain Filters], reman: [ [ "Torque converter, remanufactured", 1 ], [ "Transmission control valve, remanufactured", 1 ] ] },
-      { name: "Crane CR-1 annual certification", client: "Mobile maintenance", start: -31, days: 2, at: nil, categories: %w[Brakes Electrical Hydraulics] },
-      { name: "Slag pot carrier SPC-3 major overhaul", client: "Steelmaking: slag handling", start: -26, days: 45, at: 1,
+      { name: "Crane CR-1 annual certification", start: -31, days: 2, categories: %w[Brakes Electrical Hydraulics] },
+      { name: "Slag pot carrier SPC-3 major overhaul", start: -26, days: 45,
         categories: [ "Hydraulics", "Drivetrain", "Brakes", "Steering & suspension" ],
         reman: [ [ "Hydraulic pump, piston, remanufactured", 1 ], [ "Suspension cylinder, remanufactured", 2 ] ] },
-      { name: "Ladle carrier LC-2 hydraulic hose replacement", client: "Steelmaking: ladle transport", start: -19, days: 3, at: 4, categories: %w[Hydraulics] },
-      { name: "Water truck WT-2 pump rebuild", client: "Roads and services", start: -15, days: 4, at: 5, categories: %w[Hydraulics], cancelled: true,
-        notes: "Cancelled: the truck is being replaced." },
-      { name: "Dozer DZ-2 undercarriage rebuild", client: "Coke yard", start: -11, days: 21, at: 5,
+      { name: "Ladle carrier LC-2 hydraulic hose replacement", start: -19, days: 3, categories: %w[Hydraulics] },
+      { name: "Water truck WT-2 pump rebuild", start: -15, days: 4, categories: %w[Hydraulics], cancelled: true },
+      { name: "Dozer DZ-2 undercarriage rebuild", start: -11, days: 21,
         categories: [ "Ground engaging & undercarriage", "Fasteners" ] },
-      { key: :loco, name: "Locomotive 44 traction motor change-out", client: "Rail operations", start: 6, days: 5, at: nil,
-        categories: %w[Electrical Drivetrain], reserve: true },
-      { name: "Forklift fleet annual inspections", client: "Shipping and finishing", start: 13, days: 10, at: nil, categories: %w[Brakes Filters] }
+      { key: :loco, name: "Locomotive 44 traction motor change-out", start: 6, days: 5,
+        categories: %w[Electrical Drivetrain] },
+      { name: "Forklift fleet annual inspections", start: 13, days: 10, categories: %w[Brakes Filters] }
     ].freeze
 
     # Shorter work orders: task, categories the parts come from, rebuilt component installed.
@@ -165,9 +160,9 @@ class HeavyDieselSeed
       Inventory::Ledger::Line.new(item:, location:, quantity:, reason:, lot:, item_unit: unit)
     end
 
-    def post(kind, lines, actor:, job: nil, note: nil)
+    def post(kind, lines, actor:, job_reference: nil, note: nil)
       return if lines.empty?
-      Inventory::Ledger.post!(organization: @org, actor:, kind:, idempotency_key: next_key(kind), lines:, job:, note:)
+      Inventory::Ledger.post!(organization: @org, actor:, kind:, idempotency_key: next_key(kind), lines:, job_reference:, note:)
     end
 
     # Up to `count` of these items with at least `minimum` on hand at home.
@@ -202,9 +197,9 @@ class HeavyDieselSeed
     def schedule_jobs
       today = @zone.today
       @jobs = (PROJECTS + work_orders).map do |spec|
-        job = { spec:, starts: today + spec[:start], ends: today + spec[:start] + spec[:days] - 1, status: nil, record: nil }
+        job = { spec:, starts: today + spec[:start], ends: today + spec[:start] + spec[:days] - 1, status: nil, reference: nil }
         created = [ job[:starts] - @r.rand(4..9), @opened_at.to_date ].max
-        schedule(created == @opened_at.to_date ? @opened_at + 3.hours + @r.rand(1_800) : time_on(created, 9, 11)) { create_job(job) }
+        schedule(created == @opened_at.to_date ? @opened_at + 3.hours + @r.rand(1_800) : time_on(created, 9, 11)) { open_job(job) }
         if spec[:cancelled]
           schedule(time_on(job[:starts] - 1, 14, 15)) { set_job_status(job, "cancelled") }
         else
@@ -222,39 +217,26 @@ class HeavyDieselSeed
         task, categories, reman = REPAIRS[i % REPAIRS.size]
         unit = FLEET_UNITS.sample(random: @r)
         number += @r.rand(7..60)
-        { name: "WO-#{number} · #{unit} #{task}", client: DEPARTMENTS.fetch(unit[/\A[A-Z]+/]), start: -57 + (i * 3.4).round,
-          days: @r.rand(1..3), at: @r.rand(1..5), categories:, reman: reman && [ [ reman, 1 ] ] }
+        { name: "WO-#{number} · #{unit} #{task}", start: -57 + (i * 3.4).round, days: @r.rand(1..3), categories:, reman: reman && [ [ reman, 1 ] ] }
       end
     end
 
-    def create_job(job)
-      spec = job[:spec]
-      status = job[:starts] <= Date.current ? "active" : "planned"
-      location = spec[:at] == :site ? @site : spec[:at] && @bays[spec[:at] - 1]
-      job[:record] = @org.jobs.create!(name: spec[:name], client_name: spec[:client], location:, status:, starts_on: job[:starts],
-                                       ends_on: job[:ends], notes: spec[:notes], created_by: member(spec[:key] ? :superintendent : :lead).user)
-      job[:status] = status
-      reserve_for(job) if spec[:reserve]
+    # The stores clerks type the work order (or the project's name) as the job reference.
+    def open_job(job)
+      job[:reference] = job[:spec][:name].first(Inventory::Ledger::JOB_REFERENCE_LENGTH)
+      job[:status] = job[:starts] <= Date.current ? "active" : "planned"
     end
 
     def set_job_status(job, status)
-      return unless job[:record] && job[:status] != status
-      job[:record].update!(status:)
+      return unless job[:reference] && job[:status] != status
       job[:status] = status
     end
 
     def active_jobs = @jobs.select { |j| j[:status] == "active" }
     def job_for(key) = @jobs.find { |j| j[:spec][:key] == key && j[:status] == "active" }
 
-    # Parts set aside for a job that hasn't started.
-    def reserve_for(job)
-      stocked(job[:spec][:categories].flat_map { |f| @pools[f] }, 4, minimum: 2).each do |id|
-        job[:record].reservations.create!(organization: @org, item: @items[id], location: @home[id], quantity: @r.rand(1..2), created_by: member(:lead).user)
-      end
-    end
-
     # Rebuilt components are picked from the cage by serial number for the job,
-    # and the pick list takes them out of stock against it.
+    # and the pick list takes them out of stock with its job reference.
     def install_rebuilt(job)
       return unless job[:status] == "active"
       picks = job[:spec][:reman].filter_map do |name, count|
@@ -263,7 +245,7 @@ class HeavyDieselSeed
       end
       return if picks.empty?
       list = @org.pick_lists.new(name: "Rebuilt components · #{job[:spec][:name][/\b(?:HT|WL|SPC|LC|DZ|MG|FL|CR|WT)-\d+/]}", outcome: "deduct",
-                                 job: job[:record], assigned_to: member(:clerk).user, due_on: Date.current, created_by: member(:lead).user,
+                                 job_reference: job[:reference], assigned_to: member(:clerk).user, due_on: Date.current, created_by: member(:lead).user,
                                  notes: "Cores go back to the vendor for credit")
       picks.each_with_index { |units, i| list.lines.build(item: @items[units.first.item_id], location: @cage, quantity_requested: units.size, position: i) }
       list.save!
@@ -284,8 +266,8 @@ class HeavyDieselSeed
       if @r.rand < 0.2 && (id = @chemicals.sample(random: @r)) && (lot = lot_with(@items[id], @flammables, 1))
         lines << line(@items[id], @flammables, -1, "usage", lot:)
       end
-      note = job ? nil : "Work order WO-#{@r.rand(48_000..49_400)}"
-      post("adjustment", lines, actor: member(%i[marc tom].sample(random: @r)), job: job&.dig(:record), note:)
+      reference = job ? job[:reference] : "WO-#{@r.rand(48_000..49_400)}"
+      post("adjustment", lines, actor: member(%i[marc tom].sample(random: @r)), job_reference: reference)
     end
 
     def field_call
@@ -306,7 +288,7 @@ class HeavyDieselSeed
         lot = lot_with(item, @oil_room, quantity) or next
         line(item, @oil_room, -quantity, "usage", lot:)
       end
-      post("adjustment", lines, actor: member(:lead), job: job[:record], note: "500-hour service #{HAUL_TRUCKS.sample(random: @r)}")
+      post("adjustment", lines, actor: member(:lead), job_reference: job[:reference], note: "500-hour service #{HAUL_TRUCKS.sample(random: @r)}")
     end
 
     def restock_trucks
@@ -351,23 +333,22 @@ class HeavyDieselSeed
     def check_out_tool
       return if @crib_units.empty?
       unit = ItemUnit.find(@crib_units.delete(@crib_units.sample(random: @r)))
-      person, job = holder
+      person = holder
       today = Date.current
       roll = @r.rand
       due = roll < 0.45 ? today : workday_after(today, roll < 0.85 ? @r.rand(1..3) : @r.rand(5..10))
       due_at = @zone.local(due.year, due.month, due.day, 16, 30)
       form = Checkouts::CheckOut.new(organization: @org, actor: member(:clerk), item: @items[unit.item_id], location: @tool_crib, item_unit: unit,
-                                     person:, job:, due_at:, condition_out: unit.condition, idempotency_key: next_key("checkout"))
+                                     person:, due_at:, condition_out: unit.condition, idempotency_key: next_key("checkout"))
       form.save or raise "Check-out failed: #{form.errors.full_messages.to_sentence}"
       plan_return(form.checkout, due_at)
     end
 
     def holder
       roll = @r.rand
-      if roll < 0.15 && (job = active_jobs.sample(random: @r)) then [ nil, job[:record] ]
-      elsif roll < 0.25 then [ Person.for_user(@org, member(%i[marc tom].sample(random: @r)).user), nil ]
-      elsif roll < 0.3 then [ @contractors.sample(random: @r), nil ]
-      else [ @crew.sample(random: @r), nil ]
+      if roll < 0.1 then Person.for_user(@org, member(%i[marc tom].sample(random: @r)).user)
+      elsif roll < 0.15 then @contractors.sample(random: @r)
+      else @crew.sample(random: @r)
       end
     end
 
@@ -400,12 +381,10 @@ class HeavyDieselSeed
       item = @items[@loaners.sample(random: @r)]
       have = on_hand(item, @tool_crib).to_i
       return if have < 4
-      job = job_for(:site) if @r.rand < 0.5
-      job ||= active_jobs.sample(random: @r)
       quantity = [ @r.rand(4..12), have ].min
       due = workday_after(Date.current, @r.rand(3..8))
       form = Checkouts::CheckOut.new(organization: @org, actor: member(:clerk), item:, location: @tool_crib, quantity: quantity.to_s,
-                                     person: (@crew.sample(random: @r) unless job), job: job&.dig(:record),
+                                     person: @crew.sample(random: @r),
                                      due_at: @zone.local(due.year, due.month, due.day, 16, 30), idempotency_key: next_key("checkout"))
       form.save or raise "Check-out failed: #{form.errors.full_messages.to_sentence}"
       checkout = form.checkout
@@ -444,7 +423,7 @@ class HeavyDieselSeed
     # Kits are moved to where the work is; with nowhere given, picked stock is used up.
     def create_kit(name, job, destination, lines)
       return if lines.empty?
-      list = @org.pick_lists.new(name:, outcome: destination ? "move" : "deduct", destination_location: destination, job: job[:record],
+      list = @org.pick_lists.new(name:, outcome: destination ? "move" : "deduct", destination_location: destination, job_reference: job[:reference],
                                  assigned_to: member(:clerk).user, due_on: Date.current, created_by: member(:lead).user)
       lines.each_with_index do |(id, quantity), i|
         have = StockLevel.where(organization_id: @org.id, item_id: id, location_id: @home[id].id).sum(:quantity) # every lot
@@ -499,7 +478,7 @@ class HeavyDieselSeed
         quantity = (quantity * @r.rand(0.6..1.0)).ceil if to == @site
         line(l.item, to, -quantity, "usage", lot: l.lot) if quantity.positive?
       end
-      post("adjustment", lines, actor: user, job: list.job, note: list.name)
+      post("adjustment", lines, actor: user, job_reference: list.job_reference, note: list.name)
     end
 
     # ---- purchasing ------------------------------------------------------------------
@@ -692,7 +671,7 @@ class HeavyDieselSeed
     end
 
     def loco_kit
-      job = @jobs.find { |j| j[:spec][:key] == :loco && j[:record] } or return
+      job = @jobs.find { |j| j[:spec][:key] == :loco && j[:reference] } or return
       ids = stocked(job[:spec][:categories].flat_map { |f| @pools[f] }, 6, minimum: 2)
       create_kit("Traction motor change-out kit · Loco 44", job, nil, ids.map { |id| [ id, 1 ] })
     end

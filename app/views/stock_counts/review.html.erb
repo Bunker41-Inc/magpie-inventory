@@ -146,5 +146,3 @@
     <%= submit_tag "Finish and update stock", class: "btn-primary btn-lg w-full sm:w-auto", disabled: @summary[:unresolved].positive?, data: { turbo_confirm: "Finish this count and update stock? It can't be changed afterwards." } %>
   <% end %>
 <% end %>
-
-<div class="mt-6"><%= render "comments/thread", commentable: @count %></div>

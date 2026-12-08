@@ -163,8 +163,6 @@ Finished and cancelled counts move to **History** on the **Counts** page.
 ## Download the count
 On the counting screen, **More actions** has **Download CSV** and **Printable count sheet**; the review screen has **CSV** and **PDF**. While counting, the PDF is a sheet to write on, with an empty **Counted** column. After counting it shows what was counted and the differences. For a blind count, the sheet leaves out expected quantities. Downloads are for people whose role lets them view reports.
 
-Each count also has a comments thread at the bottom of its review screen (see [Comments and mentions](/help/comments)).
-
 ## Accuracy
 Each completed count records how accurate your records were: the share of counted lines that matched what was expected, either exactly, within the amount you ignore, or because the reviewer kept the expected number. It shows on the completed count (for example *147 of 150 matched what was expected*), next to each count in **History**, and on Home's **Counting** card.
 

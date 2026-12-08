@@ -17,8 +17,10 @@ module Inventory
     attribute :lot_number, :string
     attribute :lot_expires_on, :date
     attribute :serial_numbers, :string
+    # The work order or RO number it was used on (ADR-064).
+    attribute :job_reference, :string
 
-    attr_accessor :organization, :actor, :item, :location, :lot, :unit_ids, :idempotency_key, :job
+    attr_accessor :organization, :actor, :item, :location, :lot, :unit_ids, :idempotency_key
     # Where a request came from ("web", "api", "offline", "item_create").
     attr_accessor :request_source
     # Set by AdjustmentApproval when an approver applies a request.
@@ -31,6 +33,7 @@ module Inventory
     validate :quantity_is_valid
     validate :reason_is_valid
     validate :note_required_for_set
+    validates :job_reference, length: { maximum: Ledger::JOB_REFERENCE_LENGTH }
 
     def self.reasons_for(change)
       case change
@@ -48,7 +51,7 @@ module Inventory
         @request, @request_replayed = existing, true
         return true
       end
-      @result = Ledger.post!(organization:, actor:, kind: "adjustment", idempotency_key:, lines:, note: note, job:,
+      @result = Ledger.post!(organization:, actor:, kind: "adjustment", idempotency_key:, lines:, note: note, job_reference:,
                              source: approving, metadata: approval_metadata)
       true
     rescue Ledger::StaleQuantity => e
@@ -97,7 +100,7 @@ module Inventory
       end
 
       delta = requested_change
-      attrs = { item:, location:, job:, change:, reason: effective_reason, note: note.to_s.strip.presence&.first(2000),
+      attrs = { item:, location:, job_reference: job_reference.to_s.squish.presence, change:, reason: effective_reason, note: note.to_s.strip.presence&.first(2000),
                 source: request_source || "web", quantity_before: current_quantity }
       if item.serialized?
         if change == "add"

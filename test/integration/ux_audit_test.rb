@@ -5,7 +5,7 @@ require "test_helper"
 class UxAuditTest < ActionDispatch::IntegrationTest
   setup do
     @org, @user, @owner = setup_org(time_zone: "America/Toronto")
-    @org.update!(features: %w[jobs lots serials])
+    @org.update!(features: %w[lots serials])
     @shop = create_location(@org, name: "Shop")
     sign_in @user
   end
@@ -94,13 +94,6 @@ class UxAuditTest < ActionDispatch::IntegrationTest
     assert_match "Shop › Aisle 1 › Shelf A", response.body
     rows = Reports::LocationSummary.new(organization: @org, membership: @owner).rows
     assert_equal 5, rows.find { |r| r[:location] == "Shop" }[:quantity], "the parent counts its shelves"
-  end
-
-  test "reserving without choosing an item says so instead of failing" do
-    job = @org.jobs.create!(name: "Bridge")
-    post job_reservations_path(job, **org), params: { item_id: "", location_id: @shop.id, quantity: "2" }
-    assert_redirected_to job_path(job, **org)
-    assert_equal "Choose an item to reserve.", flash[:alert]
   end
 
   test "a hidden custom field can be shown again" do

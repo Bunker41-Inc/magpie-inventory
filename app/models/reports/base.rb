@@ -1,6 +1,6 @@
 module Reports
   class Base
-    FILTERS = %i[date_from date_to location_id category_id tag_id vendor_id user_id item_id kind status job_id stock_count_id].freeze
+    FILTERS = %i[date_from date_to location_id category_id tag_id vendor_id user_id item_id kind status job_reference stock_count_id].freeze
     PREVIEW_LIMIT = 100
 
     class << self

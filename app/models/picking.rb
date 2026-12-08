@@ -12,7 +12,7 @@ module Picking
         allocate_lots!(list)
         list.lines.reset
         list.lines.includes(:item, :location).each do |line|
-          list.reservations.create!(organization: list.organization, item: line.item, location: line.location, job: list.job,
+          list.reservations.create!(organization: list.organization, item: line.item, location: line.location,
                                     quantity: line.quantity_requested, created_by: actor.user)
         end
         list.update!(status: "ready", readied_at: Time.current)
@@ -68,7 +68,7 @@ module Picking
         raise Error, "Nothing has been picked yet" if picked.empty?
         result = Inventory::Ledger.post!(organization: list.organization, actor:, kind: list.outcome == "move" ? "transfer" : "pick",
                                          idempotency_key: "pick-list:#{list.id}:complete", lines: picked.flat_map { |line| ledger_lines(list, line) },
-                                         source: list, job: list.job, note: "#{list.reference} · #{list.name}")
+                                         source: list, job_reference: list.job_reference, note: "#{list.reference} · #{list.name}")
         list.lines.select(&:short?).each { |l| l.update!(shortage_reason: l.shortage_reason.presence || shortage_reason.presence || "Not enough found") }
         list.reservations.active.update_all(status: "fulfilled", updated_at: Time.current)
         list.update!(status: "completed", completed_at: Time.current, completion_transaction: result.stock_transaction)

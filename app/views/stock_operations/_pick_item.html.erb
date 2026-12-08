@@ -7,7 +7,6 @@
     <%= form_with url: url, method: :get, data: { controller: "autosubmit", turbo_action: "replace" } do %>
       <%= hidden_field_tag :location_id, params[:location_id] if params[:location_id] %>
       <%= hidden_field_tag :from_location_id, params[:from_location_id] if params[:from_location_id] %>
-      <%= hidden_field_tag :job_id, params[:job_id] if params[:job_id] %>
       <%= hidden_field_tag :change, params[:change] if params[:change] %>
       <%= hidden_field_tag :return_to, params[:return_to] if params[:return_to] == "deliveries" %>
       <%= search_field_tag :q, params[:q], placeholder: "Item name, SKU or barcode", autofocus: true, class: "input", autocomplete: "off", data: { action: "input->autosubmit#debounced" }, aria: { label: "Search items" } %>

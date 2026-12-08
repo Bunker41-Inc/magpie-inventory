@@ -14,6 +14,14 @@ class AuditEvent < ApplicationRecord
 
   def readonly? = persisted?
 
+  # Events outlive the kinds of record they name (jobs went in ADR-064, sales imports in ADR-068): one about a model
+  # the app no longer has reads as about a deleted record, instead of failing to load.
+  def self.polymorphic_class_for(name)
+    super
+  rescue NameError
+    nil
+  end
+
   def self.record(action, organization: Current.organization, user: Current.user, auditable: nil, data: {})
     session = Current.membership&.support_session
     data = data.merge(support_session_id: session.id) if session && session.organization_id == organization&.id

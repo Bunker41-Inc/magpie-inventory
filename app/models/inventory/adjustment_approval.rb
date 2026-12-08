@@ -138,7 +138,7 @@ module Inventory
       adjustment.location = request.location
       adjustment.lot = request.lot
       adjustment.unit_ids = request.item_unit_ids
-      adjustment.job = request.job
+      adjustment.job_reference = request.job_reference
       adjustment.idempotency_key = "adjustment-request:#{request.id}"
       adjustment.approving = request
       adjustment

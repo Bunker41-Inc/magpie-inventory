@@ -66,13 +66,13 @@ Owners and admins can copy a role and change what it allows, and can limit a per
 A role can use the *crew screens*. People with that role see **Today** as their Home: the counts they can do, big buttons for their everyday jobs (such as logging waste or checking in a delivery), stock to use first, and what was written off today. Their menu is trimmed to those jobs plus **Items**. Their role's permissions still decide what they can do. Owners always see the full app. See [Crew screens](/help/crew-screens).
 
 ## Features you turn on
-Items, places, stock changes, counts, labels and reports are always there. Six features are optional and switched on in **Settings › General** under **Features**: **Check-in & check-out**, **Jobs & projects**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. A new organization starts with the ones its kind of business needs. Menus only show the features that are on, and turning one off deletes nothing. See [Setting up your organization](/help/setting-up).
+Items, places, stock changes, counts, labels and reports are always there. Five features are optional and switched on in **Settings › General** under **Features**: **Check-in & check-out**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. A new organization starts with the ones its kind of business needs. Menus only show the features that are on, and turning one off deletes nothing. See [Setting up your organization](/help/setting-up).
 
 ## Find your way around
 Menus only show what your role and your organization's features allow, so two people may see different lists.
 
 ### The sidebar and the tab bar
-On a computer or a large tablet, the sidebar runs down the left. At the top are the organization's name (open it to switch) and **Search**. Then come **Home**, **Counts**, **Items**, **Locations**, any features that are on (**Check-outs**, **Jobs**, **Pick lists**, **Purchase orders**), **Approvals** or **My requests** when approvals are in use, **Activity** and **Reports**. Businesses with frontline staff also get an entry for writing stock off, named in their own words (**Log waste**, for example), and businesses that use stock on jobs or services or restock vans get those screens too (**Use on a job**, **Restock vans**). At the bottom are **Notifications**, **Settings** (for anyone whose role includes a settings section, like managing people, importing or vendors; it opens on the first one they can use), **Help**, **Send feedback** and your name, which opens your account.
+On a computer or a large tablet, the sidebar runs down the left. At the top are the organization's name (open it to switch) and **Search**. Then come **Home**, **Counts**, **Items**, **Locations**, any features that are on (**Check-outs**, **Pick lists**, **Purchase orders**), **Approvals** or **My requests** when approvals are in use, **Activity** and **Reports**. Businesses with frontline staff also get an entry for writing stock off, named in their own words (**Log waste**, for example), and businesses that use stock on jobs or services or restock vans get those screens too (**Use on a job**, **Restock vans**). At the bottom are **Notifications**, **Settings** (for anyone whose role includes a settings section, like managing people, importing or vendors; it opens on the first one they can use), **Help**, **Send feedback** and your name, which opens your account.
 
 On a phone, a tab bar sits at the bottom: **Home**, **Items**, the round **Scan** button in the middle, **Counts** and **More**.
 
@@ -94,7 +94,7 @@ Until your first count is done, Home leads with starting one, and a **Getting st
 ![Home on a computer: the big job buttons, Needs you, and Stock health](overview-home "Home")
 
 ### Notifications and alerts
-**Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals, mentions and alerts you follow. **Needs attention** lists every open alert in the organization, most serious first: low and out of stock, lots expiring or expired, overdue check-outs, counts overdue or ready for review, and approvals waiting. See [Notifications and alerts](/help/notifications).
+**Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals and alerts you follow. **Needs attention** lists every open alert in the organization, most serious first: low and out of stock, lots expiring or expired, overdue check-outs, counts overdue or ready for review, and approvals waiting. See [Notifications and alerts](/help/notifications).
 
 ### Search
 **Search** finds items by name, SKU, barcode, serial number, the vendor's part number or other part numbers, and also finds places and categories by name. On a computer, press **/** to jump to it from anywhere. When what you type is exactly one item's barcode or serial number, an **Exact match** banner links straight to it. If nothing matches and you can add items, **Add “…” as a new item** starts one with that name. See [Finding items](/help/finding-items).
@@ -105,4 +105,4 @@ The round **Scan** button on a phone, the **Scan** button on Home and the scan b
 ### More
 On a phone, **More** opens everything that isn't a tab: **Search**, the rest of the menu, **Settings**, **Notifications**, **Help**, **Send feedback** and **Your account**. The organization's name is at the top, with **Switch** beside it.
 
-![The More sheet on a phone: the organization at the top with Switch, then Search, Locations, Check-outs, Jobs, Pick lists, Purchase orders, Approvals, Activity, Damaged or lost and Reports, then Settings, Notifications, Help and Your account](overview-more-phone "More")
+![The More sheet on a phone: the organization at the top with Switch, then Search, Locations, Check-outs, Pick lists, Purchase orders, Approvals, Activity, Damaged or lost and Reports, then Settings, Notifications, Help and Your account](overview-more-phone "More")

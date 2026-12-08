@@ -1,6 +1,6 @@
 # A screen that works with no connection (ADR-049): the service worker keeps it, and offline the layout's
 # offline_view_controller.js draws it from what the device keeps (Offline::Catalog), with `config` for what the device
-# doesn't have (which places this person may use, the reasons to choose from, open jobs).
+# doesn't have (which places this person may use, the reasons to choose from).
 module OfflineScreen
   extend ActiveSupport::Concern
 

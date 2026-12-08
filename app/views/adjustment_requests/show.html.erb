@@ -42,7 +42,7 @@
     <div class="card card-pad text-[14px] space-y-2">
       <p><span class="text-muted">Reason:</span> <%= r.reason_label %></p>
       <% if r.note.present? %><p><span class="text-muted">Note:</span> <%= r.note %></p><% end %>
-      <% if r.job %><p><span class="text-muted">Job:</span> <%= link_to "#{r.job.reference} · #{r.job.name}", job_path(r.job), class: "link" %></p><% end %>
+      <% if r.job_reference.present? %><p><span class="text-muted">Job reference:</span> <%= r.job_reference %></p><% end %>
       <% unless r.pending? %>
         <p><span class="text-muted"><%= r.cancelled? ? "Withdrawn" : r.status_label %> by:</span> <%= r.decided_by&.name %> · <%= l(r.decided_at, format: :long) %></p>
         <% if r.decision_note.present? %><p><span class="text-muted"><%= r.rejected? ? "Why:" : "#{r.decided_by&.first_name || 'Approver'}'s note:" %></span> <%= r.decision_note %></p><% end %>

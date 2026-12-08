@@ -23,10 +23,10 @@ Conventions
 | organizations | tenant | `slug` unique; `settings jsonb` (typed accessors) |
 | users | Devise accounts (confirmable, lockable, trackable) | `lower(email)` unique |
 | memberships | user ↔ organization with role | `UNIQUE (organization_id, user_id)` |
-| roles | named permission sets per org; `crew_screens` shows the simple store-staff screens (ADR-033), `crew_jobs` their Home buttons (ADR-034) | `UNIQUE (organization_id, key)` |
+| roles | named permission sets per org; `crew_screens` shows the simple store-staff screens (ADR-033), with the business type's Home buttons (ADR-067) | `UNIQUE (organization_id, key)` |
 | kits / kit_lines | items used together, taken out in one go (ADR-034) | `UNIQUE (kit_id, item_id)`; quantity > 0 |
 | item_groups | a product with sizes, colours or other options; `option_names` (ADR-034) | `UNIQUE (organization_id, lower(name))` |
-| sales_imports | a till's items-sold export: matched `lines`, `unmatched` rows, per-line `results` (ADR-034) | status previewed / applied |
+| imports / import_rows | an uploaded spreadsheet, row by row, with its column `mapping`; `kind` items, or sales (what sold or was used, taken off stock, ADR-068), whose rows keep their item, place and result; `checksum` (SHA-256) spots the same sales file again | kind items / sales; status uploaded → validated → importing → completed / failed |
 | membership_locations | optional restriction of a membership to location subtrees | unique pair |
 | invitations | pending invites; token stored as SHA-256 digest | digest unique; expiry |
 | user_sessions | server-side record of each sign-in; enables revocation | token digest unique |
@@ -66,7 +66,8 @@ stock_transactions 1───* stock_movements *───1 stock_levels (project
 
 * `stock_transactions`: `kind` (adjustment, transfer, receipt, count, checkout,
   return, pick, import, reversal), `idempotency_key` + `request_fingerprint`
-  (`UNIQUE (organization_id, idempotency_key)`), `user_id`, `note`, `job_id`,
+  (`UNIQUE (organization_id, idempotency_key)`), `user_id`, `note`, `job_reference`
+  (free text, up to 60 characters, ADR-064),
   polymorphic `source` (Receipt, StockCount, Checkout, PickList, ImportJob),
   `reversal_of_id`.
 * `stock_movements`: signed `quantity_delta` (≠ 0), `quantity_after`, `reason`
@@ -149,25 +150,27 @@ made by reversing the completion transaction.
 * Adjustment approvals: `adjustment_requests` (pending → approved / rejected /
   cancelled). Stores the requested change as entered (`change`, `quantity`),
   the quantity at request time (`quantity_before`) and the signed difference to
-  apply (`quantity_change`, never 0), plus reason, note, lot (existing `lot_id`
+  apply (`quantity_change`, never 0), plus reason, note, `job_reference` (carried onto the transaction), lot (existing `lot_id`
   or a new `lot_number` created on approval), serial numbers to add or unit ids
   to remove, and `source` (web, api, offline, item_create). `UNIQUE
   (organization_id, idempotency_key)` makes submission retries safe; approval
   posts one ledger transaction with key `adjustment-request:<id>`, `source` =
   the request, and links it in `stock_transaction_id` (CHECK: approved ⇒ linked;
-  decided ⇒ `decided_at`). Composite tenant FKs to items, locations, lots, jobs
-  (`ON DELETE SET NULL (job_id)`) and stock_transactions.
+  decided ⇒ `decided_at`). Composite tenant FKs to items, locations, lots
+  and stock_transactions.
 * Purchasing: vendors, purchase_orders (draft → pending_approval → approved →
   ordered → partially_received → received / closed / cancelled),
   purchase_order_lines, receipts (idempotency key), receipt_lines (`lot_id`;
   `item_unit_ids` for the serial units that arrived, ADR-030).
-* Pick lists: pick_lists (draft → ready → picking → completed / cancelled),
+* Pick lists: pick_lists (draft → ready → picking → completed / cancelled;
+  optional `job_reference`, carried onto the completing transaction),
   pick_list_lines (`lot_id` for lot-tracked items, set first-to-expire-first when
   the list is made ready, which splits a line per lot), pick_list_line_units (the
   serial units picked on a serialized line, `UNIQUE (pick_list_line_id,
-  item_unit_id)`), reservations. ADR-030.
-* Jobs & checkouts: jobs (with `vehicle` and `vin` for auto repair, ADR-034), people, checkouts (out → partially_returned →
-  returned / lost), checkout_returns.
+  item_unit_id)`), reservations (made for a pick list when it's ready, so
+  `pick_list_id` is required). ADR-030.
+* Checkouts: people, checkouts (to a person, `person_id` required; out → partially_returned →
+  returned / lost), checkout_returns. The jobs table was removed in ADR-064.
 * Alerts & notifications: alerts (deduplicated by `dedupe_key` while open),
   notifications (per user), push device tokens.
 * Reporting & data: saved_reports, export_jobs, import_jobs, import_rows.

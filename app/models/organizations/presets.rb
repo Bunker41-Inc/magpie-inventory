@@ -25,15 +25,15 @@ module Organizations
     }.freeze
 
     Preset = Data.define(:key, :label, :icon, :places, :categories, :starter_features, :legacy_features,
-                         :crew_name, :crew_jobs, :invite_crew, :write_off, :use, :vehicles) do
+                         :crew_name, :crew_jobs, :invite_crew, :write_off, :use) do
       def write_off_profile = WRITE_OFFS.fetch(write_off)
       def use_profile = USES.fetch(use)
     end
 
     def self.build(key, label:, icon:, places: [], categories: [], starter: [], legacy: nil, crew_name: "Crew",
-                   crew_jobs: %w[count deliveries move find], invite_crew: false, write_off: "general", use: "general", vehicles: false)
+                   crew_jobs: %w[count deliveries move find], invite_crew: false, write_off: "general", use: "general")
       Preset.new(key:, label:, icon:, places:, categories:, starter_features: starter, legacy_features: legacy || starter,
-                 crew_name:, crew_jobs:, invite_crew:, write_off:, use:, vehicles:)
+                 crew_name:, crew_jobs:, invite_crew:, write_off:, use:)
     end
 
     # In the order the setup screen shows them.
@@ -69,18 +69,18 @@ module Organizations
       build("trades", label: "Plumbing, HVAC & electrical", icon: "truck",
             places: [ [ "Shop", "building", [ [ "Shelves", "area" ] ] ], [ "Van 1", "vehicle" ], [ "Van 2", "vehicle" ] ],
             categories: [ "Fittings", "Pipe & wire", "Valves & controls", "Consumables", "Tools" ],
-            starter: %w[jobs checkouts], crew_name: "Technician", crew_jobs: %w[count use restock checkout find], invite_crew: true, use: "job"),
+            starter: %w[checkouts], crew_name: "Technician", crew_jobs: %w[count use restock checkout find], invite_crew: true, use: "job"),
       build("construction", label: "Construction", icon: "helmet",
             places: [ [ "Yard", "building" ], [ "Truck 1", "vehicle" ], [ "Job site", "job_site" ] ],
             categories: [ "Lumber", "Fasteners", "Concrete & masonry", "Electrical", "Tools", "Safety gear" ],
-            starter: %w[jobs checkouts], crew_name: "Field crew", crew_jobs: %w[count use checkout checkin find], invite_crew: true, use: "job"),
+            starter: %w[checkouts], crew_name: "Field crew", crew_jobs: %w[count use checkout checkin find], invite_crew: true, use: "job"),
       build("auto_repair", label: "Auto repair & body", icon: "car",
             places: [ [ "Shop", "building", [ [ "Parts room", "room" ], [ "Bays", "area" ], [ "Paint booth", "room" ] ] ] ],
             categories: [ "Brakes", "Filters", "Fluids", "Body & paint", "Electrical", "Tires" ],
-            starter: %w[jobs], crew_name: "Technician", crew_jobs: %w[count use deliveries checkout find], invite_crew: true, use: "job", vehicles: true),
+            crew_name: "Technician", crew_jobs: %w[count use deliveries checkout find], invite_crew: true, use: "job"),
       build("tools_equipment", label: "Tools & equipment", icon: "wrench",
             places: [ [ "Shop", "building" ], [ "Truck 1", "vehicle" ] ], categories: [ "Power tools", "Hand tools", "Safety gear" ],
-            starter: %w[serials], legacy: %w[checkouts jobs serials], crew_jobs: %w[count checkout checkin move find]),
+            starter: %w[serials], legacy: %w[checkouts serials], crew_jobs: %w[count checkout checkin move find]),
       build("facilities", label: "Facilities & maintenance", icon: "building",
             places: [ [ "Maintenance shop", "building" ], [ "Truck 1", "vehicle" ] ], categories: [ "Filters", "Electrical", "Plumbing", "Cleaning" ],
             legacy: %w[purchasing checkouts], crew_name: "Technician", crew_jobs: %w[count use restock move find], invite_crew: true, use: "job"),

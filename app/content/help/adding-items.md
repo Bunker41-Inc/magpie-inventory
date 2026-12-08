@@ -99,7 +99,6 @@ The main column shows:
 - **Where it is**: each place that holds it, with the lot for lot-tracked items. The pencil updates stock at that place.
 - **Minimum by location**, when you have more than one place.
 - **Serial numbers** or **Lots**, for tracked items, each with **Manage**.
-- **Comments**, for notes and questions to your team. See [Comments](/help/comments).
 - **History**: the last 10 stock changes.
 
 The side column shows **Details** (only the fields that have a value), **Barcodes**, **Packs** and **Files**.

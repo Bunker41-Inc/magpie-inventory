@@ -64,7 +64,6 @@
       <% end %>
     </table>
   <% end %>
-  <div class="lg:col-span-2"><%= render "comments/thread", commentable: @po %></div>
   <aside class="space-y-6 lg:row-start-1 lg:col-start-3">
     <section class="card card-pad text-[14px] space-y-1.5">
       <p><span class="text-muted">Vendor:</span> <%= link_to @po.vendor.name, settings_vendor_path(@po.vendor), class: "link" %></p>
