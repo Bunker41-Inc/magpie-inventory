@@ -9,6 +9,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   Comments section, and Notifications › Settings no longer has Mentions and comments. Mention notifications already
   sent are deleted, and Export everything no longer has a comments file. The notes and reasons on each record stay as
   they were.
+* Crew Home buttons come from your type of business (ADR-067). Roles no longer choose their own; each person still
+  sees only the buttons for jobs they can do, and the crew screens switch in Settings › Roles lists them. Settings ›
+  Roles shows the built-in roles first, with making your own under Advanced (open once you have some).
 
 ## 1.11.0 (2026-12-07)
 
