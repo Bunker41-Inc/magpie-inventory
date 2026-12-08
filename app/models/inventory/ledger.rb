@@ -1,6 +1,6 @@
 module Inventory
   # The single writer of stock. Every quantity change in the system — manual
-  # adjustments, transfers, receipts, count reconciliation, checkouts, picks,
+  # adjustments, transfers, receipts, count reconciliation, checkouts,
   # imports, offline sync — is posted here so that:
   #
   #   1. permissions are verified for every affected location,
@@ -41,13 +41,16 @@ module Inventory
       end
     end
 
-    KINDS = %w[adjustment transfer receipt count checkout return pick import reversal].freeze
-    REASONS = StockMovement::REASON_LABELS.keys.freeze
+    # "pick" transactions (pick lists, removed in ADR-071) stay in history, labelled by StockTransaction; none are new.
+    KINDS = %w[adjustment transfer receipt count checkout return import reversal].freeze
+    # A work order or RO number the stock went to (ADR-064): free text, kept on the transaction.
+    JOB_REFERENCE_LENGTH = 60
+    REASONS = (StockMovement::REASON_LABELS.keys - StockMovement::HISTORY_REASONS).freeze
 
     PERMISSIONS = {
       "adjustment" => "stock.adjust", "transfer" => "stock.move", "receipt" => "purchasing.receive",
       "count" => "counts.approve", "checkout" => "checkouts.manage", "return" => "checkouts.manage",
-      "pick" => "picking.perform", "import" => "data.import", "reversal" => "stock.approve_adjustments"
+      "import" => "data.import", "reversal" => "stock.approve_adjustments"
     }.freeze
 
     # Reasons allowed on archived items/locations (cleanup and audit only).
@@ -75,7 +78,7 @@ module Inventory
 
     attr_reader :organization, :actor, :kind, :idempotency_key, :lines
 
-    def initialize(organization:, actor:, kind:, idempotency_key:, lines:, note: nil, job: nil, source: nil,
+    def initialize(organization:, actor:, kind:, idempotency_key:, lines:, note: nil, job_reference: nil, source: nil,
                    occurred_at: nil, reversal_of: nil, metadata: {})
       @organization = organization
       @actor = actor
@@ -83,7 +86,7 @@ module Inventory
       @idempotency_key = idempotency_key.to_s
       @lines = (lines.is_a?(Array) ? lines : [ lines ]).map { |l| l.is_a?(Line) ? l : Line.new(**l) }
       @note = note.to_s.strip.presence&.first(2000)
-      @job = job
+      @job_reference = job_reference.to_s.squish.presence
       @source = source
       @occurred_at = occurred_at
       @reversal_of = reversal_of
@@ -110,7 +113,7 @@ module Inventory
 
     def fingerprint
       payload = [
-        kind, @job&.id, @source&.class&.name, @source&.id, @reversal_of&.id,
+        kind, @job_reference, @source&.class&.name, @source&.id, @reversal_of&.id,
         lines.map { |l| [ l.item.id, l.location.id, l.lot&.id, l.item_unit&.id, decimal(l.quantity).to_s("F"), l.reason.to_s, l.mode.to_s ] }
       ]
       OpenSSL::Digest::SHA256.hexdigest(payload.to_json)
@@ -126,7 +129,7 @@ module Inventory
       raise InvalidLine, "An idempotency key is required" if idempotency_key.blank? || idempotency_key.length > 200
       raise InvalidLine, "Nothing to record" if lines.empty?
       raise InvalidLine, "Too many lines (max 10,000)" if lines.size > 10_000
-      raise InvalidLine, "Job belongs to another organization" if @job && @job.organization_id != organization.id
+      raise InvalidLine, "Job reference is too long (#{JOB_REFERENCE_LENGTH} characters at most)" if @job_reference.to_s.length > JOB_REFERENCE_LENGTH
       raise InvalidLine, "Source belongs to another organization" if @source.respond_to?(:organization_id) && @source.organization_id != organization.id
 
       set_keys = lines.select(&:set?).map(&:key)
@@ -208,7 +211,7 @@ module Inventory
       # duplicate blocks on the unique index and fails once we commit.
       txn = StockTransaction.create!(
         organization:, kind:, idempotency_key:, request_fingerprint: fingerprint, user: actor.user,
-        note: @note, job_id: @job&.id, source: @source, reversal_of: @reversal_of,
+        note: @note, job_reference: @job_reference, source: @source, reversal_of: @reversal_of,
         metadata: @metadata, occurred_at: @occurred_at || Time.current, created_at: Time.current
       )
 

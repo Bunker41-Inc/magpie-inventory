@@ -41,7 +41,7 @@ Each site has a card with:
 - **min** and a number when a minimum is set on the site itself;
 - **Low** (amber) or **Out** (red) when a minimum anywhere inside that site is at or below its level. A truck's column turns amber when one of its bins is low.
 
-**Total** at the end adds up the sites, and says **Low** or **Out** when the item's own minimum is met or passed by everything you have. Above the table, search by name, change **All items** to **Low or out** to see only what needs attention (low at a site, or low overall), or pick a category. The table shows 50 items at a time; on a phone, swipe it sideways to see more sites.
+**Total** at the end adds up the sites, and says **Low** or **Out** when the item's own minimum is met or passed by everything you have. Above the table, search by name, change **All items** to **Low or out** to see only what needs attention (low at a site, or low overall), or pick a category (the categories inside it come too). The table shows 50 items at a time; on a phone, swipe it sideways to see more sites.
 
 Minimums by location are set on each item's page; see [Minimums and reordering](/help/reordering).
 
@@ -56,7 +56,6 @@ Magpie only suggests moving stock a place can do without:
 - A place with its own minimum keeps more than that minimum. It only gives what it has above it, so the move doesn't make it low.
 - The same goes for every minimum around it. Stock on a shelf isn't taken if that would leave the warehouse around it at its minimum, unless the stock is staying inside that warehouse.
 - Stock with no minimum around it, like a central storeroom, can all be moved.
-- Stock reserved for a job stays where it is.
 - Stock already inside the place that's short doesn't count.
 - Anything already on order for that place counts first, so moves only cover what an order won't.
 

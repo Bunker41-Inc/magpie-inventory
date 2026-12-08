@@ -24,10 +24,10 @@ class ExportJob < ApplicationJob
       when "full_inventory"
         [ StringIO.new(Reports::FullExport.new(export.organization, membership:).xlsx), "#{slug}-inventory-#{Date.current}.xlsx" ]
       else
-        report = Reports.find(export.kind).new(organization: export.organization, membership:, filters: export.filters)
-        raise Authorization::NotAuthorized unless membership.can?(report.class.permission)
+        report = Reports.find(export.kind).build(organization: export.organization, membership:, filters: export.filters)
+        raise Authorization::NotAuthorized unless membership.can?(report.report_class.permission)
         count = report.count
-        [ StringIO.new(Reports::Exporter.new(report).public_send(export.format)), "#{export.kind}-#{Date.current}.#{export.format}" ]
+        [ StringIO.new(Reports::Exporter.new(report).public_send(export.format)), "#{report.file_key}-#{Date.current}.#{export.format}" ]
       end
 
     export.file.attach(io:, filename:, content_type: CONTENT_TYPES.fetch(export.format))

@@ -40,25 +40,25 @@ function matches(item, q) {
   return (item.barcodes || []).some(barcode => lookupCandidates(barcode).some(c => candidates.has(c)))
 }
 
-// A folder and the folders inside it.
-function folderTree(folders, id) {
+// A category and the categories inside it.
+function categoryTree(categories, id) {
   const ids = new Set([Number(id)])
   let grew = true
   while (grew) {
     grew = false
-    for (const folder of folders.values()) if (!ids.has(folder.id) && ids.has(folder.parent_id)) { ids.add(folder.id); grew = true }
+    for (const category of categories.values()) if (!ids.has(category.id) && ids.has(category.parent_id)) { ids.add(category.id); grew = true }
   }
   return ids
 }
 
-// The items list (ItemsController#index): search, folder, place and stock filters, a page of 100 at a time.
+// The items list (ItemsController#index): search, category, place and stock filters, a page of 100 at a time.
 export function drawItems(container, data, { params, itemsUrl, icon }) {
   const q = (params.get("q") || "").trim()
-  const folder = params.get("folder")
+  const category = params.get("category")
   const location = params.get("location")
   const stock = params.get("stock")
   let items = data.items
-  if (folder) { const ids = folderTree(data.folders, folder); items = items.filter(i => ids.has(i.folder_id)) }
+  if (category) { const ids = categoryTree(data.categories, category); items = items.filter(i => ids.has(i.category_id)) }
   if (location) {
     const here = (level) => { const l = data.locationsById.get(level.location_id); return l && (l.id === Number(location) || (l.ancestor_ids || []).includes(Number(location))) }
     items = items.filter(i => (data.levelsByItem.get(i.id) || []).some(here))
@@ -78,7 +78,7 @@ export function drawItems(container, data, { params, itemsUrl, icon }) {
     }
   }) : rows
 
-  const filtered = q || folder || location || stock
+  const filtered = q || category || location || stock
   if (shown.length === 0) {
     container.replaceChildren(filtered
       ? emptyState("No matching items", "Try a different search or clear the filters. Only what's kept on this device can be searched offline.")
@@ -91,12 +91,12 @@ export function drawItems(container, data, { params, itemsUrl, icon }) {
     el("div", { class: "card overflow-hidden" }, list))
   const more = (from) => {
     for (const { item, quantity } of shown.slice(from, from + PER_PAGE)) {
-      const folderName = data.folders.get(item.folder_id)?.name
+      const categoryName = data.categories.get(item.category_id)?.name
       list.append(el("a", { href: itemPath(itemsUrl, item), class: "row-link" },
         el("span", { class: "size-12 rounded-lg bg-fill text-faint flex items-center justify-center shrink-0", "aria-hidden": "true" }, icon(item.item_type === "equipment" ? "wrench" : "package")),
         el("span", { class: "flex-1 min-w-0" },
           el("span", { class: "block font-medium line-clamp-2 break-words" }, item.name),
-          el("span", { class: "block text-[13px] text-muted truncate" }, [folderName, item.sku].filter(Boolean).join(" · ") || (item.number ? `Item #${item.number}` : "")),
+          el("span", { class: "block text-[13px] text-muted truncate" }, [categoryName, item.sku].filter(Boolean).join(" · ") || (item.number ? `Item #${item.number}` : "")),
           waiting(item)),
         el("span", { class: "text-right shrink-0" },
           el("span", { class: "block font-semibold tabular-nums" }, quantityText(quantity, item)),
@@ -154,7 +154,7 @@ export function drawItem(container, data, { id, itemsUrl, icon, params, manage }
       : el("p", { class: "px-4 sm:px-5 pb-4 text-muted" }, "None in stock where you work."))
   const facts = [
     ["SKU", item.sku], ["Code", item.code], ["Barcodes", (item.barcodes || []).join(", ")],
-    ["Folder", data.folders.get(item.folder_id)?.name], ["Unit", item.unit],
+    ["Category", data.categories.get(item.category_id)?.name], ["Unit", item.unit],
     ["Packs", (item.packs || []).map(p => `${p.name} (${quantityText(p.quantity, item)})`).join(", ")]
   ].filter(([, value]) => value)
   const details = el("section", { class: "card card-pad", "aria-labelledby": "details" },

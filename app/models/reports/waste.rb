@@ -2,6 +2,7 @@ module Reports
   # What was thrown out, damaged or lost (ADR-033, ADR-034): every write-off over a period (default the
   # last 30 days) with why, who and, for people who see costs, what it was
   # worth at the cost it left stock at. The summary adds it up by reason.
+  # Stock movements' Waste and write-offs view (ADR-069).
   class Waste < Base
     DEFAULT_DAYS = 30
 

@@ -69,18 +69,16 @@ class DashboardCountingTest < ActionDispatch::IntegrationTest
     @org.items.find_by!(name: "Gloves").update!(min_quantity: 5)
     count = start("Shelf check")
     count.update_columns(started_at: 10.days.ago)
-    @org.update!(features: @org.features | %w[purchasing pick_lists checkouts])
+    @org.update!(features: @org.features | %w[purchasing checkouts])
     vendor = @org.vendors.create!(name: "Acme Supply")
     po = @org.purchase_orders.create!(vendor:, status: "ordered", expected_on: Date.current - 3)
     po.lines.create!(item: @org.items.find_by!(name: "Gloves"), quantity_ordered: 5, unit_cost: 1)
-    @org.pick_lists.create!(name: "Van order", due_on: Date.current - 1)
 
     get dashboard_path(org)
-    assert_match "Four things need you.", response.body
-    assert_select "#needs-you ~ ul li, .card ul li a", minimum: 4
+    assert_match "Three things need you.", response.body
+    assert_select "#needs-you ~ ul li, .card ul li a", minimum: 3
     assert_select "a[href=?]", stock_count_path(count, **org), text: /Shelf check is still open\s*Started 10 days ago · 0 of 1 counted/
     assert_select "a[href=?]", purchase_orders_path(status: "late", **org), text: /1 delivery is late\s*#{po.reference} from Acme Supply was expected/
-    assert_select "a[href=?]", pick_lists_path(**org), text: /1 pick list is past due/
     assert_select "a[href=?]", items_path(stock: "at_risk", **org), text: /1 low/
 
     get purchase_orders_path(status: "late", **org)

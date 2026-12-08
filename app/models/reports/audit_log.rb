@@ -6,7 +6,7 @@ module Reports
   class AuditLog < Base
     report title: "Audit log", description: "Who changed what outside stock: items, places, settings, people, orders, approvals and exports, with when and from where.",
            filters: %i[date_from date_to user_id kind], group: "Activity"
-    LINKED = %w[Item Location PurchaseOrder StockCount PickList Job AdjustmentRequest Checkout].freeze
+    LINKED = %w[Item Location PurchaseOrder StockCount AdjustmentRequest Checkout].freeze
     # Record ids and device ids mean nothing to a reader; the Record column names the record.
     HIDDEN_DETAILS = /(\A|_)(id|ids|item|location|device|token)\z/
 

@@ -60,6 +60,26 @@ class StockCountsFlowTest < ActionDispatch::IntegrationTest
     assert_equal "application/pdf", response.media_type
   end
 
+  test "a category count lists the items in it and in the categories inside it" do
+    tools = @org.categories.create!(name: "Tools")
+    drills = @org.categories.create!(name: "Drills", parent: tools)
+    saw = create_item(@org, name: "Saw", category: tools)
+    drill = create_item(@org, name: "Drill", category: drills)
+    [ saw, drill ].each { |item| stock!(item, @shelf, 1, actor: @owner) }
+    @item.update!(category: @org.categories.create!(name: "Safety gear"))
+
+    get new_stock_count_path(org)
+    assert_select "input[type=radio][value=categories]"
+    assert_select "label", text: "Tools › Drills"
+    post stock_counts_path(org), params: { stock_count: { scope_kind: "categories", category_ids: [ tools.id ], start_now: "1" } }
+    count = @org.stock_counts.last
+    assert_equal({ "category_ids" => [ tools.id ] }, count.scope)
+    assert_equal [ "Drill", "Saw" ], count.lines.map { |line| line.item.name }.sort
+    assert_equal "categories: Tools", count.scope_description
+    assert Counts::Scope.new(count).includes?(drill, @shelf)
+    assert_not Counts::Scope.new(count).includes?(@item, @shelf)
+  end
+
   test "recount from review sends lines back to counting" do
     count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
     line = count.lines.sole

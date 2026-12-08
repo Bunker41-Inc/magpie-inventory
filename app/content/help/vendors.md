@@ -77,4 +77,4 @@ To start buying from a vendor again, choose **Restore** beside it under **Archiv
 > Note: An archived vendor's name stays taken, so adding a new vendor with the same name isn't allowed. Restore the old one instead.
 
 ## Vendors in reports
-The **Low stock** report can be filtered by vendor, so you can see everything to reorder from one supplier. The **Purchase orders** report can be filtered by vendor too, with each order's status, total and lines that came up short. See [Reports](/help/reports).
+The **Low and out of stock** report can be filtered by vendor, so you can see everything to reorder from one supplier. The **Purchase orders** report can be filtered by vendor too, with each order's status, total and lines that came up short. See [Reports](/help/reports).

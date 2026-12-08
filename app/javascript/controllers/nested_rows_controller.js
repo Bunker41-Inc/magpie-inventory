@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Adds and removes nested line rows (purchase orders, pick lists).
+// Adds and removes nested line rows (purchase orders, kits).
 // The <template> contains one row with NEW_RECORD as the index placeholder.
 export default class extends Controller {
   static targets = ["template", "container"]

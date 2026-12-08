@@ -110,16 +110,16 @@ class NativeLayoutTest < ActionDispatch::IntegrationTest
     assert_select ".segmented #{in_place}[title=Grid]"
     assert_select "form[method=get][data-turbo-action=replace]", message: "filter forms already replaced, on the web too"
 
-    shelf = @org.folders.create!(name: "Shelf A")
-    @org.folders.create!(name: "Shelf B")
-    bin = @org.folders.create!(name: "Bin 1", parent: shelf)
-    create_item(@org, name: "Gloves", folder: bin)
-    get "#{o}/items?folder=#{shelf.id}", headers: NATIVE
-    folders = "nav[aria-label=Folders]"
-    assert_select "#{folders} #{in_place}", count: 3, message: "switching between All items, Shelf A and Shelf B"
-    assert_select "#subfolders-heading + * a[href=?]:not([data-turbo-action])", "#{o}/items?folder=#{bin.id}", message: "into a subfolder is a new screen"
-    get "#{o}/items?folder=#{shelf.id}"
-    assert_select "#{folders} a[data-turbo-action]", count: 0, message: "the web is unchanged"
+    shelf = @org.categories.create!(name: "Shelf A")
+    @org.categories.create!(name: "Shelf B")
+    bin = @org.categories.create!(name: "Bin 1", parent: shelf)
+    create_item(@org, name: "Gloves", category: bin)
+    get "#{o}/items?category=#{shelf.id}", headers: NATIVE
+    categories = "nav[aria-label=Categories]"
+    assert_select "#{categories} #{in_place}", count: 3, message: "switching between All items, Shelf A and Shelf B"
+    assert_select "#subcategories-heading + * a[href=?]:not([data-turbo-action])", "#{o}/items?category=#{bin.id}", message: "into a category inside it is a new screen"
+    get "#{o}/items?category=#{shelf.id}"
+    assert_select "#{categories} a[data-turbo-action]", count: 0, message: "the web is unchanged"
 
     50.times { |i| create_item(@org, name: "Item #{i}") } # a page is 50
     get "#{o}/items?view=list", headers: NATIVE

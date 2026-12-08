@@ -1,5 +1,5 @@
 <% content_for :title, @query.present? ? "Search the guides" : "Help and guides" %>
-<% content_for :description, "Step-by-step guides to every part of #{Brand.name}: counting, items and places, stock changes, ordering and receiving, check-outs and jobs, frontline staff, scanning and labels, reports, team and security." %>
+<% content_for :description, "Step-by-step guides to every part of #{Brand.name}: counting, items and places, stock changes, ordering and receiving, check-outs, frontline staff, scanning and labels, reports, team and security." %>
 <% content_for :og_image, "count-phone" %>
 <% chapters = HelpArticle.by_chapter(help_guides, lead: help_lead_chapter) %>
 <% total = chapters.sum { |_, guides| guides.size } %>

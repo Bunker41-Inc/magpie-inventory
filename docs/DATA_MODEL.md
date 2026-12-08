@@ -13,7 +13,7 @@ Conventions
   currency. Never floats.
 * Soft-delete is `archived_at` (catalog/locations). Ledger rows are never deleted.
 * Case-insensitive uniqueness uses unique indexes on `lower(name)`.
-* Trees (folders, locations) store `ancestor_ids bigint[]` (GIN-indexed) for
+* Trees (categories, locations) store `ancestor_ids bigint[]` (GIN-indexed) for
   subtree queries; cycles are rejected in the model under a row lock.
 
 ## Tenancy & identity
@@ -23,10 +23,10 @@ Conventions
 | organizations | tenant | `slug` unique; `settings jsonb` (typed accessors) |
 | users | Devise accounts (confirmable, lockable, trackable) | `lower(email)` unique |
 | memberships | user ↔ organization with role | `UNIQUE (organization_id, user_id)` |
-| roles | named permission sets per org; `crew_screens` shows the simple store-staff screens (ADR-033), `crew_jobs` their Home buttons (ADR-034) | `UNIQUE (organization_id, key)` |
+| roles | named permission sets per org; `crew_screens` shows the simple store-staff screens (ADR-033), with the business type's Home buttons (ADR-067) | `UNIQUE (organization_id, key)` |
 | kits / kit_lines | items used together, taken out in one go (ADR-034) | `UNIQUE (kit_id, item_id)`; quantity > 0 |
 | item_groups | a product with sizes, colours or other options; `option_names` (ADR-034) | `UNIQUE (organization_id, lower(name))` |
-| sales_imports | a till's items-sold export: matched `lines`, `unmatched` rows, per-line `results` (ADR-034) | status previewed / applied |
+| imports / import_rows | an uploaded spreadsheet, row by row, with its column `mapping`; `kind` items, or sales (what sold or was used, taken off stock, ADR-068), whose rows keep their item, place and result; `checksum` (SHA-256) spots the same sales file again | kind items / sales; status uploaded → validated → importing → completed / failed |
 | membership_locations | optional restriction of a membership to location subtrees | unique pair |
 | invitations | pending invites; token stored as SHA-256 digest | digest unique; expiry |
 | user_sessions | server-side record of each sign-in; enables revocation | token digest unique |
@@ -40,8 +40,7 @@ Conventions
 |---|---|
 | items | catalog entry. Name is the only required field. `item_type` (consumable / equipment), `serialized`, `track_lots`, `track_expiry`, `cost`, `price`, `min_quantity`, `reorder_quantity`, `custom_fields jsonb`, `quantity_on_hand` (cached projection maintained only by the ledger), `code` (globally unique random identifier printed on labels), `number` (per-org sequence), `item_group_id` + `variant_options jsonb` (a size/colour variant, ADR-034), `part_numbers varchar[]` (other numbers search matches) |
 | item_barcodes | many codes per item. `lookup_value` is normalized (GTIN family padded to 14 digits so UPC-A/EAN-13 match). `UNIQUE (organization_id, lookup_value)` |
-| folders | how people organize their list (nested) |
-| categories | flat classification for reporting |
+| categories | how people organize their list, and what counts and reports group by (nested; ADR-066) |
 | tags / item_tags | free-form labels |
 | units | units of measure with allowed decimal places |
 | custom_field_definitions | typed custom fields (text, number, date, checkbox, dropdown, url) |
@@ -49,14 +48,14 @@ Conventions
 | item_units | serialized units (one row per serial number) with status and current location; `UNIQUE (organization_id, item_id, serial_number)` |
 | favorites, recent_views | per-user conveniences |
 
-### Folders vs locations vs categories
+### Locations vs categories vs tags
 
 * **Location** — a real place where stock physically sits (warehouse → aisle →
   shelf → bin, a van, a job site). Quantities live at locations.
-* **Folder** — how you arrange your item list, like folders on a computer. An
-  item is in at most one folder, regardless of where its stock is.
-* **Category** — a single, flat label used for reporting and filtering
-  ("Consumables", "Electrical").
+* **Category** — how you arrange your item list, like folders on a computer,
+  and what counts, reports and filters group by (a category includes the ones
+  inside it). Nested; an item is in at most one category, regardless of where
+  its stock is (`items.category_id`).
 * **Tags** — any number of free-form labels.
 
 ## Stock ledger
@@ -66,14 +65,17 @@ stock_transactions 1───* stock_movements *───1 stock_levels (project
 ```
 
 * `stock_transactions`: `kind` (adjustment, transfer, receipt, count, checkout,
-  return, pick, import, reversal), `idempotency_key` + `request_fingerprint`
-  (`UNIQUE (organization_id, idempotency_key)`), `user_id`, `note`, `job_id`,
-  polymorphic `source` (Receipt, StockCount, Checkout, PickList, ImportJob),
-  `reversal_of_id`.
+  return, import, reversal; `pick` only in history, from pick lists, removed in
+  ADR-071), `idempotency_key` + `request_fingerprint`
+  (`UNIQUE (organization_id, idempotency_key)`), `user_id`, `note`, `job_reference`
+  (free text, up to 60 characters, ADR-064),
+  polymorphic `source` (Receipt, StockCount, AdjustmentRequest, Import; a source
+  whose class is gone, such as PickList, reads as none), `reversal_of_id`.
 * `stock_movements`: signed `quantity_delta` (≠ 0), `quantity_after`, `reason`
   (initial, receipt, usage, transfer_out, transfer_in, checkout, return,
-  damage, loss, correction, count_adjustment, pick, reversal, import, found,
-  and the waste reasons expired, spoiled, spilled, made_wrong),
+  damage, loss, correction, count_adjustment, reversal, import, found, and the
+  waste reasons expired, spoiled, spilled, made_wrong; `pick` only in history,
+  ADR-071),
   `item_id`, `location_id`, `lot_id`, `item_unit_id`, `unit_cost`.
   Append-only (trigger).
 * `stock_levels`: `UNIQUE NULLS NOT DISTINCT (organization_id, item_id,
@@ -108,7 +110,7 @@ stock_transactions 1───* stock_movements *───1 stock_levels (project
 ## Stock counts
 
 * `stock_counts`: `number`, `name`, `status` (draft → in_progress → in_review →
-  completed | voided), `scope jsonb` (location_ids, folder_ids, category_ids,
+  completed | voided), `scope jsonb` (location_ids, category_ids,
   item_ids), `blind`, `count_type` (full, partial, cycle, recount),
   `snapshot_at`, `due_on`, `recount_of_id`, `count_template_id`,
   `completed_transaction_id`. Scope may also hold `not_counted_days` (stock whose
@@ -150,25 +152,21 @@ made by reversing the completion transaction.
 * Adjustment approvals: `adjustment_requests` (pending → approved / rejected /
   cancelled). Stores the requested change as entered (`change`, `quantity`),
   the quantity at request time (`quantity_before`) and the signed difference to
-  apply (`quantity_change`, never 0), plus reason, note, lot (existing `lot_id`
+  apply (`quantity_change`, never 0), plus reason, note, `job_reference` (carried onto the transaction), lot (existing `lot_id`
   or a new `lot_number` created on approval), serial numbers to add or unit ids
   to remove, and `source` (web, api, offline, item_create). `UNIQUE
   (organization_id, idempotency_key)` makes submission retries safe; approval
   posts one ledger transaction with key `adjustment-request:<id>`, `source` =
   the request, and links it in `stock_transaction_id` (CHECK: approved ⇒ linked;
-  decided ⇒ `decided_at`). Composite tenant FKs to items, locations, lots, jobs
-  (`ON DELETE SET NULL (job_id)`) and stock_transactions.
+  decided ⇒ `decided_at`). Composite tenant FKs to items, locations, lots
+  and stock_transactions.
 * Purchasing: vendors, purchase_orders (draft → pending_approval → approved →
   ordered → partially_received → received / closed / cancelled),
   purchase_order_lines, receipts (idempotency key), receipt_lines (`lot_id`;
   `item_unit_ids` for the serial units that arrived, ADR-030).
-* Pick lists: pick_lists (draft → ready → picking → completed / cancelled),
-  pick_list_lines (`lot_id` for lot-tracked items, set first-to-expire-first when
-  the list is made ready, which splits a line per lot), pick_list_line_units (the
-  serial units picked on a serialized line, `UNIQUE (pick_list_line_id,
-  item_unit_id)`), reservations. ADR-030.
-* Jobs & checkouts: jobs (with `vehicle` and `vin` for auto repair, ADR-034), people, checkouts (out → partially_returned →
-  returned / lost), checkout_returns.
+* Checkouts: people, checkouts (to a person, `person_id` required; out → partially_returned →
+  returned / lost), checkout_returns. The jobs table was removed in ADR-064; pick_lists,
+  pick_list_lines, pick_list_line_units and reservations in ADR-071.
 * Alerts & notifications: alerts (deduplicated by `dedupe_key` while open),
   notifications (per user), push device tokens.
 * Reporting & data: saved_reports, export_jobs, import_jobs, import_rows.

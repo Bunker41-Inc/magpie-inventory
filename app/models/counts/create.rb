@@ -1,6 +1,6 @@
 module Counts
   # Creates a count from a simple form: what to count (everything, locations,
-  # folders, categories or chosen items), who counts, blind or not.
+  # categories with the ones inside them, or chosen items), who counts, blind or not.
   class Create
     include ActiveModel::Model
     include ActiveModel::Attributes
@@ -13,10 +13,10 @@ module Counts
     attribute :start_now, :boolean, default: true
     attribute :not_counted_days, :integer, default: 90
 
-    attr_accessor :organization, :actor, :location_ids, :folder_ids, :category_ids, :item_ids, :assignee_ids
+    attr_accessor :organization, :actor, :location_ids, :category_ids, :item_ids, :assignee_ids
     attr_reader :count
 
-    validates :scope_kind, inclusion: { in: %w[everything locations folders categories items not_counted] }
+    validates :scope_kind, inclusion: { in: %w[everything locations categories items not_counted] }
     validates :not_counted_days, numericality: { only_integer: true, in: 1..3650 }, if: -> { scope_kind == "not_counted" }
     validate :scope_selected
 
@@ -41,7 +41,6 @@ module Counts
     def scope_hash
       case scope_kind
       when "locations" then { "location_ids" => ids(location_ids, organization.locations) }
-      when "folders" then { "folder_ids" => ids(folder_ids, organization.folders) }
       when "categories" then { "category_ids" => ids(category_ids, organization.categories) }
       when "items" then { "item_ids" => ids(item_ids, organization.items), "location_ids" => ids(location_ids, organization.locations) }.compact_blank
       when "not_counted" then { "not_counted_days" => not_counted_days }

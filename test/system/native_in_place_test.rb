@@ -65,22 +65,22 @@ class NativeInPlaceTest < ApplicationSystemTestCase
     assert_equal "q", evaluate_script("document.activeElement.name"), "still focused"
   end
 
-  test "switching folders in the strip stays in place; going into a subfolder is a new screen" do
-    shelf = @org.folders.create!(name: "Shelf A")
-    @org.folders.create!(name: "Shelf B")
-    bin = @org.folders.create!(name: "Bin 1", parent: shelf)
+  test "switching categories in the strip stays in place; going into a category inside one is a new screen" do
+    shelf = @org.categories.create!(name: "Shelf A")
+    @org.categories.create!(name: "Shelf B")
+    bin = @org.categories.create!(name: "Bin 1", parent: shelf)
     visit in_org(@org, "/items")
     like_the_app
     mark_page
-    find("nav[aria-label=Folders] a", text: "Shelf A").click
-    assert_current_path in_org(@org, "/items?folder=#{shelf.id}")
-    assert_selector "nav[aria-label=Folders] a[aria-current=page]", text: "Shelf A"
+    find("nav[aria-label=Categories] a", text: "Shelf A").click
+    assert_current_path in_org(@org, "/items?category=#{shelf.id}")
+    assert_selector "nav[aria-label=Categories] a[aria-current=page]", text: "Shelf A"
     assert same_page?
     assert_empty new_screens
 
-    find("#subfolders-heading + * a", text: "Bin 1").click
-    assert_current_path in_org(@org, "/items?folder=#{bin.id}")
-    assert_equal [ in_org(@org, "/items?folder=#{bin.id}") ], new_screens
+    find("#subcategories-heading + * a", text: "Bin 1").click
+    assert_current_path in_org(@org, "/items?category=#{bin.id}")
+    assert_equal [ in_org(@org, "/items?category=#{bin.id}") ], new_screens
   end
 
   test "the next page of a list arrives in place and starts at the top" do

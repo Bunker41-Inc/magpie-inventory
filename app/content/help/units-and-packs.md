@@ -76,7 +76,7 @@ A pack can't hold exactly 1 unit, since that's the item itself, and its size mus
 
 To change a pack's size, remove it with the **×** and add it again. Removing a pack doesn't change stock. Its barcodes then count one unit at a time.
 
-![The Packs box on an item page, with a Bag of 25 marked For orders and the form to add another pack](packs-item "An item's Packs")
+![The Packs box on an item page, with a 20 L pail marked For orders, a 205 L drum, and the form to add another pack](packs-item "An item's Packs")
 
 When stock fills at least one of the item's largest pack, the item page shows it in that pack too: *= 7 bags of 25 + 17 ea*.
 

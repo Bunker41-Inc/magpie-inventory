@@ -5,14 +5,12 @@ require "test_helper"
 class OfflineMutationsTest < ActionDispatch::IntegrationTest
   setup do
     @org, @user, @owner = setup_org
-    @org.update!(features: @org.features | %w[jobs])
     @shop = create_location(@org, name: "Shop")
     @van = create_location(@org, name: "Van")
     @oil = create_item(@org, name: "Oil", track_lots: true)
     @soon = @oil.lots.create!(organization: @org, number: "A", expires_on: 1.month.from_now.to_date)
     @later = @oil.lots.create!(organization: @org, number: "B", expires_on: 1.year.from_now.to_date)
     [ @soon, @later ].each { |lot| post_stock(@org, @owner, ledger_line(@oil, @shop, 10, "initial", lot:)) }
-    @job = @org.jobs.create!(name: "Smith bathroom", status: "active")
     sign_in @user
   end
 
@@ -28,15 +26,23 @@ class OfflineMutationsTest < ActionDispatch::IntegrationTest
     move = { id: SecureRandom.uuid, type: "transfer.create", recorded_at: 5.minutes.ago.iso8601,
              payload: { item_id: @oil.id, from_location_id: @shop.id, to_location_id: @van.id, quantity: "3", lot_id: @later.id } }
     use = { id: SecureRandom.uuid, type: "adjustment.create", recorded_at: 4.minutes.ago.iso8601,
-            payload: { item_id: @oil.id, location_id: @van.id, change: "remove", reason: "usage", quantity: "1", lot_id: @later.id, job_id: @job.id } }
+            payload: { item_id: @oil.id, location_id: @van.id, change: "remove", reason: "usage", quantity: "1", lot_id: @later.id, job_reference: "RO 4512" } }
 
     assert_equal %w[applied applied], send_changes(move, use).map { |r| r["status"] }
     assert_equal [ 7, 2, 10 ], [ level(@shop, @later), level(@van, @later), level(@shop, @soon) ], "the lot chosen, not the first to expire"
-    assert_equal @job, StockMovement.where(item: @oil, reason: "usage").sole.stock_transaction.job
+    assert_equal "RO 4512", StockMovement.where(item: @oil, reason: "usage").sole.stock_transaction.job_reference
 
     replay = send_changes(move, use)
     assert replay.all? { |r| r["status"] == "applied" && r["replayed"] }
     assert_equal [ 7, 2 ], [ level(@shop, @later), level(@van, @later) ]
+  end
+
+  test "a use queued before jobs were removed still applies, without its job (ADR-064)" do
+    use = { id: SecureRandom.uuid, type: "adjustment.create",
+            payload: { item_id: @oil.id, location_id: @shop.id, change: "remove", reason: "usage", quantity: "1", lot_id: @soon.id, job_id: 42 } }
+    assert_equal "applied", send_changes(use).sole["status"]
+    assert_equal 9, level(@shop, @soon)
+    assert_nil StockMovement.where(item: @oil, reason: "usage").sole.stock_transaction.job_reference
   end
 
   test "a new lot received offline, and a change the server can't apply comes back refused with why" do
@@ -71,25 +77,17 @@ class OfflineMutationsTest < ActionDispatch::IntegrationTest
     assert_equal 6, StockLevel.where(item: tape, location: @shop).sum(:quantity).to_i
   end
 
-  test "picks made offline and completing the list apply in order, once; picking more than was asked comes back" do
-    @org.update!(features: @org.features | %w[pick_lists])
-    gloves = create_item(@org, name: "Gloves")
-    stock!(gloves, @shop, 10, actor: @owner)
-    list = @org.pick_lists.create!(name: "Van kit")
-    line = list.lines.create!(item: gloves, location: @shop, quantity_requested: 4)
-    Picking::Workflow.ready!(list:, actor: @owner)
-    pick = ->(quantity, mode = "add") { { id: SecureRandom.uuid, type: "pick.record", payload: { pick_list_id: list.id, line_id: line.id, quantity:, mode: } } }
-    first = pick.("1")
+  test "picks queued on a device before pick lists were removed are refused, and what follows them still applies (ADR-071)" do
+    pick = { id: SecureRandom.uuid, type: "pick.record", payload: { pick_list_id: 12, line_id: 34, quantity: "2", mode: "add" } }
+    complete = { id: SecureRandom.uuid, type: "pick_list.complete", payload: { pick_list_id: 12, shortage_reason: nil } }
+    use = { id: SecureRandom.uuid, type: "adjustment.create", payload: { item_id: @oil.id, location_id: @shop.id, change: "remove", reason: "usage", quantity: "1", lot_id: @soon.id } }
 
-    results = send_changes(first, pick.("2"), pick.("9", "set"))
-    assert_equal [ "applied", "applied", "conflict" ], results.map { |r| r["status"] }
-    assert_equal "picking", results.last["code"]
-    send_changes(first)
-    assert_equal 3, line.reload.quantity_picked, "the replayed pick isn't added again"
-
-    complete = { id: SecureRandom.uuid, type: "pick_list.complete", payload: { pick_list_id: list.id, shortage_reason: "Only 3 on the shelf" } }
-    assert_equal "applied", send_changes(complete).sole["status"]
-    assert_equal [ "completed", 7 ], [ list.reload.status, StockLevel.where(item: gloves, location: @shop).sum(:quantity).to_i ]
+    results = send_changes(pick, complete, use)
+    assert_equal [ [ "rejected", "invalid" ], [ "rejected", "invalid" ], [ "applied", nil ] ], results.map { |r| r.values_at("status", "code") }
+    assert_equal "Pick lists were removed, so this pick wasn't saved.", results.first["message"]
+    assert_equal 9, level(@shop, @soon)
+    assert_equal "rejected", send_changes(pick).sole["status"], "sent again, the same answer"
+    assert_equal 9, level(@shop, @soon)
   end
 
   test "lending something out offline and taking it back, once each; someone new is kept only if lending works" do
@@ -97,12 +95,12 @@ class OfflineMutationsTest < ActionDispatch::IntegrationTest
     drill = create_item(@org, name: "Drill")
     stock!(drill, @shop, 3, actor: @owner)
     out = { id: SecureRandom.uuid, type: "checkout.create",
-            payload: { item_id: drill.id, location_id: @shop.id, quantity: "2", holder: "new", new_person_name: "Sam Rivera", due_at: 3.days.from_now.to_date.iso8601, job_id: @job.id } }
+            payload: { item_id: drill.id, location_id: @shop.id, quantity: "2", holder: "new", new_person_name: "Sam Rivera", due_at: 3.days.from_now.to_date.iso8601, job_id: 42 } }
 
     result = send_changes(out).sole
     assert_equal "applied", result["status"]
     checkout = @org.checkouts.find(result.dig("data", "checkout_id"))
-    assert_equal [ "Sam Rivera", @job, 2 ], [ checkout.person.name, checkout.job, checkout.quantity ]
+    assert_equal [ "Sam Rivera", 2 ], [ checkout.person.name, checkout.quantity ], "a stray job_id from an old queue is ignored"
     assert send_changes(out).sole["replayed"]
     assert_equal 1, StockLevel.where(item: drill, location: @shop).sum(:quantity).to_i
 

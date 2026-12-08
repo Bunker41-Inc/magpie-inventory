@@ -23,7 +23,7 @@ gem "devise", "~> 5.0"
 # QR code generation for labels (pure Ruby, no native deps)
 gem "rqrcode", "~> 3.2"
 
-# PDF generation: labels, purchase orders, pick lists, count reports
+# PDF generation: labels, purchase orders, count reports
 gem "prawn", "~> 2.5"
 gem "prawn-table", "~> 0.2"
 
@@ -37,7 +37,7 @@ gem "roo", "~> 4.0"
 gem "rotp", "~> 6.3"
 
 # S3-compatible object storage for Active Storage in production
-gem "aws-sdk-s3", "~> 1.2", require: false
+gem "aws-sdk-s3", "~> 1.247", require: false
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -59,7 +59,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 # image_processing 2 no longer brings in libvips' Ruby bindings; Active Storage's vips transformer needs them, and
 # loads them itself. Not required at boot, so tools that don't touch images run without libvips installed.
 gem "ruby-vips", "~> 2.2", require: false

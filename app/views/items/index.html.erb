@@ -1,4 +1,4 @@
-<% content_for :title, @folder ? @folder.name : "Items" %>
+<% content_for :title, @category ? @category.name : "Items" %>
 <%# How the offline page links to this list once it's kept on the device (saved_counts_controller.js). %>
 <% content_for :head, tag.meta(name: "offline-items-label", content: "Items · #{current_organization.name}") %>
 <%# Offline, the list is drawn from what the device keeps, for any search or filter (offline_view_controller.js, ADR-048). %>
@@ -7,45 +7,45 @@
      data-action="turbo:before-visit@document->offline-view#beforeVisit turbo:render@document->offline-view#pageRendered">
 <% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => "Low or out of stock", "no_min" => "No minimum set" }[params[:stock]] %>
 <% stock_label = [ ("Your favorites" if params[:starred] == "1"), stock_label ].compact.join(", ").presence %>
-<%= page_header(@folder ? @folder.name : "Items",
+<%= page_header(@category ? @category.name : "Items",
                 subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "starred", "page")), class: "link") ])),
-                back: (@folder ? { path: items_path(folder: @folder.parent_id), label: @folder.parent&.name || "All items" } : nil)) do %>
+                back: (@category ? { path: items_path(category: @category.parent_id), label: @category.parent&.name || "All items" } : nil)) do %>
   <% if can?("items.manage") %>
-    <% if @folder %><%= link_to edit_folder_path(@folder), class: "btn-ghost", title: "Rename folder" do %><%= icon("pencil", class: "size-4") %><span class="sr-only">Edit folder</span><% end %><% end %>
-    <%= link_to new_folder_path(parent_id: @folder&.id), class: "btn-outline btn-icon sm:w-auto sm:px-3.5", data: { turbo_frame: "dialog" } do %><%= icon("folder", class: "size-4") %><span class="sr-only sm:not-sr-only">New folder</span><% end %>
-    <%= link_to new_item_path(folder_id: @folder&.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add item<% end %>
+    <% if @category %><%= link_to edit_category_path(@category), class: "btn-ghost", title: "Rename category" do %><%= icon("pencil", class: "size-4") %><span class="sr-only">Edit category</span><% end %><% end %>
+    <%= link_to new_category_path(parent_id: @category&.id), class: "btn-outline btn-icon sm:w-auto sm:px-3.5", data: { turbo_frame: "dialog" } do %><%= icon("folder", class: "size-4") %><span class="sr-only sm:not-sr-only">New category</span><% end %>
+    <%= link_to new_item_path(category_id: @category&.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add item<% end %>
   <% end %>
 <% end %>
 
-<%= render "items/filters", filters: @filters, folder: @folder %>
+<%= render "items/filters", filters: @filters, category: @category %>
 
 <div data-offline-view-target="content">
 
-<% if @folder_row&.any? %>
-  <%# The folders at this level, the open one marked. At the top level the
+<% if @category_row&.any? %>
+  <%# The categories at this level, the open one marked. At the top level the
       first tile goes back to every item. On phones it's one swipeable strip,
-      scrolled to the open folder, so the items stay near the top. %>
-  <nav aria-label="Folders" data-controller="scroll-current"
+      scrolled to the open category, so the items stay near the top. %>
+  <nav aria-label="Categories" data-controller="scroll-current"
        class="flex gap-3 overflow-x-auto snap-x scroll-px-4 -mx-4 px-4 py-1 mb-4 *:shrink-0 *:w-44 *:snap-start
               sm:grid sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 sm:overflow-visible sm:mx-0 sm:px-0 sm:py-0 sm:mb-5 sm:*:w-auto">
-    <% if @folder&.parent_id.nil? %>
-      <%= render "items/folder_tile", path: items_path, name: "All items", icon_name: "package",
-                                      count: current_organization.items.active.count, current: @folder.nil?, in_place: true %>
+    <% if @category&.parent_id.nil? %>
+      <%= render "items/category_tile", path: items_path, name: "All items", icon_name: "package",
+                                        count: current_organization.items.active.count, current: @category.nil?, in_place: true %>
     <% end %>
-    <% @folder_row.each do |folder| %>
-      <%= render "items/folder_tile", path: items_path(folder: folder.id), name: folder.name, icon_name: "folder",
-                                      count: folder.items_in_subtree.active.count, current: folder == @folder, in_place: true %>
+    <% @category_row.each do |category| %>
+      <%= render "items/category_tile", path: items_path(category: category.id), name: category.name, icon_name: "folder",
+                                        count: category.items_in_subtree.active.count, current: category == @category, in_place: true %>
     <% end %>
   </nav>
 <% end %>
 
-<% if @subfolders&.any? %>
-  <section aria-labelledby="subfolders-heading" class="mb-5">
-    <h2 id="subfolders-heading" class="text-sm font-medium text-muted mb-2">Folders in <%= @folder.name %></h2>
+<% if @subcategories&.any? %>
+  <section aria-labelledby="subcategories-heading" class="mb-5">
+    <h2 id="subcategories-heading" class="text-sm font-medium text-muted mb-2">Categories in <%= @category.name %></h2>
     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
-      <% @subfolders.each do |folder| %>
-        <%= render "items/folder_tile", path: items_path(folder: folder.id), name: folder.name, icon_name: "folder",
-                                        count: folder.items_in_subtree.active.count, current: false %>
+      <% @subcategories.each do |category| %>
+        <%= render "items/category_tile", path: items_path(category: category.id), name: category.name, icon_name: "folder",
+                                          count: category.items_in_subtree.active.count, current: false %>
       <% end %>
     </div>
   </section>
@@ -60,16 +60,16 @@
       <%= link_to "See all items", items_path, class: "btn-secondary", data: in_place_visit %>
       <% if no_min.positive? %><%= link_to "Items with no minimum", items_path(stock: "no_min"), class: "btn-ghost", data: in_place_visit %><% end %>
     <% end %>
-  <% elsif @filters.except(:sort).values.any?(&:present?) %>
+  <% elsif @filters.except(:sort, :category).values.any?(&:present?) %>
     <%= empty_state(title: "No matching items", body: "Try a different search or clear the filters.", icon: "search") do %>
-      <%= link_to "Clear filters", items_path(folder: @folder&.id), class: "btn-secondary", data: in_place_visit %>
+      <%= link_to "Clear filters", items_path(category: @category&.id), class: "btn-secondary", data: in_place_visit %>
     <% end %>
   <% else %>
-    <%= empty_state(title: @folder ? "This folder is empty" : "Add your first item", body: "Items are the things you keep track of — parts, tools, products or supplies.", icon: "package", magpie: @folder.nil?) do %>
+    <%= empty_state(title: @category ? "This category is empty" : "Add your first item", body: "Items are the things you keep track of — parts, tools, products or supplies.", icon: "package", magpie: @category.nil?) do %>
       <% if can?("items.manage") %>
-        <%= link_to "Add item", new_item_path(folder_id: @folder&.id), class: "btn-primary" %>
+        <%= link_to "Add item", new_item_path(category_id: @category&.id), class: "btn-primary" %>
         <%# Have a spreadsheet already? Bring it in instead of typing (places in it are created too). %>
-        <% if can?("data.import") && !@folder %><%= link_to new_import_path, class: "btn-secondary" do %><%= icon("upload", class: "size-4") %> Import a spreadsheet<% end %><% end %>
+        <% if can?("data.import") && !@category %><%= link_to new_import_path, class: "btn-secondary" do %><%= icon("upload", class: "size-4") %> Import a spreadsheet<% end %><% end %>
         <button type="button" class="btn-secondary" data-action="scanner#open" data-scanner-mode-param="lookup"><%= icon("scan", class: "size-4") %> Scan a barcode</button>
       <% end %>
     <% end %>
@@ -97,7 +97,7 @@
             <thead>
               <tr>
                 <% if can?("items.manage") %><th class="pinned-lead"><input type="checkbox" class="checkbox" data-action="bulk-select#toggleAll" aria-label="Select all"></th><% end %>
-                <th class="pinned">Name</th><th>SKU</th><th>Folder</th><th class="num">Quantity</th><th class="num">Min</th>
+                <th class="pinned">Name</th><th>SKU</th><th>Category</th><th class="num">Quantity</th><th class="num">Min</th>
                 <% if can?("stock.view_cost") %><th class="num">Value</th><% end %>
                 <th>Updated</th>
               </tr>

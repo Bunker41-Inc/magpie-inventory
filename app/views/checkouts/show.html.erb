@@ -8,7 +8,7 @@
   <section class="lg:col-span-2 card card-pad">
     <dl class="grid sm:grid-cols-2 gap-4 text-[14px]">
       <div><dt class="text-muted">Item</dt><dd><%= link_to c.item.name, item_path(c.item), class: "link" %><%= " · serial #{c.item_unit.serial_number}" if c.item_unit %><%= " · lot #{c.lot.number}" if c.lot %></dd></div>
-      <div><dt class="text-muted">With</dt><dd><%= c.person ? link_to(c.person.name, person_path(c.person), class: "link") : "—" %><%= " · " if c.person && c.job %><%= link_to(c.job.name, job_path(c.job), class: "link") if c.job %></dd></div>
+      <div><dt class="text-muted">With</dt><dd><%= link_to(c.person.name, person_path(c.person), class: "link") %></dd></div>
       <div><dt class="text-muted">Checked out</dt><dd><%= l(c.checked_out_at, format: :long) %> by <%= c.checked_out_by&.name %></dd></div>
       <div><dt class="text-muted">From</dt><dd><%= c.location.path_name %></dd></div>
       <div><dt class="text-muted">Quantity</dt><dd class="tabular-nums"><%= qty(c.quantity, c.item) %><% if c.returned_quantity.positive? || c.lost_quantity.positive? %> (<%= qty(c.returned_quantity, c.item, unit: false) %> returned<%= ", #{qty(c.lost_quantity, c.item, unit: false)} lost" if c.lost_quantity.positive? %>)<% end %></dd></div>

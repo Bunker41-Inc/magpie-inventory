@@ -4,7 +4,7 @@ summary: "Run a count, count together by scan or by hand, review the differences
 chapter: counting
 position: 1
 learn:
-  - How to start a count of everything, a place, a folder, a category, chosen items or what hasn't been counted lately.
+  - How to start a count of everything, a place, a category, chosen items or what hasn't been counted lately.
   - How several people count together, by typing, scanning or counting in packs.
   - What happens to barcodes Magpie doesn't know yet.
   - How to review differences, ask for recounts and finish, and what that does to stock.
@@ -39,7 +39,7 @@ Under **What do you want to count?**, choose one:
 
 - **Everything**: every item in every place, with how many lines that is. If it's more than 1,000, Magpie asks you to confirm, because stock can't be updated from the count until they're all checked.
 - **A location**: tick one or more places. Each includes everything inside it.
-- **A folder** or **A category**: tick one or more. A folder includes the folders inside it.
+- **A category**: tick one or more. A category includes the categories inside it.
 - **Chosen items**: search for items and add them. Tick places above as well to count them only there. With exactly one place ticked, chosen items are listed even if there are none there yet (except items kept in lots).
 - **Not counted lately**: stock that hasn't been counted in the number of days you enter (90 to start with), including stock that's never been counted.
 
@@ -76,7 +76,20 @@ Each press gives a small buzz on phones that have one. The speaker button beside
 - At the end of the list, Magpie says how many you skipped and takes you back to them, or you choose **Done counting**.
 - Scanning a barcode goes straight to that item and counts it.
 
-![Counting on a phone, one item at a time: the progress card, the One at a time switch, and the tally clicker for an axle shaft, with its number at the top and +1 at the bottom](counts-counting-phone "Counts › Spot check")
+### Scan with the counter
+At the top of the counter, behind a shutter, is a camera window. Tap it, or press **SCAN** at the bottom of the counter, to open the scanner.
+
+- Aim so the red line crosses the barcode, then press **SCAN** or tap the picture. One press reads one code: nothing is read until you press, so the camera never counts what drifts past it. In the iPhone app the volume buttons press **SCAN** too (and Camera Control on iPhone 16), and so does the app's **Scan** tab while you're counting.
+- A read turns the window green and counts one (a pack's barcode counts the whole pack), and the counter goes to that item. Scan it again to count another, or tap **+1** for the rest: scan one, click the others.
+- Every scan is saved straight away. While the scanner is open, **Next** sits beside **SCAN**, and it only moves you on to the next item to count.
+- Under the window, the last scan shows what it came to and whether it's saved: **Saving**, **✓ Saved**, **On phone** with no connection (it's sent when you're back online), or **New code** for a barcode that isn't in the count. Tap it to go back to that item. **Undo** takes that scan back off and returns to the item you were on.
+- Amber means it wasn't counted: a barcode Magpie doesn't know yet (it's kept, to name later), or one it couldn't place.
+- With **All locations in this count**, a scan counts the item wherever it is in the count. If it's in more than one place, it counts it at the place of the item you're on.
+- With the scanner open, the counter makes room for the camera: ten at a time is under the keyboard button. Close the scanner with the × in the window.
+
+![The counter with its scanner open: a label under the red line in the camera window, the number below it, +1, and SCAN with Next beside it](counts-scanner-phone "Counts › Scan with the counter")
+
+![Counting on a phone, one item at a time: the item and where it is, a thin bar for the count's progress, then the tally clicker with the scanner's shutter at the top, the number in digit wheels, +1 at the bottom and SCAN under it](counts-counting-phone "Counts › Spot check")
 
 Every tap is saved as you go, and works without a connection too.
 
@@ -84,9 +97,9 @@ Every tap is saved as you go, and works without a connection too.
 In the list, type the number on each line, or use − and +. Typing a number sets the line to that number; − and + add or take away one. Press Enter to go to the next line. Everything saves as you go, and the status at the top says **Saved**. A tick shows on each counted line.
 
 ### Scan
-Open **Have barcodes? Scan them**, set **Each scan counts** (1 to start with), and choose **Scan to count**. Each scan adds that many to the item's line at the place you're counting. A hand scanner or the **Scan** button in the tab bar counts too.
+In the list, open **Have barcodes? Scan them**, set **Each scan counts** (1 to start with), and choose **Scan to count**. Each scan adds that many to the item's line at the place you're counting. A hand scanner or the **Scan** button in the tab bar counts too. One at a time, the counter has its own scanner (above).
 
-- Choose **Counting at** first, or scan a location's label to switch to that place.
+- In a count of several places, a scan counts the item where it is in the count. Choose **Counting at** to keep scans to one place, or scan a location's label to switch to that place.
 - An item found at a place where it wasn't expected is added to the count as a new line, marked *found during count*, as long as that place and item are part of the count. Otherwise Magpie says it isn't part of this count.
 - Items with serial numbers are counted by scanning each serial number, so Magpie knows which units are there. Each one counts once, however many times it's scanned.
 - If an item has several lots at the place, or is tracked by lot and has no line there yet, Magpie asks which lot it is. Choose one of the lots it lists or type the lot number, check **How many**, and choose **Count it**.
@@ -163,12 +176,10 @@ Finished and cancelled counts move to **History** on the **Counts** page.
 ## Download the count
 On the counting screen, **More actions** has **Download CSV** and **Printable count sheet**; the review screen has **CSV** and **PDF**. While counting, the PDF is a sheet to write on, with an empty **Counted** column. After counting it shows what was counted and the differences. For a blind count, the sheet leaves out expected quantities. Downloads are for people whose role lets them view reports.
 
-Each count also has a comments thread at the bottom of its review screen (see [Comments and mentions](/help/comments)).
-
 ## Accuracy
 Each completed count records how accurate your records were: the share of counted lines that matched what was expected, either exactly, within the amount you ignore, or because the reviewer kept the expected number. It shows on the completed count (for example *147 of 150 matched what was expected*), next to each count in **History**, and on Home's **Counting** card.
 
-**Reports › Accuracy trend** shows it month by month for each site, or by category, so you can see where it's getting better. See [Reports and exports](/help/reports).
+The **Trend** view of **Reports › Count accuracy and differences** shows it month by month for each site, or by top-level category, so you can see where it's getting better. See [Reports and exports](/help/reports).
 
 ![A completed count showing its accuracy, how many lines changed stock and the net change in value](counts-completed "Counts › Completed count")
 

@@ -42,16 +42,16 @@
       <div class="card card-pad text-[14px] text-muted">No items match "<%= @query %>". <% if can?("items.manage") %><%= link_to "Add “#{@query.first(40)}” as a new item", new_item_path(name: @query), class: "link" %><% end %></div>
     <% end %>
   </section>
-  <% if @locations.any? || @folders.any? %>
+  <% if @locations.any? || @categories.any? %>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
       <% if @locations.any? %>
         <section><h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Locations</h2>
           <div class="card overflow-hidden divide-line"><% @locations.each do |l| %><%= link_to location_path(l), class: "row-link" do %><%= icon(l.icon, class: "size-5 text-muted") %><span class="flex-1 truncate"><%= l.path_name %></span><% end %><% end %></div>
         </section>
       <% end %>
-      <% if @folders.any? %>
-        <section><h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Folders</h2>
-          <div class="card overflow-hidden divide-line"><% @folders.each do |f| %><%= link_to items_path(folder: f.id), class: "row-link" do %><%= icon("folder", class: "size-5 text-muted") %><span class="flex-1 truncate"><%= f.path_name %></span><% end %><% end %></div>
+      <% if @categories.any? %>
+        <section><h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Categories</h2>
+          <div class="card overflow-hidden divide-line"><% @categories.each do |c| %><%= link_to items_path(category: c.id), class: "row-link" do %><%= icon("folder", class: "size-5 text-muted") %><span class="flex-1 truncate"><%= c.path_name %></span><% end %><% end %></div>
         </section>
       <% end %>
     </div>

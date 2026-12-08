@@ -34,7 +34,7 @@ a hidden element rendered only for native requests inside an organization.
 
 | Direction | Event | Data |
 |---|---|---|
-| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"pick"\|"receive"\|"waste"\|"deliver"\|"use", continuous: Bool, title: String }` |
+| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"receive"\|"waste"\|"deliver"\|"use", continuous: Bool, title: String }` |
 | native → web | reply (repeatable for continuous) | `{ code: String, symbology: String }` |
 | native → web | reply | `{ cancelled: true }` when the person closes the scanner |
 | native → web | reply | `{ error: "camera_denied" \| "unavailable" }` |
@@ -50,6 +50,32 @@ a hidden element rendered only for native requests inside an organization.
   with a button to open Settings.
 * Android: ML Kit Barcode Scanning + CameraX `PreviewView` (continuous),
   torch toggle, runtime `CAMERA` permission with rationale and denied state.
+
+### `scan-head` (iOS)
+
+The counter's scanner head (ADR-070): a camera window inside the one-at-a-time counter, read one code per pull of the
+trigger. The page draws the shutter and the SCAN trigger; the app draws the picture, laser, corners, a flash on a read,
+the torch and a close button, in a view laid over the page's window.
+
+| Direction | Event | Data |
+|---|---|---|
+| web → native | `open` | `{ x, y, width, height, radius }`: the window in page (document) pixels |
+| web → native | `move` | the same, when the window moves or changes size (the page checks every 100 ms while open) |
+| web → native | `trigger` | `{}`: read one code, or give up after 2.5 s |
+| web → native | `close` | `{}` |
+| native → web | reply to `open` (repeatable) | `{ event: "ready" }` once the camera runs |
+| native → web | reply | `{ event: "pressed" }`: a tap on the window or a side button pulled the trigger (the app is already reading) |
+| native → web | reply | `{ event: "read", code, symbology }` (same vocabulary and UPC-A normalising as `barcode-scanner`) |
+| native → web | reply | `{ event: "miss" }`: a pull that read nothing |
+| native → web | reply | `{ event: "closed" }`: the person tapped its × |
+| native → web | reply | `{ event: "error", error: "camera_denied" \| "unavailable" }` |
+
+* The view lives in the web view's scroll view at the window's page position, so it scrolls with the page untold.
+* Codes are taken only while the trigger is pulled, and only from the band around the laser (`rectOfInterest`).
+* Side buttons: `AVCaptureEventInteraction` (iOS 17.2+; volume, and Camera Control on iPhone 16), which iOS delivers
+  only while the app's camera runs and the view is on screen.
+* An app without the component: the page opens the full-screen `barcode-scanner` in `count` mode instead (the web view
+  doesn't play camera video in place). Android: the browser camera fallback until it has the component.
 
 ### `haptics`
 
@@ -98,7 +124,9 @@ Replay rules (native):
 ## 3. Navigation & UX
 
 * Tabs: Home (`/go/home`), Items (`/go/items`), Scan (native action → opens
-  scanner in `lookup` mode by dispatching the web scanner through the bridge),
+  scanner in `lookup` mode by dispatching the web scanner through the bridge; on
+  a count's one-at-a-time counter it pulls the counter's trigger instead, via
+  `window.MagpieScanHeadPull()`),
   Counts (`/go/counts`), More (`/go/more`: everything that isn't a tab, the same
   list as the web's More sheet, starting with Search). On iOS the first screen of
   each tab also has a search button in its title bar.

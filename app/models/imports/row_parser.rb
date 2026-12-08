@@ -42,7 +42,7 @@ module Imports
       parsed["name"] = values["name"].to_s.squeeze(" ").first(190)
       variant_options(values, parsed)
       # A product's later rows may leave the name out (Shopify does): Validate fills it in from the first.
-      errors << "Name is missing" if parsed["name"].blank? && parsed["entry_type"] != "folder" && parsed["variant_group"].blank?
+      errors << "Name is missing" if parsed["name"].blank? && !place_row?(parsed) && parsed["variant_group"].blank?
 
       NUMERIC.each do |key|
         next if values[key].nil?
@@ -53,7 +53,7 @@ module Imports
         end
       end
 
-      %w[sku unit description notes category vendor vendor_sku barcode barcode_2].each { |k| parsed[k] = values[k] if values[k] }
+      %w[sku unit description notes vendor vendor_sku barcode barcode_2].each { |k| parsed[k] = values[k] if values[k] }
       parsed["tags"] = values["tags"].to_s.split(/[,;|]/).map(&:strip).compact_blank if values["tags"]
       parsed["item_type"] = values["item_type"].to_s.downcase.match?(/equip|tool|asset/) ? "equipment" : "consumable" if values["item_type"]
       parsed["item_type"] = "equipment" if values["is_asset"].to_s.strip.match?(TRUTHY)
@@ -65,7 +65,7 @@ module Imports
       location = @import.source == "trakr" ? values["location"].to_s.split(",").first : values["location"]
       location_parts = split_path(location) + levels.sort.map(&:last)
       parsed["location_path"] = location_parts if location_parts.any?
-      parsed["folder_path"] = split_path(values["folder"]) if values["folder"]
+      parsed["category_path"] = split_path(values["category"]) if values["category"]
 
       custom = {}
       @mapping.each_value.grep(/\Acustom:/) do |field|
@@ -79,6 +79,9 @@ module Imports
       parsed["custom_fields"] = custom if custom.any?
       [ parsed, errors ]
     end
+
+    # Sortly's Entry Type: a Folder row is one of its folders, which become places here.
+    def place_row?(parsed) = parsed["entry_type"] == "folder"
 
     def split_path(value) = value.to_s.split(%r{\s*(?:>|/|›|\\)\s*}).map(&:strip).compact_blank
 

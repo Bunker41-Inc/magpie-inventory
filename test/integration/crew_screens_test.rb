@@ -25,7 +25,7 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     role = @org.role_for(:crew)
     assert role.system?
     assert role.crew_screens?
-    assert_equal %w[checkouts.manage counts.perform picking.perform purchasing.receive stock.adjust stock.move], role.permissions
+    assert_equal %w[checkouts.manage counts.perform purchasing.receive stock.adjust stock.move], role.permissions
     assert_equal %w[owner admin manager member crew viewer], @org.roles.ordered.map(&:key)
     refute @org.role_for(:member).crew_screens?
   end
@@ -254,13 +254,13 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     assert_select "input[type=radio][name='invitation[role_id]'][checked][value=?]", other.role_for(:member).id.to_s
   end
 
-  test "a café starts with its places, folders and use-by dates" do
+  test "a café starts with its places, categories and use-by dates" do
     user = create_user
     sign_in user
     post organizations_path, params: { organization: { name: "Bean There", use_case: "cafe", starter: "1", currency: "CAD" } }
     created = Organization.find_by!(name: "Bean There")
     assert_equal [ "Café", "Back room", "Fridge", "Freezer", "Front counter" ], created.locations.order(:id).map(&:name)
-    assert_includes created.folders.map(&:name), "Cups & lids"
+    assert_includes created.categories.map(&:name), "Cups & lids"
     assert_equal %w[lots], created.features
   end
 
@@ -283,11 +283,11 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     sign_in @crew_user
     post waste_path(org), params: { item_id: @milk.id, location_id: @fridge.id, reason: "expired", quantity: "3", idempotency_key: SecureRandom.uuid }
     post waste_path(org), params: { item_id: @milk.id, location_id: @fridge.id, reason: "spilled", quantity: "1", idempotency_key: SecureRandom.uuid }
-    get report_path("waste", **org)
+    get report_path("movements", **org, view: "waste")
     assert_response :forbidden, "crew don't see reports"
 
     sign_in @owner_user
-    get report_path("waste", **org)
+    get report_path("movements", **org, view: "waste")
     assert_response :success
     assert_select "th", text: "Why"
     assert_match "Value written off", response.body
@@ -295,7 +295,7 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     assert_match "No dates picked: showing the last 30 days", response.body
     assert_select "aside a[aria-current=page]", text: "Reports"
     assert_select "aside a[aria-current=page]", text: "Waste", count: 0
-    get report_path("waste", **org, kind: "spilled")
+    get report_path("movements", **org, view: "waste", kind: "spilled")
     assert_select "td", text: "Expired", count: 0
     assert_select "td", text: "Spilled or dropped"
   end

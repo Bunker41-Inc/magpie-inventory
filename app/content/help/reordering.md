@@ -33,7 +33,7 @@ Once you have more than one location, the item's page has a **Minimum by locatio
 
 Stock in places inside a location counts toward its minimum, so a minimum on a van covers the bins in the van. A place's **Usually reorder** is used only for that place; the item's own amount is meant for every location together.
 
-![The Minimum by location section of an item, with two places, one marked Low stock](reorder-minimums "Item › Minimum by location")
+![The Minimum by location section of an item, with a minimum for a field service truck marked Low stock](reorder-minimums "Item › Minimum by location")
 
 > Tip: Moving from a spreadsheet? The import matches columns for the minimum, the reorder quantity, and a minimum and reorder quantity at the row's location. See [Importing items](/help/importing).
 
@@ -55,10 +55,10 @@ Choose a group to open the item list filtered to it. The same choices are in **I
 
 **Needs you** on Home says how many items are low or out and opens the list. When purchase orders are on, **Order what's low** takes you to **What to reorder**. When they're off, owners and admins see a link to turn them on.
 
-Low and out-of-stock items also raise alerts; see [Notifications and alerts](/help/notifications). For a printable list, use the **Low stock** report in [Reports](/help/reports).
+Low and out-of-stock items also raise alerts; see [Notifications and alerts](/help/notifications). For a printable list, use the **Low and out of stock** report in [Reports](/help/reports).
 
 ## See what to reorder
-**What to reorder** needs **Purchase orders** turned on in **Settings › General** under **Features**. Open it from **Purchase orders › What to reorder**, or from **Order what's low** on Home, on a low-stock item list or on the **Low stock** report. People who can create purchase orders can use it; by default that's owners, admins and managers.
+**What to reorder** needs **Purchase orders** turned on in **Settings › General** under **Features**. Open it from **Purchase orders › What to reorder**, or from **Order what's low** on Home, on a low-stock item list or on the **Low and out of stock** report. People who can create purchase orders can use it; by default that's owners, admins and managers.
 
 The list is worked out fresh each time you open it. Nothing is stored, so once stock is back above its minimums, the row is gone.
 
@@ -80,7 +80,7 @@ If an item has a pack marked **For orders** (a case of 12, say), the suggestion 
 ### Move before you buy
 Before buying for a place, Magpie checks whether another location can spare the stock. Those moves are listed first, under **Move before you buy**, with the **Move** amount, **From** and **To**.
 
-Stock can be spared when moving it keeps the place it comes from, and any location around it that has a minimum, above that minimum, and it isn't reserved. Stock with no minimum around it can all be moved. The biggest piles are used first.
+Stock can be spared when moving it keeps the place it comes from, and any location around it that has a minimum, above that minimum. Stock with no minimum around it can all be moved. The biggest piles are used first.
 
 Tick the moves you want and choose **Make selected moves**. Each one is recorded as an ordinary move, with the note "Moved to cover the minimum at" the place. You need permission to move stock at both places; otherwise the row can't be ticked. For items with serial numbers, choose **Choose units** to pick them on the move screen. If stock has changed since the list was made, Magpie only makes the moves that are still needed.
 

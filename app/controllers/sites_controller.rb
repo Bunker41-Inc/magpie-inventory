@@ -8,7 +8,6 @@ class SitesController < ApplicationController
     @filters = params.permit(:q, :category_id, :state).to_h.symbolize_keys
     @page = Paginator.new(@overview.items(@filters), page: params[:page], per: 50)
     @cells = @overview.cells(@page.records)
-    @categories = current_organization.categories.order(:name)
     @show_cost = can?("stock.view_cost")
     # The same low and out totals as Home, so the two pages never disagree (ADR-025).
     @health = Items::Health.new(current_organization, membership: current_membership) unless within

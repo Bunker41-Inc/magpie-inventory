@@ -6,7 +6,7 @@ position: 1
 learn:
   - How to scan with the camera in your browser, and what to do when it can't start.
   - How hand scanners that type like a keyboard work in Magpie.
-  - What a scan does on each screen, from looking up an item to counting and picking.
+  - What a scan does on each screen, from looking up an item to counting and receiving.
   - Which barcode formats Magpie reads, and why a UPC-A and an EAN-13 can be the same code.
   - What happens when Magpie doesn't recognize a code.
 keywords: [scan, scanner, scanning, barcode, qr, qr code, camera, webcam, usb, bluetooth, handheld, hand scanner, wedge, keyboard, laser, upc, ean, gtin, code 128, data matrix, flashlight, torch, sku, serial number, unknown barcode]
@@ -14,7 +14,7 @@ keywords: [scan, scanner, scanning, barcode, qr, qr code, camera, webcam, usb, b
 Magpie reads barcodes and QR codes with the camera of your phone, tablet or computer, with a hand scanner that types like a keyboard, or from a code you type. In the iPhone and Android apps, the same scan buttons open the app's own scanner ([Using Magpie on your devices](/help/devices)).
 
 ## Scan with the camera
-Open the scanner from any scan button: the round button in the middle of the tab bar on a phone, **Scan** on Home, the scan button on **Search**, **Scan to count** on a count, **Scan to pick** on a pick list, or **Scan it** and **Scan an item** on the stock screens.
+Open the scanner from any scan button: the round button in the middle of the tab bar on a phone, **Scan** on Home, the scan button on **Search**, **Scan to count** on a count, or **Scan it** and **Scan an item** on the stock screens.
 
 The **Scan** sheet opens with the camera. Hold the code inside the box. When Magpie reads it, the phone vibrates (where it can), plays a short tone and opens what it found.
 
@@ -46,7 +46,7 @@ More fixes are in [The camera won't scan](/help/troubleshooting-camera).
 USB and Bluetooth scanners that act as a keyboard work on any screen, with nothing to set up in Magpie. The scanner needs to send Enter (or Tab) after each code, which most do out of the box, and codes need at least four characters.
 
 - **When the cursor is in a text box** (a search box, **Add a barcode**, a quantity), the scanner types into it like a keyboard. On **Search**, the cursor starts in the box, so a scan searches for the code.
-- **Anywhere else**, Magpie treats it as a scan for the screen you're on, the same as that screen's own scan button: on a count you're counting, it counts; on a pick list you're picking, it picks; where a screen asks for an item (**Scan an item**, **Log waste**, **Use on a job**), it chooses the item; when receiving an order, it adds a serial number. On other screens it looks the code up and opens the item or place.
+- **Anywhere else**, Magpie treats it as a scan for the screen you're on, the same as that screen's own scan button: on a count you're counting, it counts; where a screen asks for an item (**Scan an item**, **Log waste**, **Use on a job**), it chooses the item; when receiving an order, it adds a serial number. On other screens it looks the code up and opens the item or place.
 
 Each trigger pull is one scan, so scanning five identical items counts five.
 
@@ -62,12 +62,11 @@ What happens depends on where you scan. On the screens below that have their own
 | **Move stock** (**Scan an item**) | Opens Move stock for the item. A place label moves stock from that place. |
 | **Check out** (**Scan an item**) | Opens the check-out for that item. |
 | A count you're counting (**Scan to count**) | Counts the item where you're counting. A place label switches where you're counting. The camera stays open. |
-| A pick list you're picking (**Scan to pick**) | Picks the item. The camera stays open. |
 | Receiving, beside an item with serial numbers (**Scan**) | Adds each serial number to that line. The camera stays open. |
 | The scan button next to a barcode box | Fills in the box with the code. |
 | Crew buttons such as **Log waste**, **Use on a job** or **Add what came in** | Opens that form with the item chosen. |
 
-See [Counting your inventory](/help/counting), [Pick lists](/help/pick-lists) and [Crew screens](/help/crew-screens).
+See [Counting your inventory](/help/counting) and [Crew screens](/help/crew-screens).
 
 ## What a code can match
 Magpie looks for a code in this order, only in the organization you're in:

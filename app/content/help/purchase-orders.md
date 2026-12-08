@@ -35,7 +35,7 @@ Go to **Purchase orders › New order**. You need at least one vendor; **Add a v
 3. Add an **Expected** date if you know it. It shows on the list and on staff's **Delivery arrived** screen.
 4. For each line, choose the **Item**, then the **Quantity** and **Unit cost**. **Add line** adds another; empty lines are ignored.
 5. Fill in **Tax**, **Shipping** and **Discount** if they apply.
-6. Add **Notes for the vendor (printed on the PDF)** and **Internal notes** if you need them.
+6. Add **Notes for the vendor (printed on the PDF)** and **Internal notes** if you need them. Internal notes can still be changed once the order is sent, with **Add a note** or **Edit notes** beside its details.
 7. Choose **Save draft**.
 
 The order gets a number like PO-000045 and stays a draft until you submit it. Drafts can be changed with **Edit** or removed with **Delete draft**. Once an order is submitted, its lines can't change.
@@ -104,7 +104,7 @@ When a delivery arrives, open the order and choose **Receive**. You can receive 
 
 On a phone, receiving opens **One at a time**: one line, with a tally clicker under it. Press **+1** for each one that arrived. The − button takes one off, **+10** and **−10** count ten at a time, and dragging the ribbed wheel sideways counts up or down one at a time. To type the number instead, tap it or the keyboard button. Then choose **Next item**. After the last line, **Finish** says how many lines are still empty, with a way back to them, and puts **Add to stock** right there; the notes are just below it. Lines with serial numbers show their serial number box instead of the clicker. **List** shows every line in a table, and a phone remembers the one you chose. On a computer, receiving opens on the list.
 
-![Receiving on a phone, one line at a time: thread locker with its lot number and expiry date fields, and the tally clicker under it showing Still expected 20 ea](po-receive-phone "Purchase order › Receive on a phone")
+![Receiving on a phone, one line at a time: a fuel water separator, and the tally clicker under it showing Still expected 12 ea](po-receive-phone "Purchase order › Receive on a phone")
 
 The stock goes up at that place straight away. Receiving doesn't wait for stock change approval, even when stock changes need approval.
 
@@ -144,7 +144,5 @@ Only people who can create orders can close them.
 
 ## What gets recorded
 Every step (created, submitted, approved, sent back, ordered, received, closed, cancelled) is recorded with who did it and when. Each delivery is a **Received** entry in **Activity**, with the order number and vendor in its note.
-
-The **Comments** box on an order is for questions and notes for the team; mention someone to let them know. See [Comments and mentions](/help/comments).
 
 The **Purchase orders** report lists orders by vendor and status, with totals and lines short; see [Reports](/help/reports). If you connect your own systems, each status change also sends a webhook; see [API and webhooks](/help/api).

@@ -12,7 +12,7 @@ keywords: [item, add item, new item, create, edit, product, part, photo, picture
 ---
 An item is anything you keep track of: a part, a tool, a product or a supply. It has one record, however many places hold its stock.
 
-Owners, admins, managers and members can add and edit items. Crew and viewers can't. To let someone else, give them a role with **Create, edit, archive and label items, and organize folders** (see [Team and roles](/help/team-roles)).
+Owners, admins, managers and members can add and edit items. Crew and viewers can't. To let someone else, give them a role with **Create, edit, archive and label items, and organize categories** (see [Team and roles](/help/team-roles)).
 
 ## Add an item
 Go to **Items** and click **Add item**. Only **Name** is required. Everything else can wait.
@@ -31,7 +31,7 @@ Click **Add item** to save. If your stock changes need approval, the item is cre
 
 If something comes in sizes or colours, click **Comes in sizes or colours? Add them all at once** above the form instead. See [Sizes and colours](/help/sizes-and-colours).
 
-![The Add item form with More details open, showing Type, Counted in, SKU, Folder, Category and Tags](item-add-form "Items › Add item")
+![The Add item form with More details open, showing Type, Counted in, SKU, Category and Tags](item-add-form "Items › Add item")
 
 ### More details
 Open **More details** for everything else. When you edit an item, this section is already open.
@@ -41,8 +41,7 @@ Open **More details** for everything else. When you edit an item, this section i
 | **Type** | **Stocked item** or **Tool or equipment**. It sets the icon shown when there's no photo, and you can filter the item list by it. Nothing else depends on it: any item can be checked out. |
 | **Counted in** | The unit you count in: each, kilograms, metres. It can't be changed once stock has been recorded. See [Units and packs](/help/units-and-packs). |
 | **SKU** | Your own code for the item. Each SKU can be used by only one item, and scanning or searching for it finds the item. |
-| **Folder** | Where it's filed in your item list. One per item. |
-| **Category** | What kind of thing it is, for reports and counts. One per item. |
+| **Category** | Where it's filed in your item list, for browsing, counts and reports. Categories can sit inside other categories. One per item. |
 | **Tags** | Extra labels to filter the list and reports by, separated by commas. An item can have several. |
 | **Minimum quantity** | Also called a reorder point or par level. When total stock across all places drops to this level, the item is low. Each place can also have its own minimum, under **Minimum by location** on the item page. See [Reordering](/help/reordering). |
 | **Usually reorder** | How many you normally order at once. Without it, suggested orders only top up to the minimum. |
@@ -58,7 +57,7 @@ Open **More details** for everything else. When you edit an item, this section i
 
 People who can manage purchasing also see **Or type a new vendor's name** under **Vendor**: type a name and the vendor is added when you save.
 
-Folders, categories and tags each do a different job. [Locations, folders, categories and tags](/help/locations-folders-categories) explains when to use each.
+Categories and tags each do a different job. [Locations, categories and tags](/help/locations-and-categories) explains when to use each.
 
 ### Cost, price and value
 **Cost per unit**, the item's **Total value** and the inventory value on Home are shown only to people whose role can **See costs and inventory value**: owners, admins and managers by default. Everyone who can see the item sees the **Selling price**.
@@ -100,7 +99,6 @@ The main column shows:
 - **Where it is**: each place that holds it, with the lot for lot-tracked items. The pencil updates stock at that place.
 - **Minimum by location**, when you have more than one place.
 - **Serial numbers** or **Lots**, for tracked items, each with **Manage**.
-- **Comments**, for notes and questions to your team. See [Comments](/help/comments).
 - **History**: the last 10 stock changes.
 
 The side column shows **Details** (only the fields that have a value), **Barcodes**, **Packs** and **Files**.
@@ -117,7 +115,7 @@ Click the star next to an item's name to add it to your favourites. **Items › 
 Click **Edit**, change what you need and click **Save changes**. **Counted in** and the tracking settings are locked once stock has been recorded, because past quantities would no longer make sense. Each saved change is listed under **Edits** in the item's full history.
 
 ## Duplicate an item
-**More actions › Duplicate** opens a filled-in **Add item** form, named *(copy)*, with the original's details: type, unit, folder, category, tags, minimum and usual reorder amount, cost, price, vendor, part numbers, description, notes, custom fields and tracking settings. It doesn't copy the SKU, barcodes, photos, files, packs, stock, lots or serial numbers. Change the name, add a quantity and location if you like, and click **Add item**.
+**More actions › Duplicate** opens a filled-in **Add item** form, named *(copy)*, with the original's details: type, unit, category, tags, minimum and usual reorder amount, cost, price, vendor, part numbers, description, notes, custom fields and tracking settings. It doesn't copy the SKU, barcodes, photos, files, packs, stock, lots or serial numbers. Change the name, add a quantity and location if you like, and click **Add item**.
 
 ## Archive, restore or delete
 **More actions › Archive** hides an item you no longer use. It disappears from the item list, search and scans and is left out of new counts. Its stock and history are kept, and the item page says when it was archived.

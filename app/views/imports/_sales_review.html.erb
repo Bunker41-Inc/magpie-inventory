@@ -1,0 +1,98 @@
+<%# A sales import (ADR-068): what comes off stock line by line (each item and place), or what did, and the rows that didn't match. %>
+<% applied = i.finished? %>
+<section class="mt-8">
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+    <div class="card px-4 py-3"><p class="text-[13px] text-muted">Items matched</p><p class="text-[20px] font-semibold tabular-nums"><%= @lines.count %></p></div>
+    <div class="card px-4 py-3"><p class="text-[13px] text-muted">Units sold or used (net)</p><p class="text-[20px] font-semibold tabular-nums"><%= qty(@lines.sum(&:quantity)) %></p></div>
+    <div class="card px-4 py-3 col-span-2 sm:col-span-1"><p class="text-[13px] text-muted">Rows not matched</p><p class="text-[20px] font-semibold tabular-nums <%= 'text-warning' if i.error_count.positive? %>"><%= i.error_count %></p></div>
+  </div>
+  <% if i.totals["first_date"] %>
+    <% first, last = i.totals.values_at("first_date", "last_date").map { |d| l(Date.iso8601(d), format: :long) } %>
+    <p class="mb-4 text-[14px] text-muted"><%= first == last ? "The file's dates are all #{first}." : "The file's dates run from #{first} to #{last}." %> Stock comes off when you take it off, not on those days.</p>
+  <% end %>
+
+  <% if applied %>
+    <% if i.status == "failed" %><p class="mb-4 text-danger font-medium">Taking it off stock stopped: <%= i.failure %>. Lines already taken off are kept, and Try again only takes off the rest.</p><% end %>
+    <% failed = @lines.failed.size %>
+    <p class="mb-4 text-[14px] <%= failed.zero? ? 'text-success' : 'text-warning' %>"><%= failed.zero? ? "Sales taken off stock." : "Sales taken off stock, except #{pluralize(failed, 'line')}: see below." %></p>
+  <% else %>
+    <% to_take = @lines.reject { |line| @lines.taken_by(line) } %>
+    <% if @lines.already_taken.any? %>
+      <div class="mb-4 rounded-xl bg-warning-soft px-4 py-3" role="note">
+        <p class="text-[14px]">You've uploaded this file before. Lines marked <strong>Already taken off</strong> went off stock with that import and won't be taken off again<%= to_take.any? ? "; only the rest will be." : "." %></p>
+      </div>
+    <% end %>
+    <div class="card card-pad mb-4 flex flex-wrap items-center justify-between gap-3">
+      <% if to_take.any? %>
+        <p class="text-[14px]">Taking these off stock records them as <strong>Used or sold</strong> (returns go back in). <%= "Rows that didn't match are left out." if i.error_count.positive? %></p>
+        <%= button_to "Take off stock", start_import_path(i), class: "btn-primary", form: { data: { turbo_submits_with: "Applying…", turbo_confirm: "Take #{pluralize(to_take.size, 'item')} off stock?" } } %>
+      <% elsif @lines.any? %>
+        <p class="text-[14px]">Everything that matched in this file was already taken off stock. Nothing more to do.</p>
+      <% elsif i.error_count.positive? %>
+        <p class="text-[14px]">Nothing in this file matched an item. Check the SKUs or names, and the columns above.</p>
+      <% else %>
+        <p class="text-[14px]">The file has no quantities sold or used. Check that the right column is matched to Quantity sold or used.</p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @lines.any? %>
+    <%= scroll_table(label: "What sold or was used") do %>
+      <table class="table">
+        <thead><tr><th class="pinned">Item</th><th>Where</th><th class="num">Sold or used</th><th class="num"><%= applied ? "Result" : "On hand now" %></th></tr></thead>
+        <tbody>
+          <% @lines.each do |line| %>
+            <% item, place = @items[line.item_id], @places[line.location_id] %>
+            <tr>
+              <td class="pinned"><%= item ? link_to(item.name, item_path(item), class: "link") : "Removed item" %></td>
+              <td><%= place&.path_name %></td>
+              <td class="num tabular-nums"><%= line.quantity.negative? ? "returned #{qty(-line.quantity, item)}" : qty(line.quantity, item) %></td>
+              <td class="num">
+                <% earlier = @lines.taken_by(line) %>
+                <% if (applied ? line.result == "earlier" : earlier) && earlier %>
+                  <span class="badge-neutral">Already taken off</span>
+                  <span class="block text-[12px] text-muted"><%= link_to "by #{earlier.filename}, #{l((earlier.started_at || earlier.created_at).to_date, format: :long)}", import_path(earlier), class: "link" %></span>
+                <% elsif applied %>
+                  <% if line.result == "applied" %><span class="badge-success">Done</span>
+                  <% elsif line.result == "pending" %><span class="badge-neutral">Waiting for approval</span>
+                  <% else %><span class="text-danger text-[13px]"><%= line.result %></span><% end %>
+                <% else %>
+                  <% here = @on_hand.fetch([ line.item_id, line.location_id ], 0) %>
+                  <% short = line.quantity.positive? && here < line.quantity && !current_organization.allow_negative_stock %>
+                  <span class="tabular-nums <%= 'text-warning' if short %>"><%= qty(here, item) %></span><% if short %><span class="block text-[12px] text-warning">not enough: count it first</span><% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+  <% if applied && @lines.failed.any? %>
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+      <p class="text-[14px] text-muted">Not enough on hand usually means it needs counting. Fix that, then try those lines again.</p>
+      <%= button_to "Try again", start_import_path(i), class: "btn-secondary btn-sm" %>
+    </div>
+  <% end %>
+
+  <% if @unmatched.any? %>
+    <section class="mt-6" aria-labelledby="unmatched">
+      <h2 id="unmatched" class="font-semibold mb-2">Not matched</h2>
+      <p class="text-[14px] text-muted mb-2">Give these items the same SKU or barcode as the till, then import the file again: lines already taken off stock aren't taken off twice.</p>
+      <%= scroll_table(label: "Rows not matched") do %>
+        <table class="table">
+          <thead><tr><th class="pinned">Row</th><th>In the file</th><th class="num">Sold or used</th><th>Why</th></tr></thead>
+          <tbody>
+            <% @unmatched.each do |row| %>
+              <tr><td class="pinned tabular-nums"><%= row.row_number %></td><td><%= row.parsed["what"] %></td><td class="num tabular-nums"><%= qty(BigDecimal(row.parsed["quantity"])) %></td><td><%= row.row_errors.first %></td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-[13px] text-muted"><%= "Showing the first 500 rows." if i.error_count > 500 %></p>
+        <%= link_to "Download rows with problems", errors_import_path(i), class: "btn-ghost", data: { turbo: false } %>
+      </div>
+    </section>
+  <% end %>
+</section>

@@ -10,29 +10,23 @@
   <div class="card overflow-hidden divide-line mb-6">
     <% @saved.each do |s| %>
       <div class="row">
-        <%= link_to report_path(s.report_key, saved: s.id), class: "flex-1 min-w-0" do %><span class="block font-medium truncate"><%= s.name %></span><span class="block text-[13px] text-muted"><%= Reports.find(s.report_key)&.title %><%= " · shared" if s.shared? %></span><% end %>
+        <%= link_to report_page_path(s.report_key, saved: s.id), class: "flex-1 min-w-0" do %><span class="block font-medium truncate"><%= s.name %></span><span class="block text-[13px] text-muted"><%= Reports.find(s.report_key)&.title_for(s.filters["view"]) %><%= " · shared" if s.shared? %></span><% end %>
         <% if s.user_id == current_user.id %><%= button_to saved_report_path(s), method: :delete, class: "btn-icon btn-ghost btn-sm text-faint", aria: { label: "Remove #{s.name}" } do %><%= icon("x", class: "size-4") %><% end %><% end %>
       </div>
     <% end %>
   </div>
 <% end %>
-<%# The six most teams use, then reports about the modules that are on, then the rest folded away (ADR-062). %>
+<%# Six reports about stock and counts (ADR-069), then reports about the modules that are on (ADR-062). %>
 <section aria-labelledby="reports-core" class="mb-6">
-  <h2 id="reports-core" class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Most used</h2>
+  <h2 id="reports-core" class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Stock and counts</h2>
   <div class="card overflow-hidden divide-line"><% @core.each do |key, klass| %><%= render "reports/row", key:, klass: %><% end %></div>
 </section>
 <% if @modules.any? %>
   <section aria-labelledby="reports-modules" class="mb-6">
-    <h2 id="reports-modules" class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Purchase orders, check-outs and jobs</h2>
+    <h2 id="reports-modules" class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Purchase orders and check-outs</h2>
     <div class="card overflow-hidden divide-line"><% @modules.each do |key, klass| %><%= render "reports/row", key:, klass: %><% end %></div>
   </section>
 <% end %>
-<% if @more.any? %>
-  <details class="card overflow-hidden group">
-    <summary class="card-pad cursor-pointer flex items-center gap-2 font-medium">
-      <%= icon("chevron-right", class: "size-4 transition-transform group-open:rotate-90") %> More reports (<%= @more.size %>)
-      <span class="text-[13px] font-normal text-muted">Valuation by place, transfers, count differences and more</span>
-    </summary>
-    <div class="divide-line border-t border-line"><% @more.each do |key, klass| %><%= render "reports/row", key:, klass: %><% end %></div>
-  </details>
+<% if can?("audit.view") %>
+  <p class="hint">The audit log and user activity are in <%= link_to "Settings › Security & audit", settings_audit_log_path, class: "link" %>.</p>
 <% end %>

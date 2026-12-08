@@ -1,7 +1,11 @@
 module Reports
   class Valuation < Base
+    # By top-level category: the item's own, or the one it's inside.
+    TOP_CATEGORY = "LEFT JOIN categories item_categories ON item_categories.id = items.category_id " \
+                   "LEFT JOIN categories ON categories.id = COALESCE(item_categories.ancestor_ids[1], item_categories.id)"
+
     report title: "Inventory valuation", description: "Value of stock by location and category (quantity × cost).",
-           filters: %i[location_id category_id folder_id]
+           filters: %i[location_id category_id]
 
     def columns
       [ Column.new(key: :location, label: "Location"), Column.new(key: :category, label: "Category"),
@@ -11,7 +15,7 @@ module Reports
 
     def query
       scope = StockLevel.where(organization:, location_id: location_scope_ids).where.not(quantity: 0)
-                        .joins(:location, :item).joins("LEFT JOIN categories ON categories.id = items.category_id")
+                        .joins(:location, :item).joins(TOP_CATEGORY)
                         .merge(Item.active)
       scope = filter_items(scope)
       scope.group("locations.id", "locations.ancestor_ids", "categories.name")

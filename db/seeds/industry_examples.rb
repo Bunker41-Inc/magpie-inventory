@@ -33,11 +33,13 @@ module IndustryExamples
     found
   end
 
-  # A till's items-sold export, previewed and not yet applied (ADR-034).
+  # A till's items-sold export imported as sales (ADR-034, ADR-068): checked, and not yet taken off stock.
   def sales_preview(org, actor, place, filename, csv)
     file = ActionDispatch::Http::UploadedFile.new(tempfile: Tempfile.new([ "sales", ".csv" ]).tap { |t| t.write(csv); t.rewind },
                                                   filename:, type: "text/csv")
-    Sales::Parse.call(organization: org, membership: actor, file:, location: place)
+    import = Imports::Ingest.call(organization: org, user: actor.user, file:, kind: "sales")
+    import.update!(options: import.options.merge("default_location_id" => place.id))
+    Imports::Validate.call(import)
   end
 
   def stock(org, actor, lines)
@@ -63,7 +65,9 @@ module IndustryExamples
     valve = org.items.create!(name: "1/2 in ball valve", cost: 12.40)
     stock(org, actor, [ [ elbow, shop, 120, nil ], [ elbow, van, 4, nil ], [ tape, shop, 40, nil ], [ valve, van, 1, nil ] ])
     { elbow => 20, tape => 6, valve => 3 }.each { |item, min| org.reorder_levels.create!(item:, location: van, min_quantity: min) }
-    org.jobs.create!(name: "Smith bathroom", client_name: "Smith", status: "active")
+    # Two elbows that went on a job, with its work order number (ADR-064).
+    Inventory::Ledger.post!(organization: org, actor:, kind: "adjustment", idempotency_key: SecureRandom.uuid, job_reference: "WO-1042 Smith bathroom",
+                            lines: [ Inventory::Ledger::Line.new(item: elbow, location: van, quantity: -2, reason: "usage") ])
     org.kits.create!(name: "Water heater install", lines_attributes: [ { item_id: valve.id, quantity: 2 }, { item_id: tape.id, quantity: 1 }, { item_id: elbow.id, quantity: 4 } ])
   end
 
@@ -87,7 +91,7 @@ module IndustryExamples
     stockroom = org.locations.find_by!(name: "Stockroom")
     tees = Items::Variants.new(organization: org, actor:, name: "Classic tee", sku_base: "TEE",
                                options: [ { "name" => "Size", "values" => "S, M, L, XL" }, { "name" => "Colour", "values" => "Black, White, Navy" } ],
-                               shared: { "price" => "25", "cost" => "8", "min_quantity" => "2", "folder_id" => org.folders.find_by(name: "Tops")&.id })
+                               shared: { "price" => "25", "cost" => "8", "min_quantity" => "2", "category_id" => org.categories.find_by(name: "Tops")&.id })
     tees.save or raise tees.errors.full_messages.to_sentence
     amounts = [ 6, 3, 0, 9, 2, 5 ]
     stock(org, actor, tees.created.each_with_index.filter_map { |item, i| [ item, stockroom, amounts[i % 6], nil ] if amounts[i % 6].positive? })

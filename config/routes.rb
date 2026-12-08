@@ -143,7 +143,7 @@ Rails.application.routes.draw do
         patch :restore
       end
     end
-    resources :folders, except: :index
+    resources :categories, except: :index
 
     resources :adjustments, only: %i[new create]
     resources :adjustment_requests, only: %i[index show] do
@@ -158,12 +158,9 @@ Rails.application.routes.draw do
     # Crew screens (ADR-033): what was thrown out, and deliveries to check in.
     resource :waste, only: %i[show create], controller: "waste"
     resource :deliveries, only: :show
-    # ADR-034: stock used on a job or for a service (one item or a kit), and topping up a van.
+    # ADR-034: stock used on a job (with a job reference, ADR-064) or for a service (one item or a kit), and topping up a van.
     resource :usage, only: %i[show create], controller: "usage", path: "use"
     resources :kits, except: :show
-    resources :sales_imports, only: %i[index new create show] do
-      post :apply, on: :member
-    end
     resources :item_groups, only: %i[new create show edit update], path: "products" do
       member do
         patch :stock
@@ -184,9 +181,6 @@ Rails.application.routes.draw do
     resources :checkouts, only: %i[index new create show] do
       resources :returns, only: %i[new create], controller: "checkout_returns"
     end
-    resources :jobs do
-      resources :reservations, only: %i[create destroy], controller: "job_reservations"
-    end
     get "purchase_orders/reorder" => "reorder_suggestions#index", as: :reorder_suggestions
     post "purchase_orders/reorder" => "reorder_suggestions#create"
     resources :purchase_orders do
@@ -195,20 +189,12 @@ Rails.application.routes.draw do
         post :approve
         post :reject
         post :mark_ordered
+        patch :notes
         post :close
         post :cancel
         get :pdf
       end
       resources :receipts, only: %i[new create], controller: "purchase_order_receipts"
-    end
-    resources :pick_lists do
-      member do
-        post :ready
-        post :complete
-        post :cancel
-        get :sheet
-      end
-      resources :picks, only: :create, controller: "pick_list_picks"
     end
     resources :reports, only: %i[index show]
     resources :saved_reports, only: %i[create destroy]
@@ -220,7 +206,6 @@ Rails.application.routes.draw do
         get :errors
       end
     end
-    resources :comments, only: %i[create destroy]
     resource :notification_settings, only: %i[show update]
     resources :notifications, only: %i[index update] do
       post :read_all, on: :collection
@@ -275,7 +260,6 @@ Rails.application.routes.draw do
         patch :restore, on: :member
       end
       resources :units, except: :show
-      resources :categories, except: :show
       resources :tags, only: %i[index update destroy]
       resources :vendors do
         patch :restore, on: :member
@@ -290,6 +274,9 @@ Rails.application.routes.draw do
       post "developers/webhooks" => "developers#create_endpoint", as: :developer_webhooks
       delete "developers/webhooks/:id" => "developers#destroy_endpoint", as: :developer_webhook
       resource :support_access, only: %i[show create destroy], controller: "support_access"
+      # Security & audit (ADR-069): reports until then.
+      get "audit_log" => "audit#log", as: :audit_log
+      get "user_activity" => "audit#activity", as: :user_activity
       post "ownership/transfer" => "ownership#transfer", as: :transfer_ownership
       post "ownership/delete" => "ownership#schedule_deletion", as: :schedule_deletion
       delete "ownership/delete" => "ownership#cancel_deletion", as: :cancel_deletion

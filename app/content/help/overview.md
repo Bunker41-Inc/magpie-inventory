@@ -22,7 +22,7 @@ One login can belong to several organizations, with a different role in each. To
 
 A place that isn't inside another one is a *site*: a store, a warehouse, a van. Once you have more than one place, **Locations › Every site** shows each item's stock at each site side by side.
 
-Places are not the same as folders. A folder organizes your item list, the way folders organize files; a place is where stock physically sits. An item lives in one folder but can be stocked in many places. See [Locations, folders and categories](/help/locations-folders-categories) and [Every site at once](/help/every-site).
+Places are not the same as categories. A category organizes your item list, the way folders organize files; a place is where stock physically sits. An item has one category but can be stocked in many places. See [Locations, categories and tags](/help/locations-and-categories) and [Every site at once](/help/every-site).
 
 ## Items and stock
 An item is anything you keep track of: a part, a product, a tool, a supply. It has a name and can carry a SKU, barcodes, photos, a unit of measure, a cost and a price, a vendor and a minimum. See [Adding items](/help/adding-items).
@@ -39,7 +39,7 @@ Stock never changes on its own. It changes when someone does something that says
 - **Update stock** adds, removes or corrects stock with a reason. See [Updating stock](/help/updating-stock).
 - **Move stock** takes it from one place to another. See [Moving stock](/help/moving-stock).
 - A finished count corrects stock to what was really there. See [Counting your inventory](/help/counting).
-- Receiving a purchase order, checking tools out and back in, picking, using stock on a job and importing a file each change stock too.
+- Receiving a purchase order, checking tools out and back in, using stock on a job and importing a file each change stock too.
 
 When your organization requires approvals, some of these changes wait for an approver before stock moves. See [Approving stock changes](/help/approving-stock-changes).
 
@@ -56,7 +56,7 @@ Everyone in an organization has a role. Magpie comes with these built-in roles:
 | Owner | Full access, including billing and ownership. |
 | Admin | Full access except billing. |
 | Manager | Runs day-to-day inventory: counts, purchasing, approvals and reports. |
-| Member | Adds items, updates stock, counts, picks and checks items in and out. |
+| Member | Adds items, updates stock, counts and checks items in and out. |
 | Frontline role | Counts and does the everyday jobs on simple screens. It's named for your kind of business: Crew, Store staff, Technician and so on. |
 | Viewer | Can look but not change anything. |
 
@@ -66,13 +66,13 @@ Owners and admins can copy a role and change what it allows, and can limit a per
 A role can use the *crew screens*. People with that role see **Today** as their Home: the counts they can do, big buttons for their everyday jobs (such as logging waste or checking in a delivery), stock to use first, and what was written off today. Their menu is trimmed to those jobs plus **Items**. Their role's permissions still decide what they can do. Owners always see the full app. See [Crew screens](/help/crew-screens).
 
 ## Features you turn on
-Items, places, stock changes, counts, labels and reports are always there. Six features are optional and switched on in **Settings › General** under **Features**: **Check-in & check-out**, **Jobs & projects**, **Purchase orders**, **Pick lists**, **Lots & expiry dates** and **Serial numbers**. A new organization starts with the ones its kind of business needs. Menus only show the features that are on, and turning one off deletes nothing. See [Setting up your organization](/help/setting-up).
+Items, places, stock changes, counts, labels and reports are always there. Four features are optional and switched on in **Settings › General** under **Features**: **Check-in & check-out**, **Purchase orders**, **Lots & expiry dates** and **Serial numbers**. A new organization starts with the ones its kind of business needs. Menus only show the features that are on, and turning one off deletes nothing. See [Setting up your organization](/help/setting-up).
 
 ## Find your way around
 Menus only show what your role and your organization's features allow, so two people may see different lists.
 
 ### The sidebar and the tab bar
-On a computer or a large tablet, the sidebar runs down the left. At the top are the organization's name (open it to switch) and **Search**. Then come **Home**, **Counts**, **Items**, **Locations**, any features that are on (**Check-outs**, **Jobs**, **Pick lists**, **Purchase orders**), **Approvals** or **My requests** when approvals are in use, **Activity** and **Reports**. Businesses with frontline staff also get an entry for writing stock off, named in their own words (**Log waste**, for example), and businesses that use stock on jobs or services or restock vans get those screens too (**Use on a job**, **Restock vans**). At the bottom are **Notifications**, **Settings** (for anyone whose role includes a settings section, like managing people, importing or vendors; it opens on the first one they can use), **Help**, **Send feedback** and your name, which opens your account.
+On a computer or a large tablet, the sidebar runs down the left. At the top are the organization's name (open it to switch) and **Search**. Then come **Home**, **Counts**, **Items**, **Locations**, any features that are on (**Check-outs**, **Purchase orders**), **Approvals** or **My requests** when approvals are in use, **Activity** and **Reports**. Businesses with frontline staff also get an entry for writing stock off, named in their own words (**Log waste**, for example), and businesses that use stock on jobs or services or restock vans get those screens too (**Use on a job**, **Restock vans**). At the bottom are **Notifications**, **Settings** (for anyone whose role includes a settings section, like managing people, importing or vendors; it opens on the first one they can use), **Help**, **Send feedback** and your name, which opens your account.
 
 On a phone, a tab bar sits at the bottom: **Home**, **Items**, the round **Scan** button in the middle, **Counts** and **More**.
 
@@ -83,7 +83,7 @@ Home is where the day starts. It greets you, with **Add item** at the top for pe
 
 Below them:
 
-- **Needs you**: what's waiting on you, each with how long it has waited. Counts ready for you to review, counts left open a week or more or past their due date, stock changes and purchase orders waiting for approval, late deliveries, overdue check-outs and pick lists, and how many items are low or out. The magpie says how many there are. Choose one to open it; **Order what's low** starts ordering when purchase orders are on.
+- **Needs you**: what's waiting on you, each with how long it has waited. Counts ready for you to review, counts left open a week or more or past their due date, stock changes and purchase orders waiting for approval, late deliveries and overdue check-outs, and how many items are low or out. The magpie says how many there are. Choose one to open it; **Order what's low** starts ordering when purchase orders are on.
 - **Stock health**: every item in one of four groups, **Healthy**, **Low**, **Out of stock** or **No minimum set**, with the share that's at risk (low or out). Tap a group to see its items.
 - **Items**, and **Inventory value** if you can see costs (or **Locations** if you can't).
 
@@ -94,15 +94,15 @@ Until your first count is done, Home leads with starting one, and a **Getting st
 ![Home on a computer: the big job buttons, Needs you, and Stock health](overview-home "Home")
 
 ### Notifications and alerts
-**Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals, mentions and alerts you follow. **Needs attention** lists every open alert in the organization, most serious first: low and out of stock, lots expiring or expired, overdue check-outs, counts overdue or ready for review, and approvals waiting. See [Notifications and alerts](/help/notifications).
+**Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals and alerts you follow. **Needs attention** lists every open alert in the organization, most serious first: low and out of stock, lots expiring or expired, overdue check-outs, counts overdue or ready for review, and approvals waiting. See [Notifications and alerts](/help/notifications).
 
 ### Search
-**Search** finds items by name, SKU, barcode, serial number, the vendor's part number or other part numbers, and also finds places and folders by name. On a computer, press **/** to jump to it from anywhere. When what you type is exactly one item's barcode or serial number, an **Exact match** banner links straight to it. If nothing matches and you can add items, **Add “…” as a new item** starts one with that name. See [Finding items](/help/finding-items).
+**Search** finds items by name, SKU, barcode, serial number, the vendor's part number or other part numbers, and also finds places and categories by name. On a computer, press **/** to jump to it from anywhere. When what you type is exactly one item's barcode or serial number, an **Exact match** banner links straight to it. If nothing matches and you can add items, **Add “…” as a new item** starts one with that name. See [Finding items](/help/finding-items).
 
 ### Scan
-The round **Scan** button on a phone, the **Scan** button on Home and the scan button beside the search box all open the camera. Scanning a code opens the item or place it belongs to. On a counting screen or a pick list, a scan counts or picks instead. A code Magpie doesn't know changes nothing; people who can add items get **Create item**. A hand-held scanner works anywhere without opening anything. See [Scanning barcodes](/help/scanning).
+The round **Scan** button on a phone, the **Scan** button on Home and the scan button beside the search box all open the camera. Scanning a code opens the item or place it belongs to. On a counting screen, a scan counts instead. A code Magpie doesn't know changes nothing; people who can add items get **Create item**. A hand-held scanner works anywhere without opening anything. See [Scanning barcodes](/help/scanning).
 
 ### More
 On a phone, **More** opens everything that isn't a tab: **Search**, the rest of the menu, **Settings**, **Notifications**, **Help**, **Send feedback** and **Your account**. The organization's name is at the top, with **Switch** beside it.
 
-![The More sheet on a phone: the organization at the top with Switch, then Search, Locations, Check-outs, Jobs, Pick lists, Purchase orders, Approvals, Activity, Damaged or lost and Reports, then Settings, Notifications, Help and Your account](overview-more-phone "More")
+![The More sheet on a phone: the organization at the top with Switch, then Search, Locations, Check-outs, Purchase orders, Approvals, Activity, Damaged or lost and Reports, then Settings, Notifications, Help and Your account](overview-more-phone "More")

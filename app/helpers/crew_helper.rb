@@ -6,7 +6,7 @@ module CrewHelper
 
   CrewJob = Data.define(:key, :label, :hint, :icon, :path)
 
-  # The big buttons on this person's crew Home, in their role's order.
+  # The big buttons on this person's crew Home, in the business type's order.
   def crew_jobs
     @crew_jobs ||= Crew::Jobs.for(current_membership).map { |key| crew_job(key) }
   end
@@ -17,7 +17,6 @@ module CrewHelper
     when "count" then CrewJob.new(key, "Count", "What's on the shelf", "clipboard-check", crew_count_path)
     when "waste" then profile = preset.write_off_profile; CrewJob.new(key, profile[:label], profile[:hint], "trash", waste_path)
     when "use" then profile = preset.use_profile; CrewJob.new(key, profile[:label], profile[:hint], USE_ICONS.fetch(preset.use), usage_path)
-    when "pick" then CrewJob.new(key, "Pick an order", "Gather what's on a pick list", "list-checks", pick_lists_path(mine: 1))
     when "deliveries" then CrewJob.new(key, "Delivery arrived", "Check in what came", "truck", deliveries_path)
     when "move" then CrewJob.new(key, "Move stock", "To another shelf or store", "arrow-right-left", new_transfer_path)
     when "restock" then CrewJob.new(key, "Restock my van", "Top up from the shop", "refresh", restock_path)

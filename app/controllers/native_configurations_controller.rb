@@ -8,7 +8,7 @@ class NativeConfigurationsController < ActionController::API
       settings: { feature_flags: [], brand: { name: Brand.name, theme_color: Brand.theme_color } },
       rules: [
         { patterns: [ ".*" ], properties: { context: "default", pull_to_refresh_enabled: true } },
-        { patterns: [ "/new$", "/edit$", "/adjustments/new", "/transfers/new", "/folders/new" ],
+        { patterns: [ "/new$", "/edit$", "/adjustments/new", "/transfers/new", "/categories/new" ],
           properties: { context: "modal", pull_to_refresh_enabled: false } },
         { patterns: [ "/counts/\\d+$" ], properties: { pull_to_refresh_enabled: false } },
         { patterns: [ "/users/sign_in", "/users/sign_up" ], properties: { context: "default", presentation: "replace_root" } },

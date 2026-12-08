@@ -27,7 +27,7 @@ class AccessibilityTest < ApplicationSystemTestCase
                                                        "/invitations/#{@invitation_token}", "/support", in_org(@org, "/more"),
                                                        in_org(@org, "/use"), in_org(@org, "/use?kit_id=#{@kit.id}"), in_org(@org, "/restock"), in_org(@org, "/kits"),
                                                        in_org(@org, "/products/#{@group.id}"), in_org(@org, "/products/#{@group.id}?stock=1"),
-                                                       in_org(@org, "/sales_imports/#{@sales.id}"), in_org(@org, "/waste") ])
+                                                       in_org(@org, "/imports/#{@sales.id}"), in_org(@org, "/waste") ])
     report("crawl", findings, visited)
     assert_operator visited.size, :>=, 90, "the crawl should reach most screens (reached #{visited.size})"
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
@@ -221,9 +221,9 @@ class AccessibilityTest < ApplicationSystemTestCase
     overlay.("organization menu open")
     find("summary", text: "Filter").click
     overlay.("filters open")
-    click_on "New folder"
+    click_on "New category"
     assert_selector "dialog[open]"
-    check.("new folder dialog")
+    check.("new category dialog")
 
     visit in_org(@org, "/items/#{@item.id}")
     find("summary[aria-label='More actions']").click
@@ -278,12 +278,12 @@ class AccessibilityTest < ApplicationSystemTestCase
 
     # Dialogs: Escape closes and focus returns to the opener.
     visit in_org(@org, "/items")
-    opener = find("a", text: "New folder")
+    opener = find("a", text: "New category")
     opener.click
     assert_selector "dialog[open]"
     page.send_keys(:escape)
     assert_no_selector "dialog[open]"
-    assert_equal "New folder", page.evaluate_script("document.activeElement.textContent.trim()")
+    assert_equal "New category", page.evaluate_script("document.activeElement.textContent.trim()")
   end
 
   private
@@ -376,8 +376,10 @@ class AccessibilityTest < ApplicationSystemTestCase
     @group = variants.group
     plain = @org.items.active.where(serialized: false, track_lots: false).first
     @kit = @org.kits.create!(name: "Service kit", lines_attributes: [ { item_id: plain.id, quantity: 1 } ])
-    @sales = @org.sales_imports.create!(user: @user, location: @shop, filename: "sales.csv", lines: [ { "item_id" => plain.id, "location_id" => @shop.id, "quantity" => "1" } ],
-                                        unmatched: [ { "row" => 3, "what" => "Old hat", "quantity" => "2", "problem" => "No item matches" } ])
+    sold = ActionDispatch::Http::UploadedFile.new(tempfile: Tempfile.new([ "sales", ".csv" ]).tap { |t| t.write("Item,Qty\n#{plain.name},1\nOld hat,2\n"); t.rewind }, filename: "sales.csv", type: "text/csv")
+    @sales = Imports::Ingest.call(organization: @org, user: @user, file: sold, kind: "sales")
+    @sales.update!(options: @sales.options.merge("default_location_id" => @shop.id))
+    Imports::Validate.call(@sales)
 
     vendor = @org.vendors.create!(name: "Acme Supply")
     po = @org.purchase_orders.create!(vendor:, ship_to_location: @shop)
@@ -413,8 +415,6 @@ class AccessibilityTest < ApplicationSystemTestCase
     person = @org.people.create!(name: "Pat Field")
     Checkouts::CheckOut.new(organization: @org, actor: @owner, item: drill, location: @shop, item_unit: unit, person:,
                             due_at: 3.days.from_now, idempotency_key: "co").save
-    @org.jobs.create!(name: "Site A")
-    @org.pick_lists.create!(name: "Morning run").lines.create!(item: @item, location: @shop, quantity_requested: 1)
 
     a = Inventory::Adjustment.new(change: "remove", quantity: "1", reason: "damage", note: "Cracked")
     a.organization, a.actor, a.item, a.location, a.idempotency_key = @org, member, @item, @shop, "req-1"
@@ -424,7 +424,6 @@ class AccessibilityTest < ApplicationSystemTestCase
     b.save
     Inventory::AdjustmentApproval.approve!(request: b.request, actor: manager)
 
-    @org.comments.create!(commentable: @item, user: @user, body: "Check the shelf label")
     Imports::Ingest.call(organization: @org, user: @user, file: Rack::Test::UploadedFile.new(file_fixture("sortly_export.csv"), "text/csv"))
     @org.exports.create!(user: @user, kind: "full_inventory", format: "xlsx")
     @org.saved_reports.create!(user: @user, report_key: "low_stock", name: "My low stock", filters: {})

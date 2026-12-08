@@ -36,9 +36,9 @@ Invitations still waiting are listed under **Pending invitations** on **Settings
 |---|---|
 | **Owner** | Everything, including **Plan & billing**, support access, transferring ownership and deleting the organization. |
 | **Admin** | Everything except billing and the owner-only tasks above. |
-| **Manager** | Runs day-to-day inventory: items, locations, stock, approvals, counts, purchasing, picking, jobs, reports, imports and exports, and sees costs. Doesn't manage people, settings or the API. |
-| **Member** | Adds and edits items, updates and moves stock, counts, picks, checks items in and out, receives deliveries and views reports. Doesn't see costs. |
-| **Crew** | Frontline staff on the simple [crew screens](/help/crew-screens): counts, changes and moves stock, receives deliveries, picks and checks tools in and out. Can't edit items, see costs or view reports. |
+| **Manager** | Runs day-to-day inventory: items, locations, stock, approvals, counts, purchasing, reports, imports and exports, and sees costs. Doesn't manage people, settings or the API. |
+| **Member** | Adds and edits items, updates and moves stock, counts, checks items in and out, receives deliveries and views reports. Doesn't see costs. |
+| **Crew** | Frontline staff on the simple [crew screens](/help/crew-screens): counts, changes and moves stock, receives deliveries and checks tools in and out. Can't edit items, see costs or view reports. |
 | **Viewer** | Looks at items, stock and reports. Can't change stock or items. |
 
 The Crew role is named for your kind of business, like *Technician*, *Store staff* or *Floor staff*. A built-in role's permissions can't be changed. Go to **Settings › Roles** and choose **View** next to a role to see exactly what it includes.
@@ -50,7 +50,7 @@ These are the permissions in **Settings › Roles**, as they appear there. Owner
 
 | Permission | What it lets people do | Also in |
 |---|---|---|
-| **Create, edit, archive and label items, and organize folders** | Add and edit items with their photos, barcodes, packs, minimums, lots and serial numbers; print item labels; organize folders; dismiss alerts. | Manager, Member |
+| **Create, edit, archive and label items, and organize categories** | Add and edit items with their photos, barcodes, packs, minimums, lots and serial numbers; print item labels; organize categories; dismiss alerts. | Manager, Member |
 | **Create, edit and label locations** | Add, edit and archive locations, and print their labels. | Manager |
 | **Add, remove and correct stock** | Update stock, write off waste, and record stock used on a job or for a service. | Manager, Member, Crew |
 | **Move stock between locations** | Move stock and restock vans. | Manager, Member, Crew |
@@ -59,26 +59,23 @@ These are the permissions in **Settings › Roles**, as they appear there. Owner
 | **Count items** | Count on counts they're assigned to, or that nobody is assigned to. | Manager, Member, Crew |
 | **Create, assign and start counts** | Set up, assign, start, edit and cancel counts, and manage count schedules. | Manager |
 | **Review counts and apply adjustments** | Review count differences and finish counts, which updates stock. | Manager |
-| **Check items out and in** | Check tools and equipment out to people and jobs, take returns, and add people. | Manager, Member, Crew |
-| **Create and manage jobs** | Add and edit jobs. | Manager |
+| **Check items out and in** | Check tools and equipment out to people, take returns, and add people. | Manager, Member, Crew |
 | **Create purchase orders and manage vendors** | Create, submit and manage purchase orders, and add and edit vendors. | Manager |
 | **Approve purchase orders** | Approve or send back orders waiting for approval. | Manager |
 | **Receive purchase orders** | Receive deliveries against purchase orders. | Manager, Member, Crew |
-| **Pick items on pick lists** | Pick. | Manager, Member, Crew |
-| **Create and assign pick lists** | Create, edit and assign pick lists. | Manager |
 | **View reports** | Open **Reports** and save views. | Manager, Member, Viewer |
 | **Export data** | Download reports and use **Export everything**. | Manager |
 | **Import data** | Import spreadsheets and sales from your till. | Manager |
 | **Invite people and manage roles** | Use **Settings › People** and **Settings › Roles**. | none |
-| **Manage organization settings and custom fields** | Use **Settings › General** (features, stock rules, approvals), **Custom fields**, **Units of measure**, **Categories** and **Tags**. | none |
+| **Manage organization settings and custom fields** | Use **Settings › General** (features, stock rules, approvals), **Custom fields**, **Units of measure** and **Tags**. | none |
 | **Manage plan and billing** | Use **Settings › Plan & billing**. | none (owners only) |
 | **Manage API tokens and webhooks** | Use **Settings › API & webhooks**. | none |
-| **View the audit log and user activity** | Open the **Audit log** and **User activity** reports. | Manager |
+| **View the audit log and user activity** | Open **Audit log** and **User activity** in **Settings › Security & audit** (with **View reports**). | Manager |
 
 ## Make your own role
 When no built-in role fits, make one. A common case is a stores lead who should see costs but not approve orders, or a supervisor who approves counts but doesn't order.
 
-1. Go to **Settings › Roles** and choose **Add role**. It starts with the Member role's permissions. To start from another role, choose **View** next to it, then **Copy to a new role**.
+1. Go to **Settings › Roles**, open **Advanced: your own roles** and choose **Add role**. It starts with the Member role's permissions. To start from another role, choose **View** next to it, then **Copy to a new role**.
 2. Give it a **Name** and, if you like, a **Description**. People see both when they're invited.
 3. Tick the **Permissions** it should have. You can only tick permissions you have yourself; the rest are greyed out.
 4. Choose **Save role**.
@@ -86,7 +83,7 @@ When no built-in role fits, make one. A common case is a stores lead who should 
 Changes to a role apply straight away to everyone who has it. **Delete role** removes a role you made, once nobody has it.
 
 ### Crew screens
-Any role except Owner can tick **Use the simple crew screens**. People with that role get a Home with today's counts and big buttons for their everyday jobs, and a shorter menu. It doesn't change what they're allowed to do. Under **Buttons on their Home**, tick the jobs to show; a button only appears for people who can do that job. This works on built-in roles too. See [Crew screens](/help/crew-screens).
+Any role except Owner can tick **Use the simple crew screens**. People with that role get a Home with today's counts and big buttons for their everyday jobs, and a shorter menu. It doesn't change what they're allowed to do. Their buttons come with your type of business, and a button only appears for people who can do that job. This works on built-in roles too. See [Crew screens](/help/crew-screens).
 
 ## Change someone's role or access
 On **Settings › People**, choose **Edit** next to the person. You can change their **Role**, their **Limit to locations** and their **Status**, then choose **Save**.
@@ -101,7 +98,7 @@ Either way, their API tokens and phone app sign-ins for your organization stop w
 ## Hide costs
 Costs show only to people whose role includes **See costs and inventory value**. The built-in Member, Crew and Viewer roles don't have it; to hide costs from a manager, copy the Manager role and untick it.
 
-Without it, people don't see cost or value on items and in the item list, the **Cost per unit** field when editing an item, the inventory value on Home, cost and value columns in reports and their downloads, or materials cost on jobs. The API leaves cost out for their tokens too. The selling price still shows, and purchase order totals still show to people who create purchase orders.
+Without it, people don't see cost or value on items and in the item list, the **Cost per unit** field when editing an item, the inventory value on Home, or cost and value columns in reports and their downloads. The API leaves cost out for their tokens too. The selling price still shows, and purchase order totals still show to people who create purchase orders.
 
 > Note: **Export everything** follows the person's role: without **See costs and inventory value** it leaves out the **Cost** column, and someone kept to certain places gets only those places.
 

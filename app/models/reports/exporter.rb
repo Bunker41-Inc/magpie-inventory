@@ -22,7 +22,8 @@ module Reports
     def xlsx
       package = Axlsx::Package.new
       package.use_shared_strings = true
-      package.workbook.add_worksheet(name: @report.title.first(31)) do |sheet|
+      # Excel's sheet names can't have : \ / ? * [ ] (a view's title is "Report: View").
+      package.workbook.add_worksheet(name: @report.title.tr(":\\/?*[]", " ").squeeze(" ").first(31)) do |sheet|
         bold = sheet.styles.add_style(b: true, bg_color: "F2F2F4")
         money = sheet.styles.add_style(num_fmt: 4)
         sheet.add_row(@columns.map(&:label), style: bold)

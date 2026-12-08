@@ -7,14 +7,14 @@ import { visitFromScript } from "lib/native_in_place"
 // Camera barcode scanner for web, PWA and (as a fallback) native webviews.
 //
 // Modes that need a server answer (lookup, adjust, move, capture…) POST to the
-// shared scan endpoint. Continuous modes (count, pick, receive) emit a
+// shared scan endpoint. Continuous modes (count, receive) emit a
 // `scanner:scanned` event and keep the camera running so people can walk a
 // warehouse scanning without reopening anything. "choose" emits one and
 // closes: a screen drawn offline picks the item on the device.
 //
 // The camera is always released on close, Turbo navigation, page hide and
 // controller disconnect.
-const CONTINUOUS_MODES = ["count", "pick", "receive"]
+const CONTINUOUS_MODES = ["count", "receive"]
 const DUPLICATE_WINDOW_MS = 1500
 
 export default class extends Controller {
@@ -58,10 +58,13 @@ export default class extends Controller {
   async open(event) {
     event?.preventDefault?.()
     // No mode given (the tab bar's Scan button): the page's own, so scanning
-    // on a count counts and on a pick list picks, as a keyboard scanner does.
+    // on a count counts and on a delivery receives, as a keyboard scanner does.
     this.mode = event?.params?.mode || document.querySelector("[data-scan-mode]")?.dataset.scanMode || "lookup"
     this.fieldSelector = event?.params?.target
     this.scanContext = event?.params?.context
+
+    // Counting one at a time: the counter's own scanner head reads it (ADR-070), so the Scan button pulls its trigger.
+    if (this.mode === "count" && window.MagpieScanHeadPull?.()) return
 
     // Prefer the native scanner when running inside the iOS/Android app.
     if (window.MagpieNative?.scan) {

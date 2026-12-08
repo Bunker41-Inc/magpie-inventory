@@ -40,7 +40,7 @@
 <% end %>
 
 <% if crew_jobs.any? %>
-  <%# The role's buttons (Settings › Roles), or the business type's (Organizations::Presets). %>
+  <%# The business type's buttons (Organizations::Presets) that this person can use. %>
   <nav aria-label="Everyday jobs" class="grid grid-cols-2 <%= crew_jobs.size == 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4' %> gap-3 mb-6">
     <%# The Count button stands out only when there's something to count. %>
     <% counting = @today.counts_to_do.any? %>

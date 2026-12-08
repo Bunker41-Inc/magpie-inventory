@@ -13,21 +13,26 @@ module Sync
   #   queued, so no new status is introduced.
   # * Sent by the native apps' queue (API token) and by the web app's offline
   #   queue (session, OfflineMutationsController; ADR-049). Lot-tracked stock
-  #   names its lot (lot_id); use on a job names the job (job_id).
+  #   names its lot (lot_id); use on a job can carry a job reference (job_reference, ADR-064). A job_id
+  #   from a change queued before jobs were removed is ignored.
   # * Items can be added and edited offline (ADR-050). An item added offline is
   #   named "new:<the id of the operation that adds it>" by what follows it, so
   #   it can be moved, counted or edited before it reaches the server. An edit
   #   carries the values the device saw: a field someone else changed
   #   meanwhile is left as they made it, and reported back as a clash.
-  # * A delivery can be checked in offline against its purchase order, a pick
-  #   list picked and completed, and things lent out and back (ADR-051-053).
+  # * A delivery can be checked in offline against its purchase order, and
+  #   things lent out and back (ADR-051, ADR-053). Picks queued on a device
+  #   before pick lists were removed (ADR-071) come back rejected, saying so (REMOVED).
   # * A count can be finished offline (count.submit, ADR-057), sent after its entries.
   class Mutations
     MAX_BATCH = 200
     TYPES = %w[count_entry.create count.submit adjustment.create transfer.create item.create item.update purchase_order.receive
-               pick.record pick_list.complete checkout.create checkout.return].freeze
+               checkout.create checkout.return].freeze
+    # Kinds of change a device may still have queued from features that were removed, and what it's told.
+    REMOVED = { "pick.record" => "Pick lists were removed, so this pick wasn't saved.",
+                "pick_list.complete" => "Pick lists were removed, so this pick list wasn't finished." }.freeze
     # What an offline edit can change (ADR-050). Each field is applied unless someone else changed it meanwhile.
-    EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "folder_id" => "Folder",
+    EDITABLE = { "name" => "Name", "sku" => "SKU", "description" => "Description", "category_id" => "Category",
                  "min_quantity" => "Minimum", "reorder_quantity" => "Reorder quantity" }.freeze
 
     def self.call(**) = new(**).call
@@ -55,6 +60,7 @@ module Sync
       type = m["type"].to_s
       payload = (m["payload"] || {}).to_h
       result = begin
+        raise ArgumentError, REMOVED[type] if REMOVED.key?(type)
         raise ArgumentError, "Unknown operation type #{type}" unless TYPES.include?(type)
         { "status" => "applied", "data" => apply(type, id, payload, m["recorded_at"]) }
       rescue Authorization::NotAuthorized => e
@@ -67,8 +73,6 @@ module Sync
         { "status" => "conflict", "code" => "count_closed", "message" => e.message }
       rescue Purchasing::Error => e # over-receiving, an order closed meanwhile: a person decides
         { "status" => "conflict", "code" => "purchasing", "message" => e.message }
-      rescue Picking::Error => e # over-picking, a list completed or cancelled meanwhile
-        { "status" => "conflict", "code" => "picking", "message" => e.message }
       rescue ActiveRecord::RecordNotFound
         { "status" => "rejected", "code" => "not_found", "message" => "The item, location or count no longer exists or isn't available to you" }
       rescue Inventory::Ledger::Error, Counts::Error, ArgumentError, ActiveRecord::RecordInvalid => e
@@ -97,11 +101,10 @@ module Sync
         { "count_id" => count.id, "count_status" => count.reload.status }
       when "adjustment.create"
         item = find_item(p.fetch("item_id"))
-        op = Inventory::Adjustment.new(p.slice("change", "quantity", "reason", "note", "expected_quantity", "lot_number", "lot_expires_on"))
+        op = Inventory::Adjustment.new(p.slice("change", "quantity", "reason", "note", "expected_quantity", "lot_number", "lot_expires_on", "job_reference"))
         op.organization, op.actor, op.item = @org, @membership, item
         op.location = @membership.visible_locations.find(p.fetch("location_id"))
         op.lot = item.lots.find(p["lot_id"]) if p["lot_id"].present?
-        op.job = @org.jobs.open.find(p["job_id"]) if p["job_id"].present? && @org.feature?("jobs")
         op.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
         op.request_source = "offline"
         if op.change == "set" && op.expected_quantity.blank?
@@ -128,15 +131,13 @@ module Sync
       when "item.create" then create_item(id, p)
       when "item.update" then update_item(p)
       when "purchase_order.receive" then receive_order(id, p)
-      when "pick.record" then record_pick(p)
-      when "pick_list.complete" then complete_pick_list(p)
       when "checkout.create" then check_out(id, p)
       when "checkout.return" then check_in(id, p)
       end
     end
 
     # Lending something out offline (ADR-053), as the check-out screen does: to a contact, a team member ("user:5",
-    # who gets a contact on first use), someone new by name, or a job. Serial-numbered items are lent online.
+    # who gets a contact on first use) or someone new by name. Serial-numbered items are lent online.
     def check_out(id, p)
       raise Authorization::NotAuthorized, "Check-outs are turned off" unless @org.feature?("checkouts")
       raise Authorization::NotAuthorized, "You can't check things out" unless @membership.can?("checkouts.manage")
@@ -145,7 +146,6 @@ module Sync
       form.organization, form.actor, form.item = @org, @membership, item
       form.location = @membership.visible_locations.find(p.fetch("location_id"))
       form.lot = item.lots.find(p["lot_id"]) if p["lot_id"].present?
-      form.job = @org.jobs.open.find(p["job_id"]) if p["job_id"].present? && @org.feature?("jobs")
       form.idempotency_key = "sync:u#{@membership.user_id}:#{id}"
       ActiveRecord::Base.transaction do # someone new isn't kept if lending fails
         form.person = holder(p)
@@ -174,27 +174,6 @@ module Sync
       { "checkout_id" => checkout.id, "status" => checkout.reload.status }
     end
 
-    # A pick made offline (ADR-051), as the picking screen records it: a quantity (set or added), or a lot chosen.
-    # Serial numbers are picked online, from the server's list.
-    def record_pick(p)
-      raise Authorization::NotAuthorized, "Pick lists are turned off" unless @org.feature?("pick_lists")
-      list = @org.pick_lists.find(p.fetch("pick_list_id"))
-      line = list.lines.find(p.fetch("line_id"))
-      if p["lot_id"].present?
-        Picking::Workflow.choose_lot!(list:, actor: @membership, line:, lot: Lot.where(organization_id: @org.id).find(p["lot_id"]))
-      else
-        Picking::Workflow.pick!(list:, actor: @membership, line:, quantity: p["quantity"].presence || 1, mode: p["mode"].presence_in(%w[add set]) || "add")
-      end
-      { "line_id" => line.id, "picked" => Quantity.to_api(line.reload.quantity_picked), "progress" => list.reload.progress_percent }
-    end
-
-    def complete_pick_list(p)
-      raise Authorization::NotAuthorized, "Pick lists are turned off" unless @org.feature?("pick_lists")
-      list = @org.pick_lists.find(p.fetch("pick_list_id"))
-      Picking::Workflow.complete!(list:, actor: @membership, shortage_reason: p["shortage_reason"].presence)
-      { "pick_list_id" => list.id, "status" => list.reload.status }
-    end
-
     # A delivery checked in offline (ADR-051): the same as the receiving screen (Purchasing::Receive), with what was
     # entered there.
     def receive_order(id, p)
@@ -220,7 +199,7 @@ module Sync
     def create_item(id, p)
       raise Authorization::NotAuthorized, "You can't add items" unless @membership.can?("items.manage")
       attributes = p.slice("name", "sku", "description", "item_type", "unit_id", "min_quantity", "reorder_quantity")
-      attributes["folder_id"] = @org.folders.find(p["folder_id"]).id if p["folder_id"].present?
+      attributes["category_id"] = @org.categories.find(p["category_id"]).id if p["category_id"].present?
       barcodes = Array(p["barcodes"]).map(&:to_s).map(&:strip).compact_blank.uniq
       result = Items::Create.call(organization: @org, actor: @membership, attributes:, barcode: barcodes.first,
                                   initial_quantity: p["initial_quantity"], idempotency_key: "sync:u#{@membership.user_id}:#{id}",
@@ -245,7 +224,7 @@ module Sync
         clashes << { "field" => field, "label" => EDITABLE[field], "yours" => shown(item, field, value), "theirs" => shown(item, field, item.public_send(field)) }
         changes.delete(field)
       end
-      changes["folder_id"] = (@org.folders.find(changes["folder_id"]).id if changes["folder_id"].present?) if changes.key?("folder_id")
+      changes["category_id"] = (@org.categories.find(changes["category_id"]).id if changes["category_id"].present?) if changes.key?("category_id")
       item.assign_attributes(changes)
       item.save or raise ArgumentError, item.errors.full_messages.to_sentence
       Array(p["barcodes_removed"]).each { |value| item.item_barcodes.find_by(value:)&.destroy! }
@@ -267,7 +246,7 @@ module Sync
     end
 
     def shown(item, field, value)
-      return @org.folders.find_by(id: value)&.name || "no folder" if field == "folder_id"
+      return @org.categories.find_by(id: value)&.name || "no category" if field == "category_id"
       return value.blank? ? "none" : Quantity.format(value, item) if %w[min_quantity reorder_quantity].include?(field)
       value.to_s.strip.presence || "blank"
     end
@@ -277,7 +256,8 @@ module Sync
       op.valid? or raise ArgumentError, op.errors.full_messages.to_sentence
       op.instance_variable_set(:@result, Inventory::Ledger.post!(
         organization: op.organization, actor: op.actor, kind: op.is_a?(Inventory::Transfer) ? "transfer" : "adjustment",
-        idempotency_key: op.idempotency_key, lines: op.send(:lines), note: op.note, job: (op.job if op.respond_to?(:job))
+        idempotency_key: op.idempotency_key, lines: op.send(:lines), note: op.note,
+        job_reference: (op.job_reference if op.respond_to?(:job_reference))
       ))
       txn = op.result.stock_transaction
       { "transaction_id" => txn&.id, "changed" => !op.result.noop? }

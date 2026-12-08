@@ -1,4 +1,5 @@
 module Reports
+  # Stock movements' Transfers view (ADR-069): one row per move, from and to.
   class Transfers < Base
     report title: "Transfers", description: "Stock moved between locations.", filters: %i[date_from date_to location_id item_id user_id], group: "Activity"
 

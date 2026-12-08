@@ -13,13 +13,9 @@ module Counts
         sql << "l.location_id IN (:location_ids)"
         binds[:location_ids] = ids
       end
-      if (ids = folder_ids).any?
-        sql << "i.folder_id IN (:folder_ids)"
-        binds[:folder_ids] = ids
-      end
-      if @count.scope_category_ids.any?
+      if (ids = category_ids).any?
         sql << "i.category_id IN (:category_ids)"
-        binds[:category_ids] = @count.scope_category_ids
+        binds[:category_ids] = ids
       end
       if @count.scope_item_ids.any?
         sql << "i.id IN (:item_ids)"
@@ -38,16 +34,16 @@ module Counts
       @location_ids ||= @org.locations.where("id IN (:ids) OR ancestor_ids && ARRAY[:ids]::bigint[]", ids: @count.scope_location_ids).pluck(:id)
     end
 
-    def folder_ids
-      return [] if @count.scope_folder_ids.empty?
-      @folder_ids ||= @org.folders.where("id IN (:ids) OR ancestor_ids && ARRAY[:ids]::bigint[]", ids: @count.scope_folder_ids).pluck(:id)
+    # Category subtree ids (empty = any category or none).
+    def category_ids
+      return [] if @count.scope_category_ids.empty?
+      @category_ids ||= @org.categories.where("id IN (:ids) OR ancestor_ids && ARRAY[:ids]::bigint[]", ids: @count.scope_category_ids).pluck(:id)
     end
 
     def includes?(item, location)
       return false if item.archived? || location.archived?
       return false if location_ids.any? && !location_ids.include?(location.id)
-      return false if folder_ids.any? && !folder_ids.include?(item.folder_id)
-      return false if @count.scope_category_ids.any? && !@count.scope_category_ids.include?(item.category_id)
+      return false if category_ids.any? && !category_ids.include?(item.category_id)
       return false if @count.scope_item_ids.any? && !@count.scope_item_ids.include?(item.id)
       true
     end

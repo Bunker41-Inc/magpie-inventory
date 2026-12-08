@@ -11,6 +11,11 @@ class StockMovement < ApplicationRecord
     "expired" => "Expired", "spoiled" => "Went bad", "spilled" => "Spilled or dropped", "made_wrong" => "Made wrong"
   }.freeze
 
+  # Reasons only past movements have: stock picked on a pick list, before pick
+  # lists were removed (ADR-071). Their labels stay so history reads; the
+  # ledger takes no new ones.
+  HISTORY_REASONS = %w[pick].freeze
+
   # Reasons a person can pick when adding or removing stock by hand.
   ADD_REASONS = %w[receipt found return correction initial].freeze
   REMOVE_REASONS = %w[usage damage loss correction].freeze

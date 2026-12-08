@@ -16,7 +16,7 @@ A schedule starts a count for you on a regular rhythm, with the same places, peo
 ## Why count in cycles
 A full count of a busy store or warehouse takes hours and usually means stopping work. Cycle counting spreads it out: 20 items a day, or 150 a week, fits around normal work, and each item still gets counted regularly. Because Magpie picks the items counted longest ago, nothing is left out for long.
 
-You can see how it's going on **Counts**: **Count freshness** shows how recently your stock was counted, and **Reports › Accuracy trend** shows whether your records are getting more accurate. See [Counting your inventory](/help/counting#count-freshness).
+You can see how it's going on **Counts**: **Count freshness** shows how recently your stock was counted, and the **Trend** view of **Reports › Count accuracy and differences** shows whether your records are getting more accurate. See [Counting your inventory](/help/counting#count-freshness).
 
 ## Open Count schedules
 Go to **Counts** and choose **Schedules** (the calendar button next to **New count**). **Count schedules** lists each schedule with how often it runs, how many items each time for a cycle count, whether it's blind, and the date of the next count. Paused ones say **Paused**.

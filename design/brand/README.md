@@ -49,7 +49,7 @@ Headings, big numbers and the public site's display type use
 system font elsewhere. No web fonts are loaded (ADR-038).
 
 Teal is the only accent. It fills primary buttons and progress bars, and
-marks in-progress statuses (counting, picking, importing), checkboxes and
+marks in-progress statuses (counting, importing), checkboxes and
 radio buttons (`accent-color`). Blue is kept for information: notes,
 banners, and things checked out or on order. Amber, red and green are
 warnings, problems and success.
@@ -94,7 +94,7 @@ The magpie also talks in the app: its lines, the rules behind them and a brief f
   from the app's host (`config.action_mailer.asset_host`). It's an opaque
   PNG on the page colour so mail apps that darken backgrounds can't hide the
   black lettering. Devise's emails use the same layout.
-- PDFs: the logo top right on count sheets, pick lists and report exports
+- PDFs: the logo top right on count sheets, purchase orders and report exports
   (`PdfDocument.header`). Purchase orders are left without it: they go to
   the organization's suppliers under the organization's name.
 

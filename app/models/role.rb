@@ -8,7 +8,6 @@ class Role < ApplicationRecord
   validate :permissions_are_known
   validate :system_roles_are_immutable, on: :update
   validate :owners_keep_the_full_app
-  validate { errors.add(:crew_jobs, "include unknown buttons") if (crew_jobs - Crew::Jobs::KEYS - %w[none]).any? }
 
   before_validation :assign_key, on: :create
   before_validation { self.permissions = Array(permissions).map(&:to_s).compact_blank.uniq.sort }

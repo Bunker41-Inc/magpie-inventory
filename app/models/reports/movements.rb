@@ -1,7 +1,9 @@
 module Reports
   class Movements < Base
-    report title: "Stock movements", description: "Every quantity change: who, what, where, why and when.",
+    report title: "Stock movements", description: "Every quantity change: who, what, where, why and when. Or only transfers, or only waste and write-offs.",
            filters: %i[date_from date_to location_id item_id user_id kind category_id tag_id], group: "Activity"
+    # Transfers and waste were reports of their own until ADR-069; their rows and totals are unchanged.
+    views "all" => [ "All changes", "Movements" ], "transfers" => [ "Transfers", "Transfers" ], "waste" => [ "Waste and write-offs", "Waste" ]
 
     def columns
       [ Column.new(key: :at, label: "When", type: :datetime), Column.new(key: :item, label: "Item"), Column.new(key: :location, label: "Location"),
@@ -24,6 +26,7 @@ module Reports
         unit: m.item.unit_label, links: { item: m.item, reference: m.stock_transaction } }
     end
 
-    def self.kind_options = StockMovement::REASON_LABELS.invert.to_a
+    # Reasons still recorded; old ones (StockMovement::HISTORY_REASONS) show on their rows.
+    def self.kind_options = StockMovement::REASON_LABELS.slice(*Inventory::Ledger::REASONS).invert.to_a
   end
 end

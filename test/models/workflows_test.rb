@@ -3,9 +3,8 @@ require "test_helper"
 class WorkflowsTest < ActiveSupport::TestCase
   setup do
     @org, @user, @owner = setup_org
-    @org.update!(features: %w[checkouts jobs purchasing pick_lists serials])
+    @org.update!(features: %w[checkouts purchasing serials])
     @shop = create_location(@org, name: "Shop")
-    @van = create_location(@org, name: "Van")
   end
 
   test "scenario G: a serialized tool is checked out, returned later, and its history is complete" do
@@ -44,8 +43,11 @@ class WorkflowsTest < ActiveSupport::TestCase
   test "partial returns and losses of quantity checkouts" do
     rope = create_item(@org, name: "Rope (m)")
     stock!(rope, @shop, 10, actor: @owner)
-    job = @org.jobs.create!(name: "Bridge job")
-    form = Checkouts::CheckOut.new(organization: @org, actor: @owner, item: rope, location: @shop, job:, quantity: "6", idempotency_key: "c")
+    nobody = Checkouts::CheckOut.new(organization: @org, actor: @owner, item: rope, location: @shop, quantity: "6", idempotency_key: "c")
+    assert_not nobody.save
+    assert_includes nobody.errors.full_messages, "Choose who it's going to"
+    form = Checkouts::CheckOut.new(organization: @org, actor: @owner, item: rope, location: @shop, person: @org.people.create!(name: "Bridge crew"),
+                                   quantity: "6", idempotency_key: "c")
     assert form.save
     checkout = form.checkout
     Checkouts::CheckIn.new(checkout:, actor: @owner, quantity: "4", idempotency_key: "r1").save
@@ -107,38 +109,6 @@ class WorkflowsTest < ActiveSupport::TestCase
     assert_empty Purchasing::ReorderSuggestions.new(@org).call, "50 on order covers the shortfall"
   end
 
-  test "pick lists reserve, pick with validation, and deduct on completion" do
-    cable = create_item(@org, name: "Cable")
-    stock!(cable, @shop, 10, actor: @owner)
-    list = @org.pick_lists.create!(name: "Order 1001", created_by: @user)
-    line = list.lines.create!(item: cable, location: @shop, quantity_requested: 6)
-    Picking::Workflow.ready!(list:, actor: @owner)
-    assert_equal 6, Reservation.reserved_quantity(cable, @shop)
-    assert_equal 10, level(cable, @shop), "reserving doesn't change stock"
-
-    Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 3)
-    Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 2)
-    assert_raises(Picking::Error) { Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 5) }
-    Picking::Workflow.complete!(list:, actor: @owner, shortage_reason: "Damaged reel")
-    assert list.reload.completed?
-    assert_equal 5, level(cable, @shop)
-    assert_equal "Damaged reel", line.reload.shortage_reason
-    assert_equal 0, Reservation.reserved_quantity(cable, @shop)
-    assert_equal "pick", list.completion_transaction.stock_movements.sole.reason
-  end
-
-  test "pick lists can move stock instead of deducting" do
-    kit = create_item(@org, name: "Kit")
-    stock!(kit, @shop, 3, actor: @owner)
-    list = @org.pick_lists.create!(name: "Load van", outcome: "move", destination_location: @van)
-    line = list.lines.create!(item: kit, location: @shop, quantity_requested: 2)
-    Picking::Workflow.ready!(list:, actor: @owner)
-    Picking::Workflow.pick!(list:, actor: @owner, line:, quantity: 2, mode: "set")
-    Picking::Workflow.complete!(list:, actor: @owner)
-    assert_equal 1, level(kit, @shop)
-    assert_equal 2, level(kit, @van)
-  end
-
   test "low stock alerts open once, notify once, and resolve themselves" do
     bolts = create_item(@org, name: "Bolts", min_quantity: 5)
     stock!(bolts, @shop, 10, actor: @owner)
@@ -174,15 +144,15 @@ class WorkflowsTest < ActiveSupport::TestCase
 
   test "push alone still notifies once push is set up, and never by email" do
     membership = @user.membership_for(@org)
-    membership.update!(notification_preferences: { "mention" => %w[push], "email_frequency" => "daily" })
-    Alerts::Notifier.deliver(organization: @org, users: [ @user ], kind: "mention", title: "Not set up")
+    membership.update!(notification_preferences: { "approval_decided" => %w[push], "email_frequency" => "daily" })
+    Alerts::Notifier.deliver(organization: @org, users: [ @user ], kind: "approval_decided", title: "Not set up")
     assert_equal 0, Notification.where(user: @user).count, "push isn't set up: nothing to send it with"
 
     configured = Alerts::Push.method(:configured?)
     Alerts::Push.define_singleton_method(:configured?) { true }
     begin
       assert_enqueued_with(job: PushDeliveryJob) do
-        assert_no_enqueued_emails { Alerts::Notifier.deliver(organization: @org, users: [ @user ], kind: "mention", title: "Set up") }
+        assert_no_enqueued_emails { Alerts::Notifier.deliver(organization: @org, users: [ @user ], kind: "approval_decided", title: "Set up") }
       end
     ensure
       Alerts::Push.define_singleton_method(:configured?, configured)
@@ -191,13 +161,15 @@ class WorkflowsTest < ActiveSupport::TestCase
     assert_no_enqueued_emails { NotificationDigestJob.perform_now }
   end
 
-  test "job consumption and cost come from the ledger" do
+  test "a job reference is kept on the stock change, tidied, at most 60 characters, and part of what a retry must match (ADR-064)" do
     pipe = create_item(@org, name: "Pipe", cost: "4.00")
     stock!(pipe, @shop, 10, actor: @owner)
-    job = @org.jobs.create!(name: "Remodel")
-    post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), job:)
-    post_stock(@org, @owner, ledger_line(pipe, @shop, 1, "return"), job:)
-    assert_equal [ 2 ], job.consumption.map { |r| r[:quantity].to_i }
-    assert_equal 8, job.total_cost
+    used = post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), key: "used", job_reference: "  RO   4512 ")
+    assert_equal "RO 4512", used.stock_transaction.job_reference
+    assert post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), key: "used", job_reference: "RO 4512").replayed?
+    assert_raises(Inventory::Ledger::IdempotencyConflict) { post_stock(@org, @owner, ledger_line(pipe, @shop, -3, "usage"), key: "used", job_reference: "RO 4513") }
+    assert_raises(Inventory::Ledger::InvalidLine) { post_stock(@org, @owner, ledger_line(pipe, @shop, -1, "usage"), job_reference: "R" * 61) }
+    assert_nil post_stock(@org, @owner, ledger_line(pipe, @shop, -1, "usage"), job_reference: " ").stock_transaction.job_reference
+    assert_equal 6, level(pipe, @shop)
   end
 end

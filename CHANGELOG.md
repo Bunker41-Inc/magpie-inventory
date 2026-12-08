@@ -3,7 +3,71 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.0.0 (2026-12-08)
+
+Magpie 2.0 is simpler: jobs, comments, pick lists and the separate sales imports are gone, folders and categories are
+one thing, and sixteen reports are six. Updating deletes what the removed features held: jobs and their links,
+comments and mentions, pick lists and reserved stock, the old flat categories, and imports made on the Sales imports
+pages. Stock history keeps every change, though not which job it was for. On a self-hosted copy, use **Export
+everything** on Exports before updating to keep a copy.
+
+* Counting one at a time has its own scanner (ADR-070). A camera window sits at the top of the counter, behind a
+  shutter, and **SCAN** at the bottom reads one barcode per press, so the camera never counts what drifts past it. A
+  read counts one (or the pack) and moves the counter to that item; **+1** counts the rest. Every scan is saved at once:
+  the last one shows under the window with what it came to and **✓ Saved**, and **Undo** takes it back. In the iPhone
+  app the volume buttons (and Camera Control on iPhone 16) press **SCAN**, and the Scan tab does too while counting.
+  With the scanner open the counter gets compact (Next beside SCAN, ten at a time under the keyboard button), so the
+  camera, the number, SCAN and Next fit an iPhone SE. In a count of several places, a scan with **All locations**
+  chosen counts the item wherever it is in the count instead of asking for a place first.
+
+* Pick lists are gone (ADR-071): the Pick lists page and menu item, Pick lists in Settings › Features, the "Pick items
+  on pick lists" and "Create and assign pick lists" permissions, the warehouse crew's **Pick an order** button, overdue
+  pick lists under Needs you, scan to pick, the pick sheet PDF and picking offline. Reserved stock went with them, since
+  only pick lists made it, so What to reorder no longer holds any back when it suggests moves. To get parts ready for a
+  job, move them to where the work is, or take them out with a kit. Stock picked before the upgrade stays in Activity,
+  item history, reports and exports as *Picked*. Upgrading drops the pick list and reservation tables, and takes the
+  module and the permissions out of every organization and role. A pick still waiting to send on an old device is
+  refused and changes nothing.
+* A sent order's internal notes can still be changed: **Add a note** or **Edit notes** beside its details, for people
+  who manage purchase orders, recorded in the audit log. A draft changes them on Edit, as before.
+* Six reports instead of sixteen (ADR-069): **Inventory on hand** (by item or by location), **Inventory valuation**,
+  **Low and out of stock**, **Stock movements** (all changes, transfers, or waste and write-offs), **Count accuracy and
+  differences** (by count, differences or trend) and **Stock usage and inactive inventory**. The reports that were
+  folded in are views of these, with the same rows and totals, chosen at the top of the report; saved views and
+  downloads keep the view. Purchase order and check-out reports still show when those are on.
+* **Inactive** stock: what's on hand and hasn't moved in 90 days, or any number of days, most valuable first. A count's
+  adjustment or a correction fixes the record and doesn't count as moving. Set it to count only use to see the old dead
+  stock list.
+* The audit log and user activity are in **Settings › Security & audit**, for the same people as before, with the same
+  filters, saved views and downloads. Saved views of the old reports open the report and view that replaced them.
+* Comments and @mentions are gone (ADR-065). Items, counts and purchase orders no longer have a Comments section, and
+  Notifications › Settings no longer has Mentions and comments. Mention notifications already sent are deleted, and
+  Export everything no longer has a comments file. The notes and reasons on each record stay as they were.
+* Crew Home buttons come from your type of business (ADR-067). Roles no longer choose their own; each person still
+  sees only the buttons for jobs they can do, and the crew screens switch in Settings › Roles lists them. Settings ›
+  Roles shows the built-in roles first, with making your own under Advanced (open once you have some).
+* Till sales are a kind of import (ADR-068). On Import a file, choose **Sales or usage**, or use **Import sales** on
+  Imports: match the columns (the item by SKU, barcode or name, how many sold or were used, and optionally where and
+  when), choose where they sold, check the preview and take them off stock, as with any import. What comes off stock
+  is recorded exactly as before, so Usage, Waste and Home count it the same, and the same file uploaded twice still
+  isn't taken off twice. Taking it off stock now runs in the background, with a notification when it's done, and the
+  rows that didn't match can be downloaded. The separate Sales imports pages are gone, with the imports made there.
+* Jobs are gone (ADR-064): the Jobs page and menu item, Jobs & projects in Settings › Features, the "Create and manage
+  jobs" permission, job cost, the Jobs report, reserving stock for a job, and the vehicle and VIN for auto repair. In
+  their place, an optional **Job reference** (up to 60 characters, such as a work order or RO number) on Use on a job
+  (and its kits, and offline) and on Update stock, for businesses whose staff use stock on jobs. It's filled in with the
+  last one you used today, and shows on Used today, in Activity and on approval requests. The Usage report has a Job
+  reference column and filter, to see what went on one job. The API takes `job_reference` on `POST /api/v1/adjustments`
+  and returns it on transactions (and the `stock.changed` webhook) and approval requests. Check-outs go to a person (not
+  a job). Upgrading drops the jobs table and every job link: a check-out to a job alone moves to a contact with the
+  job's name. A change queued offline before the upgrade still applies, without its job.
+* Folders and categories are one thing now, called categories (ADR-066). Categories sit inside each other as folders
+  did, and each item has one. They're managed from Items (New category, and the pencil to rename or move one);
+  Settings › Categories is gone, and so are the old flat categories, so items keep only what were their folders.
+  Counting a category, the report filter and Every site's filter include the categories inside it, and the accuracy
+  trend and valuation compare top-level categories. Imports read a Category or a Folder column as a path, like
+  *Tools > Power tools*; the template and exports have one Category column. Items in the API have `category_id` and
+  no `folder_id`, and phones and browsers fetch what they keep offline again.
 
 ## 1.11.0 (2026-12-07)
 

@@ -20,7 +20,7 @@ Go to **Items › Add item** and click **Comes in sizes or colours? Add them all
 2. Optionally, type a **SKU start (optional)**, like *TEE*. Each item then gets its own SKU built from it.
 3. Fill in the options. **Option 1** starts as *Size* and **Option 2** as *Colour*; rename them if you need to. In **Its values, separated by commas**, list the values: *S, M, L, XL* and *Black, White, Navy*.
 4. Need a third, like shoe widths? Open **A third option?**. Leave any option empty if it doesn't apply.
-5. Under **The same for all of them**, choose a **Folder**, **Category** and **Vendor**, and type a **Minimum for each**, **Cost each** and **Selling price** if you know them.
+5. Under **The same for all of them**, choose a **Category** and **Vendor**, and type a **Minimum for each**, **Cost each** and **Selling price** if you know them.
 6. Click **Make them**.
 
 Magpie makes one item for every combination: four sizes in three colours is 12 items. You can make up to 200 at once, with up to three options.
@@ -65,7 +65,7 @@ New size arrived? Under the grid, people who can edit items see a form headed wi
 2. Type the **New values, separated by commas**, like *XXL*.
 3. Click **Add**.
 
-Magpie makes one item for each new value with every existing value of the other options: *XXL* in Black, White and Navy. The new items copy the details of the product's first item: folder, category, unit, vendor, type, cost, price, minimum, usual reorder amount and description. If the first item's SKU follows the pattern, the new ones do too. Values that are already there are skipped.
+Magpie makes one item for each new value with every existing value of the other options: *XXL* in Black, White and Navy. The new items copy the details of the product's first item: category, unit, vendor, type, cost, price, minimum, usual reorder amount and description. If the first item's SKU follows the pattern, the new ones do too. Values that are already there are skipped.
 
 ## Rename the product
 Click **Rename** at the top of the grid, change the **Name** and click **Save**. Each item is renamed to match: *Tee – M / Black* becomes *Classic tee – M / Black*.

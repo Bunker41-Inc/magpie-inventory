@@ -29,8 +29,7 @@
     <fieldset class="border-t border-line pt-4">
       <legend class="label">The same for all of them</legend>
       <div class="grid sm:grid-cols-2 gap-4">
-        <div class="field"><%= label_tag :folder_id, "Folder", class: "label" %><%= select_tag :folder_id, options_for_select(current_organization.folders.active.ordered.sort_by(&:path_name).map { |fo| [ fo.path_name, fo.id ] }, (params[:folder_id] || f.shared.to_h["folder_id"]).to_s), include_blank: "None", class: "input" %></div>
-        <div class="field"><%= label_tag :category_id, "Category", class: "label" %><%= select_tag :category_id, options_for_select(current_organization.categories.ordered.pluck(:name, :id), params[:category_id]), include_blank: "None", class: "input" %></div>
+        <div class="field"><%= label_tag :category_id, "Category", class: "label" %><%= select_tag :category_id, options_for_select(category_options, (params[:category_id] || f.shared.to_h["category_id"]).to_s), include_blank: "None", class: "input" %></div>
         <div class="field"><%= label_tag :vendor_id, "Vendor", class: "label" %><%= select_tag :vendor_id, options_for_select(current_organization.vendors.active.ordered.pluck(:name, :id), params[:vendor_id]), include_blank: "None", class: "input" %></div>
         <div class="field"><%= label_tag :min_quantity, "Minimum for each", class: "label" %><%= text_field_tag :min_quantity, params[:min_quantity], inputmode: "decimal", placeholder: "Optional", class: "input" %></div>
         <% if can?("stock.view_cost") %><div class="field"><%= label_tag :cost, "Cost each", class: "label" %><%= text_field_tag :cost, params[:cost], inputmode: "decimal", placeholder: "0.00", class: "input" %></div><% end %>

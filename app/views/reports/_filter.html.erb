@@ -2,14 +2,14 @@
 <div class="field">
   <% if field == :date_from %><%= label_tag :date_from, "From", class: "label" %><%= date_field_tag :date_from, value, class: "input" %>
   <% elsif field == :date_to %><%= label_tag :date_to, "To", class: "label" %><%= date_field_tag :date_to, value, class: "input" %>
+  <% elsif field == :days %><%= label_tag :days, "Days", class: "label" %><%= number_field_tag :days, value || report.days, min: 1, max: report.class::MAX_DAYS, step: 1, inputmode: "numeric", class: "input" %>
   <% elsif field == :location_id %><%= label_tag :location_id, "Location", class: "label" %><%= select_tag :location_id, options_for_select(current_membership.visible_locations.ordered.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, value), include_blank: "Anywhere", class: "input" %>
-  <% elsif field == :folder_id %><%= label_tag :folder_id, "Folder", class: "label" %><%= select_tag :folder_id, options_for_select(current_organization.folders.active.sort_by(&:path_name).map { |f| [f.path_name, f.id] }, value), include_blank: "Any", class: "input" %>
-  <% elsif field == :category_id %><%= label_tag :category_id, "Category", class: "label" %><%= select_tag :category_id, options_for_select(current_organization.categories.ordered.pluck(:name, :id), value), include_blank: "Any", class: "input" %>
+  <% elsif field == :category_id %><%= label_tag :category_id, "Category", class: "label" %><%= select_tag :category_id, options_for_select(category_options, value), include_blank: "Any", class: "input" %>
   <% elsif field == :tag_id %><%= label_tag :tag_id, "Tag", class: "label" %><%= select_tag :tag_id, options_for_select(current_organization.tags.ordered.pluck(:name, :id), value), include_blank: "Any", class: "input" %>
   <% elsif field == :vendor_id %><%= label_tag :vendor_id, "Vendor", class: "label" %><%= select_tag :vendor_id, options_for_select(current_organization.vendors.ordered.pluck(:name, :id), value), include_blank: "Any", class: "input" %>
   <% elsif field == :user_id %><%= label_tag :user_id, "Person", class: "label" %><%= select_tag :user_id, options_for_select(current_organization.users.order(:name).pluck(:name, :id), value), include_blank: "Anyone", class: "input" %>
   <% elsif field == :item_id %><%= label_tag :report_item_id, "Item", class: "label" %><%= render "shared/item_picker", name: "item_id", item: (current_organization.items.find_by(id: value) if value.present?), id: "report_item_id", label: "Item", placeholder: "Any item: search by name or SKU" %>
-  <% elsif field == :job_id %><%= label_tag :job_id, "Job", class: "label" %><%= select_tag :job_id, options_for_select(current_organization.jobs.order(:name).pluck(:name, :id), value), include_blank: "Any job", class: "input" %>
+  <% elsif field == :job_reference %><%= label_tag :job_reference, "Job reference", class: "label" %><%= text_field_tag :job_reference, value, maxlength: Inventory::Ledger::JOB_REFERENCE_LENGTH, placeholder: "Any", class: "input" %>
   <% elsif field == :stock_count_id %><%= label_tag :stock_count_id, "Count", class: "label" %><%= select_tag :stock_count_id, options_for_select(current_organization.stock_counts.where(status: "completed").order(completed_at: :desc).limit(200).map { |c| ["#{c.reference} #{c.name}", c.id] }, value), include_blank: "Any count", class: "input" %>
   <% elsif field == :kind %>
     <% klass = report.class %>

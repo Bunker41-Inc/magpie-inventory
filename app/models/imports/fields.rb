@@ -25,8 +25,8 @@ module Imports
       "description" => { label: "Description", synonyms: [ "description", "details", "long description" ] },
       "notes" => { label: "Notes", synonyms: [ "notes", "note", "comments", "memo" ] },
       "tags" => { label: "Tags", synonyms: [ "tags", "tag", "labels", "keywords" ] },
-      "category" => { label: "Category", synonyms: [ "category", "type", "group", "class" ] },
-      "folder" => { label: "Folder (path)", synonyms: [ "folder", "folder path", "path" ] },
+      # Sortly calls them folders, so a Folder column means the same thing.
+      "category" => { label: "Category (path)", synonyms: [ "category", "category path", "categories", "folder", "folder path", "path", "group", "class", "type" ] },
       "location" => { label: "Location (path)", synonyms: [ "location", "bin", "shelf", "warehouse", "storage location", "primary folder", "folder name", "storage path", "storage paths", "product storage" ] },
       "vendor" => { label: "Vendor", synonyms: [ "vendor", "supplier", "manufacturer", "brand" ] },
       "vendor_sku" => { label: "Vendor part number", synonyms: [ "vendor sku", "supplier sku", "mpn", "manufacturer part number" ] },

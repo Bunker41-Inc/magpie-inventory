@@ -347,6 +347,7 @@ paths:
                     For `add`: receipt, found, return, correction or initial. For `remove`: usage, damage, loss,
                     correction, expired, spoiled, spilled or made_wrong. For `set`: correction.
                 note: { type: string, description: Required for `set`. }
+                job_reference: { type: string, maxLength: 60, description: "The work order or RO number the stock went to (optional)." }
                 expected_quantity:
                   $ref: "#/components/schemas/QuantityInput"
                   description: The quantity you last saw. If stock has moved since, the request fails with `stale_quantity`.
@@ -631,7 +632,7 @@ paths:
 webhooks:
   stock.changed:
     post:
-      summary: Stock changed (any adjustment, move, receipt, count, pick…)
+      summary: Stock changed (any adjustment, move, receipt, count, check-out…)
       parameters:
         - $ref: "#/components/parameters/WebhookId"
         - $ref: "#/components/parameters/WebhookSignature"
@@ -1012,7 +1013,7 @@ components:
     Item:
       type: object
       required: [ id, number, code, name, sku, description, item_type, serialized, track_lots, unit, decimal_places,
-                  quantity_on_hand, min_quantity, reorder_quantity, price, folder_id, category_id, vendor_id, barcodes,
+                  quantity_on_hand, min_quantity, reorder_quantity, price, category_id, vendor_id, barcodes,
                   tags, custom_fields, packs, archived, updated_at ]
       properties:
         id: { type: integer }
@@ -1033,8 +1034,9 @@ components:
         cost:
           $ref: "#/components/schemas/Money"
           description: Only there when the token's person may see costs.
-        folder_id: { $ref: "#/components/schemas/NullableId" }
-        category_id: { $ref: "#/components/schemas/NullableId" }
+        category_id:
+          $ref: "#/components/schemas/NullableId"
+          description: The category it's filed in. Categories can sit inside other categories.
         vendor_id: { $ref: "#/components/schemas/NullableId" }
         barcodes: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
@@ -1060,8 +1062,7 @@ components:
         description: { type: string }
         sku: { type: string }
         item_type: { type: string, enum: [ consumable, equipment ] }
-        folder_id: { type: integer }
-        category_id: { type: integer }
+        category_id: { type: integer, description: The category to file it in. }
         unit_id: { type: integer }
         vendor_id: { type: integer }
         cost: { $ref: "#/components/schemas/QuantityInput" }
@@ -1116,11 +1117,12 @@ components:
     Transaction:
       type: object
       description: One stock change, made of a movement per item and location.
-      required: [ id, kind, note, occurred_at, user_id, movements ]
+      required: [ id, kind, note, job_reference, occurred_at, user_id, movements ]
       properties:
         id: { type: integer }
         kind: { type: string, description: "What made it, such as adjustment, transfer, receipt or count." }
         note: { type: [ string, "null" ] }
+        job_reference: { type: [ string, "null" ], description: "The work order or RO number the stock went to, if one was given." }
         occurred_at: { $ref: "#/components/schemas/Timestamp" }
         user_id: { $ref: "#/components/schemas/NullableId" }
         movements:
@@ -1161,7 +1163,7 @@ components:
     AdjustmentRequest:
       type: object
       description: A stock change waiting for, or decided by, an approver.
-      required: [ id, reference, status, item_id, location_id, lot_id, change, reason, quantity, quantity_change, note,
+      required: [ id, reference, status, item_id, location_id, lot_id, change, reason, quantity, quantity_change, note, job_reference,
                   requested_by_user_id, decided_by_user_id, decided_at, decision_note, stock_transaction_id, created_at ]
       properties:
         id: { type: integer }
@@ -1175,6 +1177,7 @@ components:
         quantity: { $ref: "#/components/schemas/Quantity" }
         quantity_change: { $ref: "#/components/schemas/Quantity" }
         note: { type: [ string, "null" ] }
+        job_reference: { type: [ string, "null" ] }
         requested_by_user_id: { type: integer }
         decided_by_user_id: { $ref: "#/components/schemas/NullableId" }
         decided_at: { type: [ string, "null" ], format: date-time }
@@ -1191,7 +1194,7 @@ components:
         name: { type: string }
         status: { type: string, enum: [ draft, in_progress, in_review, completed, voided ] }
         blind: { type: boolean, description: Counters don't see expected quantities. }
-        scope: { type: object, description: "What's being counted (location_ids, folder_ids)." }
+        scope: { type: object, description: "What's being counted (location_ids, category_ids with the categories inside them, item_ids)." }
         due_on: { type: [ string, "null" ], format: date }
         snapshot_at: { type: [ string, "null" ], format: date-time }
         progress:

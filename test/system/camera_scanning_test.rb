@@ -140,4 +140,33 @@ class CameraScanningTest < ApplicationSystemTestCase
     switch_apps(away: false)
     assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
   end
+
+  # The counter's scanner head (ADR-070) in a browser: the camera plays in the counter's window, and one press of SCAN
+  # reads the label and counts it. Its canvas once took the name Stimulus keeps a controller's context under, which
+  # broke every press after the first frame was read.
+  test "counting one at a time, the counter's scanner reads the label with the browser's camera" do
+    assert_counted_with_the_counter
+  end
+
+  test "counting one at a time on an iPhone, the counter's scanner reads the label with ZXing" do
+    like_an_iphone
+    assert_counted_with_the_counter
+  end
+
+  private
+
+  def assert_counted_with_the_counter
+    shelf = create_location(@org, name: "Shelf")
+    owner = @org.memberships.joins(:role).find_by!(roles: { key: "owner" })
+    stock!(@item, shelf, 4, actor: owner)
+    count = Counts::Create.new(organization: @org, actor: owner, scope_kind: "everything").tap(&:save).count
+    visit in_org(@org, "/counts/#{count.id}")
+    click_on "One at a time"
+    find("[data-scan='closed'] .head-shutter").click
+    assert_selector "[data-scan='open']:not([data-scan-native])", wait: 10
+    assert_selector ".head-video", visible: :all
+    find(".head-trigger").click
+    assert_selector ".head-tape-state[data-state='saved']", wait: 10
+    assert_equal 1, count.lines.sole.reload.counted_quantity
+  end
 end

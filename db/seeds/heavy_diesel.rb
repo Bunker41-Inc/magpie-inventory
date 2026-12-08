@@ -5,7 +5,7 @@ require_relative "heavy_diesel_operations"
 # heavy diesel stores of a steelworks, about 30,000 parts for a mobile fleet
 # (haul trucks, loaders, slag pot carriers, locomotives), with every module in
 # use: serial-numbered tools and rebuilt components, oil and chemicals by lot
-# and expiry date, jobs, check-outs, purchase orders with approval, pick lists,
+# and expiry date, job references, check-outs, purchase orders with approval,
 # cycle counts and adjustment approvals. The company, people, vendors and part
 # numbers are all made up.
 #
@@ -68,7 +68,7 @@ class HeavyDieselSeed
   DASH = [ *1..50, *102..178, *201..284, *309..395, *425..475 ].map { |n| format("%03d", n) }.freeze
 
   # tracking: :serial (one record per unit) or :expiry (lots with expiry dates).
-  Family = Struct.new(:folder, :weight, :names, :unit, :cost, :stock, :vendor, :category, :kind, :pack, :place,
+  Family = Struct.new(:category, :weight, :names, :unit, :cost, :stock, :vendor, :kind, :pack, :place,
                       :critical, :line_stock, :tracking, keyword_init: true)
 
   # Tools checked on a schedule: name pattern => days between checks.
@@ -152,7 +152,7 @@ class HeavyDieselSeed
     org = Organizations::Setup.call(user: @user, name: NAME, use_case: "warehouse", starter: false, currency: "CAD", time_zone: ZONE)
     # Big-ticket orders need a second person's approval; members' adjustments
     # of more than 10 units wait for a manager.
-    org.update!(features: %w[purchasing checkouts jobs pick_lists lots serials],
+    org.update!(features: %w[purchasing checkouts lots serials],
                 po_approval_required: true, po_approval_threshold: 5_000, allow_self_approval: false,
                 require_adjustment_approval: true, adjustment_approval_threshold: 10, expiry_warning_days: 60)
     org
@@ -203,21 +203,19 @@ class HeavyDieselSeed
       @org.vendors.create!(name:, lead_time_days:, email: "orders@#{slug}.example", phone: format("705-555-01%02d", @r.rand(100)),
                            account_number: "KS-#{10_000 + @r.rand(90_000)}")
     end
-    @categories = { repair: "Repair parts", wear: "Wear parts", consumable: "Consumables", fluids: "Fluids and lubricants",
-                    rebuildable: "Rebuildable components", tools: "Tools" }.transform_values { |name| @org.categories.create!(name:) }
     @units = @org.units.index_by(&:name)
     @oem_field = @org.custom_field_definitions.create!(name: "OEM part number", field_type: "text", position: 0)
     @criticality_field = @org.custom_field_definitions.create!(name: "Criticality", field_type: "dropdown", position: 1,
                                                                options: [ "A: stops a machine", "B: slows work", "C: routine" ])
     @critical_tag = @org.tags.create!(name: "Critical spare")
     @core_tag = @org.tags.create!(name: "Rebuildable core")
-    @folders = {}
+    @categories = {}
   end
 
-  def folder(path)
-    @folders[path] ||= begin
-      parent = path.size > 1 ? folder(path[0...-1]) : nil
-      @org.folders.create!(name: path.last, parent:, position: @folders.size)
+  def category(path)
+    @categories[path] ||= begin
+      parent = path.size > 1 ? category(path[0...-1]) : nil
+      @org.categories.create!(name: path.last, parent:, position: @categories.size)
     end
   end
 
@@ -233,7 +231,7 @@ class HeavyDieselSeed
 
     families.zip(counts).each do |family, count|
       next if count.zero?
-      folder_id = folder(family.folder).id
+      category_id = category(family.category).id
       names_for(family, count).each do |name, price_point|
         number += 1
         cost = money(family.cost, price_point)
@@ -247,7 +245,7 @@ class HeavyDieselSeed
         expiry = family.tracking == :expiry
         rows << {
           organization_id: @org.id, number:, code: codes[number - 1], name:, item_type: kind,
-          folder_id:, category_id: @categories.fetch(critical ? :rebuildable : family.category).id,
+          category_id:,
           unit_id: @units.fetch(family.unit || "Each").id, vendor_id: @vendors.fetch(family.vendor).id,
           sku: format("HD%06d", 100_000 + number), vendor_sku: "#{family.vendor.to_s[0, 3].upcase}-#{100_000 + @r.rand(900_000)}",
           cost:, min_quantity: min, reorder_quantity: min && (min * 2),
@@ -523,24 +521,24 @@ class HeavyDieselSeed
 
   def product(*lists, &format) = lists.first.product(*lists.drop(1)).map { |combo| format.call(*combo) }
 
-  def family(folder, weight, names, **attrs) = Family.new(folder:, weight:, names:, **{ category: :repair }.merge(attrs))
+  def family(category, weight, names, **attrs) = Family.new(category:, weight:, names:, **attrs)
 
   def families
     [
       # Filters
       family(%w[Filters Oil], 550, numbered("LF", [ "Oil filter, spin-on", "Oil filter, full-flow cartridge", "Oil filter, bypass spin-on", "Oil filter, high-efficiency spin-on" ]),
-             cost: 9.0..58.0, stock: 6..40, vendor: :filtration, category: :consumable, line_stock: true),
+             cost: 9.0..58.0, stock: 6..40, vendor: :filtration, line_stock: true),
       family(%w[Filters Fuel], 600, numbered("FF", [ "Fuel filter, primary, 30 micron", "Fuel filter, secondary, 10 micron", "Fuel filter, secondary, 4 micron",
                                                      "Fuel water separator, spin-on", "Fuel water separator element", "Fuel filter element, cartridge" ]),
-             cost: 12.0..85.0, stock: 6..40, vendor: :filtration, category: :consumable, line_stock: true),
+             cost: 12.0..85.0, stock: 6..40, vendor: :filtration, line_stock: true),
       family(%w[Filters Air], 550, numbered("AF", [ "Air filter, primary, radial seal", "Air filter, safety element", "Air filter, primary, axial seal", "Air filter, panel", "Pre-cleaner element" ]),
-             cost: 35.0..320.0, stock: 2..16, vendor: :filtration, category: :consumable),
+             cost: 35.0..320.0, stock: 2..16, vendor: :filtration),
       family(%w[Filters Hydraulic], 650, numbered("HF", [ "Hydraulic filter element, return line, 10 micron", "Hydraulic filter element, pressure line, 6 micron",
                                                           "Hydraulic filter, spin-on, 25 micron", "Pilot filter element", "Hydrostatic charge filter", "Case drain filter element", "Suction strainer" ]),
-             cost: 25.0..240.0, stock: 2..20, vendor: :filtration, category: :consumable),
+             cost: 25.0..240.0, stock: 2..20, vendor: :filtration),
       family(%w[Filters Other], 650, numbered("XF", [ "Transmission filter element", "Coolant filter, spin-on, with SCA", "Coolant filter, spin-on, blank", "Cab air filter, fresh air",
                                                       "Cab air filter, recirculation", "Breather, hydraulic tank, desiccant", "DEF filter element", "Crankcase ventilation filter" ]),
-             cost: 8.0..140.0, stock: 2..24, vendor: :filtration, category: :consumable),
+             cost: 8.0..140.0, stock: 2..24, vendor: :filtration),
 
       # Engine
       family([ "Engine", "Gaskets & seals" ], 1_100, numbered("EG", [ "Turbo drain gasket", "Thermostat housing gasket", "Water pump gasket", "Turbo inlet gasket",
@@ -589,7 +587,7 @@ class HeavyDieselSeed
       family([ "Hydraulics", "Seal kits" ], 500, numbered("SK", [ "Swivel joint seal kit", "Pump seal kit", "Motor seal kit", "Valve section seal kit", "Steering cylinder seal kit", "Lift cylinder seal kit", "Tilt cylinder seal kit" ]),
              cost: 18.0..420.0, stock: 0..6, vendor: :hydraulics),
       family([ "Hydraulics", "O-rings" ], 900, combos("OR", product([ "nitrile 70", "nitrile 90", "Viton 75", "HNBR 70" ], DASH) { |compound, dash| "O-ring, #{compound}, -#{dash}" }),
-             cost: 0.15..6.0, stock: 10..200, vendor: :hydraulics, category: :consumable, pack: [ [ "Bag", 25 ] ], line_stock: true),
+             cost: 0.15..6.0, stock: 10..200, vendor: :hydraulics, pack: [ [ "Bag", 25 ] ], line_stock: true),
       family([ "Hydraulics", "Pumps, motors & valves" ], 450, numbered("HP", [ "Relief valve cartridge", "Solenoid valve, 24 V", "Accumulator, 1 gal", "Pilot control valve",
           "Hydraulic pump, gear", "Steering cylinder", "Main control valve section", "Swing motor",
           "Travel motor, remanufactured", "Hydraulic pump, piston, remanufactured" ]),
@@ -608,14 +606,14 @@ class HeavyDieselSeed
                                                                               product(%w[DT-style DTM-style DTP-style HD-style], %w[20-16 16-14 14-12], %w[pin socket], %w[nickel gold]) { |style, awg, gender, plating| "Terminal, #{style}, #{awg} AWG, #{gender}, #{plating}" } +
                                                                               product(%w[22-18 16-14 12-10 8 6 4 2 1/0 2/0], [ "#6", "#8", "#10", "1/4", "5/16", "3/8", "1/2" ], %w[heat-shrink vinyl bare]) { |awg, stud, type| "Ring terminal, #{type}, #{awg} AWG, #{stud} stud" } +
                                                                               product(%w[3/32 1/8 3/16 1/4 3/8 1/2 3/4 1 1-1/2 2], %w[black red clear]) { |dia, color| "Heat shrink tube, #{dia} in, #{color}, 4 ft" }),
-             cost: 0.2..24.0, stock: 10..150, vendor: :electrical, category: :consumable, line_stock: true),
+             cost: 0.2..24.0, stock: 10..150, vendor: :electrical, line_stock: true),
       family([ "Electrical", "Wire & cable" ], 82, combos("WR", product(%w[18 16 14 12 10 8], %w[black red white green blue yellow orange brown purple grey pink tan]) { |awg, color| "Wire, GXL, #{awg} AWG, #{color}" } +
                                                                 product([ "4 AWG", "2 AWG", "1/0", "2/0", "4/0" ], %w[red black]) { |gauge, color| "Battery cable, #{gauge}, #{color}" }),
-             unit: "Meter", cost: 0.4..28.0, stock: 20..300, vendor: :electrical, category: :consumable),
+             unit: "Meter", cost: 0.4..28.0, stock: 20..300, vendor: :electrical),
       family([ "Electrical", "Fuses, relays & switches" ], 48, combos("FS", { "ATO blade" => [ 5, 7.5, 10, 15, 20, 25, 30 ], "mini blade" => [ 5, 7.5, 10, 15, 20, 25, 30 ], "maxi blade" => [ 30, 40, 50, 60, 80 ],
                                                                               "MIDI" => [ 40, 60, 80, 100, 125, 150 ], "ANL" => [ 100, 150, 200, 250, 300 ], "MEGA" => [ 100, 150, 200, 250, 300, 400 ] }.flat_map { |type, amps| amps.map { |a| "Fuse, #{type}, #{a} A" } } +
                                                                             product([ "12 V", "24 V" ], [ "30 A", "40 A", "70 A" ], %w[4-pin 5-pin]) { |volts, amps, pins| "Relay, #{volts}, #{amps}, #{pins}" }),
-             cost: 0.4..32.0, stock: 10..80, vendor: :electrical, category: :consumable, line_stock: true),
+             cost: 0.4..32.0, stock: 10..80, vendor: :electrical, line_stock: true),
       family([ "Electrical", "Fuses, relays & switches" ], 300, numbered("SW", [ "Toggle switch, sealed", "Rocker switch", "Pressure switch", "Limit switch",
           "Ignition switch", "Emergency stop switch", "Battery disconnect switch" ]),
              cost: 8.0..180.0, stock: 1..12, vendor: :electrical),
@@ -654,7 +652,7 @@ class HeavyDieselSeed
       family(%w[Brakes], 650, numbered("BK", [ "Parking brake cable", "Brake pad set", "Wet disc brake friction plate", "Brake shoe kit",
           "Wheel cylinder", "Slack adjuster, automatic", "Treadle valve", "Brake drum",
           "Brake disc", "Brake master cylinder", "Brake accumulator", "Brake cooling pump" ]),
-             cost: 12.0..2_400.0, stock: 0..10, vendor: :brakes, category: :wear),
+             cost: 12.0..2_400.0, stock: 0..10, vendor: :brakes),
       family([ "Brakes", "Air system" ], 128, combos("AB", product(%w[1/4 3/8 1/2 5/8 3/4], %w[1/8 1/4 3/8 1/2 3/4], [ "straight", "90° elbow", "45° elbow", "tee" ]) { |tube, thread, style|
                                                            "Air fitting, push-to-connect, #{tube} in tube x #{thread} NPT, #{style}" } +
                                                          [ "type 24", "type 30", "type 24/24", "type 30/30", "type 30/30 long stroke", "type 36" ].map { |type| "Brake chamber, #{type}" } +
@@ -671,11 +669,11 @@ class HeavyDieselSeed
                                                                                   [ 20, 25, 30, 35, 40, 45, 50, 60, 70, 80 ].map { |size| "Tooth pin and retainer, size #{size}" } +
                                                                                   product((24..168).step(6).to_a, [ 6, 8, 10, 12 ], %w[5/8 3/4 1 1-1/4], %w[flat curved double-bevel]) { |len, w, t, profile| "Cutting edge, #{len} x #{w} x #{t} in, #{profile}" } +
                                                                                   product(%w[left right], [ 6, 8, 10, 12 ], %w[5/8 3/4 1 1-1/4]) { |side, w, t| "End bit, #{side}, #{w} x #{t} in" }),
-             cost: 14.0..1_800.0, stock: 0..16, vendor: :wear, category: :wear, place: :yard),
+             cost: 14.0..1_800.0, stock: 0..16, vendor: :wear, place: :yard),
       family([ "Ground engaging & undercarriage", "Undercarriage" ], 600, numbered("UC", [ "Track bolt and nut", "Master link", "Track shoe, single grouser", "Track shoe, triple grouser",
           "Sprocket segment", "Carrier roller", "Track roller, single flange", "Track roller, double flange",
           "Front idler", "Recoil spring assembly", "Track link assembly" ]),
-             cost: 8.0..6_800.0, stock: 0..20, vendor: :wear, category: :wear, place: :yard),
+             cost: 8.0..6_800.0, stock: 0..20, vendor: :wear, place: :yard),
 
       # Fasteners
       family(%w[Fasteners Bolts], 2_700, combos("FB", product(%w[5 8], UNC + UNF, BOLT_LENGTHS, [ "yellow zinc", "plain", "zinc" ]) { |grade, thread, len, finish| "Hex bolt, grade #{grade}, #{thread} x #{len} in, #{finish}" } +
@@ -683,19 +681,19 @@ class HeavyDieselSeed
                                                       product(UNC + UNF, BOLT_LENGTHS) { |thread, len| "Socket head cap screw, #{thread} x #{len} in, black oxide" } +
                                                       product(UNC, BOLT_LENGTHS) { |thread, len| "Carriage bolt, grade 5, #{thread} x #{len} in" } +
                                                       product(%w[1/2-13 5/8-11 3/4-10 7/8-9 1-8], %w[2 2-1/4 2-1/2 2-3/4 3 3-1/2 4 4-1/2 5 6]) { |thread, len| "Plow bolt, grade 8, #{thread} x #{len} in" }),
-             cost: 0.08..6.5, stock: 20..400, vendor: :fasteners, category: :consumable, pack: [ [ "Box", 50 ] ], line_stock: true),
+             cost: 0.08..6.5, stock: 20..400, vendor: :fasteners, pack: [ [ "Box", 50 ] ], line_stock: true),
       family([ "Fasteners", "Nuts & washers" ], 410, combos("FN", product([ "Hex nut", "Nylon insert lock nut", "Flange nut", "Top lock nut", "Jam nut", "Castle nut" ], [ "grade 5", "grade 8" ], UNC + UNF) { |type, grade, thread| "#{type}, #{grade}, #{thread}" } +
                                                                   product([ "Hex nut", "Nylon insert lock nut", "Flange nut", "Jam nut" ], [ "class 8", "class 10" ], METRIC.to_a) { |type, cls, (d, pitch)| "#{type}, #{cls}, M#{d}x#{pitch}" } +
                                                                   product([ "Flat washer, SAE, hardened", "Flat washer, USS", "Lock washer, split", "Fender washer", "Structural washer, hardened", "Belleville washer" ],
                                                                           INCH.map { |s| "#{s} in" } + METRIC.keys.map { |d| "M#{d}" }) { |type, size| "#{type}, #{size}" }),
-             cost: 0.04..2.2, stock: 40..600, vendor: :fasteners, category: :consumable, pack: [ [ "Box", 100 ] ], line_stock: true),
+             cost: 0.04..2.2, stock: 40..600, vendor: :fasteners, pack: [ [ "Box", 100 ] ], line_stock: true),
       family([ "Fasteners", "Pins, clips & grease fittings" ], 336, combos("FP", product(%w[1/16 3/32 1/8 5/32 3/16 1/4], (2..16).map { |q| q.quo(4) }) { |d, len| "Cotter pin, #{d} x #{inches(len)} in" } +
                                                                                    product(%w[1/4 5/16 3/8 1/2 5/8 3/4 1], %w[1 1-1/2 2 2-1/2 3 4]) { |d, len| "Clevis pin, #{d} x #{len} in" } +
                                                                                    product(%w[1/8 5/32 3/16 1/4 5/16 3/8 1/2], %w[1/2 3/4 1 1-1/4 1-1/2 1-3/4 2 2-1/2 3 4]) { |d, len| "Roll pin, #{d} x #{len} in" } +
                                                                                    product(%w[straight 45° 90°], [ "1/4-28", "1/8 NPT", "1/4 NPT", "M6x1", "M8x1", "M10x1" ]) { |angle, thread| "Grease fitting, #{angle}, #{thread}" } +
                                                                                    product([ 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 64, 72, 80, 88, 96, 104 ], %w[zinc stainless]) { |n, metal| "Hose clamp, worm drive, SAE #{n}, #{metal}" } +
                                                                                    product(%w[internal external], (10..80).step(2).to_a) { |type, size| "Retaining ring, #{type}, #{size} mm" }),
-             cost: 0.05..4.0, stock: 20..300, vendor: :fasteners, category: :consumable, pack: [ [ "Box", 100 ] ], line_stock: true),
+             cost: 0.05..4.0, stock: 20..300, vendor: :fasteners, pack: [ [ "Box", 100 ] ], line_stock: true),
 
       # Fluids and lubricants: counted in litres, bought by the pail or drum.
       family([ "Fluids & lubricants" ], 22, combos("FL", [ "Engine oil, 15W-40", "Engine oil, 10W-30", "Engine oil, 5W-40 synthetic", "Engine oil, 0W-40 synthetic", "Hydraulic oil, ISO 32",
@@ -703,12 +701,12 @@ class HeavyDieselSeed
                                                           "Gear oil, 85W-140", "Gear oil, 75W-90 synthetic", "Transmission fluid, TO-4 SAE 10W", "Transmission fluid, TO-4 SAE 30", "Transmission fluid, TO-4 SAE 50",
                                                           "Final drive oil, SAE 60", "Coolant, extended life, 50/50", "Coolant, extended life, concentrate", "Diesel exhaust fluid", "Compressor oil, ISO 100",
                                                           "Windshield washer fluid, -40", "Slideway oil, ISO 68" ]),
-             unit: "Liter", cost: 1.2..9.5, stock: 200..4_000, vendor: :lubricants, category: :fluids, pack: [ [ "Pail", 20 ], [ "Drum", 205 ] ], place: :oil_room,
+             unit: "Liter", cost: 1.2..9.5, stock: 200..4_000, vendor: :lubricants, pack: [ [ "Pail", 20 ], [ "Drum", 205 ] ], place: :oil_room,
              tracking: :expiry),
       family([ "Fluids & lubricants" ], 8, combos("GR", [ "Grease, EP NLGI 2, lithium complex, 400 g cartridge", "Grease, EP NLGI 1, lithium complex, 400 g cartridge", "Grease, moly 5%, NLGI 2, 400 g cartridge",
                                                          "Grease, high temperature, NLGI 2, 400 g cartridge", "Grease, synthetic arctic, NLGI 1, 400 g cartridge", "Grease, calcium sulfonate, NLGI 2, 400 g cartridge",
                                                          "Grease, open gear, aerosol", "Grease, EP NLGI 2, 55 kg keg" ]),
-             cost: 6.0..420.0, stock: 20..300, vendor: :lubricants, category: :fluids, pack: [ [ "Case", 30 ] ], place: :oil_room, tracking: :expiry),
+             cost: 6.0..420.0, stock: 20..300, vendor: :lubricants, pack: [ [ "Case", 30 ] ], place: :oil_room, tracking: :expiry),
 
       # Cab, body, exhaust, steering
       family([ "Cab & body" ], 1_500, numbered("CB", [ "Mirror glass, convex", "Wiper blade, 22 in", "Grab handle", "Gas strut",
@@ -734,12 +732,12 @@ class HeavyDieselSeed
                                                                            product(%w[4-1/2 5 7], [ 40, 60, 80, 120 ], [ "type 27", "type 29" ]) { |d, grit, type| "Flap disc, #{d} in, #{grit} grit, #{type}" } +
                                                                            product((4..64).map { |n| n.quo(64) }, %w[cobalt black-oxide]) { |size, type| "Drill bit, #{type}, #{inches(size)} in" } +
                                                                            product(UNC + UNF, %w[plug bottoming]) { |thread, type| "Tap, #{thread}, #{type}" }),
-             cost: 2.0..48.0, stock: 2..40, vendor: :supplies, category: :consumable),
+             cost: 2.0..48.0, stock: 2..40, vendor: :supplies),
       family([ "Shop supplies", "Welding" ], 36, combos("WD", product(%w[E6010 E6011 E7018 E7024], %w[3/32 1/8 5/32 3/16]) { |rod, dia| "Welding rod, #{rod}, #{dia} in, 10 lb" } +
                                                                product(%w[.030 .035 .045 .052], [ "ER70S-6, 33 lb spool", "E71T-1 flux core, 33 lb spool" ]) { |dia, wire| "MIG wire, #{dia} in, #{wire}" } +
                                                                product(%w[.030 .035 .045 .052], [ "contact tip", "nozzle" ]) { |dia, part| "MIG #{part}, #{dia} in" } +
                                                                %w[1/4 5/16 3/8 1/2].map { |d| "Gouging carbon, #{d} in, box of 50" }),
-             cost: 1.5..240.0, stock: 2..30, vendor: :supplies, category: :consumable),
+             cost: 1.5..240.0, stock: 2..30, vendor: :supplies),
       family([ "Shop supplies", "PPE & shop consumables" ], 68, combos("PP", product(%w[4 6 8], %w[S M L XL XXL]) { |mil, size| "Nitrile gloves, #{mil} mil, #{size}, box of 100" } +
                                                                              %w[S M L XL XXL].map { |size| "Leather work gloves, #{size}" } +
                                                                              product(%w[A4 A6 A9], %w[S M L XL XXL]) { |level, size| "Cut-resistant gloves, #{level}, #{size}" } +
@@ -748,7 +746,7 @@ class HeavyDieselSeed
                                                                              product([ 4, 8, 11, 14, 21, 36 ], %w[black natural]) { |len, color| "Cable ties, #{len} in, #{color}, 100 pack" } +
                                                                              [ "Ear plugs, box of 200", "Shop towels, 25 lb box", "Absorbent pads, 100 pack", "Absorbent granules, 40 lb", "Brake cleaner, 14 oz aerosol",
                                                                                "Degreaser, 20 L", "Hand cleaner, 4 L", "Spill kit, 95 L" ]),
-             cost: 3.0..180.0, stock: 4..60, vendor: :supplies, category: :consumable),
+             cost: 3.0..180.0, stock: 4..60, vendor: :supplies),
       # Sealants, adhesives, brake fluid and paint have a shelf life: kept by lot in the flammables cabinet.
       family([ "Shop supplies", "Chemicals & sealants" ], 40, combos("CS", [ "Thread locker, medium strength (blue), 50 ml", "Thread locker, high strength (red), 50 ml",
                                                                              "Thread locker, wicking (green), 50 ml", "Thread locker, removable (purple), 10 ml", "Retaining compound, 50 ml",
@@ -762,7 +760,7 @@ class HeavyDieselSeed
                                                                              "Marking paint, fluorescent orange, aerosol", "Marking paint, white, aerosol", "Paint, safety yellow, aerosol",
                                                                              "Paint, safety yellow, 3.78 L", "Paint, gloss black, aerosol", "Primer, zinc-rich, aerosol", "Rust converter, 1 L",
                                                                              "Galvanizing compound, aerosol", "Hose assembly lubricant, 1 L", "O-ring lubricant, silicone, 150 g" ]),
-             cost: 6.0..95.0, stock: 4..36, vendor: :supplies, category: :consumable, place: :flammables, tracking: :expiry),
+             cost: 6.0..95.0, stock: 4..36, vendor: :supplies, place: :flammables, tracking: :expiry),
 
       # Tools are lent from the crib by serial number.
       family([ "Tools" ], 500, numbered("T", [ "Infrared thermometer", "Digital multimeter", "Seal driver kit", "Gland nut wrench set",
@@ -772,17 +770,17 @@ class HeavyDieselSeed
           "Bottle jack, 50 ton", "Torque wrench, 3/4 in drive, 100–600 ft-lb", "Impact wrench, 1/2 in drive, cordless", "Borescope",
           "Hydraulic ram kit, 10 ton", "Hose cut-off saw", "Impact wrench, 1 in drive, pneumatic", "Torque multiplier, 1 in drive",
           "Hydraulic pressure test kit", "Hydraulic cylinder jack, 100 ton", "Heavy-duty diagnostic adapter", "Hose crimper" ]),
-             cost: 40.0..6_500.0, stock: 1..3, vendor: :tools, category: :tools, kind: "equipment", place: :tool_crib, tracking: :serial),
+             cost: 40.0..6_500.0, stock: 1..3, vendor: :tools, kind: "equipment", place: :tool_crib, tracking: :serial),
       # Gas detectors and fall protection are serial-numbered and checked on a schedule.
       family([ "Tools", "Safety equipment" ], 12, combos("SE", [ "Portable 4-gas detector", "Single-gas detector, H2S", "Single-gas detector, CO", "Fall arrest harness, full body",
                                                                 "Self-retracting lifeline, 6 ft", "Confined space tripod and winch", "Arc flash suit, category 4", "Supplied-air respirator",
                                                                 "Two-way radio, intrinsically safe", "Lockout station, 20 lock", "Eyewash station, portable", "First aid kit, industrial" ]),
-             cost: 120.0..4_800.0, stock: 2..8, vendor: :tools, category: :tools, kind: "equipment", place: :tool_crib, tracking: :serial),
+             cost: 120.0..4_800.0, stock: 2..8, vendor: :tools, kind: "equipment", place: :tool_crib, tracking: :serial),
       # Lent by the handful and counted back in.
       family([ "Tools", "Loaner equipment" ], 10, combos("LE", [ "Lockout padlock, keyed different, red", "Lockout hasp, steel", "Wheel chocks, pair", "Traffic cone, 28 in",
                                                                 "Jack stands, 12 ton, pair", "Extension cord, 50 ft, 12/3", "LED drop light, rechargeable", "Barricade tape, 1,000 ft",
                                                                 "Drip pan, 20 L", "Ratchet strap, 2 in x 27 ft" ]),
-             cost: 8.0..180.0, stock: 10..60, vendor: :tools, category: :tools, kind: "equipment", place: :tool_crib)
+             cost: 8.0..180.0, stock: 10..60, vendor: :tools, kind: "equipment", place: :tool_crib)
     ]
   end
 end

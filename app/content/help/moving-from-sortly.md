@@ -6,7 +6,7 @@ position: 5
 learn:
   - How to bring a Sortly export into Magpie.
   - How Sortly's columns are matched, and which ones to check.
-  - Why Sortly folders become places, and what to do if yours aren't places.
+  - Why Sortly folders become places, and how to make them categories if yours aren't places.
   - What to do once your items are across.
 keywords: [sortly, migrate, migration, switch, switching, move, export, folders, subfolders, sid, entry name, min level, barcode/qr]
 audience: managers
@@ -55,7 +55,7 @@ Sortly's unit names are matched to your units of measure by name or abbreviation
 ## How folders become places
 Sortly uses folders for where things are, so Magpie makes them places. **Primary Folder** is the top place, and each sub-folder level is a place inside the one before: a row in *Shop* and *Shelf A* lands in *Shop › Shelf A*. Places you already have are found by name; the rest are created, with a type guessed from the name. Rows marked *Folder* in an **Entry Type** column create their place even when there's nothing in it.
 
-If you used Sortly folders to group things rather than for places, match **Primary Folder** to **Folder (path)** instead and the sub-folder columns to **Ignore**. Then choose a place under **Put quantities in** for the stock. See [Locations, folders and categories](/help/locations-folders-categories) for the difference.
+If you used Sortly folders to group things rather than for places, match **Primary Folder** to **Category (path)** instead and the sub-folder columns to **Ignore**. Your folders become categories. Then choose a place under **Put quantities in** for the stock. See [Locations, categories and tags](/help/locations-and-categories) for the difference.
 
 ## The same item in several folders
 Rows that share a Sortly ID (or a name, when there's no ID) become one item, with stock in each place. A drill with 3 in *Shop › Shelf A* and 1 in *Truck 1* becomes one drill with 4 on hand: the preview marks the second row **Add stock**.

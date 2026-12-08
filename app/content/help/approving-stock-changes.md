@@ -60,7 +60,7 @@ Open **Approvals**. The **Waiting** tab lists what needs a decision, oldest at t
 
 - what it does, such as *Remove 23 ea*, the item, the place and the lot;
 - **When asked**, **Now** and **After approval**: the quantity when the request was made, today's quantity, and what it will be once approved;
-- the reason, the note, the job and any serial numbers;
+- the reason, the note, the job reference and any serial numbers;
 - who asked, how long ago, and from where (**App**, **API**, **Offline device** or **New item**).
 
 Then:
@@ -68,7 +68,7 @@ Then:
 - **Approve** applies the change straight away. Add a note if you like. The change is recorded with you as the person who made it and a note naming who asked, and the entry in **Activity** shows both. You go straight to the next waiting request.
 - **Reject** needs a reason, which the person who asked will see. Stock isn't changed.
 
-![A waiting request to remove 23 hex bolts, showing the quantity when asked, now and after approval, with the Approve and Reject panels](approvals-request "Approvals › ADJ-000015")
+![A waiting request to remove 12 lock washers, showing the quantity when asked, now and after approval, with the Approve and Reject panels](approvals-request "Approvals › ADJ-000010")
 
 ## Approve several at once
 On the **Waiting** tab, each row shows the change, who asked, and the quantity now → after approval. A row that says *Stock changed since asked* had its quantity move while it waited.
@@ -93,6 +93,6 @@ Approvals apply to adding, removing and correcting stock. These have their own c
 
 - counts, which have their own review step (see [Counting your inventory](/help/counting));
 - receiving purchase orders (orders themselves have a separate approval setting; see [Purchase orders and receiving](/help/purchase-orders));
-- moves between locations, picking and check-outs.
+- moves between locations and check-outs.
 
 Every request, and who decided it, stays on record. See [Activity and history](/help/activity).

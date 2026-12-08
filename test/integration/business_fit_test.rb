@@ -4,18 +4,18 @@ require "test_helper"
 class BusinessFitTest < ActionDispatch::IntegrationTest
   def org(o = @org) = { script_name: "/o/#{o.slug}" }
 
-  test "Reports lists the six most teams use first, module reports only when the module is on, the rest folded" do
-    @org, @user, = setup_org(use_case: "trades", features: %w[jobs])
+  test "Reports lists six reports, then module reports only when the module is on (ADR-069)" do
+    @org, @user, = setup_org(use_case: "trades", features: %w[checkouts])
     sign_in @user
     get reports_path(org)
     assert_select "section[aria-labelledby=reports-core] a.row-link", 6
-    %w[inventory_summary low_stock count_accuracy movements usage audit_log].each do |key|
+    %w[inventory_summary valuation low_stock movements count_accuracy usage].each do |key|
       assert_select "section[aria-labelledby=reports-core] a[href=?]", report_path(key, **org)
     end
-    assert_select "section[aria-labelledby=reports-modules] a[href=?]", report_path("jobs", **org)
+    assert_select "section[aria-labelledby=reports-modules] a[href=?]", report_path("checkouts", **org)
     assert_select "a[href=?]", report_path("purchase_orders", **org), count: 0, message: "purchase orders are off"
-    assert_select "details summary", text: /More reports \(7\)/
-    assert_select "details a[href=?]", report_path("valuation", **org)
+    assert_select "details summary", text: /More reports/, count: 0
+    assert_select "a[href=?]", settings_audit_log_path(**org), text: "Settings › Security & audit"
     get report_path("purchase_orders", **org)
     assert_response :success, "still opens from a link or a saved view"
   end
@@ -58,7 +58,11 @@ class BusinessFitTest < ActionDispatch::IntegrationTest
     parts, owner, = setup_org(use_case: "trades")
     sign_in owner
     get imports_path(org(parts))
-    assert_select "a", text: "Sales imports", count: 0
+    assert_select "a", text: "Import sales", count: 0
+    get new_import_path(org(parts))
+    assert_select "input[name=kind]", count: 0, message: "no Sales or usage choice"
+    get new_import_path(**org(parts), kind: "sales")
+    assert_select "input[name=kind][value=sales][checked]", message: "still a link away"
     get new_item_path(org(parts))
     assert_select "a[href*='/products/new'], a[href*='item_groups/new']", count: 0
     get new_kit_path(org(parts))
@@ -67,7 +71,10 @@ class BusinessFitTest < ActionDispatch::IntegrationTest
     shop, shop_owner, = setup_org(use_case: "apparel")
     sign_in shop_owner
     get imports_path(org(shop))
-    assert_select "a", text: "Sales imports"
+    assert_select "a[href=?]", new_import_path(**org(shop), kind: "sales"), text: "Import sales"
+    get new_import_path(org(shop))
+    assert_select "input[name=kind][value=items][checked]"
+    assert_select "input[name=kind][value=sales]"
     get new_item_path(org(shop))
     assert_select "a", text: /Comes in sizes or colours/
   end

@@ -13,7 +13,7 @@ assistive-technology user has tested the app yet (see §5).
 | Desktop crawl | Starts at the dashboard and follows every in-app link, running [axe-core](https://github.com/dequelabs/axe-core) 4.14 (WCAG 2.0/2.1/2.2 A + AA rules and axe best practices) once per kind of page. Ids are collapsed and `tab`/`view`/`filter` states kept, so new screens are audited without editing the test. **170 page types.** |
 | Phone + dark crawl | The same crawl at **320 px** (the WCAG reflow width, equal to 400% zoom) in the **dark theme**, also failing on any horizontal page scroll (WCAG 1.4.10). **169 page types.** |
 | Signed-out pages | Sign in (and failed sign in), sign up (with errors), password reset request and reset form, confirmation, unlock, two-step code, terms, privacy, help, invitations (valid and invalid), 404s. |
-| States | A form returned with errors, organization switcher, filters and item menus open, the new-folder dialog, the approvals selection bar, the phone "More" sheet. |
+| States | A form returned with errors, organization switcher, filters and item menus open, the new-category dialog, the approvals selection bar, the phone "More" sheet. |
 | Keyboard | Skip link moves focus to the content; after a page change focus starts at the content and the page title is announced; a form returned with errors focuses its error summary; saved messages are announced; Escape closes dialogs and focus returns to the opener. |
 
 The data set has one of most things (counts in every state, purchase orders, check-outs, lots, serials, approvals,
@@ -41,7 +41,7 @@ Before the fixes, all 171 page types had at least one violation (most came from 
 | Buttons with no name on phones | CSV, PDF, Print, People, What to reorder, Labels, Count here, Add photo, Filter, Sort: their text was `display: none` below 640 px | Text is visually hidden but still read (`sr-only sm:not-sr-only`) |
 | Links told apart by colour only | Links inside sentences (`.link`), footer Terms/Privacy | Links are underlined |
 | Wide content not reachable by keyboard | Report tables, import preview, API code samples and endpoint table at 320 px | Focusable, labelled scroll regions; the API endpoint table no longer widens the page |
-| Missing structure | No `h1` on the folder page, empty table headers (reorder, lots, serials), toasts outside any landmark | `h1` when the folder form is a page (`h2` in the dialog), screen-reader-only header text, toasts in a "Messages" region |
+| Missing structure | No `h1` on the category page, empty table headers (reorder, lots, serials), toasts outside any landmark | `h1` when the category form is a page (`h2` in the dialog), screen-reader-only header text, toasts in a "Messages" region |
 
 Problems axe cannot see, found by reading the code and fixed:
 
@@ -61,12 +61,12 @@ window below 500 px):**
 | Screen-reader-only text in table headers (`position: absolute`) escaped clipped cards and widened pages sideways (serial numbers: 208 px at 390) | `.table` is `relative` |
 | Long text ran under select arrows: `select.input`'s padding sat in the components layer, which loses to `.input`'s utilities | The rule is outside the layers |
 | Names, part numbers and paths cut off where rows differ; shelves named without their aisle | `line-clamp-2` row titles; full location paths (`location_label`, `Location.path_names`) |
-| Tables unusable at 390 px (PO, What to order, count orders, moves, single activity, serials, lots, jobs, reports, stock by site, imports, API docs) | One pattern for every data table (`scroll_table` helper): the identifying column (and a checkbox column before it) stays pinned, every other column is kept and swipes; text columns marked `wide` don't squeeze below 10rem on phones. Where a decision is made (To order, Suggested, Move) that number comes right after the item. Receiving keeps Still expected under the item instead: the Arrived now box has to stay in view |
+| Tables unusable at 390 px (PO, What to order, count orders, moves, single activity, serials, lots, reports, stock by site, imports, API docs) | One pattern for every data table (`scroll_table` helper): the identifying column (and a checkbox column before it) stays pinned, every other column is kept and swipes; text columns marked `wide` don't squeeze below 10rem on phones. Where a decision is made (To order, Suggested, Move) that number comes right after the item. Receiving keeps Still expected under the item instead: the Arrived now box has to stay in view |
 | A pinned column and the columns that scroll looked the same, so "swipe" had nothing to point at; the hint showed even when nothing scrolled | While a table is wider than its box (`table-scroll` controller), the moving headers turn pale green (`--accent-soft` / `--accent-ink`: 6.7:1 light, 7.7:1 dark) beside the solid pinned one, the pinned column gets an edge and, once scrolled, a shadow. The pinned column is drawn first. The swipe hint shows only when the table overflows |
-| Dropdowns of hundreds of locations, vendors, jobs or time zones had to be scrolled by eye, worst on a phone | Past 10 options a dropdown is a searchable list (ADR-031): a combobox search box with `aria-activedescendant` over a listbox, arrow keys, Enter, Escape, typing on the closed field starts a search; the button reads "Label: value"; the hidden select is `aria-hidden` with `tabindex=-1` |
+| Dropdowns of hundreds of locations, vendors or time zones had to be scrolled by eye, worst on a phone | Past 10 options a dropdown is a searchable list (ADR-031): a combobox search box with `aria-activedescendant` over a listbox, arrow keys, Enter, Escape, typing on the closed field starts a search; the button reads "Label: value"; the hidden select is `aria-hidden` with `tabindex=-1` |
 | Simulated usability test (ADR-032): a cut-off dropdown list didn't look scrollable; Save and Cancel crowded together at large text; the email banner pushed Save under the tab bar; place checkboxes in two squeezed columns at 125% text; "Find an i"; report tables wrapping names a word per line on a tablet | Scroll shadows on the list's edges; wider, further-apart form buttons on touch screens; a one-line email banner on phones that can be put away for the session, with the dark-mode info blue raised to 8.4:1; one column of checkboxes until there's room; search beside the filters only at `lg`; a width floor for pinned and text columns whenever a table overflows, and empty columns left out on screen |
 | Crew screens (ADR-033) for store staff who may be in a hurry, gloved or new | Big targets (tiles at least 112 px tall, 56 px reason buttons, 48 px quantity controls), one decision per screen, plain words, sections named by headings; a crawl as a crew member at 320 px passes axe and reflows (`accessibility_test.rb`) |
-| Industry screens (ADR-034): Use stock, kits, Restock my van, the size and colour grid, sales imports | Same patterns as the crew screens (big targets, one decision per screen); the grid's inputs are labelled by size, colour and place; the add-with-sizes link is a full-width row (it failed the 24 px target check at 320 px as an inline link); all crawled by `accessibility_test.rb` |
+| Industry screens (ADR-034): Use stock, kits, Restock my van, the size and colour grid, sales imports (a kind of import since ADR-068; its kind is a radio group with a legend) | Same patterns as the crew screens (big targets, one decision per screen); the grid's inputs are labelled by size, colour and place; the add-with-sizes link is a full-width row (it failed the 24 px target check at 320 px as an inline link); all crawled by `accessibility_test.rb` |
 
 Found along the way: **opening an invitation link while signed in crashed the page**, so existing users couldn't
 join another organization. Fixed, with the first tests of invitation acceptance
@@ -77,7 +77,7 @@ different email than the one invited.
 
 `lang` on every page, a skip link, visible `:focus-visible` rings, native `<dialog>` (focus trapped, Escape closes,
 focus returns), labelled icon buttons, form labels, `prefers-reduced-motion` support, live regions on the
-counting, picking and scanner screens, typed entry as an alternative to the camera scanner, and status shown as text
+counting, receiving and scanner screens, typed entry as an alternative to the camera scanner, and status shown as text
 as well as colour.
 
 ## 4. Native apps
@@ -98,7 +98,7 @@ Most screens are the web app, so the results above apply. Native screens reviewe
   part of what real users run into.
 * Voice control and switch access on the counting screen.
 * Plain-language and cognitive review of help articles and error messages.
-* **PDF exports** (labels, count sheets, purchase orders, pick sheets) are untagged Prawn PDFs, so screen readers
+* **PDF exports** (labels, count sheets, purchase orders) are untagged Prawn PDFs, so screen readers
   can't read their structure. CSV/XLSX exports are the accessible alternatives for data.
 * HTML emails haven't been audited.
 * The public accessibility statement is [ACCESSIBILITY.md](../ACCESSIBILITY.md). Update it after the screen-reader test,

@@ -10,7 +10,7 @@ learn:
   - Why nothing in the history can be edited or deleted.
 keywords: [activity, history, log, audit, audit trail, audit log, transactions, movements, ledger, who changed, stock history, item history, undo, reverse, reversal, mistake, traceability, user activity, edits]
 ---
-Every change to stock in Magpie is written down once and kept: adding and removing, moves, counts, deliveries, check-outs, picks and imports. **Activity** is that record, newest first. You can't edit or delete an entry. When something was wrong, you record another change that puts it right, so the history always shows what really happened.
+Every change to stock in Magpie is written down once and kept: adding and removing, moves, counts, deliveries, check-outs and imports. **Activity** is that record, newest first. You can't edit or delete an entry. When something was wrong, you record another change that puts it right, so the history always shows what really happened.
 
 ## The Activity list
 Open **Activity** from the menu. People on crew screens have a shorter menu without it.
@@ -28,7 +28,6 @@ Each row is one change and shows:
 | **Received** | A delivery received on a purchase order |
 | **Count adjustment** | The differences applied when a count was finished |
 | **Checked out** / **Returned** | Tools and stock going out to someone and coming back |
-| **Picked** | Stock picked for a pick list |
 | **Imported** | Quantities brought in from a spreadsheet |
 | **Reversed** | A change that undoes an earlier one |
 
@@ -57,7 +56,7 @@ Tap a row to see the whole change. The heading is its type, with who made it and
 
 The side panel shows the note and, where it applies, where the change came from: the count it finished (**From the count**, linking to it), or the approval request (*Asked by* one person, *approved by* another, linking to the request). Each change has a **Reference** number, which is handy when you talk about it with someone.
 
-![A stock change approved from a request: the hex bolts removed from a shelf, who asked, who approved, and the Undo this change panel](activity-entry "Activity › Stock updated")
+![A stock change approved from a request: flange nuts written off as damaged from a shelf, who asked, who approved, and the Undo this change panel](activity-entry "Activity › Stock updated")
 
 ## An item's history
 Each item's page has a **History** card with its latest changes. **See all**, or **Full history** in the item's **More actions** menu, opens the full **History** page:
@@ -85,7 +84,7 @@ Some changes can't be reversed:
 
 When the original change can't be reversed, record a correction with **Update stock** instead.
 
-> Warning: Reversing changes stock and nothing else. If the change came from a count, a delivery, a check-out or a pick list, that count, order, check-out or pick list stays as it was. A reversed change does stop counting toward a job's materials.
+> Warning: Reversing changes stock and nothing else. If the change came from a count, a delivery or a check-out, that count, order or check-out stays as it was.
 
 ## Other records of who did what
 Activity covers stock. Other actions are recorded too:
@@ -93,10 +92,10 @@ Activity covers stock. Other actions are recorded too:
 - **Edits** on each item's **History** page, as above.
 - **Approvals** keeps every stock request with who asked, who decided and their note (see [Approving stock changes](/help/approving-stock-changes)).
 - Each count keeps who counted each line and who finished it (see [Counting your inventory](/help/counting)).
-- **Reports › Audit log** lists every change outside stock, one line each: edits to items, places and settings, people and roles, orders, approvals, imports and exports, with who, when, what changed and the device it came from. See [Reports and exports](/help/reports#audit-log).
-- **Reports › User activity** shows, for each person, how many stock changes, count entries and other actions they made, and when they were last active.
+- **Settings › Security & audit › Audit log** lists every change outside stock, one line each: edits to items, places and settings, people and roles, orders, approvals, imports and exports, with who, when, what changed and the device it came from. See [Audit log and user activity](/help/security#audit-log-and-user-activity).
+- **Settings › Security & audit › User activity** shows, for each person, how many stock changes, count entries and other actions they made, and when they were last active.
 
-Both reports are for people whose role includes **View the audit log and user activity**: the built-in Owner, Admin and Manager roles.
+Both are for people whose role includes **View the audit log and user activity**: the built-in Owner, Admin and Manager roles.
 
 ## Why nothing is edited or deleted
 The history is what makes every number in Magpie trustworthy. Each quantity on screen is the sum of the changes recorded for it, so the history and the stock always agree. Counts rely on it too: when a count is finished, Magpie looks at what moved while people were counting, so legitimate changes aren't overwritten.

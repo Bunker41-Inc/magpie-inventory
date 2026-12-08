@@ -7,18 +7,16 @@ class Organization < ApplicationRecord
   # sensible set, and owners can toggle them in Settings. Core features
   # (items, locations, stock, counts, labels, reports) are always on.
   FEATURES = {
-    "checkouts" => { label: "Check-in & check-out", description: "Lend tools and equipment to people or jobs, with due dates." },
-    "jobs" => { label: "Jobs & projects", description: "Track what's reserved, sent out, used and returned per job." },
+    "checkouts" => { label: "Check-in & check-out", description: "Lend tools and equipment to people, with due dates." },
     "purchasing" => { label: "Purchase orders", description: "Order from vendors, approve, and receive stock." },
-    "pick_lists" => { label: "Pick lists", description: "Gather items for orders or jobs with scan-to-pick." },
     "lots" => { label: "Lots & expiry dates", description: "Track batches and get warned before stock expires." },
     "serials" => { label: "Serial numbers", description: "Track individual units of tools and equipment." }
   }.freeze
 
   # New organizations start counting-first: only the modules that change how
-  # counting works (lots, serial numbers), plus jobs and check-outs where the
-  # frontline's daily work runs through them (trades, construction, auto
-  # repair; ADR-034). The rest are one switch away in Settings › Features.
+  # counting works (lots, serial numbers), plus check-outs where the
+  # frontline's daily work runs through them (trades, construction; ADR-034).
+  # The rest are one switch away in Settings › Features.
   STARTER_FEATURES = Organizations::Presets::ALL.transform_values(&:starter_features).freeze
 
   # Frontline staff (cafés, stores, warehouses, technicians…) are invited to
@@ -66,9 +64,7 @@ class Organization < ApplicationRecord
   has_many :invitations, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
   has_many :reorder_levels, dependent: :delete_all # before locations and items: levels reference both
-  has_many :sales_imports, dependent: :delete_all # before locations, which they reference
   has_many :locations, dependent: :destroy
-  has_many :folders, dependent: :destroy
   has_many :categories, dependent: :destroy
   has_many :support_grants, dependent: :delete_all
   has_many :support_sessions, dependent: :delete_all
@@ -92,17 +88,13 @@ class Organization < ApplicationRecord
   has_many :stock_counts, dependent: :destroy
   has_many :sync_tombstones
   has_many :people, dependent: :destroy
-  has_many :jobs, dependent: :destroy
   has_many :checkouts, dependent: :destroy
-  has_many :reservations, dependent: :destroy
   has_many :purchase_orders, dependent: :destroy
   has_many :receipts, dependent: :destroy
-  has_many :pick_lists, dependent: :destroy
   has_many :alerts, dependent: :destroy
   has_many :saved_reports, dependent: :destroy
   has_many :exports, dependent: :destroy
   has_many :imports, dependent: :destroy
-  has_many :comments, dependent: :destroy
   has_many :webhook_endpoints, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :offline_mutations
@@ -151,14 +143,22 @@ class Organization < ApplicationRecord
   def preset = Organizations::Presets.fetch(use_case)
   def crew_use_case? = CREW_USE_CASES.include?(use_case)
 
-  # Tools for businesses that sell over a counter (ADR-062): till sales imports, and sizes and colours. Offered where
-  # the business type does that (or hasn't been chosen), or once they've been used; a parts room never sees them.
+  # Tools for businesses that sell over a counter (ADR-062): sales imports (ADR-068), and sizes and colours. Offered
+  # where the business type does that (or hasn't been chosen), or once they've been used; a parts room never sees them.
   SELLING_USE_CASES = %w[small_business retail apparel cafe food_service salon_spa general].freeze
   VARIANT_USE_CASES = %w[small_business retail apparel general].freeze
-  def sells_over_a_counter? = use_case.nil? || SELLING_USE_CASES.include?(use_case) || sales_imports.exists?
+  def sells_over_a_counter? = use_case.nil? || SELLING_USE_CASES.include?(use_case) || imports.sales.exists?
   def uses_sizes_and_colours? = use_case.nil? || VARIANT_USE_CASES.include?(use_case) || item_groups.exists?
   # Why stock gets written off here: waste for food, damage and loss for shops (ADR-034).
   def write_off_reasons = preset.write_off_profile[:reasons]
+  # Where staff use stock on a job (trades, construction, auto repair, facilities), or anywhere that already
+  # records them, using stock asks for an optional job reference: a work order or RO number (ADR-064).
+  def job_references? = preset.use == "job" || job_references_recorded?
+
+  def job_references_recorded?
+    return @job_references_recorded if defined?(@job_references_recorded)
+    @job_references_recorded = stock_transactions.where.not(job_reference: nil).exists?
+  end
   def default_invite_role = roles.find_by(key: crew_use_case? ? "crew" : "member") || role_for(:member)
 
   # Anyone here on the crew screens? Then counts default to blind: crew count

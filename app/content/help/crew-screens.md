@@ -5,9 +5,9 @@ chapter: frontline
 position: 1
 learn:
   - What crew see on their Home, and what their shorter menu leaves out.
-  - Which buttons each type of business starts with, and what each button is called there.
-  - How crew log waste, check in deliveries, use stock, restock, handle tools and pick.
-  - How an owner or admin turns crew screens on for a role and chooses its buttons.
+  - Which buttons each type of business has, and what each button is called there.
+  - How crew log waste, check in deliveries, use stock, restock and handle tools.
+  - How an owner or admin turns crew screens on for a role.
   - Why crew screens change what people see but not what they're allowed to do.
 keywords: [crew, staff, frontline, barista, technician, store staff, floor staff, service staff, field crew, stylist, shift, cafe, coffee, restaurant, kitchen, salon, spa, warehouse, trades, plumbing, waste, spoilage, write off, damaged, missing, delivery, simple mode, kiosk, buttons, home screen]
 ---
@@ -34,14 +34,14 @@ The menu lists **Home**, **Counts**, their buttons (apart from **Find an item**)
 > Note: Crew screens change what people see, not what they're allowed to do. Their role's permissions still decide that, on every screen. To keep someone out of something, change their role.
 
 ## The buttons
-Each type of business, chosen when the organization was set up, starts with its own buttons in its own words.
+Each type of business, chosen when the organization was set up, has its own buttons in its own words. Every role on crew screens gets the same ones.
 
 | Type of business | Buttons on Home, in order |
 |---|---|
 | Café or coffee shop, Restaurant or kitchen | Count, Log waste, Delivery arrived, Move stock, Find an item |
 | Salon & spa | Count, Use for a service, Log waste, Delivery arrived, Find an item |
 | Retail, Clothing & shoes | Count, Delivery arrived, Move stock, Damaged or missing, Find an item |
-| Warehouse | Count, Pick an order, Delivery arrived, Move stock, Find an item |
+| Warehouse | Count, Delivery arrived, Move stock, Find an item |
 | Plumbing, HVAC & electrical | Count, Use on a job, Restock my van, Check out a tool, Find an item |
 | Construction | Count, Use on a job, Check out a tool, Return a tool, Find an item |
 | Auto repair & body | Count, Use on a job, Delivery arrived, Check out a tool, Find an item |
@@ -57,7 +57,6 @@ A button only shows for someone who can do that job:
 
 - Writing off and using stock need permission to add and remove stock.
 - **Delivery arrived** needs permission to add stock, or purchase orders turned on and permission to receive.
-- **Pick an order** needs pick lists turned on and permission to pick.
 - **Move stock** and **Restock my van** need permission to move stock.
 - **Check out a tool** and **Return a tool** need check-in and check-out turned on and permission to check items in and out.
 - **Find an item** opens Search, for everyone.
@@ -74,7 +73,7 @@ A button only shows for someone who can do that job:
 
 Stock comes off with the reason you chose, and the screen comes back for the next item, with today's write-offs below. If stock changes need approval in your organization, it's sent for approval and stock changes once someone approves it ([Approving stock changes](/help/approving-stock-changes)). Items with serial numbers are written off on **Update stock**, where you choose which units.
 
-Logged something by mistake? A manager can reverse it from [Activity](/help/activity). People who can view reports see every write-off, why and by whom in **Reports › Waste and write-offs**, with its value for those who can see costs.
+Logged something by mistake? A manager can reverse it from [Activity](/help/activity). People who can view reports see every write-off, why and by whom in **Reports › Stock movements › Waste and write-offs**, with its value for those who can see costs.
 
 ![The Log waste form on a phone, with the reasons Expired, Went bad, Spilled or dropped and Made wrong, a quantity and a lot](crew-waste-phone "Log waste")
 
@@ -86,37 +85,35 @@ Logged something by mistake? A manager can reverse it from [Activity](/help/acti
 ![The Delivery arrived screen on a phone, with one order on the way and the Add an item button](crew-deliveries-phone "Delivery arrived")
 
 ## Use stock and restock a van
-**Use on a job** and **Use for a service** take out what was used: choose the job when jobs are turned on, then scan, search, or tap an item or a kit, and say how much and from where. Tick **Brought back unused** to put stock back instead.
+**Use on a job** and **Use for a service** take out what was used: scan, search, or tap an item or a kit, and say how much and from where. In trades, construction, auto repair and facilities, add the job reference (a work order or RO number) if you like. Tick **Brought back unused** to put stock back instead.
 
 **Restock my van** lists what's at or below the minimum in a van (or any place with its own minimums) and where there's spare. Tap **Move** on a line, or move them all at once.
 
 Both are covered step by step in [Using stock on jobs and services](/help/using-stock).
 
-## Tools and picking
+## Tools
 - **Check out a tool** opens **Check out**: scan or search for the tool, then fill in **Who's taking it?** and, if you like, **Due back**.
 - **Return a tool** opens the check-outs list: open the tool's check-out and tap **Check in**.
-- **Pick an order** opens the pick lists assigned to that person, under **Mine**.
 
-See [Checking tools in and out](/help/checkouts) and [Pick lists](/help/pick-lists).
+See [Checking tools in and out](/help/checkouts).
 
 ## Set up crew screens
 ### Who gets them
-Businesses with frontline staff (shops, cafés, restaurants, salons and spas, warehouses, trades, construction, auto repair and facilities) invite new people to the built-in frontline role unless you choose another role on the invitation. That role uses crew screens from the start. Its name follows your business: **Crew** in cafés and restaurants, **Store staff** in shops, **Service staff** in salons and spas, **Floor staff** in warehouses, **Technician** in trades, auto repair and facilities, and **Field crew** in construction. It can count, add and remove stock, move stock, receive purchase orders, pick, and check items in and out. It can't edit items, see costs or view reports.
+Businesses with frontline staff (shops, cafés, restaurants, salons and spas, warehouses, trades, construction, auto repair and facilities) invite new people to the built-in frontline role unless you choose another role on the invitation. That role uses crew screens from the start. Its name follows your business: **Crew** in cafés and restaurants, **Store staff** in shops, **Service staff** in salons and spas, **Floor staff** in warehouses, **Technician** in trades, auto repair and facilities, and **Field crew** in construction. It can count, add and remove stock, move stock, receive purchase orders, and check items in and out. It can't edit items, see costs or view reports.
 
 Any other role except Owner can use crew screens too. Owners always get the full app.
 
 To keep someone to one store or van, open them in **Settings › People** and choose places under **Limit to locations** (or **Limit to certain locations** when you invite them). Their Home, write-offs and deliveries then cover only those places.
 
-### Choose a role's buttons
+### Turn crew screens on for a role
 Owners and admins, or anyone whose role lets them manage roles, do this in **Settings › Roles**.
 
-1. Open the role (**View** on a built-in role, **Edit** on your own). On built-in roles the crew settings are in a box under the permissions; on your own roles they're below **Permissions**.
-2. Tick **Use the simple crew screens**.
-3. Under **Buttons on their Home**, tick the buttons you want: **Write off stock (waste, damaged or lost)**, **Use stock (on a job or for a service)**, **Pick an order**, **Delivery arrived**, **Move stock**, **Restock my van**, **Check out a tool**, **Return a tool** and **Find an item**. A button that needs a feature you haven't turned on says so, for example "(needs Pick lists)".
-4. Tap **Save** (built-in roles) or **Save role**.
+1. Open the role: **View** on a built-in role, or **Edit** on one of your own (under **Advanced: your own roles**). On built-in roles the switch is in a box under the permissions; on your own roles it's below **Permissions**.
+2. Tick **Use the simple crew screens**. Under it you can see the buttons your type of business gives them.
+3. Tap **Save** (built-in roles) or **Save role**.
 
-Home shows the buttons in the order listed: the ones already chosen first, and ones you add after them. Until you change anything, the role uses your type of business's buttons. Untick them all and Home shows none. Roles that use crew screens are marked **Crew screens** on the roles list. See [People, roles and permissions](/help/team-roles) for what each role can do.
+The buttons come with your type of business (see [The buttons](#the-buttons)), and each person sees only the ones for jobs they can do. To take a button away from someone, change what their role allows. Roles that use crew screens are marked **Crew screens** on the roles list. See [People, roles and permissions](/help/team-roles) for what each role can do.
 
-![The Crew role in Settings › Roles, with Use the simple crew screens ticked and the buttons on their Home](crew-role-settings "Settings › Roles")
+![The Crew role in Settings › Roles, with Use the simple crew screens ticked and the buttons that come with the business type](crew-role-settings "Settings › Roles")
 
 > Tip: While anyone in your organization uses crew screens, new counts and count schedules start as blind counts, so crew count what's there instead of the number on screen. You can untick it for any count. See [Counting your inventory](/help/counting).

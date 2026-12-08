@@ -9,7 +9,7 @@
       "properties": { "context": "default", "pull_to_refresh_enabled": true }
     },
     {
-      "patterns": ["/new$", "/edit$", "/adjustments/new", "/transfers/new", "/folders/new"],
+      "patterns": ["/new$", "/edit$", "/adjustments/new", "/transfers/new", "/categories/new"],
       "properties": { "context": "modal", "pull_to_refresh_enabled": false }
     },
     {
