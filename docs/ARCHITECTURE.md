@@ -51,7 +51,7 @@ where a domain has enough cohesive operations to justify it.
 | Jobs / Checkouts | jobs, people, checkouts, checkout_returns | `Checkouts::CheckOut`, `Checkouts::CheckIn` | Ledger |
 | Notifications / Alerts | alerts, notifications, push_devices | `Alerts::Evaluator`, `Alerts::Notifier` | all (read) |
 | Reporting | saved_reports, exports | `Reports::*` query objects, `Reports::Exporter` | all (read) |
-| Imports / Exports | imports, import_rows | `Imports::Ingest` → `Validate` → `Run` | Catalog, Ledger |
+| Imports / Exports | imports, import_rows | `Imports::Ingest` → `Validate` → `Run`; sales imports `Imports::Sales::Parse` → `Apply` (ADR-068) | Catalog, Ledger |
 | Integrations / API | api_tokens, webhook_endpoints, webhook_deliveries, offline_mutations, sync_tombstones | `Api::V1`, `Sync::Mutations`, `Webhooks::*` | all |
 | Billing | organization plan/subscription columns, processed_webhook_events, `config/plans.yml` | `Plan`, `Entitlements`, `Billing::*` | Tenancy |
 | Help | help articles (markdown files in `app/content/help`) | `HelpArticle` | — |

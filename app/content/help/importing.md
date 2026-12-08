@@ -26,12 +26,13 @@ CSV files can use commas, semicolons or tabs between columns. Only a **Name** co
 
 Starting from nothing? On **Import a file**, **Download template** gives you a CSV with the usual columns (Name, SKU, Quantity, Unit, Location, Folder, Category, Tags, Min quantity, Reorder quantity, Cost, Price, Barcode, Vendor, Description and Notes) plus one for each of your custom fields, and an example row.
 
-![The Import a file page: a box to choose a CSV or Excel file, Download template, and notes for files from Sortly, Trakr and Shopify and for till sales](import-new "Settings › Import › Import a file")
+![The Import a file page: what's in the file (items and stock, or sales or usage), a box to choose a CSV or Excel file, Download template, and notes for files from Sortly, Trakr and Shopify and for till sales](import-new "Settings › Import › Import a file")
 
 ## Upload and match your columns
 1. Go to **Settings › Import** and tap **Import a file**.
-2. Choose the file and tap **Upload and continue**.
-3. Under **Match your columns**, each column of your file is listed with a few sample values and the field Magpie guessed for it. Change any guess, and choose **Ignore** for columns you don't need.
+2. If the page asks **What's in the file?**, leave it on **Items and stock**. (**Sales or usage** is for what your till sold: see [Importing sales](/help/importing-sales).)
+3. Choose the file and tap **Upload and continue**.
+4. Under **Match your columns**, each column of your file is listed with a few sample values and the field Magpie guessed for it. Change any guess, and choose **Ignore** for columns you don't need.
 
 Magpie recognizes common headers (*Qty On Hand*, *Part No.*, *Unit Cost ($)*, *Reorder Point*) and the exports from Sortly, Trakr and Shopify. When it recognizes a Sortly or Trakr export, the page says so under the file name.
 
@@ -119,4 +120,4 @@ A Shopify product export works as it is: later rows that leave the title out get
 - An item's unit isn't changed by an import once it has stock history.
 - For an item tracked by lot, imported stock goes into a lot named *Imported*.
 
-Sales from a till are a different file: see [Importing sales](/help/importing-sales). Coming from another app? See [Moving from Sortly](/help/moving-from-sortly) and [Moving from Trakr](/help/moving-from-trakr).
+Sales from a till are imported as **Sales or usage**, which takes what sold off stock: see [Importing sales](/help/importing-sales). Coming from another app? See [Moving from Sortly](/help/moving-from-sortly) and [Moving from Trakr](/help/moving-from-trakr).

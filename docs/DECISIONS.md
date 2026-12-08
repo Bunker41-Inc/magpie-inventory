@@ -372,6 +372,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   barcode, then exact name with variation; rows added up per item and place; negative quantities are returns. Preview
   first; applying is one adjustment per line, so a line that can't apply (usually not enough on hand) is recorded and
   retried alone later. A live connector to one till system needs its developer account and a choice of which first.
+* **Superseded by ADR-068** for the sales import: it's now a kind of import, through the same screens as any other.
 * **Auto repair:** jobs carry a vehicle and VIN (shown when the business type works on vehicles, or once filled);
   items carry other part numbers (OEM, aftermarket, superseded) and search matches them and the vendor's number.
 * **Also fixed:** an organization name with an underscore failed setup (its web address kept the underscore).
@@ -1096,6 +1097,30 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Consequences.** One less setting to explain, and crew Homes match the business type everywhere. A team that wants
   a button gone changes what the role allows, or the business type's set changes for everyone. Custom roles are a
   click further away, but the invitation and Hide costs still point to them.
+
+## ADR-068 Till sales are a kind of import
+* **Context.** The 2026-12-08 product simplification review (owner-approved; no clients yet) found two ways to import
+  a file: Imports, for items and stock, and Sales imports (ADR-034), with their own table, pages and routes, offered
+  where the business sells over a counter (ADR-062). Both read a CSV or Excel file and preview it before stock
+  changes, but only Imports let people correct how the columns were read.
+* **Decision.** Imports have a kind (`imports.kind`): items, or sales, shown as **Sales or usage** on Import a file and
+  preselected by Import sales on Imports. A sales import has the same steps as any import: upload, match columns (SKU,
+  Barcode, Item name, Variation, Quantity sold or used, Location, Date, guessed from a till's headings), choose where it
+  sold, check, preview, then Take off stock in `ImportJob`. The matching, the adding up per item and place and the
+  taking off are the old code moved (`Sales::Parse`, `Sales::Apply` and `SalesImport` became `Imports::Sales::Parse`,
+  `Apply` and `Lines`), so each line is still one "Used or sold" (or "Returned") change through
+  `Inventory::Adjustment`, with the same note, lot, approval and negative-stock rules; tests recorded side by side with
+  the old code show the same movements. Each row keeps its item, place and result, and the file's SHA-256
+  (`imports.checksum`) still stops the same file coming off stock twice. A sales import needs Import data and Change
+  stock; where it sold is one of the places the person can change stock at, and the changes are recorded as made by
+  whoever chose Take off stock. The dates only say which days the file covers: backdating would split a line by day
+  and change what is recorded. The kind is offered where `sells_over_a_counter?` (the business type, or a sales import already made), and
+  from any link that asks for it. Idempotency keys are `import:<id>:sales:<item>:<place>`, since the old
+  `sales:<id>:…` keys stay in the ledger and could match a new import's id.
+* **Consequences.** One import screen to learn and keep up. Sales imports gain column matching, the download of rows
+  with problems and a notification when stock has come off; a big file no longer holds the page open. The
+  `sales_imports` table is dropped with its rows rather than copied into imports; audit events about them read as
+  deleted records.
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
