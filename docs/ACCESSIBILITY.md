@@ -13,7 +13,7 @@ assistive-technology user has tested the app yet (see §5).
 | Desktop crawl | Starts at the dashboard and follows every in-app link, running [axe-core](https://github.com/dequelabs/axe-core) 4.14 (WCAG 2.0/2.1/2.2 A + AA rules and axe best practices) once per kind of page. Ids are collapsed and `tab`/`view`/`filter` states kept, so new screens are audited without editing the test. **170 page types.** |
 | Phone + dark crawl | The same crawl at **320 px** (the WCAG reflow width, equal to 400% zoom) in the **dark theme**, also failing on any horizontal page scroll (WCAG 1.4.10). **169 page types.** |
 | Signed-out pages | Sign in (and failed sign in), sign up (with errors), password reset request and reset form, confirmation, unlock, two-step code, terms, privacy, help, invitations (valid and invalid), 404s. |
-| States | A form returned with errors, organization switcher, filters and item menus open, the new-folder dialog, the approvals selection bar, the phone "More" sheet. |
+| States | A form returned with errors, organization switcher, filters and item menus open, the new-category dialog, the approvals selection bar, the phone "More" sheet. |
 | Keyboard | Skip link moves focus to the content; after a page change focus starts at the content and the page title is announced; a form returned with errors focuses its error summary; saved messages are announced; Escape closes dialogs and focus returns to the opener. |
 
 The data set has one of most things (counts in every state, purchase orders, check-outs, lots, serials, approvals,
@@ -41,7 +41,7 @@ Before the fixes, all 171 page types had at least one violation (most came from 
 | Buttons with no name on phones | CSV, PDF, Print, People, What to reorder, Labels, Count here, Add photo, Filter, Sort: their text was `display: none` below 640 px | Text is visually hidden but still read (`sr-only sm:not-sr-only`) |
 | Links told apart by colour only | Links inside sentences (`.link`), footer Terms/Privacy | Links are underlined |
 | Wide content not reachable by keyboard | Report tables, import preview, API code samples and endpoint table at 320 px | Focusable, labelled scroll regions; the API endpoint table no longer widens the page |
-| Missing structure | No `h1` on the folder page, empty table headers (reorder, lots, serials), toasts outside any landmark | `h1` when the folder form is a page (`h2` in the dialog), screen-reader-only header text, toasts in a "Messages" region |
+| Missing structure | No `h1` on the category page, empty table headers (reorder, lots, serials), toasts outside any landmark | `h1` when the category form is a page (`h2` in the dialog), screen-reader-only header text, toasts in a "Messages" region |
 
 Problems axe cannot see, found by reading the code and fixed:
 

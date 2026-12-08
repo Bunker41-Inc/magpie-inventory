@@ -84,7 +84,6 @@ class StockCount < ApplicationRecord
   end
 
   def scope_location_ids = Array(scope["location_ids"]).map(&:to_i)
-  def scope_folder_ids = Array(scope["folder_ids"]).map(&:to_i)
   def scope_category_ids = Array(scope["category_ids"]).map(&:to_i)
   def scope_item_ids = Array(scope["item_ids"]).map(&:to_i)
   def scope_not_counted_days = scope["not_counted_days"].presence&.to_i
@@ -96,7 +95,6 @@ class StockCount < ApplicationRecord
       locations = organization.locations.where(id: scope_location_ids).to_a
       parts << (locations.size <= 2 ? Location.path_names(locations).values.to_sentence : "#{locations.size} locations")
     end
-    parts << "folders: #{organization.folders.where(id: scope_folder_ids).map(&:name).to_sentence}" if scope_folder_ids.any?
     parts << "categories: #{organization.categories.where(id: scope_category_ids).map(&:name).to_sentence}" if scope_category_ids.any?
     parts << "#{scope_item_ids.size} selected items" if scope_item_ids.any?
     parts << "not counted in #{scope_not_counted_days} days" if scope_not_counted_days

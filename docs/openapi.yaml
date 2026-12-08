@@ -1012,7 +1012,7 @@ components:
     Item:
       type: object
       required: [ id, number, code, name, sku, description, item_type, serialized, track_lots, unit, decimal_places,
-                  quantity_on_hand, min_quantity, reorder_quantity, price, folder_id, category_id, vendor_id, barcodes,
+                  quantity_on_hand, min_quantity, reorder_quantity, price, category_id, vendor_id, barcodes,
                   tags, custom_fields, packs, archived, updated_at ]
       properties:
         id: { type: integer }
@@ -1033,8 +1033,9 @@ components:
         cost:
           $ref: "#/components/schemas/Money"
           description: Only there when the token's person may see costs.
-        folder_id: { $ref: "#/components/schemas/NullableId" }
-        category_id: { $ref: "#/components/schemas/NullableId" }
+        category_id:
+          $ref: "#/components/schemas/NullableId"
+          description: The category it's filed in. Categories can sit inside other categories.
         vendor_id: { $ref: "#/components/schemas/NullableId" }
         barcodes: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
@@ -1060,8 +1061,7 @@ components:
         description: { type: string }
         sku: { type: string }
         item_type: { type: string, enum: [ consumable, equipment ] }
-        folder_id: { type: integer }
-        category_id: { type: integer }
+        category_id: { type: integer, description: The category to file it in. }
         unit_id: { type: integer }
         vendor_id: { type: integer }
         cost: { $ref: "#/components/schemas/QuantityInput" }
@@ -1191,7 +1191,7 @@ components:
         name: { type: string }
         status: { type: string, enum: [ draft, in_progress, in_review, completed, voided ] }
         blind: { type: boolean, description: Counters don't see expected quantities. }
-        scope: { type: object, description: "What's being counted (location_ids, folder_ids)." }
+        scope: { type: object, description: "What's being counted (location_ids, category_ids with the categories inside them, item_ids)." }
         due_on: { type: [ string, "null" ], format: date }
         snapshot_at: { type: [ string, "null" ], format: date-time }
         progress:

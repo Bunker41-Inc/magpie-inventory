@@ -143,7 +143,7 @@ Rails.application.routes.draw do
         patch :restore
       end
     end
-    resources :folders, except: :index
+    resources :categories, except: :index
 
     resources :adjustments, only: %i[new create]
     resources :adjustment_requests, only: %i[index show] do
@@ -275,7 +275,6 @@ Rails.application.routes.draw do
         patch :restore, on: :member
       end
       resources :units, except: :show
-      resources :categories, except: :show
       resources :tags, only: %i[index update destroy]
       resources :vendors do
         patch :restore, on: :member

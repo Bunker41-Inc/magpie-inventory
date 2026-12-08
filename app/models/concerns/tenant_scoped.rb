@@ -10,7 +10,7 @@ module TenantScoped
   end
 
   class_methods do
-    # validates_same_organization :folder, :category
+    # validates_same_organization :category, :unit
     def validates_same_organization(*associations)
       associations.each do |association|
         validate do

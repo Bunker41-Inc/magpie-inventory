@@ -1,6 +1,6 @@
 module Organizations
   # Creates an organization for a user with sensible starting structure.
-  # Starter templates (Organizations::Presets) only create empty structure (locations, folders,
+  # Starter templates (Organizations::Presets) only create empty structure (locations, categories,
   # units) — never stock. Sample data is only ever added to a separate,
   # clearly-labelled demo organization.
   class Setup
@@ -33,7 +33,7 @@ module Organizations
     def apply_template
       preset = Organizations::Presets.fetch(@use_case)
       preset.places.each { |spec| create_location(spec, nil) }
-      preset.folders.each { |name| @organization.folders.create!(name:) }
+      preset.categories.each { |name| @organization.categories.create!(name:) }
     end
 
     def create_location((name, kind, children), parent)

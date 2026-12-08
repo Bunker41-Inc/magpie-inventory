@@ -12,20 +12,20 @@ class ItemsController < ApplicationController
 
   def index
     @filters = filter_params
-    @folder = current_organization.folders.find(@filters[:folder]) if @filters[:folder].present?
+    @category = current_organization.categories.find(@filters[:category]) if @filters[:category].present?
     @location = current_membership.visible_locations.find(@filters[:location]) if @filters[:location].present?
     scope = filtered_items(current_organization.items.active)
-    if browsing_folders?
-      # The folders at the open folder's level stay on screen, the open one
-      # marked, so you can switch between them. Its own subfolders show
-      # below them.
-      @folder_row = current_organization.folders.active.where(parent_id: @folder&.parent_id).ordered
-      @subfolders = @folder ? @folder.children.active.ordered : Folder.none
+    if browsing_categories?
+      # The categories at the open category's level stay on screen, the open
+      # one marked, so you can switch between them. The categories inside it
+      # show below them.
+      @category_row = current_organization.categories.active.where(parent_id: @category&.parent_id).ordered
+      @subcategories = @category ? @category.children.active.ordered : Category.none
     end
-    @page = Paginator.new(scope.includes(:unit, :folder, photos_attachments: :blob).order(SORTS.fetch(@filters[:sort], SORTS["name"])), page: params[:page])
+    @page = Paginator.new(scope.includes(:unit, :category, photos_attachments: :blob).order(SORTS.fetch(@filters[:sort], SORTS["name"])), page: params[:page])
     @view = %w[grid list].include?(params[:view]) ? params[:view] : (current_user.preferences["items_view"] || "list")
     current_user.update_column(:preferences, current_user.preferences.merge("items_view" => @view)) if params[:view].present?
-    # Kept for offline use: drawn there from what the device keeps, for any search or folder (ADR-048).
+    # Kept for offline use: drawn there from what the device keeps, for any search or category (ADR-048).
     response.headers["X-Offline-Cacheable"] = "1"
   end
 
@@ -54,7 +54,7 @@ class ItemsController < ApplicationController
   def new
     source = current_organization.items.find_by(id: params[:from]) if params[:from].present?
     @item = source ? source.duplicate : current_organization.items.build(item_type: current_organization.use_case == "tools_equipment" ? "equipment" : "consumable",
-                                                                         folder_id: params[:folder_id], name: params[:name])
+                                                                         category_id: params[:category_id], name: params[:name])
     @barcode = params[:barcode]
     @location = default_location
     offline_screen!("item-new", **offline_item_form)
@@ -145,7 +145,7 @@ class ItemsController < ApplicationController
     respond_to_favorite
   end
 
-  # Bulk edit: set folder, category, tags, minimum, vendor; or archive.
+  # Bulk edit: set category, tags, minimum, vendor; or archive.
   def bulk
     ids = Array(params[:item_ids]).map(&:to_i).uniq.first(1000)
     items = current_organization.items.where(id: ids)
@@ -175,7 +175,7 @@ class ItemsController < ApplicationController
     @item = current_organization.items.find(params[:id])
   end
 
-  def browsing_folders? = @filters.except(:folder, :sort).values.all?(&:blank?)
+  def browsing_categories? = @filters.except(:category, :sort).values.all?(&:blank?)
 
   # What the offline item forms need that the device doesn't keep (ADR-050): units, the places starting stock can go.
   def offline_item_form
@@ -187,17 +187,16 @@ class ItemsController < ApplicationController
   end
 
   def filter_params
-    params.permit(:q, :folder, :location, :category, :tag, :vendor, :stock, :counted, :type, :sort, :starred).to_h.symbolize_keys
+    params.permit(:q, :category, :location, :tag, :vendor, :stock, :counted, :type, :sort, :starred).to_h.symbolize_keys
   end
 
   def filtered_items(scope)
     f = @filters
     scope = scope.search(f[:q]) if f[:q].present?
-    if @folder
-      scope = browsing_folders? ? scope.where(folder_id: @folder.id) : scope.in_folder_tree(@folder)
+    if @category
+      scope = browsing_categories? ? scope.where(category_id: @category.id) : scope.in_category_tree(@category)
     end
     scope = scope.stocked_at(@location) if @location
-    scope = scope.where(category_id: f[:category]) if f[:category].present?
     scope = scope.tagged(f[:tag]) if f[:tag].present?
     scope = scope.where(vendor_id: f[:vendor]) if f[:vendor].present?
     scope = scope.where(item_type: f[:type]) if Item::TYPES.key?(f[:type])
@@ -244,7 +243,7 @@ class ItemsController < ApplicationController
 
   def item_params
     permitted = params.expect(item: [
-      :name, :description, :sku, :item_type, :folder_id, :category_id, :unit_id, :vendor_id, :vendor_sku, :part_numbers_text,
+      :name, :description, :sku, :item_type, :category_id, :unit_id, :vendor_id, :vendor_sku, :part_numbers_text,
       :cost, :price, :min_quantity, :reorder_quantity, :notes, :serialized, :track_lots, :track_expiry, :tag_names,
       photos: [], attachments: [], custom_field_values: {}
     ])
@@ -258,7 +257,7 @@ class ItemsController < ApplicationController
   end
 
   def bulk_params
-    params.permit(:folder_id, :category_id, :vendor_id, :min_quantity, :add_tags).to_h.compact_blank.symbolize_keys
+    params.permit(:category_id, :vendor_id, :min_quantity, :add_tags).to_h.compact_blank.symbolize_keys
   end
 
   def respond_to_favorite

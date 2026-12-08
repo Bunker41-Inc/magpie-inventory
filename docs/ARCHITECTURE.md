@@ -41,7 +41,7 @@ where a domain has enough cohesive operations to justify it.
 |---|---|---|---|
 | Accounts / Tenancy | organizations, organization settings | `Organization`, `Current` | — |
 | Identity / Access | users, memberships, roles, invitations, user_sessions, api_tokens | `Membership#can?(permission, location: nil)`, `Authorization` concern | Tenancy |
-| Inventory Catalog | items, folders, categories, tags, custom_field_definitions, units, item_barcodes, lots, item_units (serials), favorites, recent views | `Item`, `Folder`, `Barcodes::Resolver` | Tenancy |
+| Inventory Catalog | items, categories, tags, custom_field_definitions, units, item_barcodes, lots, item_units (serials), favorites, recent views | `Item`, `Category`, `Barcodes::Resolver` | Tenancy |
 | Locations | locations | `Location` (tree) | Tenancy |
 | Stock Ledger | stock_transactions, stock_movements, stock_levels | `Inventory::Ledger.post!` — **the only writer of stock** | Catalog, Locations, Access |
 | Stock Counts | stock_counts, stock_count_lines, stock_count_entries, assignments, unknown scans, count_templates | `Counts::*` operations | Ledger |

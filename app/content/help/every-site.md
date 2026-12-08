@@ -41,7 +41,7 @@ Each site has a card with:
 - **min** and a number when a minimum is set on the site itself;
 - **Low** (amber) or **Out** (red) when a minimum anywhere inside that site is at or below its level. A truck's column turns amber when one of its bins is low.
 
-**Total** at the end adds up the sites, and says **Low** or **Out** when the item's own minimum is met or passed by everything you have. Above the table, search by name, change **All items** to **Low or out** to see only what needs attention (low at a site, or low overall), or pick a category. The table shows 50 items at a time; on a phone, swipe it sideways to see more sites.
+**Total** at the end adds up the sites, and says **Low** or **Out** when the item's own minimum is met or passed by everything you have. Above the table, search by name, change **All items** to **Low or out** to see only what needs attention (low at a site, or low overall), or pick a category (the categories inside it come too). The table shows 50 items at a time; on a phone, swipe it sideways to see more sites.
 
 Minimums by location are set on each item's page; see [Minimums and reordering](/help/reordering).
 

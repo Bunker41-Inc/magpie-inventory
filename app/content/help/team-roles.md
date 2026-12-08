@@ -50,7 +50,7 @@ These are the permissions in **Settings › Roles**, as they appear there. Owner
 
 | Permission | What it lets people do | Also in |
 |---|---|---|
-| **Create, edit, archive and label items, and organize folders** | Add and edit items with their photos, barcodes, packs, minimums, lots and serial numbers; print item labels; organize folders; dismiss alerts. | Manager, Member |
+| **Create, edit, archive and label items, and organize categories** | Add and edit items with their photos, barcodes, packs, minimums, lots and serial numbers; print item labels; organize categories; dismiss alerts. | Manager, Member |
 | **Create, edit and label locations** | Add, edit and archive locations, and print their labels. | Manager |
 | **Add, remove and correct stock** | Update stock, write off waste, and record stock used on a job or for a service. | Manager, Member, Crew |
 | **Move stock between locations** | Move stock and restock vans. | Manager, Member, Crew |
@@ -70,7 +70,7 @@ These are the permissions in **Settings › Roles**, as they appear there. Owner
 | **Export data** | Download reports and use **Export everything**. | Manager |
 | **Import data** | Import spreadsheets and sales from your till. | Manager |
 | **Invite people and manage roles** | Use **Settings › People** and **Settings › Roles**. | none |
-| **Manage organization settings and custom fields** | Use **Settings › General** (features, stock rules, approvals), **Custom fields**, **Units of measure**, **Categories** and **Tags**. | none |
+| **Manage organization settings and custom fields** | Use **Settings › General** (features, stock rules, approvals), **Custom fields**, **Units of measure** and **Tags**. | none |
 | **Manage plan and billing** | Use **Settings › Plan & billing**. | none (owners only) |
 | **Manage API tokens and webhooks** | Use **Settings › API & webhooks**. | none |
 | **View the audit log and user activity** | Open the **Audit log** and **User activity** reports. | Manager |

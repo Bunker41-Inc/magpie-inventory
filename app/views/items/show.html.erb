@@ -4,7 +4,7 @@
      data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>" data-offline-view-config-value="<%= { manage: can?("items.manage") }.to_json %>"
      data-action="turbo:render@document->offline-view#pageRendered">
 <div data-offline-view-target="content">
-<%= page_header(@item.name, back: { path: (@item.folder ? items_path(folder: @item.folder_id) : items_path), label: @item.folder&.name || "Items" }) do %>
+<%= page_header(@item.name, back: { path: (@item.category ? items_path(category: @item.category_id) : items_path), label: @item.category&.name || "Items" }) do %>
   <%= render "items/favorite", item: @item %>
   <% if can?("items.manage") && @item.active? %>
     <%= link_to edit_item_path(@item), class: "btn-outline" do %><%= icon("pencil", class: "size-4") %> Edit<% end %>
@@ -172,8 +172,7 @@
         <%= render "items/detail", label: "Vendor's part number", value: @item.vendor_sku, mono: true %>
         <%= render "items/detail", label: "Other part numbers", value: @item.part_numbers_text.presence, mono: true %>
         <%= render "items/detail", label: "Type", value: @item.type_label %>
-        <%= render "items/detail", label: "Folder", value: (@item.folder && link_to(@item.folder.path_name, items_path(folder: @item.folder_id), class: "link")) %>
-        <%= render "items/detail", label: "Category", value: @item.category&.name %>
+        <%= render "items/detail", label: "Category", value: (@item.category && link_to(@item.category.path_name, items_path(category: @item.category_id), class: "link")) %>
         <% if @item.tags.any? %>
           <div><dt class="text-muted">Tags</dt><dd class="mt-1 flex flex-wrap gap-1"><% @item.tags.each do |tag| %><%= link_to tag.name, items_path(tag: tag.id), class: "badge-neutral hover:bg-fill-strong" %><% end %></dd></div>
         <% end %>

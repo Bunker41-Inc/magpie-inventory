@@ -67,9 +67,9 @@
     <label class="block"><span class="sr-only">Show</span>
       <%= select_tag :state, options_for_select([ [ "All items", "" ], [ "Low or out", "low" ] ], @filters[:state]), class: "input pr-9", data: { action: "change->autosubmit#submit" } %>
     </label>
-    <% if @categories.any? %>
+    <% if (categories = category_options).any? %>
       <label class="block"><span class="sr-only">Category</span>
-        <%= select_tag :category_id, options_from_collection_for_select(@categories, :id, :name, @filters[:category_id]), include_blank: "Every category", class: "input pr-9", data: { action: "change->autosubmit#submit" } %>
+        <%= select_tag :category_id, options_for_select(categories, @filters[:category_id]), include_blank: "Every category", class: "input pr-9", data: { action: "change->autosubmit#submit" } %>
       </label>
     <% end %>
   <% end %>

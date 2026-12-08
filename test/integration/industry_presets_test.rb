@@ -16,7 +16,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
 
   # ---- presets ----------------------------------------------------------------------
 
-  test "every business type sets up its places, folders, modules and frontline role" do
+  test "every business type sets up its places, categories, modules and frontline role" do
     expected = {
       "trades" => [ %w[jobs checkouts], "Technician", [ "Shop", "Shelves", "Van 1", "Van 2" ] ],
       "construction" => [ %w[jobs checkouts], "Field crew", [ "Yard", "Truck 1", "Job site" ] ],
@@ -30,7 +30,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
       assert_equal features.sort, org.features.sort, use_case
       assert_equal crew_name, org.role_for(:crew).name, use_case
       assert_equal places, org.locations.order(:id).map(&:name), use_case
-      assert org.folders.exists?, use_case unless use_case == "warehouse"
+      assert org.categories.exists?, use_case unless use_case == "warehouse"
     end
   end
 

@@ -5,6 +5,14 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Folders and categories are one thing now, called categories (ADR-066). Categories sit inside each other as folders
+  did, and each item has one. They're managed from Items (New category, and the pencil to rename or move one);
+  Settings › Categories is gone, and so are the old flat categories, so items keep only what were their folders.
+  Counting a category, the report filter and Every site's filter include the categories inside it, and the accuracy
+  trend and valuation compare top-level categories. Imports read a Category or a Folder column as a path, like
+  *Tools > Power tools*; the template and exports have one Category column. Items in the API have `category_id` and
+  no `folder_id`, and phones and browsers fetch what they keep offline again.
+
 ## 1.11.0 (2026-12-07)
 
 * Print labels on a Bluetooth label printer from the iPhone and iPad app (app 2.1.0, ADR-063): a Phomemo

@@ -87,7 +87,7 @@ module IndustryExamples
     stockroom = org.locations.find_by!(name: "Stockroom")
     tees = Items::Variants.new(organization: org, actor:, name: "Classic tee", sku_base: "TEE",
                                options: [ { "name" => "Size", "values" => "S, M, L, XL" }, { "name" => "Colour", "values" => "Black, White, Navy" } ],
-                               shared: { "price" => "25", "cost" => "8", "min_quantity" => "2", "folder_id" => org.folders.find_by(name: "Tops")&.id })
+                               shared: { "price" => "25", "cost" => "8", "min_quantity" => "2", "category_id" => org.categories.find_by(name: "Tops")&.id })
     tees.save or raise tees.errors.full_messages.to_sentence
     amounts = [ 6, 3, 0, 9, 2, 5 ]
     stock(org, actor, tees.created.each_with_index.filter_map { |item, i| [ item, stockroom, amounts[i % 6], nil ] if amounts[i % 6].positive? })

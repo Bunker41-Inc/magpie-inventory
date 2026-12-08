@@ -68,9 +68,9 @@ class ImportsController < ApplicationController
   end
 
   def template
-    headers = [ "Name", "SKU", "Quantity", "Unit", "Location", "Folder", "Category", "Tags", "Min quantity", "Reorder quantity", "Cost", "Price", "Barcode", "Vendor", "Description", "Notes" ] +
+    headers = [ "Name", "SKU", "Quantity", "Unit", "Location", "Category", "Tags", "Min quantity", "Reorder quantity", "Cost", "Price", "Barcode", "Vendor", "Description", "Notes" ] +
               current_organization.custom_field_definitions.active.ordered.map(&:name)
-    example = [ "Safety glasses", "SG-100", "24", "Each", "Warehouse > Shelf A", "Safety gear", "PPE", "eye, safety", "10", "50", "4.25", "8.00", "012345678905", "Acme Supply", "Clear lens", "" ]
+    example = [ "Safety glasses", "SG-100", "24", "Each", "Warehouse > Shelf A", "Safety gear > Eye protection", "eye, safety", "10", "50", "4.25", "8.00", "012345678905", "Acme Supply", "Clear lens", "" ]
     send_data CSV.generate { |csv| csv << headers; csv << example }, filename: "import-template.csv", type: "text/csv"
   end
 

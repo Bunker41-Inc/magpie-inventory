@@ -67,7 +67,6 @@ SHOTS = [
     } },
   { name: "locations-tree", path: "KESTREL/locations", crop: "main",
     step: ->(s) { s.find("button[aria-label='Sublocations of Heavy Diesel Stores']").click } },
-  { name: "categories-settings", path: "KESTREL/settings/categories", crop: "main" },
   { name: "custom-fields-list", path: "KESTREL/settings/custom_fields", crop: "main" },
   { name: "custom-fields-on-item", path: "KESTREL/items/207738", crop: "main aside > section:first-child" }, # an O-ring
   { name: "units-list", path: "KESTREL/settings/units", crop: "main" },

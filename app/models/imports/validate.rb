@@ -22,8 +22,8 @@ module Imports
       @import.rows.find_each(batch_size: 1000) do |row|
         parsed, errors = @parser.parse(row.data)
         action = nil
-        if parsed["entry_type"] == "folder"
-          action = "folder"
+        if @parser.place_row?(parsed)
+          action = "place"
         elsif errors.empty? && (parsed["variant_group"] || parsed["variant_options"]) && (outcome = apply_variant(parsed, errors)) != true
           action = outcome == :leftover ? "skip" : nil
         elsif errors.empty?

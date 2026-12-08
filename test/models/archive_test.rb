@@ -7,7 +7,7 @@ class ArchiveTest < ActiveSupport::TestCase
   # Every table with an organization_id that the ZIP has a CSV for. A new table fails this until it's added here (the
   # organization's data) or to Reports::Archive::SKIPPED_TABLES (not data, or a secret).
   EXPORTED = %w[adjustment_requests alerts audit_events categories checkout_returns checkouts comments count_templates
-                custom_field_definitions folders imports invitations item_barcodes item_groups item_packs item_tags
+                custom_field_definitions imports invitations item_barcodes item_groups item_packs item_tags
                 item_units items jobs kit_lines kits locations lots membership_locations memberships people
                 pick_list_line_units pick_list_lines pick_lists purchase_order_lines purchase_orders receipt_lines
                 receipts reorder_levels reservations roles sales_imports saved_reports stock_count_assignments

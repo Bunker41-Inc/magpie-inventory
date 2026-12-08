@@ -172,7 +172,7 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
       assert_select "section[aria-labelledby=preset-heading]" do
         assert_select "h2", text: /#{Regexp.escape(preset.label)}/
         place_names(preset.places).each { |name| assert_select "li", text: /#{Regexp.escape(name)}/ }
-        preset.folders.each { |folder| assert_select "li", text: folder }
+        preset.categories.each { |category| assert_select "li", text: category }
         assert_select "h3", text: /#{Regexp.escape(preset.crew_name)}/
         assert_select "ul.grid li", preset.crew_jobs.size
       end

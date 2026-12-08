@@ -16,7 +16,6 @@ module SettingsHelper
       [ "Items", [
         ([ "Custom fields", settings_custom_fields_path, settings_custom_fields_path ] if can?("settings.manage")),
         ([ "Units of measure", settings_units_path, settings_units_path ] if can?("settings.manage")),
-        ([ "Categories", settings_categories_path, settings_categories_path ] if can?("settings.manage")),
         ([ "Tags", settings_tags_path, settings_tags_path ] if can?("settings.manage")),
         [ "Vendors", settings_vendors_path, settings_vendors_path ]
       ] ],

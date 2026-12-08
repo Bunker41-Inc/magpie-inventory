@@ -33,10 +33,10 @@ function select(options, value) {
   return node
 }
 
-// Folders as a flat list with their paths, for a select.
-function folderOptions(folders) {
-  const path = (folder) => { const names = []; let f = folder; while (f) { names.unshift(f.name); f = folders.get(f.parent_id) } return names.join(" › ") }
-  return [["", "No folder"], ...[...folders.values()].map(f => [f.id, path(f)]).sort((a, b) => a[1].localeCompare(b[1]))]
+// Categories as a flat list with their paths, for a select.
+function categoryOptions(categories) {
+  const path = (category) => { const names = []; let c = category; while (c) { names.unshift(c.name); c = categories.get(c.parent_id) } return names.join(" › ") }
+  return [["", "No category"], ...[...categories.values()].map(c => [c.id, path(c)]).sort((a, b) => a[1].localeCompare(b[1]))]
 }
 
 export class ItemForm {
@@ -67,7 +67,7 @@ export class ItemForm {
     const sku = input(item?.sku)
     const description = el("textarea", { class: "input min-h-20", rows: "3" })
     description.value = item?.description || ""
-    const folder = select(folderOptions(this.data.folders), item ? item.folder_id : this.params.get("folder_id"))
+    const category = select(categoryOptions(this.data.categories), item ? item.category_id : this.params.get("category_id"))
     const minimum = input(item?.min_quantity, { inputmode: "decimal" })
     const reorder = input(item?.reorder_quantity, { inputmode: "decimal" })
     const barcodes = new Set(item?.barcodes || [])
@@ -87,7 +87,7 @@ export class ItemForm {
     const form = el("form", { class: "card card-pad space-y-5", novalidate: true },
       field("Name", name), field("SKU", sku),
       el("div", { class: "field" }, el("label", { for: newBarcode.id, class: "label" }, "Barcodes"), barcodeList, el("div", { class: "flex gap-2 mt-2" }, newBarcode, scan)),
-      field("Folder", folder), field("Description", description),
+      field("Category", category), field("Description", description),
       el("div", { class: "grid grid-cols-2 gap-3" }, field("Minimum", minimum, "Low when at or below this"), field("Reorder quantity", reorder)))
 
     // Adding: the unit it's counted in, and starting stock somewhere this person may put it.
@@ -112,7 +112,7 @@ export class ItemForm {
       if (![minimum, reorder].every(i => isQuantity(number(i.value)))) return error("Enter the minimum and reorder quantity as numbers, like 4 or 2.5.")
       if (quantity && !isQuantity(number(quantity.value))) return error("Enter the starting quantity as a number, like 12.")
       const values = { name: name.value.trim(), sku: sku.value.trim() || null, description: description.value.trim() || null,
-                       folder_id: folder.value ? Number(folder.value) : null, min_quantity: number(minimum.value) || null, reorder_quantity: number(reorder.value) || null }
+                       category_id: category.value ? Number(category.value) : null, min_quantity: number(minimum.value) || null, reorder_quantity: number(reorder.value) || null }
       if (editing) await this.saveEdit(item, values, barcodes)
       else await this.saveNew(values, barcodes, unit, number(quantity.value), place?.value)
     })

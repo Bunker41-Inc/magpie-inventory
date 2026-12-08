@@ -352,8 +352,12 @@ ALTER SEQUENCE public.audit_events_id_seq OWNED BY public.audit_events.id;
 CREATE TABLE public.categories (
     id bigint NOT NULL,
     organization_id bigint NOT NULL,
+    parent_id bigint,
+    ancestor_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     name character varying NOT NULL,
     color character varying,
+    "position" integer DEFAULT 0 NOT NULL,
+    archived_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL
 );
@@ -664,43 +668,6 @@ CREATE SEQUENCE public.favorites_id_seq
 --
 
 ALTER SEQUENCE public.favorites_id_seq OWNED BY public.favorites.id;
-
-
---
--- Name: folders; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.folders (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    parent_id bigint,
-    ancestor_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    name character varying NOT NULL,
-    color character varying,
-    "position" integer DEFAULT 0 NOT NULL,
-    archived_at timestamp(6) without time zone,
-    created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
-);
-
-
---
--- Name: folders_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.folders_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: folders_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.folders_id_seq OWNED BY public.folders.id;
 
 
 --
@@ -1022,7 +989,6 @@ ALTER SEQUENCE public.item_units_id_seq OWNED BY public.item_units.id;
 CREATE TABLE public.items (
     id bigint NOT NULL,
     organization_id bigint NOT NULL,
-    folder_id bigint,
     category_id bigint,
     unit_id bigint,
     vendor_id bigint,
@@ -3048,13 +3014,6 @@ ALTER TABLE ONLY public.favorites ALTER COLUMN id SET DEFAULT nextval('public.fa
 
 
 --
--- Name: folders id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.folders ALTER COLUMN id SET DEFAULT nextval('public.folders_id_seq'::regclass);
-
-
---
 -- Name: import_rows id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3572,14 +3531,6 @@ ALTER TABLE ONLY public.exports
 
 ALTER TABLE ONLY public.favorites
     ADD CONSTRAINT favorites_pkey PRIMARY KEY (id);
-
-
---
--- Name: folders folders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.folders
-    ADD CONSTRAINT folders_pkey PRIMARY KEY (id);
 
 
 --
@@ -4221,10 +4172,17 @@ CREATE INDEX index_audit_events_on_organization_id_and_created_at ON public.audi
 
 
 --
--- Name: index_categories_on_org_lower_name; Type: INDEX; Schema: public; Owner: -
+-- Name: index_categories_on_ancestor_ids; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_categories_on_org_lower_name ON public.categories USING btree (organization_id, lower((name)::text));
+CREATE INDEX index_categories_on_ancestor_ids ON public.categories USING gin (ancestor_ids);
+
+
+--
+-- Name: index_categories_on_org_parent_lower_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_categories_on_org_parent_lower_name ON public.categories USING btree (organization_id, parent_id, lower((name)::text)) NULLS NOT DISTINCT;
 
 
 --
@@ -4330,27 +4288,6 @@ CREATE INDEX index_exports_on_organization_id_and_user_id_and_created_at ON publ
 --
 
 CREATE UNIQUE INDEX index_favorites_on_organization_id_and_user_id_and_item_id ON public.favorites USING btree (organization_id, user_id, item_id);
-
-
---
--- Name: index_folders_on_ancestor_ids; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_folders_on_ancestor_ids ON public.folders USING gin (ancestor_ids);
-
-
---
--- Name: index_folders_on_org_parent_lower_name; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_folders_on_org_parent_lower_name ON public.folders USING btree (organization_id, parent_id, lower((name)::text)) NULLS NOT DISTINCT;
-
-
---
--- Name: index_folders_on_organization_id_and_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_folders_on_organization_id_and_id ON public.folders USING btree (organization_id, id);
 
 
 --
@@ -4533,13 +4470,6 @@ CREATE UNIQUE INDEX index_items_on_org_lower_sku ON public.items USING btree (or
 --
 
 CREATE INDEX index_items_on_organization_id_and_category_id ON public.items USING btree (organization_id, category_id);
-
-
---
--- Name: index_items_on_organization_id_and_folder_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_items_on_organization_id_and_folder_id ON public.items USING btree (organization_id, folder_id);
 
 
 --
@@ -6087,14 +6017,6 @@ ALTER TABLE ONLY public.sales_imports
 
 
 --
--- Name: folders fk_rails_67521b0ffb; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.folders
-    ADD CONSTRAINT fk_rails_67521b0ffb FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
-
-
---
 -- Name: purchase_order_lines fk_rails_67821b4ce6; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6375,14 +6297,6 @@ ALTER TABLE ONLY public.kit_lines
 
 
 --
--- Name: items fk_rails_90a4b40542; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.items
-    ADD CONSTRAINT fk_rails_90a4b40542 FOREIGN KEY (organization_id, folder_id) REFERENCES public.folders(organization_id, id);
-
-
---
 -- Name: support_sessions fk_rails_91be47edc6; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6623,14 +6537,6 @@ ALTER TABLE ONLY public.comments
 
 
 --
--- Name: folders fk_rails_b781a930ef; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.folders
-    ADD CONSTRAINT fk_rails_b781a930ef FOREIGN KEY (organization_id, parent_id) REFERENCES public.folders(organization_id, id);
-
-
---
 -- Name: checkouts fk_rails_b8e7602101; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6796,6 +6702,14 @@ ALTER TABLE ONLY public.people
 
 ALTER TABLE ONLY public.checkout_returns
     ADD CONSTRAINT fk_rails_cd5354cdf7 FOREIGN KEY (organization_id, stock_transaction_id) REFERENCES public.stock_transactions(organization_id, id);
+
+
+--
+-- Name: categories fk_rails_cd90ceda50; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.categories
+    ADD CONSTRAINT fk_rails_cd90ceda50 FOREIGN KEY (organization_id, parent_id) REFERENCES public.categories(organization_id, id);
 
 
 --
@@ -7125,6 +7039,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208120000'),
 ('20261203234321'),
 ('20261202191000'),
 ('20261202190000'),

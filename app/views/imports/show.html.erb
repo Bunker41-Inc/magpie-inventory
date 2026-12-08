@@ -55,7 +55,7 @@
               <tr class="<%= 'row-danger' if row.status == 'invalid' %>">
                 <td class="pinned"><%= row.parsed["name"] %></td>
                 <td class="text-muted tabular-nums"><%= row.row_number %></td>
-                <td class="whitespace-nowrap"><%= { "create" => "Add", "update" => "Update", "same_item" => "Add stock", "skip" => "Skip", "folder" => "Create location" }.fetch(row.action.to_s, "—") %></td>
+                <td class="whitespace-nowrap"><%= { "create" => "Add", "update" => "Update", "same_item" => "Add stock", "skip" => "Skip", "place" => "Create location" }.fetch(row.action.to_s, "—") %></td>
                 <td class="num"><%= row.parsed["quantity"] && qty(row.parsed["quantity"]) %></td>
                 <td class="wide text-muted"><%= row.parsed["location_label"].presence || Array(row.parsed["location_path"]).join(" › ").presence || (row.parsed["quantity"] ? default_place : "") %></td>
                 <% extra.each_key do |key| %>

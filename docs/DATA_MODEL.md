@@ -13,7 +13,7 @@ Conventions
   currency. Never floats.
 * Soft-delete is `archived_at` (catalog/locations). Ledger rows are never deleted.
 * Case-insensitive uniqueness uses unique indexes on `lower(name)`.
-* Trees (folders, locations) store `ancestor_ids bigint[]` (GIN-indexed) for
+* Trees (categories, locations) store `ancestor_ids bigint[]` (GIN-indexed) for
   subtree queries; cycles are rejected in the model under a row lock.
 
 ## Tenancy & identity
@@ -40,8 +40,7 @@ Conventions
 |---|---|
 | items | catalog entry. Name is the only required field. `item_type` (consumable / equipment), `serialized`, `track_lots`, `track_expiry`, `cost`, `price`, `min_quantity`, `reorder_quantity`, `custom_fields jsonb`, `quantity_on_hand` (cached projection maintained only by the ledger), `code` (globally unique random identifier printed on labels), `number` (per-org sequence), `item_group_id` + `variant_options jsonb` (a size/colour variant, ADR-034), `part_numbers varchar[]` (other numbers search matches) |
 | item_barcodes | many codes per item. `lookup_value` is normalized (GTIN family padded to 14 digits so UPC-A/EAN-13 match). `UNIQUE (organization_id, lookup_value)` |
-| folders | how people organize their list (nested) |
-| categories | flat classification for reporting |
+| categories | how people organize their list, and what counts and reports group by (nested; ADR-066) |
 | tags / item_tags | free-form labels |
 | units | units of measure with allowed decimal places |
 | custom_field_definitions | typed custom fields (text, number, date, checkbox, dropdown, url) |
@@ -49,14 +48,14 @@ Conventions
 | item_units | serialized units (one row per serial number) with status and current location; `UNIQUE (organization_id, item_id, serial_number)` |
 | favorites, recent_views | per-user conveniences |
 
-### Folders vs locations vs categories
+### Locations vs categories vs tags
 
 * **Location** — a real place where stock physically sits (warehouse → aisle →
   shelf → bin, a van, a job site). Quantities live at locations.
-* **Folder** — how you arrange your item list, like folders on a computer. An
-  item is in at most one folder, regardless of where its stock is.
-* **Category** — a single, flat label used for reporting and filtering
-  ("Consumables", "Electrical").
+* **Category** — how you arrange your item list, like folders on a computer,
+  and what counts, reports and filters group by (a category includes the ones
+  inside it). Nested; an item is in at most one category, regardless of where
+  its stock is (`items.category_id`).
 * **Tags** — any number of free-form labels.
 
 ## Stock ledger
@@ -108,7 +107,7 @@ stock_transactions 1───* stock_movements *───1 stock_levels (project
 ## Stock counts
 
 * `stock_counts`: `number`, `name`, `status` (draft → in_progress → in_review →
-  completed | voided), `scope jsonb` (location_ids, folder_ids, category_ids,
+  completed | voided), `scope jsonb` (location_ids, category_ids,
   item_ids), `blind`, `count_type` (full, partial, cycle, recount),
   `snapshot_at`, `due_on`, `recount_of_id`, `count_template_id`,
   `completed_transaction_id`. Scope may also hold `not_counted_days` (stock whose
