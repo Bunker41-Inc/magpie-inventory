@@ -115,6 +115,8 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   message says **Sent ✓**. A stray "null" no longer shows under Use. Tapping into a screen in the first second after
   signing in no longer holds up the device's first download for a minute, and a download that fails is tried again in
   a few seconds.
+* After someone else had used the device, opening the app with no connection showed the bare words "You're
+  offline." instead of the offline page, until the app updated. Clearing the previous person's copies deleted it too.
 
 ## 2.0.0 (2026-12-08)
 
