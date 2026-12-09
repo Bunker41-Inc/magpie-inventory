@@ -78,7 +78,8 @@
         <%= link_to "Add item", new_item_path(category_id: @category&.id), class: "btn-primary" %>
         <%# Have a spreadsheet already? Bring it in instead of typing (places in it are created too). %>
         <% if can?("data.import") && !@category %><%= link_to new_import_path, class: "btn-secondary" do %><%= icon("upload", class: "size-4") %> Import a spreadsheet<% end %><% end %>
-        <button type="button" class="btn-secondary" data-action="scanner#open" data-scanner-mode-param="lookup"><%= icon("scan", class: "size-4") %> Scan a barcode</button>
+        <%# The Scan page (ADR-081): an unknown code there offers to create an item with it. %>
+        <button type="button" class="btn-secondary" data-action="scanner#open"><%= icon("scan", class: "size-4") %> Scan a barcode</button>
       <% end %>
     <% end %>
   <% end %>

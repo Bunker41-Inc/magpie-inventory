@@ -8,13 +8,14 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * The shopping list's **Print** works in the iPhone and iPad app, with the system print sheet (app 2.1.0, build 33).
   Older versions of the app, and the Android app for now, don't show the button, instead of showing one that does
   nothing.
-* The Scan button in the tab bar, and **Scan** on Home, open a scanner like the counter's: the camera in a window, a
-  strip under it and a **SCAN** button. Each press reads one code and the strip says what it is (the item's name and
-  picture, its SKU, where it is and how many are on hand, or a place) without leaving the page; tap it to open it, or
-  press again for the next one. An unknown code turns the light amber and offers **Create an item with this barcode**.
-  The last few scans are listed under it, and **Type a code** stays for labels that won't scan. Offline it looks codes
-  up on the device. In the iPhone app the Scan tab opens it too and then presses **SCAN**, as the side buttons do (app
-  2.1.0, build 33); older versions of the app keep their full-screen scanner, and what it reads shows on the page.
+* The Scan button in the tab bar, **Scan** on Home, and the scan buttons on Search and the item list open a scanner
+  like the counter's: the camera in a window, a strip under it and a **SCAN** button. Each press reads one code and
+  the strip says what it is (the item's name and picture, its SKU, where it is and how many are on hand, or a place)
+  without leaving the page; tap it to open it, or press again for the next one. An unknown code turns the light amber
+  and offers **Create an item with this barcode**. The last few scans are listed under it, and **Type a code** stays
+  for labels that won't scan. Offline it looks codes up on the device. In the iPhone app the Scan tab opens it too and
+  then presses **SCAN**, as the side buttons do (app 2.1.0, build 33); older versions of the app keep their
+  full-screen scanner, and what it reads shows on the page.
 
 ## 2.1.0 (2026-12-09)
 

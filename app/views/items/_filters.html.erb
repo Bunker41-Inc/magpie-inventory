@@ -8,7 +8,7 @@
             data: { action: "input->autosubmit#debounced", search_target: "input" } %>
     </label>
     <%# Phones and tablets have the tab bar's Scan button; desktops get one here. %>
-    <button type="button" class="btn-icon btn-outline hidden lg:inline-flex" data-action="scanner#open" data-scanner-mode-param="lookup" aria-label="Scan a barcode"><%= icon("scan", class: "size-4") %></button>
+    <button type="button" class="btn-icon btn-outline hidden lg:inline-flex" data-action="scanner#open" aria-label="Scan a barcode"><%= icon("scan", class: "size-4") %></button>
     <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
       <summary class="list-none btn-outline cursor-pointer">
         <%= icon("filter", class: "size-4") %><span class="sr-only sm:not-sr-only">Filter</span>

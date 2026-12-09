@@ -1530,21 +1530,22 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   barcode** to people who can add items. The tape keeps the last answer, the three before it are listed under the
   scanner, and each is read out. **Type a code** stays under the scanner and shows its answer the same way, as does a
   hand scanner; a computer puts the cursor in it, a phone doesn't (its keyboard would cover the scanner). The tab bar's
-  Scan button, and **Scan** on Home, go to the page with `?open=1`, which opens the camera at once, and on the page (or
-  with the counter on screen) it pulls the trigger instead; other scan buttons and the stock screens' scanners are as
-  they were. In the iPhone app (build 33) the Scan tab does the same: it pulls the scanner head on screen, else routes
-  to `/o/<org>/scan?open=1` for the organization on screen (`/go/scan?open=1` elsewhere), which the path configuration
-  pushes onto the current tab rather than presenting as a modal, so the Scan tab stays in view; the page uses the
-  `scan-head` component and the side buttons unchanged. The home-screen Scan shortcut opens `/go/scan?open=1` too. The
-  service worker keeps the page; offline, or when the server doesn't answer within 5 s, a code is looked up on the
-  device's copy (ADR-048): items by label code, barcode or SKU and places by label code, marked "on this device", and
-  anything else says it needs a connection.
-* **Consequences.** Looking up several things is one screen and one button, the way counting is. Older app builds
-  (the App Store's before 33) still present their full-screen scanner from the Scan tab and hand the code to `/go/scan`,
+  Scan button, **Scan** on Home and Search's and the item list's scan buttons, the ones that only look a code up, go to
+  the page with `?open=1`, which opens the camera at once, and on the page (or with the counter on screen) they pull the
+  trigger instead; scans that fill in a screen keep the full-screen scanner. In the iPhone app (build 33) the Scan tab
+  does the same: it pulls the scanner head on screen, else routes to `/o/<org>/scan?open=1` for the organization on
+  screen (`/go/scan?open=1` elsewhere), which the path configuration pushes onto the current tab rather than presenting
+  as a modal, so the Scan tab stays in view; the page uses the `scan-head` component and the side buttons unchanged. The
+  home-screen Scan shortcut opens `/go/scan?open=1` too. The service worker keeps the page; offline, or when the server
+  doesn't answer within 5 s, a code is looked up on the device's copy (ADR-048): items by label code, barcode or SKU and
+  places by label code, marked "on this device", and anything else says it needs a connection.
+* **Consequences.** Looking up several things is one screen and one button, the way counting is. Older app builds (the
+  App Store's before 33) still present their full-screen scanner from the Scan tab and hand the code to `/go/scan`,
   where the page shows it on the tape; on the page itself their scanner head opens that full-screen scanner in lookup
   mode. Android works the same way until it has the `scan-head` component. Serial numbers aren't on the device, so they
-  need a connection. Search's scan button and the items list's still open the full-screen scanner and go to what they
-  find. The help's screenshot of an unknown code needs capturing again.
+  need a connection. The full-screen scanner stays for scans that fill in a screen (choosing the item on the stock
+  screens, counting from the list, receiving serial numbers, a barcode box) and for older app builds. The help's
+  screenshot of an unknown code needs capturing again.
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |

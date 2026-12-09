@@ -43,10 +43,14 @@ class CameraScanningTest < ApplicationSystemTestCase
 
   def like_an_iphone = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: LIKE_IPHONE_SAFARI)
 
+  # The full-screen sheet, from a scan that fills in a screen: Update stock's Scan an item, where the label chooses the
+  # item. (The lookup buttons open the Scan page, ADR-081.)
   def open_scanner
-    visit in_org(@org, "/search")
-    find("button[aria-label=Scan]").click
+    visit in_org(@org, "/adjustments/new")
+    click_on "Scan an item"
   end
+
+  def item_chosen = in_org(@org, "/adjustments/new?item_id=#{@item.id}")
 
   def camera_permission(state)
     page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: "navigator.permissions.query = async () => ({ state: #{state.to_json} })")
@@ -54,14 +58,14 @@ class CameraScanningTest < ApplicationSystemTestCase
 
   # Notes whether the camera preview's video element is ever swapped for another (window outlives Turbo's visits).
   def open_scanner_watching_preview
-    visit in_org(@org, "/search")
+    visit in_org(@org, "/adjustments/new")
     execute_script(<<~JS)
       window.previewReplaced = false
       new MutationObserver(records => {
         if (records.some(r => [...r.removedNodes].some(n => n.dataset?.scannerTarget === "video"))) window.previewReplaced = true
       }).observe(document.body, { subtree: true, childList: true })
     JS
-    find("button[aria-label=Scan]").click
+    click_on "Scan an item"
   end
 
   def camera_on? = evaluate_script("!!document.querySelector('[data-scanner-target=video]').srcObject?.active")
@@ -74,12 +78,12 @@ class CameraScanningTest < ApplicationSystemTestCase
     JS
   end
 
-  test "on an iPhone, the preview stays live and the label opens the item" do
+  test "on an iPhone, the preview stays live and the label chooses the item" do
     like_an_iphone
     open_scanner
 
-    assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
-    assert_selector "h1", text: "Gloves"
+    assert_current_path item_chosen, wait: 10
+    assert_text "Gloves" # chosen on Update stock
   end
 
   # The installed web app on an iPhone can leave the first preview black after camera access is allowed, while the
@@ -90,7 +94,7 @@ class CameraScanningTest < ApplicationSystemTestCase
     camera_permission "prompt"
     open_scanner_watching_preview
 
-    assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
+    assert_current_path item_chosen, wait: 10
     assert evaluate_script("window.previewReplaced"), "a new video element for the stream"
   end
 
@@ -98,14 +102,14 @@ class CameraScanningTest < ApplicationSystemTestCase
     camera_permission "granted"
     open_scanner_watching_preview
 
-    assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
+    assert_current_path item_chosen, wait: 10
     assert_not evaluate_script("window.previewReplaced")
   end
 
-  test "with the browser's own barcode detector, where it has one, the label opens the item" do
+  test "with the browser's own barcode detector, where it has one, the label chooses the item" do
     open_scanner
 
-    assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
+    assert_current_path item_chosen, wait: 10
   end
 
   # A native scanner's code on any other page (the Android app's Scan tab, a scan button in an older iPhone app): the
@@ -166,7 +170,7 @@ class CameraScanningTest < ApplicationSystemTestCase
     @item.update!(sku: "MAG-4417")
 
     switch_apps(away: false)
-    assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
+    assert_current_path item_chosen, wait: 10
   end
 
   # The counter's scanner head (ADR-070) in a browser: the camera plays in the counter's window, and one press of SCAN
