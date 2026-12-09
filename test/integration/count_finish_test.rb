@@ -42,8 +42,9 @@ class CountFinishTest < ActionDispatch::IntegrationTest
     count = start_count
     # Entries take the database's clock (Inventory::Clock): ten minutes from the first to the last.
     count.update_columns(started_at: 30.minutes.ago)
-    count!(count, @owner, @gloves, 8, at: 12.minutes.ago) # recorded on a device, ten minutes apart
-    count!(count, @owner, @tape, 4, at: 2.minutes.ago)
+    now = Time.current # one clock for both: the first entry's save can cross a second, and times are sent to the second
+    count!(count, @owner, @gloves, 8, at: now - 12.minutes) # recorded on a device, ten minutes apart
+    count!(count, @owner, @tape, 4, at: now - 2.minutes)
     sign_in @user
     post submit_stock_count_path(count, **org)
     follow_redirect!

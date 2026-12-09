@@ -15,7 +15,9 @@ class ItemSearchTest < ActiveSupport::TestCase
 
   def search(query, scope = @org.items.active) = Items::Search.new(scope, query)
 
-  def found(query) = search(query).results.order(:name).map(&:name)
+  # Sorted here, not by the database: how Postgres orders "Oil filter, bypass" against "Oil filter cartridge" depends on
+  # the server's collation (Linux skips the comma, macOS doesn't).
+  def found(query) = search(query).results.map(&:name).sort
 
   test "finds an item by a custom field's value, its other part numbers and its vendor's number" do
     assert_equal [ @spin_on.name ], found("7039593")
@@ -69,7 +71,10 @@ class ItemSearchTest < ActiveSupport::TestCase
 
   test "the best first: the name, SKU or code as typed, then names starting with it" do
     lamp = create_item(@org, name: "Oil filter")
-    assert_equal [ lamp, @cartridge, @spin_on ], search("oil filter").ranked.to_a
+    ranked = search("oil filter").ranked.to_a
+    assert_equal lamp, ranked.first
+    # Both start with it; between them, name order (which depends on the server's collation).
+    assert_equal [ @cartridge, @spin_on ].sort_by(&:id), ranked.drop(1).sort_by(&:id)
     assert_equal @hose, search("hy-36").ranked.first
   end
 
