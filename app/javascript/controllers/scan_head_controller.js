@@ -7,20 +7,24 @@ import { scanFeedback } from "lib/feedback"
 // shelf never counts what drifts past it. The code goes out as any scan does (scanner:scanned, mode "count"), so
 // count-session counts it, offline too, and moves the counter to its item.
 //
-// The Scan page has one on its own (mode "lookup", ADR-081): lookup-scanner looks the code up and shows what it is on
-// the page, and the light waits for that answer. Opened from a Scan button, with the open-with parameter in the
-// address (?open=1), its camera opens at once. The page's answer comes back as "<mode>:scan-result".
+// Everywhere else the page answers each read and the light waits for it ("<mode>:scan-result"): the Scan page (mode
+// "lookup", ADR-081), where lookup-scanner shows what the code is, and the screens whose scans fill them in (ADR-082):
+// pick-scanner chooses the item on the stock screens (their own mode: "adjust", "move", "use"…, or "choose" on one
+// drawn offline), and receive adds a serial number to a line of a purchase order (mode "receive"). Opened from a Scan
+// button, with the open-with parameter in the address (?open=1), its camera opens at once.
 //
 // Where the camera comes from:
 //   - the iPhone app (the "scan-head" bridge component): a native camera view laid over the window, read with
 //     AVFoundation; the phone's side buttons pull the trigger. The page sends where the window is, in page pixels.
-//   - an app build without it: the full-screen native scanner, as before (the web view can't show a camera in place).
+//   - an app build without it: the full-screen native scanner in the same mode, as before (the web view can't show a
+//     camera in place): continuous for counting and receiving, one code otherwise.
 //   - a browser or the installed web app: getUserMedia into the window, and the strip under the red line read with
 //     BarcodeDetector where there is one, ZXing otherwise.
 const READ_FOR_MS = 2500 // a pull that finds nothing gives up after this
 const FLASH_MS = 650 // how long a read stays green (or amber)
 const DECODE_EVERY_MS = 90
-const ANSWER_FOR_MS = 7000 // looking up: the light waits this long for the page's answer (it gives the server 5 s)
+const ANSWER_FOR_MS = 7000 // the light waits this long for the page's answer (the Scan page gives the server 5 s)
+const CONTINUOUS = ["count", "receive"] // an older app's full-screen scanner keeps reading in these modes
 
 // Whether the app lists a bridge component in its user agent, as the bridge itself decides.
 const appHas = (component) => (navigator.userAgent.match(/bridge-components: \[(.*?)\]/)?.[1] || "").split(" ").includes(component)
@@ -40,16 +44,17 @@ export default class extends Controller {
     document.addEventListener("visibilitychange", this.hiddenBound)
     window.addEventListener(this.resultEvent, this.resultBound)
     // The tab bar's Scan button (and the app's Scan tab) pulls this trigger while it's on screen.
-    window.MagpieScanHeadPull = () => {
+    this.pullBound = () => {
       if (!this.element.offsetParent) return false
       this.pull()
       return true
     }
+    window.MagpieScanHeadPull = this.pullBound
     if (this.openWithValue && new URLSearchParams(window.location.search).has(this.openWithValue)) this.openWhenReady()
   }
 
   disconnect() {
-    if (window.MagpieScanHeadPull) delete window.MagpieScanHeadPull
+    if (window.MagpieScanHeadPull === this.pullBound) delete window.MagpieScanHeadPull
     clearTimeout(this.openTimer)
     this.close()
     document.removeEventListener("turbo:before-visit", this.closeBound)
@@ -61,10 +66,13 @@ export default class extends Controller {
   get native() { return window.MagpieNative?.scanHead }
   // An app without the scanner head can still scan full screen.
   get oldApp() { return !this.native && !!window.MagpieNative?.scan }
-  get lookup() { return this.modeValue === "lookup" }
-  // What to do instead when the camera can't: count with +1, or type the code on the Scan page.
+  // Counting answers a read itself (count-session); every other page tells the light what the code was.
+  get answered() { return this.modeValue !== "count" }
+  // What to do instead when the camera can't: count with +1, type the code on the Scan page or the serial numbers on
+  // an order, or search for the item.
   get otherwise() {
-    return this.lookup ? { or: "or type the code below", instead: "Type the code below instead" } : { or: "or tap +1 to count", instead: "Tap +1 to count instead" }
+    const instead = { count: "tap +1 to count", lookup: "type the code below", receive: "type the serial numbers in" }[this.modeValue] || "search for it below"
+    return { or: `or ${instead}`, instead: `${instead[0].toUpperCase()}${instead.slice(1)} instead` }
   }
 
   set(state) {
@@ -94,7 +102,7 @@ export default class extends Controller {
 
   open() {
     if (this.state !== "closed") return
-    if (this.oldApp) return window.MagpieNative.scan({ mode: this.modeValue, continuous: !this.lookup })
+    if (this.oldApp) return window.MagpieNative.scan({ mode: this.modeValue, continuous: CONTINUOUS.includes(this.modeValue) })
     this.set("opening")
     if (this.native) {
       this.element.dataset.scanNative = ""
@@ -157,8 +165,8 @@ export default class extends Controller {
     if (this.state !== "reading" || !code) return
     clearTimeout(this.readTimer)
     const scan = new CustomEvent("scanner:scanned", { detail: { code, symbology: normalizeFormat(symbology), mode: this.modeValue, via: "head" } })
-    if (this.lookup) {
-      // The answer comes from the server, or the device's copy: the light waits for it (result below).
+    if (this.answered) {
+      // The answer comes from the page (the server, the device's copy, the order's lines): the light waits for it.
       this.set("looking")
       this.code = code
       this.readTimer = setTimeout(() => { if (this.state === "looking") this.set("open") }, ANSWER_FOR_MS)
@@ -177,10 +185,10 @@ export default class extends Controller {
   }
 
   // The page's answer. count-session's: a code that isn't in this count turns the light amber (it's kept as a found
-  // code). lookup-scanner's, for the code read last: green when it's something, amber when it isn't, with the beep or
-  // buzz.
+  // code). Everyone else's, for the code read last: green when it's something (or went where it should), amber when it
+  // isn't, with the beep or buzz.
   result({ known, code }) {
-    if (this.lookup) {
+    if (this.answered) {
       if (this.state !== "looking" || (code && code !== this.code)) return
       clearTimeout(this.readTimer)
       this.set(known === false ? "unknown" : "read")

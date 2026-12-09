@@ -34,7 +34,7 @@ a hidden element rendered only for native requests inside an organization.
 
 | Direction | Event | Data |
 |---|---|---|
-| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"receive"\|"waste"\|"deliver"\|"use", continuous: Bool, title: String }` |
+| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"receive"\|"waste"\|"deliver"\|"use"\|"checkout"\|"choose", continuous: Bool, title: String }` |
 | native → web | reply (repeatable for continuous) | `{ code: String, symbology: String }` |
 | native → web | reply | `{ cancelled: true }` when the person closes the scanner |
 | native → web | reply | `{ error: "camera_denied" \| "unavailable" }` |
@@ -55,10 +55,13 @@ a hidden element rendered only for native requests inside an organization.
 
 The counter's scanner head (ADR-070): a camera window inside the one-at-a-time counter, read one code per pull of the
 trigger. The Scan page (`/o/<org>/scan`, ADR-081) has the same head on its own, to look codes up: the page shows what
-each code is on the tape under the window and stays ready for the next. Both use this contract unchanged; the page's
-`scan_head_controller.js` decides what a read means (`mode` "count" or "lookup"). The page draws the shutter and the
+each code is on the tape under the window and stays ready for the next. The screens whose scans fill them in have it
+built in (ADR-082): the stock screens' "which item?" step (Update stock, Move stock, Check out, Add what came in, Use
+stock, Log waste), where a read chooses the item, and receiving an order, where each read adds a serial number to a
+line. All use this contract unchanged; the page's `scan_head_controller.js` decides what a read means (`mode` "count",
+"lookup", the stock screen's mode, "choose" on one drawn offline, or "receive"). The page draws the shutter and the
 SCAN trigger; the app draws the picture, laser, corners, a flash on a read, the torch and a close button, in a view
-laid over the page's window.
+laid over the page's window. One head is on screen at a time.
 
 | Direction | Event | Data |
 |---|---|---|
@@ -79,8 +82,9 @@ laid over the page's window.
   only while the app's camera runs and the view is on screen.
 * An app without the component: the page opens the full-screen `barcode-scanner` instead (the web view doesn't play
   camera video in place), in `count` mode (continuous) on the counter and `lookup` mode (one code) on the Scan page,
-  whose code comes back as `scanner:external` and shows on the tape. Android: the same full-screen scanner until it
-  has the component.
+  whose code comes back as `scanner:external` and shows on the tape. On the stock screens it's the screen's mode (one
+  code, which chooses the item as before), and `receive` (continuous) when receiving. Android: the same full-screen
+  scanner until it has the component.
 * The Scan page opened with `?open=1` opens the camera at once: in the app, as soon as the `scan-head` bridge
   controller has connected (the page waits up to 2 s for it). The page is kept by the service worker, so it opens
   offline too, and looks codes up on the device's copy of the items and places when the server can't be reached.
@@ -143,8 +147,9 @@ Replay rules (native):
 
 * Tabs: Home (`/go/home`), Items (`/go/items`), Scan (native action, ADR-081:
   it pulls the trigger of the scanner head on screen, via
-  `window.MagpieScanHeadPull()`, which is the one-at-a-time counter's or the
-  Scan page's; with none on screen it routes to the Scan page with
+  `window.MagpieScanHeadPull()`, which is the one-at-a-time counter's, the
+  Scan page's, or the one built into a stock screen or the receiving screen
+  (ADR-082); with none on screen it routes to the Scan page with
   `?open=1`, so its camera opens straight away: `/o/<org>/scan?open=1` for
   the organization of the page on screen, else `/go/scan?open=1`. The path
   configuration pushes that onto the current tab rather than presenting a

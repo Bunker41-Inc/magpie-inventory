@@ -16,6 +16,16 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   for labels that won't scan. Offline it looks codes up on the device. In the iPhone app the Scan tab opens it too and
   then presses **SCAN**, as the side buttons do (app 2.1.0, build 33); older versions of the app keep their
   full-screen scanner, and what it reads shows on the page.
+* The same scanner is built into the screens where a scan fills something in, instead of the full-screen camera.
+  Update stock, Move stock, Check out, Add what came in, Use stock and logging waste have it above the search box: it
+  starts shut, **SCAN** opens it, and each press after that reads one code. An item turns the light green, shows its
+  name and carries on with it; a place's label starts Update stock or Move stock there, as before; a code that's
+  nothing turns it amber, offers **Create an item with this barcode** to people who can add items, and the scanner
+  stays ready. Receiving an order with serial-numbered items has one scanner for the order: **Scan** beside a line
+  sends the scans there and opens the camera, each press adds one serial number to that line, and the strip says
+  which item it went to (amber for one already in the list, or when no line is chosen). The camera stays open
+  between presses, and it works offline. The tab bar's Scan button, the iPhone app's Scan tab and its side buttons
+  press **SCAN** on these screens; older versions of the app keep their full-screen scanner.
 
 ## 2.1.0 (2026-12-09)
 

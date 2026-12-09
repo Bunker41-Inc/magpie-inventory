@@ -1,4 +1,5 @@
 <% delivery = params[:return_to] == "deliveries" %>
 <% title = delivery ? "Add what came in" : "Update stock" %>
 <% content_for :title, title %>
-<%= render "stock_operations/pick_item", title:, url: new_adjustment_path, mode: (delivery ? "deliver" : "adjust") %>
+<%= render "stock_operations/pick_item", title:, url: new_adjustment_path, mode: (delivery ? "deliver" : "adjust"),
+                                           place: (@location if @location&.id.to_s == params[:location_id]) %>

@@ -5,7 +5,7 @@ import { lookupCandidates } from "lib/barcode_lookup"
 import { OfflineStore, onHand } from "lib/offline_store"
 import { itemForCode } from "lib/offline_stock"
 import { itemPath } from "lib/offline_items"
-import { el } from "lib/offline_count"
+import { scanRow, tapeIdle } from "lib/scan_tape"
 
 // The Scan page (ADR-081): what a code is, on the tape under the scanner head's window, with the scanner left ready
 // for the next. Codes come from the head's SCAN trigger (scanner:scanned, mode "lookup"), the code box, and a hand
@@ -152,41 +152,12 @@ export default class extends Controller {
   draw() {
     if (!this.hasTapeTarget) return
     const [last, ...before] = this.historyValue
-    this.tapeTarget.replaceChildren(last ? this.row(last) : el("li", { class: "lookup-idle" }, "What you scan shows here"))
+    this.tapeTarget.replaceChildren(last ? this.row(last) : tapeIdle("What you scan shows here"))
     this.earlierTarget.hidden = before.length === 0
     this.earlierListTarget.replaceChildren(...before.map(entry => this.row(entry)))
   }
 
-  row(entry) {
-    const icon = { item: "package", unit: "package", location: "map-pin" }[entry.kind] ||
-      { looking: "scan", unknown: "help", offline: "wifi-off", invalid: "alert" }[entry.state] || "package"
-    const thumb = entry.photo ? el("img", { class: "lookup-thumb", src: entry.photo, alt: "" }) : el("span", { class: "lookup-thumb", "aria-hidden": "true" }, this.icon(icon))
-    let name, detail
-    switch (entry.state) {
-      case "looking":
-        name = el("span", { class: "font-mono" }, entry.code)
-        detail = "Looking it up…"
-        break
-      case "unknown":
-        name = ["We don't recognize ", el("span", { class: "font-mono" }, entry.code)]
-        detail = entry.create ? el("a", { class: "lookup-create", href: entry.create }, "Create an item with this barcode") : "Nothing was changed."
-        break
-      case "offline":
-      case "invalid":
-        name = el("span", { class: "font-mono" }, entry.code)
-        detail = entry.detail
-        break
-      default:
-        name = entry.name
-        detail = entry.detail
-    }
-    const text = el("span", { class: "min-w-0" }, el("span", { class: "lookup-name" }, name), detail ? el("span", { class: "lookup-detail" }, detail) : null)
-    if (!entry.href) return el("li", { class: "lookup-row", "data-state": entry.state }, el("div", { class: "lookup-main" }, thumb, text, el("span")))
-    const [count, ...unit] = String(entry.quantity || "").split(" ")
-    const amount = entry.quantity ? el("span", {}, count, unit.length ? [" ", el("small", {}, unit.join(" "))] : null) : null
-    const end = el("span", { class: "lookup-qty" }, amount, this.icon("chevron-right"))
-    return el("li", { class: "lookup-row", "data-state": entry.state }, el("a", { class: "lookup-main", href: entry.href }, thumb, text, end))
-  }
+  row(entry) { return scanRow(entry, (icon) => this.icon(icon)) }
 
   spoken(entry) {
     switch (entry.state) {

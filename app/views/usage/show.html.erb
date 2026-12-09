@@ -8,9 +8,11 @@
 
   <% elsif @item.nil? %>
     <% if @kit_suggestion %><div class="mb-4"><%= render "kits/suggestion", suggestion: @kit_suggestion, return_to: "use" %></div><% end %>
+    <%# The scanner head built in (ADR-082), or the search. data-scan-mode: a hand scanner chooses the item too, and the tab
+        bar's Scan button presses SCAN. %>
     <div class="card card-pad space-y-4" data-scan-mode="use">
       <h2 class="text-[17px] font-semibold">What did you use?</h2>
-      <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="use"><%= icon("scan") %> Scan it</button>
+      <%= render "shared/pick_scanner", mode: "use" %>
       <div class="flex items-center gap-3 text-[13px] text-faint"><span class="flex-1 border-t border-line"></span>or search<span class="flex-1 border-t border-line"></span></div>
       <%= form_with url: usage_path, method: :get, data: { controller: "autosubmit", turbo_action: "replace" } do %>
         <%= search_field_tag :q, params[:q], placeholder: "Item name, part number or barcode", class: "input h-12 text-[16px]", autocomplete: "off",

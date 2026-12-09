@@ -1546,6 +1546,47 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   need a connection. The full-screen scanner stays for scans that fill in a screen (choosing the item on the stock
   screens, counting from the list, receiving serial numbers, a barcode box) and for older app builds. The help's
   screenshot of an unknown code needs capturing again.
+* Superseded in part by ADR-082: choosing the item on the stock screens and receiving serial numbers have the scanner
+  head built in, instead of the full-screen scanner.
+
+## ADR-082 The scanner head built into the screens whose scans fill them in
+* **Context.** After the Scan page (ADR-081), the scans that fill in a screen still opened the full-screen camera:
+  **Scan an item** on Update stock, Move stock, Check out and Add what came in, **Scan it** on Use stock and Log waste,
+  and **Scan** beside each serial-numbered line when receiving an order. That covered the screen being filled in, read
+  whatever came into view, and on a delivery opened one camera per line. The owner asked for the counter's instrument
+  there too, built into the screen.
+* **Decision.** Those screens have the scanner head in place of their scan button (`shared/_scan_head`): the camera
+  window behind its shutter, the tape and **SCAN**, with the counter's and the Scan page's look, compact (a shorter
+  window and trigger, a one-row tape) so the search box and the order's lines stay close. It starts shut and never
+  opens the camera on arrival; the first press of **SCAN** opens it, as on the counter and the Scan page, and each press
+  after that reads one code and gives up after 2.5 s. `scan_head_controller.js` is the same controller in a new mode
+  each time: every mode but counting waits for the page's answer (`<mode>:scan-result`), and the light goes green or
+  amber with it.
+  * **Choosing the item** (`pick_scanner_controller.js`, the screen's own mode: `adjust`, `move`, `checkout`, `deliver`,
+    `use`, `waste`): a read is looked up as the full-screen scanner did it (`POST /scan` with the mode). An item goes
+    green with its name on the tape and the screen carries on to it (`next_url`); a place's label on Update stock, Add
+    what came in and Move stock does what it did (starts there), and the screen it comes back to keeps the place on the
+    tape; on Use stock, Log waste and Check out a place's label is amber ("That's a place"), since it chose nothing
+    there. A code that's nothing is amber, "We don't recognize" and the code, with **Create an item with this barcode**
+    for people who can add items, and the scanner stays ready. The search for choosing by name is unchanged. Drawn
+    offline (ADR-049) the chooser has the same head in `choose` mode, and the item is found on the device.
+  * **Receiving** (mode `receive`, `receive_controller.js`): one head for the order, shown when a line takes serial
+    numbers. Each press adds one serial number to the line it's for: the one whose **Scan** was pressed or whose box was
+    clicked in last, the line on screen one at a time, or the only serial-numbered line. **Scan** beside a line now
+    sends the scans there and opens the camera (brought into view). The tape says where scans go before the first one,
+    then the serial number and the item it went to with how many are entered; amber for one already in the list for
+    that item (a serial number is one unit of its item) and for a scan with no line chosen ("wasn't added: choose Scan
+    beside the item it belongs to"). The camera stays open between presses. Nothing here needs the server, so it works
+    offline as receiving does (ADR-051).
+  The tab bar's Scan button and the iPhone app's Scan tab press **SCAN** on these screens (`MagpieScanHeadPull`), as on
+  the counter and the Scan page; the side buttons do too. A hand scanner's codes, and an older app's full-screen
+  scanner's, take the same path as before: through the full-screen scanner's lookup on the stock screens, and onto the
+  receiving tape.
+* **Consequences.** Scanning on these screens is the same instrument everywhere. Older app builds (no `scan-head`
+  component) still get their full-screen scanner from the head, in the screen's mode: one code to choose an item,
+  continuous for receiving. The full-screen sheet stays for counting from the list (**Scan to count**, **Scan the first
+  item**), a barcode box's scan button and older app builds. A press of **SCAN** with the shutter closed opens the
+  camera without reading, as on the counter. The help's screenshots of these screens need capturing again.
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |

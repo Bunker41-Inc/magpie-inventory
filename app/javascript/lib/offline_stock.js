@@ -16,6 +16,7 @@ import { shortTime } from "lib/time_zone"
 
 const native = () => document.body.classList.contains("native")
 const RESULTS = 20
+const CHOSEN_MS = 350 // a scanned item shows on the scanner head's tape for a moment before its form (ADR-082)
 const OFFLINE_NOTE = "No connection: what you save here is kept on this device and sent when you're back online."
 const ONLINE_NOTE = "Back online: what you save here is sent straight away."
 
@@ -133,8 +134,8 @@ export function carriedValues(container, params) {
 }
 
 export class StockScreen {
-  constructor(container, { kind, data, config, user, org, icon, changesUrl, delivery = false }) {
-    Object.assign(this, { container, kind, data, config, user, org, icon, changesUrl, delivery })
+  constructor(container, { kind, data, config, user, org, icon, changesUrl, delivery = false, scanner = null }) {
+    Object.assign(this, { container, kind, data, config, user, org, icon, changesUrl, delivery, scanner })
     this.places = (config.places || []).map(Number)
     this.paths = data.paths
     this.message = null
@@ -151,9 +152,19 @@ export class StockScreen {
     this.item ? this.drawForm() : this.drawChooser()
   }
 
-  // A code from the scanner ("choose" mode): the item on this device, if it's here.
-  scanned(code) {
+  // A code from the scanner ("choose" mode): the item on this device, if it's here. From the scanner head in the
+  // chooser (ADR-082) its tape and light say so first ("choose:scan-result"), and one that isn't here leaves the
+  // scanner ready for the next.
+  scanned(code, { fromHead = false } = {}) {
     const item = itemForCode(this.data, code)
+    if (fromHead) {
+      window.dispatchEvent(new CustomEvent("choose:scan-result", { detail: item
+        ? { known: true, code, state: "found", kind: "item", name: item.name, detail: `${code} · on this device` }
+        : { known: false, code, state: "offline", detail: "No item with this code is on this device. Search below instead." } }))
+      const head = this.head
+      if (item) setTimeout(() => { if (head?.isConnected) { this.item = item; this.message = null; this.draw() } }, CHOSEN_MS)
+      return
+    }
     if (item) { this.item = item; this.message = null } else { this.message = [`No item with the code ${code} is on this device.`, false] }
     this.draw()
   }
@@ -197,7 +208,10 @@ export class StockScreen {
   drawChooser(query = "") {
     const search = el("input", { type: "search", id: "offline-item-search", autocomplete: "off", placeholder: "Search name, part number or barcode", class: "input", value: query })
     const results = el("div", { class: "card overflow-hidden divide-line mt-3" })
-    const scan = el("button", { type: "button", class: "btn-secondary", "data-action": "scanner#open", "data-scanner-mode-param": "choose" }, this.icon("scan", "size-4"), "Scan")
+    // The scanner head, as on the server's screen; a page kept from before it had one opens the full-screen scanner.
+    this.head = this.scanner?.() || null
+    const scan = this.head ? null : el("button", { type: "button", class: "btn-secondary", "data-action": "scanner#open", "data-scanner-mode-param": "choose" }, this.icon("scan", "size-4"), "Scan")
+    const or = this.head ? el("div", { class: "flex items-center gap-3 my-4 text-[13px] text-faint" }, el("span", { class: "flex-1 border-t border-line" }), "or search", el("span", { class: "flex-1 border-t border-line" })) : null
     const show = () => {
       const q = search.value.trim()
       const allowed = this.places
@@ -217,7 +231,7 @@ export class StockScreen {
     }
     const empty = el("p", { class: "mt-3 text-muted" }, "Nothing on this device matches. Only items kept here can be found offline.")
     search.addEventListener("input", show)
-    this.frame(el("div", { class: "card card-pad" },
+    this.frame(el("div", { class: "card card-pad" }, this.head, or,
       el("label", { for: search.id, class: "label" }, "Find an item"),
       el("div", { class: "flex gap-2" }, search, scan)), results, empty)
     show()

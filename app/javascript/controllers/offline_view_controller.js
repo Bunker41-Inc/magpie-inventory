@@ -18,7 +18,7 @@ const STOCK = ["move", "adjust", "waste", "use", "restock", "checkout"]
 const FORMS = ["item-new", "item-edit"]
 
 export default class extends Controller {
-  static targets = ["content", "icons"]
+  static targets = ["content", "icons", "scanner"]
   static values = { kind: String, user: String, org: String, itemsUrl: String, mutationsUrl: String, changesUrl: String, config: Object }
 
   connect() {
@@ -86,7 +86,7 @@ export default class extends Controller {
     const previous = this.screen
     this.screen = new StockScreen(this.contentTarget, { kind: this.kindValue, data, config: this.configValue, user: this.userValue,
                                                          org: this.orgValue, icon: this.icon, changesUrl: this.changesUrlValue,
-                                                         delivery: params.get("return_to") === "deliveries" })
+                                                         delivery: params.get("return_to") === "deliveries", scanner: this.scanner })
     if (previous) {
       Object.assign(this.screen, { message: previous.message, placeId: previous.placeId, lastSaved: previous.lastSaved, backOnline: previous.backOnline })
     } else {
@@ -100,9 +100,13 @@ export default class extends Controller {
     this.screen.draw()
   }
 
+  // The scanner head that chooses the item, as the server draws it (shared/_pick_scanner, mode "choose", ADR-082). A
+  // copy of the page kept from before it had one has none: the chooser has a Scan button for the full-screen scanner.
+  scanner = () => this.hasScannerTarget ? this.scannerTarget.content.firstElementChild?.cloneNode(true) : null
+
   scanned(event) {
-    const { code, mode } = event.detail || {}
-    if (mode === "choose" && code && this.screen) this.screen.scanned(code)
+    const { code, mode, via } = event.detail || {}
+    if (mode === "choose" && code && this.screen) this.screen.scanned(code, { fromHead: via === "head" })
   }
 
   async drawChanges() {
