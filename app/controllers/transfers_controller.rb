@@ -18,6 +18,7 @@ class TransfersController < ApplicationController
     assign_context(@transfer)
     @transfer.idempotency_key = idempotency_key_param("transfer")
     if @transfer.save
+      offer_undo(@transfer)
       # How many, and from where: "Moved 2 ea of Gloves from Shop to Van 2."
       moved = @transfer.unit_ids.present? ? helpers.pluralize(Array(@transfer.unit_ids).size, "unit") : helpers.qty(Quantity.parse(@transfer.quantity.to_s), @item)
       redirect_to new_transfer_path, notice: "Moved #{moved} of #{@item.name} from #{helpers.location_short_label(@from_location)} to #{helpers.location_short_label(@to_location)}.", status: :see_other

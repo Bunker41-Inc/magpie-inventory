@@ -161,9 +161,9 @@ class HeavyDieselSeed
       Inventory::Ledger::Line.new(item:, location:, quantity:, reason:, lot:, item_unit: unit)
     end
 
-    def post(kind, lines, actor:, job_reference: nil, note: nil)
+    def post(kind, lines, actor:, job_reference: nil, note: nil, source: nil)
       return if lines.empty?
-      Inventory::Ledger.post!(organization: @org, actor:, kind:, idempotency_key: next_key(kind), lines:, job_reference:, note:)
+      Inventory::Ledger.post!(organization: @org, actor:, kind:, idempotency_key: next_key(kind), lines:, job_reference:, note:, source:)
     end
 
     # Up to `count` of these items with at least `minimum` on hand at home.
@@ -531,7 +531,8 @@ class HeavyDieselSeed
           [ line(item, @receiving, -quantity, "transfer_out", lot: rl.lot), line(item, @home[item.id], quantity, "transfer_in", lot: rl.lot) ]
         end
       end
-      post("transfer", lines, actor: member(:clerk), note: "Put away #{receipt.purchase_order.reference}")
+      # The receipt is the source, as when it's put away in the app (Purchasing::PutAway).
+      post("transfer", lines, actor: member(:clerk), note: "Put away #{receipt.purchase_order.reference}", source: receipt)
     end
 
     # ---- counts ----------------------------------------------------------------------

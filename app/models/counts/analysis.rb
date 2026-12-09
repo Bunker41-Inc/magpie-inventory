@@ -18,6 +18,8 @@ module Counts
       def resolved? = line.resolution.present?
       def unresolved? = needs_attention? && !resolved?
       def live_quantity = line.expected_quantity + moved_before_count + moved_after_count
+      # Far from what was expected (Counts::FarOff): worth a second look, or a recount.
+      def far_off = counted? ? FarOff.call(line.counted_quantity, book_at_count) : nil
 
       # What completion will do to stock for this line.
       def adjustment(uncounted_policy)

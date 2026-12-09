@@ -3,7 +3,9 @@
 class Checkout < ApplicationRecord
   include TenantScoped
 
-  STATUSES = { "out" => "Checked out", "partially_returned" => "Partly returned", "returned" => "Returned", "lost" => "Lost" }.freeze
+  # "undone": taken back from the toast within 30 seconds (ADR-076); its stock came back through a reversal.
+  STATUSES = { "out" => "Checked out", "partially_returned" => "Partly returned", "returned" => "Returned", "lost" => "Lost",
+               "undone" => "Undone" }.freeze
 
   belongs_to :item
   belongs_to :item_unit, optional: true

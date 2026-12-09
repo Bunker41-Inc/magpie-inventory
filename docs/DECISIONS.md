@@ -1343,6 +1343,31 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   device later. A job reference carries over for a day even after signing out, on any device; clearing the field on
   the next use stops it. Move always goes back to choosing the next item, even when opened from an item page.
 
+## ADR-076 Undo in the toast
+* **Context.** A wrong tap on Use, Damaged or lost, Move, Update stock, a kit or Check out could only be put right with
+  a second change (Update stock), or by a manager reversing it in Activity, which needs the right to approve
+  adjustments. People made the wrong change and left it, or made a second wrong one. The ledgers are append-only
+  (ADR-002), so a change can't simply be taken back out.
+* **Decision.** After those changes the toast offers **Undo** for 30 seconds, and only to the person who made the
+  change. The toast carries a signed token (`Inventory::Undo.token`, valid a little longer than the toast, for a slow
+  connection) naming the transactions, any adjustment request it raised and any check-out; it never names anyone
+  else's. Undoing posts a reversal of each transaction through the ledger (`Inventory::Reversal`), noted "Undone by
+  <name>", withdraws a request still waiting for approval, marks a check-out *Undone*, and records a `stock.undone`
+  audit entry saying what it put back. It needs the permission the change itself needed at each place, not the right
+  to approve adjustments (`Inventory::Ledger`'s `permission:`). It's refused, with what to do instead, when: the time
+  is up; someone else asks; anything newer has moved that item at that place (undoing would undo the wrong stock); the
+  undo would now need approval (an organization that turned approval on since, or a change over the threshold); the
+  request was already approved (the approver reverses it in Activity); or the check-out has been returned. A put-away
+  after receiving is undone the same way, and its lines are offered again. Undo needs a connection: offline the toast
+  says so, and while a change to the same item is still waiting to send from this device it says to remove that under
+  Waiting to send instead (`undo_controller.js` reads the outbox; it never writes to it). One partial
+  (`shared/_flash`) draws it for every controller (`UndoOffer#offer_undo`), so each needs one line.
+* **Consequences.** Activity shows the change and its reversal, and the API's transactions gain `reversal_of_id`. A
+  check-out's status can be `undone`, which is neither out nor returned. Undo isn't offered after an offline change
+  (it reaches the server later, with no toast), after a replay of the same form, or for a change that changed nothing.
+  The 30 seconds are counted on the server; a toast left open in a background tab may offer Undo a little after it
+  would be refused, and says why when tapped.
+
 ## ADR-077 Invite links: one role, an expiry, a number of uses, and a way to turn it off
 * **Context.** A café owner's crew is in a group chat, not a list of addresses; typing each one, even several at once,
   is the slow part of bringing a team in. A link anyone can use is also a way in for anyone it's forwarded to.
@@ -1368,6 +1393,9 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Adjustment approvals | Off | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units) |
 | PO approvals | Off; when on, threshold optional | Org settings |
 | Self-approval | Not allowed | `allow_self_approval` |
+| How long Undo is offered (ADR-076) | 30 seconds, to the person who made the change | `Inventory::Undo::WINDOW` (and the toast's `data-undo-seconds-value`) |
+| When a typed count is asked about | 5 or more off what was expected, and 3 times as many or a third as many; flagged on review for blind counts | `Counts::FarOff`, `count_session_controller.js` (`FAR_GAP`, `FAR_RATIO`) |
+| Put-away after receiving | Offered on the order for 14 days, when a line has a usual place (where most of it is, else where it went last) | `Purchasing::PutAway::RECENT` |
 | What counts as on order (ADR-074) | Open orders from draft to partly received | `Purchasing::OnOrder::OPEN_STATUSES` |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
 | Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |

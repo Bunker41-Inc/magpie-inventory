@@ -71,6 +71,21 @@ class HeavyDieselSeed
   Family = Struct.new(:category, :weight, :names, :unit, :cost, :stock, :vendor, :kind, :pack, :place,
                       :critical, :line_stock, :tracking, keyword_init: true)
 
+  # Kits the stores staff set up for the services they gather most (ADR-034): parts by name and how many, oil by the
+  # litre. When one's used, each line comes from its own shelf or the oil room (Kits::Plan).
+  KITS = {
+    "PM 250 h service · haul truck" => [
+      "Every 250 hours on the 100-tonne haul trucks: engine oil and filter, fuel filters.",
+      [ [ "Oil filter, spin-on", 2 ], [ "Fuel filter, primary, 30 micron", 1 ], [ "Fuel filter, secondary, 10 micron", 1 ],
+        [ "Fuel water separator, spin-on", 1 ], [ "Engine oil, 15W-40", 38 ] ]
+    ],
+    "Hydraulic service · wheel loader" => [
+      "Every 1,000 hours on the wheel loaders: hydraulic filters, tank breather, and oil to top up.",
+      [ [ "Hydraulic filter element, return line, 10 micron", 2 ], [ "Hydraulic filter element, pressure line, 6 micron", 1 ],
+        [ "Breather, hydraulic tank, desiccant", 1 ], [ "Hydraulic oil, ISO 46", 20 ] ]
+    ]
+  }.freeze
+
   # Tools checked on a schedule: name pattern => days between checks.
   CALIBRATED = { /detector/i => 180, /harness|lifeline|tripod|respirator/i => 180,
                  /torque|multimeter|thermometer|tester|test kit|gauge|borescope|hoist|jack/i => 365 }.freeze
@@ -106,6 +121,7 @@ class HeavyDieselSeed
       build_catalog_structure
       insert_items
       import_stock
+      build_kits
     end
     play_history
     open_alerts
@@ -387,6 +403,19 @@ class HeavyDieselSeed
       Inventory::Ledger.post!(organization: @org, actor: @owner, kind: "import", idempotency_key: "kestrel-import-#{n}", lines: batch,
                               note: "Opening balances from the previous stores system")
       say "Imported stock batch #{n} (#{batch.size} lines)"
+    end
+  end
+
+  # The kits, each part the first of its name (ignoring the part number) with plenty in stock. A smaller account
+  # (ITEMS=…) may not have every part; a kit is made from what there is.
+  def build_kits
+    KITS.each do |name, (notes, parts)|
+      lines = parts.each_with_index.filter_map do |(base, quantity), position|
+        item = @org.items.where("name = ? OR name LIKE ?", base, "#{Item.sanitize_sql_like(base)} (%")
+                    .where("quantity_on_hand >= ?", quantity * 2).order(:name).first
+        { item_id: item.id, quantity:, position: } if item
+      end
+      @org.kits.create!(name:, notes:, lines_attributes: lines) if lines.size >= 2
     end
   end
 

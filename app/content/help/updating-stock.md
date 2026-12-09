@@ -8,8 +8,8 @@ learn:
   - How to write off waste, damage and loss so the waste report adds it up.
   - How lots and serial numbers work when you update stock.
   - What happens when someone else changed the number while you were looking.
-  - What Magpie records for every change, and how to fix a mistake.
-keywords: [adjust, adjustment, update stock, add stock, remove stock, set quantity, correct, correction, reason, write off, write-off, waste, damaged, lost, shrinkage, found, returned, received, starting stock, lot, serial number, negative stock, stock in, stock out]
+  - What Magpie records for every change, how Undo takes back a mistake straight away, and how to fix one later.
+keywords: [undo, undone, adjust, adjustment, update stock, add stock, remove stock, set quantity, correct, correction, reason, write off, write-off, waste, damaged, lost, shrinkage, found, returned, received, starting stock, lot, serial number, negative stock, stock in, stock out]
 ---
 **Update stock** is how you change the quantity of one item at one place by hand: something arrived, something was used, something broke, or the number on screen is wrong. Every change goes into the history with who made it, when, where and why.
 
@@ -93,5 +93,16 @@ Entries can't be edited or deleted afterwards. See [Activity and history](/help/
 ## When a change needs approval
 Your organization can require someone to approve stock changes before they apply. When that's on for you, the form says so above **Location**, for example *Changes of more than 10 units here need approval before stock changes.* Saving then sends a request instead of changing stock, and you see its number, such as ADJ-000012. The item's page lists it under **Waiting for approval** until someone decides. See [Approving stock changes](/help/approving-stock-changes).
 
+## Undo a change
+Made a mistake just now? After you save on **Update stock**, **Use**, **Damaged or lost**, **Move**, a kit or **Check out**, the message at the bottom of the screen offers **Undo** for 30 seconds. Choose it and Magpie puts the stock back as it was and says what it did, such as *Undone. Put back 2 ea of Gloves at Shop.* A check-out that's undone is no longer out.
+
+Undo doesn't erase anything. It records the opposite change, of the type **Reversed** with the note *Undone by* and your name, and both stay in the history (see [Activity and history](/help/activity)).
+
+- Only the person who made the change sees **Undo**, and only for 30 seconds.
+- Undo isn't possible once anything else has changed that item at that place, because putting it back would then be wrong. Magpie says so: put it right on **Update stock**.
+- A change that went for approval and is still waiting is withdrawn instead, so it won't change stock. Once someone has approved it, ask them to reverse it in **Activity**.
+- If undoing it would now need approval (your organization turned approvals on since, say), Magpie says so: put it right on **Update stock**, which sends it for approval.
+- Undo needs a connection. With none, the message says so. If a change to the same item is still waiting to send from this device, it says that too: remove that change under **Waiting to send** instead.
+
 ## Fix a mistake
-If a change was wrong, record another one that puts it right: remove what was added by mistake, or use **Set to** with a note. People who can approve stock changes can also open the entry in **Activity** and choose **Reverse change**, which records the exact opposite change and keeps the original in the history. See [Reverse a change](/help/activity#reverse-a-change).
+If a change was wrong and it's too late to undo, record another one that puts it right: remove what was added by mistake, or use **Set to** with a note. People who can approve stock changes can also open the entry in **Activity** and choose **Reverse change**, which records the exact opposite change and keeps the original in the history. See [Reverse a change](/help/activity#reverse-a-change).

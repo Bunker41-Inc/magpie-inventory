@@ -29,6 +29,7 @@ class AdjustmentsController < ApplicationController
     assign_context(@adjustment)
     @adjustment.idempotency_key = idempotency_key_param("adjustment")
     if @adjustment.save
+      offer_undo(@adjustment)
       message = if @adjustment.pending_approval?
         "Sent for approval (#{@adjustment.request.reference}). Stock will change once it's approved."
       elsif @adjustment.result.noop?

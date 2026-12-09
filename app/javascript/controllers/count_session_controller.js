@@ -10,6 +10,7 @@ import { warmScanner, serverReached } from "lib/pwa"
 import { SOUND_KEY, buzz, click, soundOn } from "lib/tactile"
 import { drawWheels } from "lib/wheels"
 import { shortTime } from "lib/time_zone"
+import { announce } from "lib/accessibility"
 
 // The counting screen. Every action (scan, typed quantity, +/-) becomes an
 // entry with a client UUID, is written to the device outbox first, then sent.
@@ -25,6 +26,10 @@ import { shortTime } from "lib/time_zone"
 // offline alike. Each tap is an entry like the list's − and +. Finishing works offline: "count.submit" goes into the
 // outbox after the count's entries (ADR-057).
 const MODE_KEY = "magpie:count-mode"
+// A typed number this far from what was expected is asked about (never refused): at least FAR_GAP off, and three
+// times as many or a third as many. The same rule flags a line for whoever reviews the count (Counts::FarOff).
+const FAR_GAP = 5
+const FAR_RATIO = 3
 // How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
 const RIB = 16
 
@@ -226,6 +231,8 @@ export default class extends Controller {
     if (!/^\d+(\.\d+)?$/.test(value)) { this.say("Enter a number like 12 or 2.5", false); scanFeedback(false, row); return }
     input.dataset.committed = value
     this.enqueue({ line_id: row.dataset.lineId, quantity: value, mode: "set", source: "manual" }, { row })
+    const note = this.farOffNote(this.lines?.find(l => String(l.id) === String(row.dataset.lineId)), value)
+    note ? this.warn(note) : this.unwarn()
   }
 
   // Keyboard batch entry: type a number, press Enter, land on the next row.
@@ -787,6 +794,21 @@ export default class extends Controller {
     this.tallyTypeClose()
     this.enqueue({ line_id: line.id, quantity: value, mode: "set", source: "manual" }, { row: this.findRow(line.id), label: line.item_name })
     this.tallyItem.querySelector("[data-role='next']").focus()
+    const note = this.farOffNote(line, value)
+    note ? this.warn(note) : this.unwarn()
+  }
+
+  // "That's a lot more than the 2 ea expected — right?" for a typed number far from what was expected; it's saved
+  // all the same. Blind counts never show it: the expected number stays hidden, and the review flags the line instead.
+  farOffNote(line, value) {
+    if (!line || this.snapshot?.blind || line.expected_quantity === null || line.expected_quantity === undefined) return null
+    const expected = Number(line.expected_quantity)
+    const counted = Number(value)
+    if (!Number.isFinite(expected) || !Number.isFinite(counted) || Math.abs(counted - expected) < FAR_GAP) return null
+    if (expected === 0) return `None were expected here. Is ${quantityText(counted, line)} right?`
+    if (counted >= expected * FAR_RATIO) return `That's a lot more than the ${quantityText(expected, line)} expected — right?`
+    if (counted * FAR_RATIO <= expected) return `That's a lot fewer than the ${quantityText(expected, line)} expected — right?`
+    return null
   }
 
   // Typing the number: from the keyboard key, or by tapping the number. Closing puts focus back on the key.
@@ -1251,8 +1273,10 @@ export default class extends Controller {
     // Refused entries from any count: they're this person's, on this device, and a count screen is
     // the only place they can be seen. They stay until the person clears them (clearRefused).
     this.refused = all.filter(op => op.status === "conflict")
+    // Items, not taps: ten taps of +1 on one shelf are one item waiting.
+    const items = new Set(pending.filter(op => op.kind !== "submit").map(op => op.body?.line_id ? `line:${op.body.line_id}` : op.body?.code ? `code:${op.body.code}` : op.id)).size
     if (this.refused.length) this.setSync("conflict", this.refused.length)
-    else if (pending.length) this.setSync(navigator.onLine && !this.networkFailed ? "saving" : "offline", pending.length)
+    else if (pending.length) this.setSync(navigator.onLine && !this.networkFailed ? "saving" : "offline", items)
     else this.setSync("saved")
     this.renderRefused()
   }
@@ -1264,8 +1288,8 @@ export default class extends Controller {
     this.syncShown = `${state}:${n}`
     const labels = {
       saved: ["bg-success", "Saved"],
-      saving: ["bg-accent animate-pulse", n ? `Saving ${n}…` : "Saving…"],
-      offline: ["bg-warning", `${n} saved offline — will sync`],
+      saving: ["bg-accent animate-pulse", n > 1 ? `Saving ${n} items…` : "Saving…"],
+      offline: ["bg-warning", n ? `${n.toLocaleString()} ${n === 1 ? "item" : "items"} waiting to send` : "Waiting to send"],
       conflict: ["bg-danger", `${n} couldn't be saved`]
     }
     const [dot, text] = labels[state]
@@ -1428,11 +1452,33 @@ export default class extends Controller {
   say(message, ok) {
     scanStatus(message, ok)
     const shown = this.mode === "tally" && this.tallyItem?.querySelector("[data-role='message']")
-    if (shown) { shown.textContent = message; shown.classList.toggle("text-danger", !ok); shown.classList.toggle("text-muted", ok) }
+    if (shown) { shown.textContent = message; shown.classList.remove("text-warning"); shown.classList.toggle("text-danger", !ok); shown.classList.toggle("text-muted", ok) }
     if (!this.hasLastTarget) return
     this.lastTarget.textContent = message
+    this.lastTarget.classList.remove("text-warning")
     this.lastTarget.classList.toggle("text-danger", !ok)
     this.lastTarget.classList.toggle("text-muted", ok)
+  }
+
+  // A question, not an error: in the warning colour. The status line reads it out on the list; one at a time hides
+  // that line, so it's read out from here.
+  warn(message) {
+    const places = [this.mode === "tally" && this.tallyItem?.querySelector("[data-role='message']"), this.hasLastTarget && this.lastTarget]
+    for (const place of places.filter(Boolean)) {
+      place.textContent = message
+      place.classList.remove("text-danger", "text-muted")
+      place.classList.add("text-warning")
+    }
+    if (this.mode === "tally") announce(message)
+  }
+
+  // The next number typed answers it: back to the instructions.
+  unwarn() {
+    const tally = this.mode === "tally" && this.tallyItem?.querySelector("[data-role='message'].text-warning")
+    if (tally) { tally.textContent = ""; tally.classList.remove("text-warning") }
+    if (!this.hasLastTarget || !this.lastTarget.classList.contains("text-warning")) return
+    this.lastTarget.classList.remove("text-warning")
+    this.lastTarget.textContent = this.lastTarget.dataset[this.mode === "tally" ? "tallyText" : "listText"] || ""
   }
 
   format(n) { return Number.isInteger(n) ? String(n) : String(Math.round(n * 10000) / 10000) }

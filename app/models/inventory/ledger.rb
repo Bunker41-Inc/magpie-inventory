@@ -78,8 +78,10 @@ module Inventory
 
     attr_reader :organization, :actor, :kind, :idempotency_key, :lines
 
+    # `permission:` replaces the kind's own permission, for Undo (ADR-076): the person who made a change takes it back
+    # with the permission the change needed, not stock.approve_adjustments.
     def initialize(organization:, actor:, kind:, idempotency_key:, lines:, note: nil, job_reference: nil, source: nil,
-                   occurred_at: nil, reversal_of: nil, metadata: {})
+                   occurred_at: nil, reversal_of: nil, metadata: {}, permission: nil)
       @organization = organization
       @actor = actor
       @kind = kind.to_s
@@ -91,6 +93,7 @@ module Inventory
       @occurred_at = occurred_at
       @reversal_of = reversal_of
       @metadata = metadata.presence || Current.request_metadata
+      @permission = permission
     end
 
     def post!
@@ -182,7 +185,7 @@ module Inventory
     end
 
     def authorize!
-      permission = PERMISSIONS.fetch(kind)
+      permission = @permission || PERMISSIONS.fetch(kind)
       unless actor.is_a?(Membership) && actor.organization_id == organization.id
         raise Authorization::NotAuthorized, "Not a member of this organization"
       end

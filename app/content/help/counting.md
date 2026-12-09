@@ -96,6 +96,8 @@ Every tap is saved as you go, and works without a connection too.
 ### Type what you see
 In the list, type the number on each line, or use − and +. Typing a number sets the line to that number; − and + add or take away one. Press Enter to go to the next line. Everything saves as you go, and the status at the top says **Saved**. A tick shows on each counted line.
 
+If a number you type is far off what was expected, Magpie asks, such as *That's a lot more than the 2 ea expected — right?* It's saved all the same: type it again if it was a slip, or carry on if it's right. On a blind count it never asks, because that would give the expected number away; the line is marked **A lot more than expected: worth a recount** (or fewer) for whoever reviews the count instead. The same goes for a number typed in **One at a time**.
+
 ### Scan
 In the list, open **Have barcodes? Scan them**, set **Each scan counts** (1 to start with), and choose **Scan to count**. Each scan adds that many to the item's line at the place you're counting. A hand scanner or the **Scan** button in the tab bar counts too. One at a time, the counter has its own scanner (above).
 
@@ -130,7 +132,7 @@ So a first count can start with an empty item list: scan everything where it sit
 ## Finish counting
 When the list is done, choose **Done counting**. If lines aren't counted yet, Magpie says how many and asks whether to go on. It works without a connection too: see [Counting without a connection](/help/counting-offline#finishing-the-count).
 
-Magpie then shows how many items you counted and how long it took. If you're allowed to see expected quantities, it also lists what's different, in plain words: *counted 8, expected 10*.
+Magpie then shows how many items you counted and how long it took (such as *3 h 40 min*). If you're allowed to see expected quantities, it also shows how many of the items you counted **Didn't match**, and lists them in plain words: *counted 8, expected 10*. Differences in what others counted are noted under the list, and all of them are on the review screen.
 
 - If you can review counts, choose **Check the differences** to go on.
 - If not, the count goes **In review** and the people who approve counts are told it's ready. On a blind count you don't see the differences.
@@ -146,6 +148,8 @@ A line needs a decision when its difference is bigger than the amount your organ
 Smaller differences don't need a decision: they're applied when you finish. Owners and admins set the amount in **Settings › General** under **Stock rules**, as **Count differences to ignore (units)**.
 
 The tabs show **To decide**, **Differences**, **Not counted** and **All**.
+
+Lines far off what was expected (at least 5 off, and three times as many or a third as many) say **A lot more than expected: worth a recount**, or fewer. On a blind count that's the only sign the counter got: they weren't asked as they typed.
 
 ### Ask for a recount
 Tick the lines that look wrong, add a **Note for counters (optional)**, and choose **Recount**. Those lines go back to the counters marked *recount*, with their earlier count cleared, and the count goes back to **Counting** until they're done. You can do this while people are still counting, too.

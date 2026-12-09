@@ -1,0 +1,33 @@
+<%# Putting a delivery away (Purchasing::PutAway): what's still where it was received, each with its usual place (where
+    most of it already is, else where it was last moved to), moved one line at a time or all at once. Locals: put_away %>
+<% lines = put_away.lines %>
+<% from = lines.map(&:from).uniq %>
+<section class="card card-pad mb-5" id="put-away" aria-labelledby="put-away-heading">
+  <h2 id="put-away-heading" class="font-semibold">Put it away</h2>
+  <p class="mt-0.5 text-[14px] text-muted">
+    <%= pluralize(lines.size, "line") %> still in <%= from.map { |l| location_short_label(l) }.to_sentence %>. Each goes where most of it already is, or where it went last time.
+  </p>
+  <%= form_with url: purchase_order_put_away_path(@po), class: "mt-3", data: { turbo_action: "replace" } do %>
+    <%= hidden_field_tag :idempotency_key, new_idempotency_key, id: nil %>
+    <ul class="divide-line">
+      <% lines.each do |line| %>
+        <li class="py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+          <div class="min-w-0 sm:flex-1">
+            <p class="font-medium break-words"><%= line.item.name %></p>
+            <p class="text-[13px] text-muted"><%= qty(line.quantity, line.item) %><%= " · lot #{line.lot.number}" if line.lot %> in <%= location_short_label(line.from) %></p>
+          </div>
+          <div class="flex items-center gap-2 sm:w-[22rem]">
+            <%= label_tag "put_away_to_#{line.id}", "To", class: "text-[13px] text-muted shrink-0" %>
+            <%= select_tag "to[#{line.id}]", options_for_select(location_options(put_away.places - [ line.from ]), line.to&.id), id: "put_away_to_#{line.id}",
+                           include_blank: (line.to ? false : "Choose a place"), class: "input h-11 text-[14px] flex-1 min-w-0" %>
+            <%= button_tag "Move", type: "submit", name: "line", value: line.id, class: "btn-secondary h-11 shrink-0",
+                           aria: { label: "Move #{line.item.name}" }, data: { turbo_submits_with: "Moving…" } %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+    <% if lines.size > 1 %>
+      <%= button_tag type: "submit", class: "btn-primary w-full sm:w-auto mt-2", data: { turbo_submits_with: "Putting away…" } do %><%= icon("arrow-right-left", class: "size-4") %> Put all away<% end %>
+    <% end %>
+  <% end %>
+</section>

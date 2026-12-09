@@ -52,6 +52,8 @@ A check-out is a stock change with the reason **Checked out**, so it appears in 
 
 Each check-out has its own page with the item, who has it, who checked it out and when, where it came from, the quantity, the due date, the condition when it left and your notes. Its **Returns** panel lists each time some came back.
 
+Checked out the wrong thing, or to the wrong person? The message after **Check out** offers **Undo** for 30 seconds, to the person who checked it out. Undoing puts the stock back where it came from, and the check-out is marked **Undone**: it's no longer out, and it isn't listed as returned. Once anything has come back, check it in instead. See [Undo a change](/help/updating-stock#undo-a-change).
+
 ## Check it back in
 Open the check-out from the list (or from the person's page) and choose **Check in**. The screen shows who it's coming back from and how many are still out.
 

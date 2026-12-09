@@ -43,6 +43,7 @@ module Api
 
       def transaction(txn)
         { id: txn.id, kind: txn.kind, note: txn.note, job_reference: txn.job_reference, occurred_at: txn.occurred_at.iso8601(6), user_id: txn.user_id,
+          reversal_of_id: txn.reversal_of_id,
           movements: txn.stock_movements.map do |m|
             { item_id: m.item_id, location_id: m.location_id, lot_id: m.lot_id, serial_unit_id: m.item_unit_id, reason: m.reason,
               quantity_delta: Quantity.to_api(m.quantity_delta), quantity_after: Quantity.to_api(m.quantity_after) }

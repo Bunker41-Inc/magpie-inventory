@@ -11,6 +11,7 @@ class ApplicationController < ActionController::Base
   include OfflineScreen
   include ItemPicking
   include PlaceChoosing
+  include UndoOffer
 
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :set_current_user

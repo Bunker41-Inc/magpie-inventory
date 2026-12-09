@@ -477,7 +477,7 @@ CREATE TABLE public.checkouts (
     lot_id bigint,
     CONSTRAINT checkouts_quantity_check CHECK ((quantity > (0)::numeric)),
     CONSTRAINT checkouts_returned_check CHECK (((returned_quantity + lost_quantity) <= quantity)),
-    CONSTRAINT checkouts_status_check CHECK (((status)::text = ANY ((ARRAY['out'::character varying, 'partially_returned'::character varying, 'returned'::character varying, 'lost'::character varying])::text[])))
+    CONSTRAINT checkouts_status_check CHECK (((status)::text = ANY ((ARRAY['out'::character varying, 'partially_returned'::character varying, 'returned'::character varying, 'lost'::character varying, 'undone'::character varying])::text[])))
 );
 
 
@@ -6415,6 +6415,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261209130000'),
+('20261209124500'),
 ('20261209110000'),
 ('20261209100000'),
 ('20261209090000'),

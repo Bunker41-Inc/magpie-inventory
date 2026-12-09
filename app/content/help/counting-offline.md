@@ -29,7 +29,7 @@ The status at the top of the count shows where things stand:
 |---|---|
 | **Saved** | Everything has reached Magpie. |
 | **Saving…** | Sending now. |
-| **3 saved offline — will sync** | That many entries are on this device, waiting for a connection. Keep counting. |
+| **3 items waiting to send** | What you counted of that many items is on this device, waiting for a connection. Ten taps of **+1** on one item are one item. Keep counting. |
 | **1 couldn't be saved** | Magpie refused an entry. See below. |
 
 Naming new codes needs a connection, so wait until you're back online for that. **Done counting** works offline: see [Finishing the count](#finishing-the-count).

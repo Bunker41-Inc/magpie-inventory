@@ -5,10 +5,11 @@ chapter: stock
 position: 3
 learn:
   - How to log what was used on a job or for a service, with a job reference, and bring back what wasn't.
-  - How kits take out everything a job or service uses in one go, and how to set them up.
+  - How kits take out everything a job or service uses in one go, each item from its own place, and how to set them up.
+  - How to undo something saved by mistake.
   - How Restock my van tops a van back up to its minimums from the shop.
   - What each of these records, and how approvals and lots apply.
-keywords: [use, used, usage, consume, consumption, job, job reference, work order, repair order, ro, service, parts, materials, technician, stylist, back bar, kit, recipe, service recipe, bill of materials, bom, return, unused, brought back, restock, replenish, top up, van, truck, minimum]
+keywords: [undo, use, used, usage, consume, consumption, job, job reference, work order, repair order, ro, service, parts, materials, technician, stylist, back bar, kit, recipe, service recipe, bill of materials, bom, return, unused, brought back, restock, replenish, top up, van, truck, minimum]
 ---
 Technicians, stylists and field crews take stock out all day: parts for a repair, colour for a client, fittings for an install. The **Use** screen records that in a few taps, a **kit** takes out everything a job or service always needs at once, and **Restock my van** tops a van back up from the shop.
 
@@ -35,7 +36,7 @@ Then fill in:
 4. **Job reference**: in trades, construction, auto repair and facilities. Optional: the work order, repair order or job number it went on, up to 60 characters, such as *RO 4512*. It's filled in with the last reference you used today, on any phone or computer and offline too, so you type it once for several parts on the same job. Clear it when you start the next job.
 5. **Anything to add?**: an optional note.
 
-Choose **Save**. The stock goes down with the reason **Used or sold**, with the job reference if you gave one, and you're back at **What did you use?** for the next one.
+Choose **Save**. The stock goes down with the reason **Used or sold**, with the job reference if you gave one, and you're back at **What did you use?** for the next one. Saved the wrong thing? The message at the bottom offers **Undo** for 30 seconds (see [Undo a change](/help/updating-stock#undo-a-change)).
 
 For an item with serial numbers, the screen sends you to **Update stock** to choose which serial numbers were used.
 
@@ -51,13 +52,15 @@ The bottom of the screen lists what was used and brought back today at your plac
 A kit is everything a job or service always uses, set up once: a full colour (60 ml colour, 90 ml developer), a facial, a brake job, a water-heater install.
 
 1. Tap the kit under **Kits**.
-2. Under **How much of each**, change any amount that was different this time. Enter 0 to leave an item out.
-3. Choose **From where?** if you have more than one place. Add the job reference (in trades, construction, auto repair and facilities, or once your business has recorded one) and a note if you like.
-4. Choose **Use kit**.
+2. Under **How much of each, and from where**, change any amount that was different this time. Enter 0 to leave an item out.
+3. If you can take stock from more than one place, each item shows where it will come from and how much is there, such as *Stores › Shelf B · 4 ea*. It starts at the place you last took that item from, if there's enough there; otherwise a place with enough (the one with most first); otherwise the place with the most. Choose another under **From**. Places that don't have the item are listed under **Other places**.
+4. An item that's short where it's coming from says so under it, such as *Only 3 ea there* (or *Only 30 L in one lot there* for items kept in lots), and a note above **Use kit** names the items. Choose another place or change the amount.
+5. Add the job reference (in trades, construction, auto repair and facilities, or once your business has recorded one) and a note if you like.
+6. Choose **Use kit**.
 
-Every item comes out in one go, each as its own **Used or sold** change with the kit's name as the note and the job reference, if you gave one. If any one of them can't come out (there isn't enough at that place, say), nothing does, and the screen tells you which item stopped it. Items kept in lots use the lot at that place that expires first.
+Every item comes out in one go, each from its own place, as its own **Used or sold** change with the kit's name as the note and the job reference, if you gave one. If any one of them can't come out (there isn't enough at that place, say), nothing does, and the screen tells you which item stopped it. Items kept in lots use the lot at that place that expires first and has enough. **Undo** in the message takes the whole kit back for 30 seconds.
 
-![Using the Full colour kit on a phone: permanent colour and developer with their amounts in millilitres, ready to use](use-kit-phone "Use for a service › Full colour")
+![Using the Full colour kit on a phone: permanent colour and developer with their amounts in millilitres and where each comes from, ready to use](use-kit-phone "Use for a service › Full colour")
 
 ## Set up kits
 People whose role lets them create and edit items set up kits. On the Use screen, choose **Set up a kit** (or **Manage kits** once you have some) above the kit buttons to open **Kits**, then **Add kit**:
@@ -86,7 +89,7 @@ When nothing is at or below a minimum, the screen says the van is stocked. If no
 ![Restock my van on a phone for Van 1: copper elbows and thread tape to move from the shop, and ball valves with none spare](restock-van-phone "Restock my van")
 
 ## What gets recorded
-- Using stock and bringing it back are ordinary stock changes, with the reasons **Used or sold** and **Returned**. They show in **Activity**, the item's history and **Reports › Stock usage and inactive inventory**. Filter that report by **Job reference** to see what went on one job.
+- Using stock and bringing it back are ordinary stock changes, with the reasons **Used or sold** and **Returned**. An undo records the opposite change, noted *Undone by* and your name. They show in **Activity**, the item's history and **Reports › Stock usage and inactive inventory**. Filter that report by **Job reference** to see what went on one job.
 - Restocking makes ordinary moves, with the type **Moved** in Activity.
 - If your organization requires approval for stock changes, using stock follows the same rules as **Update stock**: a change that needs approval waits as a request and the message gives its number. For a kit, the message says how many items wait. See [Approving stock changes](/help/approving-stock-changes).
 

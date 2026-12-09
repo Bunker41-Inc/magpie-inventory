@@ -64,6 +64,8 @@
   </section>
 <% end %>
 
+<%= render "purchase_orders/put_away", put_away: @put_away if @put_away&.lines&.any? %>
+
 <% lines = @po.lines.includes(:item).to_a %>
 <% short = lines.select { |l| l.quantity_short.positive? } %>
 <% if short.any? %>

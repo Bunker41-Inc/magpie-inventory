@@ -4,42 +4,7 @@
   <%= page_header(u[:label], back: { path: dashboard_path, label: "Home" }) %>
 
   <% if @kit %>
-    <%= form_with url: usage_path, method: :post, class: "card card-pad space-y-5", data: { turbo_action: "replace" } do %>
-      <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
-      <%= hidden_field_tag :kit_id, @kit.id %>
-      <% if @kit_error %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @kit_error %></div><% end %>
-      <div class="flex items-center gap-3">
-        <span class="size-12 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("box") %></span>
-        <p class="flex-1 min-w-0 font-semibold break-words"><%= @kit.name %></p>
-        <%= link_to "Change", usage_path, class: "btn-ghost btn-sm", data: in_place_visit %>
-      </div>
-      <fieldset>
-        <legend class="label mb-1">How much of each</legend>
-        <p class="hint mb-2">Change a number if this time was different; 0 leaves it out.</p>
-        <div class="divide-line">
-          <% @kit.lines.each do |line| %>
-            <div class="flex items-center gap-3 py-2">
-              <label for="kit_line_<%= line.id %>" class="flex-1 min-w-0 text-[15px] break-words"><%= line.item.name %></label>
-              <%= text_field_tag "lines[#{line.id}]", params.dig(:lines, line.id.to_s) || Quantity.to_api(line.quantity), id: "kit_line_#{line.id}", inputmode: "decimal",
-                                 class: "input w-24 text-right tabular-nums" %>
-              <span class="w-10 text-[13px] text-muted"><%= line.item.unit_label %></span>
-            </div>
-          <% end %>
-        </div>
-      </fieldset>
-      <% if @locations.size > 1 %>
-        <div class="field">
-          <%= label_tag :location_id, "From where?", class: "label" %>
-          <%= select_tag :location_id, options_for_select(location_options(@locations), @location&.id), class: "input",
-                data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: usage_path(kit_id: @kit.id), navigate_param_value: "location_id" } %>
-        </div>
-      <% else %>
-        <%= hidden_field_tag :location_id, @location&.id %>
-      <% end %>
-      <%= render "usage/job_reference" %>
-      <div class="field"><%= label_tag :note, "Anything to add?", class: "label" %><%= text_field_tag :note, params[:note], maxlength: 400, placeholder: "Optional", class: "input" %></div>
-      <%= submit_tag "Use kit", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
-    <% end %>
+    <%= render "usage/kit" %>
 
   <% elsif @item.nil? %>
     <div class="card card-pad space-y-4" data-scan-mode="use">

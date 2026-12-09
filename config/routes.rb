@@ -179,6 +179,8 @@ Rails.application.routes.draw do
     resources :stock_transactions, only: %i[index show], path: "activity" do
       post :reverse, on: :member
     end
+    # Undo in the toast after a stock change (ADR-076).
+    resource :undo, only: :create
 
     resource :scan, only: %i[show create]
     resource :labels, only: %i[new create]
@@ -202,6 +204,8 @@ Rails.application.routes.draw do
         get :pdf
       end
       resources :receipts, only: %i[new create], controller: "purchase_order_receipts"
+      # Moving what came in to its usual places (Purchasing::PutAway).
+      resource :put_away, only: :create
     end
     resources :reports, only: %i[index show]
     resources :saved_reports, only: %i[create destroy]

@@ -28,6 +28,8 @@ class PurchaseOrdersController < ApplicationController
 
   def show
     @receipts = @po.receipts.includes(:location, :received_by, lines: [ :lot, { purchase_order_line: :item } ]).order(:received_at)
+    # What came in and is still where it was received, with its usual place (Purchasing::PutAway).
+    @put_away = Purchasing::PutAway.new(po: @po, membership: current_membership) if @receipts.any? && can?("stock.move")
   end
 
   def new

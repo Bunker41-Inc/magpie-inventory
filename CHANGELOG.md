@@ -117,6 +117,29 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   a few seconds.
 * After someone else had used the device, opening the app with no connection showed the bare words "You're
   offline." instead of the offline page, until the app updated. Clearing the previous person's copies deleted it too.
+* **Undo** (ADR-076): after Use, Damaged or lost, Move, Update stock, a kit, Check out or a put-away, the toast offers
+  Undo for 30 seconds to the person who made the change. It records a reversal ("Undone by …"), says what it put back
+  ("Undone. Put back 2 ea of Gloves at Shop."), and withdraws a stock change still waiting for approval. It's refused,
+  with what to do instead, once anything newer has changed that stock, when it would need approval, or after someone
+  approved it. It needs a connection, and says so offline or while a change to the same item is still waiting to send
+  from the device.
+* Kits take each line from its own place: where you last took it from if there's enough there, else where there's
+  enough (most first), else where there's most. Each line shows the place and how much is there ("Stores › Oil room ·
+  210 L"), and can be changed. A line that's short there says so before you save ("Only 3 ea there"), and so does the
+  form. **From where?** for the whole kit is gone.
+* After receiving into a place like Receiving, the order offers **Put it away**: each line goes where most of it
+  already is, or where it went last time, one at a time (**Move**) or all at once (**Put all away**), and the place can
+  be changed. The receipt's toast says how much of the order is in ("Received into Receiving: 4 of 14 lines in.").
+* Counting asks about a number far off what was expected ("That's a lot more than the 2 ea expected — right?") and
+  saves it all the same. Blind counts never show the expected number; the review flags the line instead ("A lot more
+  than expected: worth a recount").
+* The counting screen's offline status counts items, not taps: "3 items waiting to send" instead of "7 saved offline —
+  will sync".
+* The finish screen's numbers agree: the differences are in what you counted (**Didn't match**), with others' noted
+  below the list, and time reads "3 h 40 min" instead of "220 minutes".
+* Kestrel Steel (`bin/rails demo:large`) has two kits: a 250-hour service for the haul trucks and a hydraulic service
+  for the wheel loaders. Its put-aways are recorded against their receipts, as the app's are.
+* API: transactions add `reversal_of_id`, the transaction a reversal takes back (null for anything else).
 
 ## 2.0.0 (2026-12-08)
 

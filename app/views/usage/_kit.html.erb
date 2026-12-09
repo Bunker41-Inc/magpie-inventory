@@ -1,0 +1,53 @@
+<%# Using a kit (ADR-034): each line from its own place (Kits::Plan), shown with how much is there and changeable, and a
+    line that's short there says so before Save (kit_use_controller.js keeps that up to date as numbers and places
+    change). Kits need a connection: the offline Use screen offers items one at a time (ADR-049). %>
+<% plan = @kit_plan %>
+<% short_text = ->(line) { line.usable.positive? ? "Only #{qty(line.usable, line.item)} #{'in one lot ' if line.item.track_lots? && line.here > line.usable}there" : "None there" } %>
+<%= form_with url: usage_path, method: :post, class: "card card-pad space-y-5", data: { turbo_action: "replace", controller: "kit-use" } do %>
+  <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
+  <%= hidden_field_tag :kit_id, @kit.id %>
+  <% if @kit_error %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @kit_error %></div><% end %>
+  <div class="flex items-center gap-3">
+    <span class="size-12 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("box") %></span>
+    <p class="flex-1 min-w-0 font-semibold break-words"><%= @kit.name %></p>
+    <%= link_to "Change", usage_path, class: "btn-ghost btn-sm", data: in_place_visit %>
+  </div>
+  <%# min-w-0: a fieldset is otherwise as wide as its widest select, wider than a phone. %>
+  <fieldset class="min-w-0">
+    <legend class="label mb-1">How much of each, and from where</legend>
+    <p class="hint mb-2">Change a number if this time was different; 0 leaves it out.</p>
+    <div class="divide-line">
+      <% plan.lines.each do |line| %>
+        <% id = line.kit_line.id %>
+        <div class="py-3" data-kit-use-target="line" data-name="<%= line.item.name %>" data-unit="<%= line.item.unit_label %>" data-lots="<%= line.item.track_lots? %>">
+          <div class="flex items-center gap-3">
+            <label for="kit_line_<%= id %>" class="flex-1 min-w-0 text-[15px] break-words"><%= line.item.name %></label>
+            <%= text_field_tag "lines[#{id}]", params.dig(:lines, id.to_s) || Quantity.to_api(line.kit_line.quantity), id: "kit_line_#{id}", inputmode: "decimal",
+                               class: "input w-24 text-right tabular-nums", data: { role: "amount", action: "input->kit-use#refresh" } %>
+            <span class="w-10 text-[13px] text-muted"><%= line.item.unit_label %></span>
+          </div>
+          <% if @locations.size > 1 %>
+            <div class="mt-2 flex items-center gap-2">
+              <label for="kit_place_<%= id %>" class="text-[13px] text-muted shrink-0">From</label>
+              <% held = line.options.map { |o| [ "#{location_label(o.location)} · #{qty(o.quantity, line.item)}", o.location.id, { data: { here: Quantity.to_api(o.quantity), usable: Quantity.to_api(o.usable) } } ] } %>
+              <% others = (@locations - line.options.map(&:location)).map { |l| [ location_label(l), l.id, { data: { here: "0", usable: "0" } } ] } %>
+              <%= select_tag "places[#{id}]", grouped_options_for_select([ [ "Has #{line.item.name}", held ], [ "Other places", others ] ].reject { |_, opts| opts.empty? }, line.location&.id),
+                             id: "kit_place_#{id}", class: "input h-11 text-[14px] flex-1 min-w-0",
+                             aria: { describedby: "kit_short_#{id}" }, data: { role: "place", action: "change->kit-use#refresh" } %>
+            </div>
+          <% else %>
+            <%= hidden_field_tag "places[#{id}]", line.location&.id, id: nil, data: { role: "place", here: Quantity.to_api(line.here), usable: Quantity.to_api(line.usable) } %>
+          <% end %>
+          <p id="kit_short_<%= id %>" class="mt-1 text-[13px] font-medium text-warning" data-role="short" <%= "hidden" unless line.short? %>><%= short_text.call(line) if line.short? %></p>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+  <%= render "usage/job_reference" %>
+  <div class="field"><%= label_tag :note, "Anything to add?", class: "label" %><%= text_field_tag :note, params[:note], maxlength: 400, placeholder: "Optional", class: "input" %></div>
+  <% short = plan.short %>
+  <p class="rounded-lg bg-warning-soft text-warning px-3.5 py-3 text-sm" role="status" data-kit-use-target="summary" <%= "hidden" if short.empty? %>>
+    <%= "Not enough #{short.map { |l| l.item.name }.to_sentence} where #{short.one? ? "it's" : "they're"} coming from. Choose another place or change how much." if short.any? %>
+  </p>
+  <%= submit_tag "Use kit", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
+<% end %>

@@ -52,6 +52,8 @@ Because nothing left the business, a move doesn't change the item's total, its v
 
 Stock moved to a place that held none of it, and had never counted it, keeps the date it was last counted where it came from. Moving freshly counted stock to a new shelf doesn't make it look never counted on Home.
 
+Moved the wrong thing, or to the wrong place? The message after the move offers **Undo** for 30 seconds, which moves it back (see [Undo a change](/help/updating-stock#undo-a-change)).
+
 ## Moves during a count
 You can keep moving stock while a count is going on. If the item is being counted at the place it's leaving, the move screen says so and links to the count. When the count is finished, Magpie takes the move into account, so the count doesn't undo it. See [Counting your inventory](/help/counting).
 

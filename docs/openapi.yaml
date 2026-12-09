@@ -1122,14 +1122,17 @@ components:
     Transaction:
       type: object
       description: One stock change, made of a movement per item and location.
-      required: [ id, kind, note, job_reference, occurred_at, user_id, movements ]
+      required: [ id, kind, note, job_reference, occurred_at, user_id, reversal_of_id, movements ]
       properties:
         id: { type: integer }
-        kind: { type: string, description: "What made it, such as adjustment, transfer, receipt or count." }
-        note: { type: [ string, "null" ] }
+        kind: { type: string, description: "What made it, such as adjustment, transfer, receipt, count or reversal." }
+        note: { type: [ string, "null" ], description: "A change undone from its toast (Undo) is reversed with the note \"Undone by\" and the person's name." }
         job_reference: { type: [ string, "null" ], description: "The work order or RO number the stock went to, if one was given." }
         occurred_at: { $ref: "#/components/schemas/Timestamp" }
         user_id: { $ref: "#/components/schemas/NullableId" }
+        reversal_of_id:
+          $ref: "#/components/schemas/NullableId"
+          description: "For a reversal (kind reversal): the transaction it takes back, whose movements it negates. A change is reversed at most once."
         movements:
           type: array
           items:
