@@ -1,5 +1,9 @@
 <h1 style="font-size:20px;margin:0 0 12px"><%= @organization.name %>: <%= @heading %></h1>
+<%# One line per kind, with how many and what to do (ADR-079). %>
 <ul style="padding-left:18px">
-  <% @notifications.each do |n| %><li style="margin:6px 0"><strong><%= n.title %></strong><% if n.body.present? %> — <%= n.body %><% end %></li><% end %>
+  <% @lines.each do |line| %>
+    <li style="margin:8px 0"><strong><%= line.text %></strong><% if line.detail.present? %> — <%= line.detail %><% end %>
+      <% if line.path.present? %> · <a href="<%= tenant_link(line.path) %>" style="color:<%= Brand.theme_color %>;font-weight:600"><%= line.action %></a><% end %></li>
+  <% end %>
 </ul>
 <p style="margin:20px 0"><a href="<%= @url %>" style="background:<%= Brand.theme_color %>;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">See everything</a></p>

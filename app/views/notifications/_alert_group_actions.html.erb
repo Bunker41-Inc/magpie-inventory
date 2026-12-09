@@ -1,0 +1,39 @@
+<%# What can be done to a whole group on Needs attention (ADR-079): Order these (drafts through What to reorder's
+    drafting, one per vendor and delivery place; the shopping list without purchase orders), Move before you buy when other places can spare it, and Dismiss all.
+    Locals: group, moves (Inventory::Rebalance::Move for the group's items), css %>
+<% actions = capture do %>
+  <% if group.stock? %>
+    <% if !current_organization.feature?("purchasing") && can?("stock.adjust") %>
+      <%# No purchase orders here: the shopping list, at this vendor's store (ADR-080). %>
+      <%= link_to shopping_list_path(anchor: "shop-#{group.vendor&.id || 'none'}"), class: "btn-primary btn-sm" do %><%= icon("cart", class: "size-4") %> Shopping list<% end %>
+    <% elsif group.vendor.nil? %>
+      <span class="text-[13px] text-muted">These items need a vendor before they can be ordered.</span>
+    <% elsif current_organization.feature?("purchasing") %>
+      <% if can?("purchasing.manage") %>
+        <%= button_to order_alerts_path, params: { group: group.key }, class: "btn-primary btn-sm", form: { data: { turbo_submits_with: "Drafting…" } } do %>
+          <%= icon("cart", class: "size-4") %> Order these
+        <% end %>
+      <% end %>
+    <% elsif can?("reports.view") %>
+      <%# No purchase orders here: what to buy from this vendor, to print or download. %>
+      <%= link_to report_path("low_stock", vendor_id: group.vendor.id), class: "btn-primary btn-sm" do %><%= icon("cart", class: "size-4") %> Order these<% end %>
+    <% end %>
+    <% if moves.any? %>
+      <%= link_to notifications_path(tab: "attention", group: group.key, anchor: "move-suggestions"), class: "btn-secondary btn-sm" do %>
+        <%= icon("arrow-right-left", class: "size-4") %> Move before you buy (<%= moves_covering(moves) %>)
+      <% end %>
+    <% end %>
+  <% elsif group.kind == "checkout_overdue" && current_organization.feature?("checkouts") && can?("checkouts.manage") %>
+    <%= link_to "See check-outs", checkouts_path(tab: "overdue"), class: "btn-secondary btn-sm" %>
+  <% elsif group.kind.in?(%w[count_overdue count_review]) %>
+    <%= link_to "Open Counts", stock_counts_path, class: "btn-secondary btn-sm" %>
+  <% end %>
+  <% if can?("items.manage") %>
+    <%= button_to "Dismiss all", dismiss_all_alerts_path, method: :patch, params: { group: group.key }, class: "btn-ghost btn-sm text-muted",
+          form: { data: { turbo_confirm: "Dismiss all #{number_with_delimiter(group.count)}? Each comes back if it gets worse or happens again." } },
+          aria: { label: "Dismiss all #{group.title}" } %>
+  <% end %>
+<% end %>
+<% if actions.present? %>
+  <div class="flex flex-wrap items-center gap-2 <%= css %>"><%= actions %></div>
+<% end %>

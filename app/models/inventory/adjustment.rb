@@ -69,7 +69,7 @@ module Inventory
     def pending_approval? = request.present?
 
     def approval_required?
-      approving.nil? && AdjustmentApproval.required?(organization:, actor:, location:, quantity_change: requested_change)
+      approving.nil? && AdjustmentApproval.required?(organization:, actor:, location:, quantity_change: requested_change, item:)
     end
 
     # Signed quantity change this adjustment asks for (set → difference from now).

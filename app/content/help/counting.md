@@ -8,8 +8,8 @@ learn:
   - How several people count together, by typing, scanning or counting in packs.
   - What happens to barcodes Magpie doesn't know yet.
   - How to review differences, ask for recounts and finish, and what that does to stock.
-  - How Magpie tracks accuracy and count freshness, and turns a count into an order.
-keywords: [count, counting, stock take, stocktake, stocktaking, physical inventory, inventory count, audit, cycle count, spot check, blind count, recount, review, variance, discrepancy, difference, shrinkage, unknown barcode, new code, first count, case, pack, box, freshness, last counted, accuracy, count sheet]
+  - How Magpie tracks accuracy, count freshness and items often off, and turns a count into an order.
+keywords: [count, counting, stock take, stocktake, stocktaking, physical inventory, inventory count, audit, cycle count, spot check, blind count, recount, review, variance, discrepancy, difference, shrinkage, unknown barcode, new code, first count, case, pack, box, freshness, last counted, accuracy, count sheet, often off, miscounted, problem items]
 ---
 A count compares what's really on the shelves with what Magpie thinks is there. People count, someone who approves counts looks at the differences, and finishing the count updates stock in one step. Nothing changes stock until then.
 
@@ -186,6 +186,16 @@ Each completed count records how accurate your records were: the share of counte
 The **Trend** view of **Reports › Count accuracy and differences** shows it month by month for each site, or by top-level category, so you can see where it's getting better. See [Reports and exports](/help/reports).
 
 ![A completed count showing its accuracy, how many lines changed stock and the net change in value](counts-completed "Counts › Completed count")
+
+## Often off
+Some items keep disagreeing with the record: easy to miscount, used without being recorded, or stored in two places. Magpie flags an item as **Often off** when its record was wrong (as accuracy counts it) in 3 of its last 4 counts, or in 2 whose differences add up to 250 or more at its cost. Only counts completed in the last year count.
+
+- The item's page says so under its stock: *Often off: 3 of the last 4 counts*, with how much money it was off by in all (for people who see costs) and **Count it again**.
+- **Counts** lists them under **Often off**, worst first, for people who manage or approve counts. **Spot check these now** starts a count of just those items, blind if anyone uses crew screens. **Count them every week** adds them to a weekly schedule named *Often off*, made the first time and added to after (see [Count schedules and cycle counts](/help/count-schedules)).
+- The same list shows **Places** where a third or more of the lines counted in their last 4 counts were off (3 at least), with **Count it**.
+- On a count's review, their lines say *Often off in its last counts*.
+
+The flag never shows what was expected, so it's safe for counters to see. On a blind count's review, only people who approve counts see it.
 
 ## Count freshness
 After your first completed count, **Counts** shows **Count freshness**, under **How counting is going**: how many items were counted in the last 7 days, 8–30 days ago, 31–90 days ago, over 90 days ago, or never. An item is as fresh as the least recently counted place it's kept. Tap a group to see those items; **Items › Filter › Last counted** does the same. People who manage counts can choose **Count these** to start a count of everything not counted in 90 days.

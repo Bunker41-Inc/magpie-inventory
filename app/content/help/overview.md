@@ -94,7 +94,7 @@ Until your first count is done, Home leads with starting one. A short **Getting 
 ![Home on a computer: the big job buttons, Needs you, and Stock health](overview-home "Home")
 
 ### Notifications and alerts
-**Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals and alerts you follow. **Needs attention** lists every open alert in the organization, most serious first: low and out of stock, lots expiring or expired, overdue check-outs, counts overdue or ready for review, and approvals waiting. See [Notifications and alerts](/help/notifications).
+**Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals and alerts you follow. **Needs attention** lists every open alert in the organization, grouped by kind and, for low and out of stock, by vendor, most serious first: lots expiring or expired, low and out of stock, overdue check-outs, maintenance due, and counts overdue or ready for review. Each group can be ordered, moved or dismissed at once. See [Notifications and alerts](/help/notifications).
 
 ### Search
 **Search** finds items by name, SKU, barcode, serial number, the vendor's part number or other part numbers, and also finds places and categories by name. On a computer, press **/** to jump to it from anywhere. When what you type is exactly one item's barcode or serial number, an **Exact match** banner links straight to it. If nothing matches and you can add items, **Add “…” as a new item** starts one with that name. See [Finding items](/help/finding-items).

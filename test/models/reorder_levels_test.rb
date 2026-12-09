@@ -54,6 +54,7 @@ class ReorderLevelsTest < ActiveSupport::TestCase
     assert_equal "low_stock", alert.kind
     assert_equal "Gloves is low at Van 3", alert.title
     assert_equal @van.id, alert.data["location_id"]
+    2.times { Alerts::Summary.deliver(@org, force: true) }
     assert Notification.exists?(user: @user, kind: "low_stock")
     assert Notification.exists?(user: van_manager.user, kind: "low_stock")
     assert_not Notification.exists?(user: shelf_manager.user), "can't see the van"

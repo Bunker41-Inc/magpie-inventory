@@ -107,7 +107,7 @@
         <span>Item</span><span class="text-right"><%= @show_expected ? "Expected" : "" %></span><span class="text-right">Counted</span><span class="text-right"><%= @show_expected ? "Difference" : "" %></span><span class="text-right"><%= @show_expected ? "Value" : "" %></span><span></span>
       </div>
       <div class="divide-line">
-        <% @rows.each do |row| %><%= render "stock_counts/review_row", row: row, count: @count, approver: @approver, show_expected: @show_expected %><% end %>
+        <% @rows.each do |row| %><%= render "stock_counts/review_row", row: row, count: @count, approver: @approver, show_expected: @show_expected, often_off: @often_off.include?(row.line.item_id) %><% end %>
       </div>
     </div>
     <%= render "shared/pagination", page: @page %>

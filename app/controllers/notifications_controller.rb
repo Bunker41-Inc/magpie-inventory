@@ -2,21 +2,23 @@ class NotificationsController < ApplicationController
   def index
     @tab = params[:tab].presence_in(%w[mine attention]) || "mine"
     @notifications = Paginator.new(current_organization.notifications.where(user: current_user).recent, page: (params[:page] if @tab == "mine"))
-    # Most serious first, then newest; the real number, a page at a time.
-    alerts = current_organization.alerts.open.order(Arel.sql("CASE alerts.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END"), triggered_at: :desc)
-    if current_membership.restricted_to_locations?
-      # Location minimums (ADR-025) carry their location in data.
-      visible = current_membership.visible_locations.pluck(:id)
-      alerts = alerts.to_a.reject do |a|
-        (a.subject.is_a?(Location) && !current_membership.location_permitted?(a.subject)) || (a.data["location_id"] && !visible.include?(a.data["location_id"]))
-      end
-      @alert_count = alerts.size
-      @alert_kinds = alerts.map(&:kind).tally
+    # Needs attention is grouped by kind, and stock by vendor (Alerts::Groups, ADR-079): the real number, each group's
+    # count, and what can be done to a whole group. Opening one lists its alerts, a page at a time.
+    @groups = Alerts::Groups.new(current_organization, membership: current_membership)
+    @alert_count = @tab == "attention" ? @groups.total : @groups.scope.count
+    return unless @tab == "attention"
+
+    @alert_kinds = @groups.kinds
+    today = Time.current.beginning_of_day
+    if params[:cleared].present?
+      @cleared = Paginator.new(@groups.cleared(today).includes(:dismissed_by).order(resolved_at: :desc, id: :desc), page: params[:page], per: 50)
+    elsif (@group = @groups.find(params[:group]))
+      @alerts = Paginator.new(@groups.alerts(@group), page: params[:page], per: 50)
+      @moves = @groups.moves(@group) if can?("stock.move")
     else
-      @alert_count = alerts.count
-      @alert_kinds = alerts.reorder(nil).group(:kind).count
+      @cleared_today = @groups.cleared(today).group(:resolution).count
+      @moves_by_vendor = can?("stock.move") ? @groups.moves_by_vendor : {}
     end
-    @alerts = Paginator.new(alerts, page: (params[:page] if @tab == "attention"), per: 50)
   end
 
   def update

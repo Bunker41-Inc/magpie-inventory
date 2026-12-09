@@ -39,6 +39,8 @@
       <% end %>
     </div>
 
+    <% if @context %><%= render "adjustment_requests/context", request: r, context: @context %><% end %>
+
     <div class="card card-pad text-[14px] space-y-2">
       <p><span class="text-muted">Reason:</span> <%= r.reason_label %></p>
       <% if r.note.present? %><p><span class="text-muted">Note:</span> <%= r.note %></p><% end %>

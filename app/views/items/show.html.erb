@@ -68,6 +68,7 @@
               <% on_order_lines(@item, @on_order).each do |line| %><li><%= line %></li><% end %>
             </ul>
           <% end %>
+          <% if @often_off %><%= render "items/often_off", item: @item, flag: @often_off %><% end %>
           <% if @item.active? %>
             <div class="mt-5 flex flex-wrap gap-2">
               <% if can?("stock.adjust") %><%= link_to new_adjustment_path(item_id: @item.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Update stock<% end %><% end %>

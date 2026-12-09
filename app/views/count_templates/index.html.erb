@@ -9,7 +9,7 @@
     <% @templates.each do |t| %>
       <%= link_to edit_count_template_path(t), class: "row-link" do %>
         <span class="flex-1 min-w-0"><span class="block font-medium truncate"><%= t.name %></span>
-          <span class="block text-[13px] text-muted"><%= t.schedule_label %><%= " · #{t.cycle_size} items each time" if t.cycle? %><%= " · blind" if t.blind? %> · next <%= l(t.next_run_on, format: :long) %></span></span>
+          <span class="block text-[13px] text-muted"><%= t.schedule_label %><%= " · #{t.cycle_size} items each time" if t.cycle? %><%= " · #{pluralize(t.scope_item_ids.size, 'chosen item')}" if t.scope_item_ids.any? %><%= " · blind" if t.blind? %> · next <%= l(t.next_run_on, format: :long) %></span></span>
         <% unless t.active? %><span class="badge-neutral">Paused</span><% end %>
         <%= icon("chevron-right", class: "size-4 text-faint") %>
       <% end %>

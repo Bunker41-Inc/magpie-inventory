@@ -35,24 +35,26 @@ module Purchasing
     end
 
     # With a membership, location lines are limited to locations it can see,
-    # and so are the places stock is moved from.
-    def initialize(organization, membership: nil, moves: true)
+    # and so are the places stock is moved from. With item_ids, only those
+    # items (a group of alerts on Needs attention, ADR-079).
+    def initialize(organization, membership: nil, moves: true, item_ids: nil)
       @org, @membership, @use_moves = organization, membership, moves
+      @item_ids = item_ids&.uniq
       @on_order = OnOrder.new(organization)
     end
 
     def call
       @call ||= begin
-        @low = [] # [item_id, covered?] for each minimum it's at or below
         location_suggestions = for_locations
         planned = location_suggestions.group_by { |s| s.item.id }.transform_values { |list| list.sum(&:suggested) }
         (location_suggestions + for_organization(planned)).sort_by(&:urgency)
       end
     end
 
-    # Moves to make before buying (Inventory::Rebalance::Move).
+    # Moves to make before buying (Inventory::Rebalance::Move). Only location minimums are planned for, so this doesn't
+    # look at the organization-wide ones.
     def moves
-      call
+      for_locations
       @moves
     end
 
@@ -60,7 +62,7 @@ module Purchasing
     # Items::Health counts as On order, from what this has already looked up.
     def covered_count
       call
-      @low.group_by(&:first).count { |_, entries| entries.all?(&:last) }
+      low.group_by(&:first).count { |_, entries| entries.all?(&:last) }
     end
 
     # Creates one draft PO per vendor and ship-to location for the chosen
@@ -89,13 +91,18 @@ module Purchasing
 
     private
 
+    # [item_id, covered?] for each minimum it's at or below.
+    def low = @low ||= []
+
     def for_organization(planned)
-      on_order = @on_order.totals
-      items = @org.items.active.low_stock.includes(:vendor, :unit, :item_packs).order(:name).to_a
+      on_order = @on_order.totals(@item_ids)
+      items = @org.items.active.low_stock.includes(:vendor, :unit, :item_packs).order(:name)
+      items = items.where(id: @item_ids) if @item_ids
+      items = items.to_a
       rates = daily_rates(items.reject(&:reorder_quantity).map(&:id))
       items.filter_map do |item|
         ordered, coming = on_order[item.id] || 0, planned[item.id] || 0
-        @low << [ item.id, item.quantity_on_hand + ordered > item.min_quantity ]
+        low << [ item.id, item.quantity_on_hand + ordered > item.min_quantity ]
         shortfall = item.min_quantity - (item.quantity_on_hand + ordered + coming)
         next if shortfall.negative?
         rate = rates[[ item.id, nil ]]
@@ -114,16 +121,19 @@ module Purchasing
                .pluck(:item_id, :location_id, :daily_rate).to_h { |item_id, location_id, rate| [ [ item_id, location_id ], rate ] }
     end
 
-    def for_locations
+    def for_locations = @for_locations ||= plan_locations
+
+    def plan_locations
       @moves = []
       levels = @org.reorder_levels.current.below_minimum.with_on_hand.includes(:location, item: %i[vendor unit item_packs])
       levels = levels.visible_to(@membership) if @membership
+      levels = levels.where(item_id: @item_ids) if @item_ids
       levels = levels.to_a
       return [] if levels.empty?
       # What's on order for each level's location (or a place inside it).
       on_order = @on_order.at_locations(levels.map { |level| [ level.item_id, level.location_id ] })
       incoming = levels.to_h { |level| [ level.id, on_order[[ level.item_id, level.location_id ]] ] }
-      levels.each { |level| @low << [ level.item_id, level.on_hand + incoming[level.id] > level.min_quantity ] }
+      levels.each { |level| low << [ level.item_id, level.on_hand + incoming[level.id] > level.min_quantity ] }
       rebalance = Inventory::Rebalance.new(@org, membership: @membership)
       @moves = rebalance.plan(levels.map { |level| [ level, incoming[level.id] ] }) if @use_moves
       without_usual = levels.reject(&:reorder_quantity)

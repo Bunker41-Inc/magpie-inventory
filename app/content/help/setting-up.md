@@ -108,9 +108,9 @@ Turn on only what you need: **Check-in & check-out**, **Purchase orders**, **Lot
 
 ### Approvals
 - **Stock changes need approval**: adding, removing or correcting stock by people who can't approve waits until someone approves it. This applies in the app, through the API and from offline devices. Counts, receiving, check-outs and moves have their own controls. See [Approving stock changes](/help/approving-stock-changes).
-- **Only changes larger than (units)**: leave it empty to need approval for any size; smaller changes apply straight away.
+- **Only changes of more than (units)** and **Or worth more than** (an amount of money: the change's quantity times the item's cost): leave both empty to need approval for any change. Fill in one or both and a change waits when it's over either; smaller ones apply straight away. An item with no cost always waits under a money limit alone.
 - **Purchase orders need approval**: someone with approval permission approves each order before it's ordered. See [Purchase orders](/help/purchase-orders).
-- **Only at or above this total**: leave it empty to need approval for any amount.
+- **Only orders totalling at least**: an amount compared with the order's total (its lines, tax and shipping, less any discount). Leave it empty to need approval for any order.
 - **Allow people to approve their own requests**: applies to purchase orders and stock change requests. It's off unless you turn it on.
 
 ### Ownership and deletion

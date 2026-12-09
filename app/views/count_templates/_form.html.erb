@@ -7,6 +7,10 @@
     <div class="field col-span-2 sm:col-span-1"><%= f.label :next_run_on, "Starting", class: "label" %><%= f.date_field :next_run_on, class: "input" %></div>
   </div>
   <div class="field sm:w-60"><%= f.label :cycle_size, "Cycle count: items each time", class: "label" %><%= f.number_field :cycle_size, min: 1, class: "input" %><p class="hint">Leave empty to count everything. Picks the items counted longest ago.</p></div>
+  <% if template.scope_item_ids.any? %>
+    <%# Count them every week (ADR-079): the items stay chosen; places only narrow where they're counted. %>
+    <p class="rounded-xl bg-info-soft text-info px-4 py-3 text-[14px]" id="template-items">Counts <%= pluralize(template.scope_item_ids.size, "chosen item") %><%= ", added because their counts are often off" if template.scope["often_off"] %>. Choosing places below counts them only there.</p>
+  <% end %>
   <%= render "shared/location_checklist", name: "count_template[location_ids][]", locations: current_organization.locations.active.to_a,
              selected_ids: template.scope["location_ids"], id_prefix: "tpl_loc_", legend: "Locations (leave empty for everywhere)" %>
   <div class="field">

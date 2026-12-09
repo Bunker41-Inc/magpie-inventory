@@ -253,6 +253,9 @@ CREATE TABLE public.alerts (
     dismissed_by_id bigint,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    dismissed_at timestamp(6) without time zone,
+    resolution character varying,
+    notified_at timestamp(6) without time zone,
     CONSTRAINT alerts_severity_check CHECK (((severity)::text = ANY ((ARRAY['info'::character varying, 'warning'::character varying, 'critical'::character varying])::text[]))),
     CONSTRAINT alerts_status_check CHECK (((status)::text = ANY ((ARRAY['open'::character varying, 'resolved'::character varying, 'dismissed'::character varying])::text[])))
 );
@@ -1346,7 +1349,8 @@ CREATE TABLE public.notifications (
     read_at timestamp(6) without time zone,
     emailed_at timestamp(6) without time zone,
     pushed_at timestamp(6) without time zone,
-    created_at timestamp(6) without time zone NOT NULL
+    created_at timestamp(6) without time zone NOT NULL,
+    alerts_count integer
 );
 
 
@@ -2093,6 +2097,7 @@ CREATE TABLE public.stock_count_lines (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     matched boolean,
+    variance numeric(18,4),
     CONSTRAINT stock_count_lines_counted_check CHECK (((counted_quantity IS NULL) OR (counted_quantity >= (0)::numeric))),
     CONSTRAINT stock_count_lines_resolution_check CHECK (((resolution IS NULL) OR ((resolution)::text = ANY ((ARRAY['adjust'::character varying, 'keep'::character varying])::text[])))),
     CONSTRAINT stock_count_lines_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'counted'::character varying, 'recount'::character varying])::text[])))
@@ -3917,6 +3922,20 @@ CREATE INDEX index_adjustment_requests_pending_by_item ON public.adjustment_requ
 
 
 --
+-- Name: index_alerts_cleared; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_alerts_cleared ON public.alerts USING btree (organization_id, resolved_at) WHERE ((status)::text = 'resolved'::text);
+
+
+--
+-- Name: index_alerts_current_dedupe; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_alerts_current_dedupe ON public.alerts USING btree (organization_id, dedupe_key) WHERE ((status)::text = ANY ((ARRAY['open'::character varying, 'dismissed'::character varying])::text[]));
+
+
+--
 -- Name: index_alerts_on_organization_id_and_status_and_triggered_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3924,10 +3943,10 @@ CREATE INDEX index_alerts_on_organization_id_and_status_and_triggered_at ON publ
 
 
 --
--- Name: index_alerts_open_dedupe; Type: INDEX; Schema: public; Owner: -
+-- Name: index_alerts_to_notify; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_alerts_open_dedupe ON public.alerts USING btree (organization_id, dedupe_key) WHERE ((status)::text = 'open'::text);
+CREATE INDEX index_alerts_to_notify ON public.alerts USING btree (organization_id) WHERE (((status)::text = 'open'::text) AND (notified_at IS NULL));
 
 
 --
@@ -4754,6 +4773,13 @@ CREATE INDEX index_stock_count_lines_on_stock_count_id_and_location_id ON public
 --
 
 CREATE INDEX index_stock_count_lines_on_stock_count_id_and_status ON public.stock_count_lines USING btree (stock_count_id, status);
+
+
+--
+-- Name: index_stock_count_lines_results_by_item; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_stock_count_lines_results_by_item ON public.stock_count_lines USING btree (organization_id, item_id) WHERE (matched IS NOT NULL);
 
 
 --
@@ -6580,6 +6606,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261209160000'),
+('20261209150000'),
 ('20261209140000'),
 ('20261209130000'),
 ('20261209124500'),

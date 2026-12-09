@@ -7,6 +7,10 @@ shared: &shared
   daily_alerts:
     class: DailyAlertsJob
     schedule: every day at 6am
+  # New alerts, told one line per kind (ADR-079); quiet at night on each organization's clock.
+  alert_summary:
+    class: AlertSummaryJob
+    schedule: every 10 minutes
   organization_purge:
     class: OrganizationPurgeJob
     schedule: every day at 3am

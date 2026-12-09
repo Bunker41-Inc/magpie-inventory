@@ -52,6 +52,7 @@
   <% end %>
 
   <% if @overview %><div class="mb-8"><%= render "stock_counts/overview", counting: @overview %></div><% end %>
+  <% if @often_off && (@often_off[:items].any? || @often_off[:places].any?) %><div class="mb-8"><%= render "stock_counts/often_off", often_off: @often_off %></div><% end %>
 
   <% if @finished.records.any? %>
     <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">History</h2>

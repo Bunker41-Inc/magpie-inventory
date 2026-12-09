@@ -1,6 +1,6 @@
 <%= @organization.name %>: <%= @heading %>
-<% @notifications.each do |n| %>
-- <%= n.title %><%= " — #{n.body}" if n.body.present? %>
+<% @lines.each do |line| %>
+- <%= line.text %><%= " — #{line.detail}" if line.detail.present? %><%= " · #{line.action}: #{tenant_link(line.path)}" if line.path.present? %>
 <% end %>
 
 <%= @url %>

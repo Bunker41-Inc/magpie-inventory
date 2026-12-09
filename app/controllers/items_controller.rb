@@ -55,6 +55,7 @@ class ItemsController < ApplicationController
     # What's on order and whether it covers the shortfall (ADR-074): "On the way", not a red "Out of stock".
     @on_order = Purchasing::OnOrder.new(current_organization).entries([ @item.id ])[@item.id] || []
     @stock_group = Items::Health.new(current_organization, membership: current_membership).group_of(@item) if @item.active?
+    @often_off = Counts::OftenOff.new(current_organization, item_ids: [ @item.id ]).for(@item) # ADR-079
     load_minimums
     load_forecast
   end

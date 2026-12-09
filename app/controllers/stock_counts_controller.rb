@@ -11,6 +11,11 @@ class StockCountsController < ApplicationController
     @finished = Paginator.new(visible.finished.recent, page: params[:page], per: 25)
     @templates = current_organization.count_templates.order(:next_run_on) if can?("counts.manage")
     @overview = counting_overview(visible)
+    # What's often miscounted, to count more often (ADR-079): for the people who plan and review counts.
+    if can?("counts.manage") || can?("counts.approve")
+      often_off = Counts::OftenOff.new(current_organization)
+      @often_off = { items: often_off.items, places: often_off.places(membership: current_membership) }
+    end
   end
 
   def new
@@ -148,6 +153,8 @@ class StockCountsController < ApplicationController
     @summary = @analysis.summary
     # Blind counts: only people who can approve see expected quantities, even after submission.
     @show_expected = !@count.blind? || @approver
+    # Items whose counts are often off (ADR-079), for the people who see the differences.
+    @often_off = @show_expected ? Counts::OftenOff.new(current_organization, item_ids: @rows.map { |r| r.line.item_id }.uniq).item_ids.to_set : Set.new
   end
 
   def complete

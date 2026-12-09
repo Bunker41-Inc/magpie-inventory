@@ -87,6 +87,8 @@ class MinimumsTest < ActionDispatch::IntegrationTest
     get items_path(stock: "low", **org)
     assert_select "a", text: "Gloves"
     get notifications_path(tab: "attention", **org)
+    assert_select "#alert-group-stock-none", text: /1 low or out/
+    get notifications_path(tab: "attention", group: "stock-none", **org)
     assert_match "Gloves is out at Van 3", response.body
 
     restricted = add_member(@org, nil, "manager", locations: [ @warehouse ])
@@ -96,6 +98,8 @@ class MinimumsTest < ActionDispatch::IntegrationTest
     get items_path(stock: "low", **org)
     assert_select "a", text: "Gloves", count: 0
     get notifications_path(tab: "attention", **org)
+    assert_select "#alert-group-stock-none", count: 0
+    get notifications_path(tab: "attention", group: "stock-none", **org)
     assert_no_match "Gloves is out at Van 3", response.body
   end
 

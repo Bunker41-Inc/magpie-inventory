@@ -42,7 +42,7 @@ module Counts
       end
       AuditEvent.record("stock_count.completed", organization: @count.organization, user: @actor.user, auditable: @count,
                         data: { transaction_id: result&.stock_transaction&.id, uncounted_policy: @uncounted_policy })
-      Alerts::Evaluator.resolve!(@count.organization, "count_review:#{@count.id}")
+      Alerts::Evaluator.resolve!(@count.organization, "count_review:#{@count.id}", "reviewed")
       Webhooks.publish(@count.organization, "stock_count.completed", { stock_count_id: @count.id, reference: @count.reference, transaction_id: @count.completion_transaction_id })
       Counts::Broadcaster.count_updated(@count)
       @count

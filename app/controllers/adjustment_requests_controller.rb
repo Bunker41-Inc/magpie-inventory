@@ -28,6 +28,8 @@ class AdjustmentRequestsController < ApplicationController
   def show
     @can_review = Inventory::AdjustmentApproval.can_review?(@adjustment_request, current_membership)
     @own_request = Inventory::AdjustmentApproval.own_request?(@adjustment_request, current_membership)
+    # What the approver needs to decide (ADR-079); the requester has no use for it.
+    @context = Inventory::ApprovalContext.new(@adjustment_request) if @can_review
   end
 
   def approve

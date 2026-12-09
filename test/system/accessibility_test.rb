@@ -12,7 +12,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     %r{/users/sign_out}, %r{/files/}, %r{/go/}, %r{/s/[^/]+\z}, %r{\.(pdf|csv|xlsx|zip|json|png|svg|webp)\z},
     %r{/pdf\z}, %r{/sheet\z}, %r{/snapshot\z}, %r{/imports/template\z}, %r{/exports/\d+\z}, %r{/rails/}, %r{/api/}
   ].freeze
-  QUERY_STATES = %w[tab view filter stock kit_id].freeze
+  QUERY_STATES = %w[tab view filter stock kit_id group cleared].freeze
   MAX_PAGES = 400
 
   setup do
@@ -28,7 +28,9 @@ class AccessibilityTest < ApplicationSystemTestCase
                                                        in_org(@org, "/use"), in_org(@org, "/use?kit_id=#{@kit.id}"), in_org(@org, "/restock"), in_org(@org, "/kits"),
                                                        in_org(@org, "/products/#{@group.id}"), in_org(@org, "/products/#{@group.id}?stock=1"),
                                                        in_org(@org, "/imports/#{@sales.id}"), in_org(@org, "/waste"),
-                                                       in_org(@org, "/imports/#{@stock_import.id}"), "/join/#{@invite_link.token}" ])
+                                                       in_org(@org, "/imports/#{@stock_import.id}"), "/join/#{@invite_link.token}",
+                                                       in_org(@org, "/notifications?tab=attention&group=#{@alert_group.key}"),
+                                                       in_org(@org, "/notifications?tab=attention&cleared=today") ])
     report("crawl", findings, visited)
     assert_operator visited.size, :>=, 90, "the crawl should reach most screens (reached #{visited.size})"
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
@@ -38,7 +40,8 @@ class AccessibilityTest < ApplicationSystemTestCase
     @user.update!(preferences: @user.preferences.merge("theme" => "dark"))
     viewport(320, 800)
     overflowing = []
-    findings, visited = crawl(in_org(@org, "/"), extra: [ "/account", in_org(@org, "/counts/#{@review_count.id}/review?filter=all") ]) do |key|
+    findings, visited = crawl(in_org(@org, "/"), extra: [ "/account", in_org(@org, "/counts/#{@review_count.id}/review?filter=all"),
+                                                       in_org(@org, "/notifications?tab=attention&group=#{@alert_group.key}") ]) do |key|
       overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
       overflowing << "#{key} (#{overflow}px)" if overflow.positive?
     end
@@ -448,5 +451,11 @@ class AccessibilityTest < ApplicationSystemTestCase
     ApiToken.issue!(organization: @org, user: @user, name: "Scanner", scopes: %w[read])
     @org.webhook_endpoints.create!(url: "https://93.184.216.34/hook", events: [ "adjustment_request.status_changed" ])
     Alerts::Evaluator.run(@org) if defined?(Alerts::Evaluator) && Alerts::Evaluator.respond_to?(:run)
+    # Needs attention's groups, a group's own page and Cleared today (ADR-079).
+    Alerts::Evaluator.check_stock(@org, @org.items.pluck(:id))
+    Alerts::Evaluator.daily(@org)
+    Alerts::Evaluator.open!(@org, kind: "low_stock", key: "a11y:cleared", title: "Gloves is low")
+    Alerts::Evaluator.resolve!(@org, "a11y:cleared", "restocked")
+    @alert_group = Alerts::Groups.new(@org, membership: @owner).all.find(&:stock?)
   end
 end

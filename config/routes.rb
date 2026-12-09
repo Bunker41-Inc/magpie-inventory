@@ -232,9 +232,13 @@ Rails.application.routes.draw do
     end
     resources :alerts, only: [] do
       patch :dismiss, on: :member
+      patch :dismiss_all, on: :collection
+      post :order, on: :collection
     end
 
-    resources :count_templates, path: "counts/schedules", except: :show
+    resources :count_templates, path: "counts/schedules", except: :show do
+      post :often_off, on: :collection
+    end
     resources :stock_counts, path: "counts" do
       member do
         post :start

@@ -33,6 +33,8 @@ class Organization < ApplicationRecord
     allow_negative_stock: [ :boolean, false ],
     require_adjustment_approval: [ :boolean, false ],
     adjustment_approval_threshold: [ :decimal, nil ],
+    # In money (quantity × the item's cost), as well as or instead of units (ADR-079).
+    adjustment_approval_value_threshold: [ :decimal, nil ],
     po_approval_required: [ :boolean, false ],
     po_approval_threshold: [ :decimal, nil ],
     allow_self_approval: [ :boolean, false ],

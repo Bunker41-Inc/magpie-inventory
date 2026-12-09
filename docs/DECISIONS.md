@@ -1419,6 +1419,52 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   stock history. Items used in bursts (a big job every quarter) get a rate that's honest about the average and wrong
   about the next week; the words always say what the number is based on.
 
+## ADR-079 Alerts that help: grouped, self-clearing, told once; approvals in money; counts often off
+* **Context.** Needs attention was a flat list: a vendor's 193 low items were 193 rows, each dismissed one at a time,
+  and a dismissed alert came back the next morning or at the next stock change. Several kinds never cleared themselves
+  (a lot used up, maintenance done, a check-out lost or given more time, a count's date moved). Every alert was its own
+  notification, email and push. Approval limits were in units only, so 2 pumps and 2 washers were judged alike, and an
+  approver saw the change but not who usually asks or what the last count found. Nothing pointed at items whose counts
+  keep disagreeing with the record.
+* **Decision.** Smart parts come from Magpie's own records only.
+  *Grouped.* Needs attention groups open alerts by kind, and low and out of stock by the item's vendor, counted in one
+  grouped query (`Alerts::Groups`), only what the person may see (`Alert.visible_to`). A stock group offers **Order
+  these** (with purchase orders, drafts through What to reorder's drafting for those items and that vendor only; without
+  them, that vendor's Low stock report), **Move before you buy** when another place can spare it (the rebalance), and
+  **Dismiss all** (confirmed; who and when are kept, with an `alerts.dismissed` audit entry).
+  *Dismissed stays dismissed.* An alert is open, dismissed or resolved. A dismissed alert counts as current: it isn't
+  raised again while its condition lasts. It comes back only when it gets worse (low becomes out, expiring becomes
+  expired) or clears and happens again; getting better carries the dismissal over (out back to low).
+  *Self-clearing.* Every kind clears when its condition does and keeps why (`resolution`): back above the minimum,
+  covered by an order, minimum removed, archived, lot used up, maintenance done, unit gone, returned, lost, undone, date
+  changed, count finished or reviewed. The records' own changes clear them at once (items, check-outs, serial numbers,
+  counts); the daily sweep catches the rest. Needs attention says **Cleared today: N**, by why; a low alert replaced by
+  out of stock isn't counted.
+  *Told once, one line per kind.* Nothing is sent as alerts open. Every 10 minutes (`AlertSummaryJob`) the open alerts
+  nobody has been told about are claimed under a row lock and sent as one notification per kind per person, with the
+  count and what to do ("14 items went low or out of stock · 1 out of stock · Order these"); one alert keeps its own
+  words. Alerts that cleared, were dismissed or were covered by an order (ADR-074) before then are never told. Not
+  between 9 pm and 7 am on the organization's clock. Who hears is as before (roles, a location minimum's places, a
+  check-out's holder, a count's counters, else anyone who counts); how follows each person's settings. The emailed
+  summary is one line per kind with an action link.
+  *Approvals in money.* `adjustment_approval_value_threshold` (quantity × the item's cost) sits beside the units limit.
+  With neither, every change waits; with one or both, a change waits when it's over either. An item with no cost can't
+  be judged in money: under a money limit alone it waits; with a units limit too, units decide. Undo uses the same rule,
+  so it still refuses when putting a change back would need approval. The approver sees who asked and their role, the
+  value and the limit it's over (costs only to people who see costs), stock before and after, the last count there,
+  the last 5 changes there and the requester's last 10 decided requests (`Inventory::ApprovalContext`).
+  `po_approval_threshold` is labelled as the order's total.
+  *Counts often off.* Each counted line keeps its difference at completion (`stock_count_lines.variance`, backfilled).
+  An item is often off when its record was wrong (as accuracy counts it) in 3 of its last 4 counts within a year, or in
+  2 whose differences come to 250 or more at its cost; a place when a third of its lines (3 at least) were wrong in its
+  last 4 counts (`Counts::OftenOff`). The item page, Counts and the review flag them; Counts offers a spot check now or
+  **Count them every week** (one weekly schedule, "Often off", added to each time). The flag never shows what was
+  expected; on a blind count's review only approvers see it.
+* **Consequences.** Alert rows gain `dismissed_at`, `resolution` and `notified_at`; the open-only unique index becomes
+  one on open or dismissed. Existing dismissed alerts stay dismissed; existing alerts count as told. People get fewer,
+  later notifications (up to 10 minutes, or the morning). Maintenance alerts are only for units in stock or checked out.
+  An overdue count with nobody assigned is told to anyone who counts. The API is unchanged.
+
 ## ADR-080 Fewer taps: usual amounts, suggestions and the shopping list, from Magpie's own records
 * **Context.** The same people take the same amounts of the same things, lend the same tools to the same people, and
   use the same parts together on a job, and still typed each one every time. Use started at 1, Check out started on
@@ -1472,8 +1518,9 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Assumption | Default | Where to change |
 |---|---|---|
 | Negative stock | Not allowed | Org setting `allow_negative_stock` |
-| Adjustment approvals | Off | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units) |
-| PO approvals | Off; when on, threshold optional | Org settings |
+| Adjustment approvals | Off; when on, every change waits unless a limit is set | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units), `adjustment_approval_value_threshold` (money) |
+| Approval limits (ADR-079) | Over either limit waits; an item with no cost waits under a money limit alone (units decide when both are set) | `Inventory::AdjustmentApproval.over_limit?` |
+| PO approvals | Off; when on, threshold optional, compared with the order's total (tax and shipping in, discount out) | Org settings `po_approval_threshold` |
 | Self-approval | Not allowed | `allow_self_approval` |
 | How long Undo is offered (ADR-076) | 30 seconds, to the person who made the change | `Inventory::Undo::WINDOW` (and the toast's `data-undo-seconds-value`) |
 | When a typed count is asked about | 5 or more off what was expected, and 3 times as many or a third as many; flagged on review for blind counts | `Counts::FarOff`, `count_session_controller.js` (`FAR_GAP`, `FAR_RATIO`) |
@@ -1487,6 +1534,10 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Learned lead times (ADR-078) | The middle of the last 10 orders, once 3 have arrived | `Purchasing::LeadTimes::RECENT`, `MIN_ORDERS` |
 | Seasonality (ADR-078) | Said with a year of history, when the coming 4 weeks last year used 2× the recent rate or more | `Inventory::Forecast::SEASON_DAYS`, `SEASON_RATIO` |
 | When usage rates are worked out (ADR-078) | Every night at 5am UTC, and for the items a use or reversal touches | `config/recurring.yml` (`usage_rates`), `config/initializers/ledger_subscribers.rb` |
+| Dismissed alerts (ADR-079) | Stay dismissed while the condition lasts; back when worse or when it happens again; carried over when it gets better | `Alerts::Evaluator::Batch#open` (`carry_from`) |
+| Alert summaries (ADR-079) | Every 10 minutes, one line per kind; none 9 pm to 7 am on the organization's clock | `config/recurring.yml` (`alert_summary`), `Alerts::Summary::QUIET_FROM`, `QUIET_UNTIL` |
+| Who hears about an alert (ADR-079) | Up to 25 people who manage stock or orders (or who count, for a count nobody was assigned); a check-out's holder, who checked it out and up to 10 who manage check-outs | `Alerts::Summary::Recipients` |
+| Counts often off (ADR-079) | Items: 3 of the last 4 counts, or 2 worth 250 or more; places: a third of lines, 3 at least; counts in the last year | `Counts::OftenOff` constants |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
 | Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
 | Recent places and today's job reference (ADR-075) | 5 places from the last 30 days; the job reference until the organization's day ends | `StockHabits::RECENT_PLACES`, `RECENT_DAYS` |

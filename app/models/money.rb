@@ -27,6 +27,7 @@ module Money
 
   def currency_codes = CURRENCIES.keys
   def symbol(code) = CURRENCIES.fetch(code, "#{code} ")
+  def format(amount, code) = ActiveSupport::NumberHelper.number_to_currency(amount, unit: symbol(code), precision: 2)
 
   # The currency of the country a time zone (or a language like "en-CA") is in, if it's one of CURRENCIES.
   def currency_for(zone: nil, locale: nil)
