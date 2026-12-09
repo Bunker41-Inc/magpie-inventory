@@ -17,7 +17,8 @@ settings:
     PRODUCT_BUNDLE_IDENTIFIER: com.simpleworks.beans
     # The App Group the app and its widgets share (ADR-059). Replace it with your own for your own signing.
     APP_GROUP_IDENTIFIER: group.com.simpleworks.beans
-    DEVELOPMENT_TEAM: ""
+    # Bunker41's Apple Developer team, which publishes Magpie. Replace it with yours for your own signing; see README.md.
+    DEVELOPMENT_TEAM: 4ZTMY9Z42V
     CODE_SIGN_STYLE: Automatic
 configs:
   Debug: debug

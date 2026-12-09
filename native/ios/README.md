@@ -45,7 +45,7 @@ Scan tab (ADR-081): selection is intercepted (`ScanTabInterceptor`). It pulls th
   Only `/s/*` and `/o/*` on the configured base host are routed; everything else is ignored.
 
 ## Signing
-No secrets or team IDs are committed (`DEVELOPMENT_TEAM` is empty). Set your team in Xcode (Signing & Capabilities) or pass `DEVELOPMENT_TEAM=XXXXXXXXXX` to `xcodebuild`. Keep it out of `project.yml` or use a local, git-ignored xcconfig.
+No secrets are committed. `DEVELOPMENT_TEAM` in `project.yml` is Bunker41's team (`4ZTMY9Z42V`), which publishes Magpie, so Xcode and `xcodebuild` sign with it without any setting. For your own signing, change it there along with the bundle id and App Group, or pass `DEVELOPMENT_TEAM=XXXXXXXXXX` to `xcodebuild`.
 
 ## Widgets and the App Group
 Home Screen and Lock Screen widgets (ADR-059) live in the `MagpieWidgets` extension. They only read a snapshot the app writes into an App Group container (`Shared/WidgetSnapshot.swift`, written by `App/WidgetSnapshotWriter.swift` from `GET /api/v1/summary` and the offline queue). The group is `APP_GROUP_IDENTIFIER` in `project.yml` (Magpie's is `group.com.simpleworks.beans`); for your own signing, use a group of your own and turn on App Groups for both App IDs (the app's and `<bundle id>.widgets`), or let Xcode's automatic signing do it. Without the group the app still runs; the widgets show "Open Magpie and sign in".
