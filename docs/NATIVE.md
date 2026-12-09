@@ -120,11 +120,11 @@ Prints labels on a Bluetooth label printer (Phomemo M110/M120/M220, ADR-063). Th
 | web → native | `forget` | `{}` | |
 | web → native | `pdf` | `{ name, data: base64 }`: a PDF for the system's preview (Print, Share), instead of loading it into the web view, which leaves the page behind it stuck | `{ ok }` |
 
-### `print` (iOS)
-The system print sheet for the page on screen, since `window.print()` does nothing in the app's web view. The page's
-print styles apply, as in a browser (`.no-print` is left out). A Print button (`shared/_print_button`) starts hidden in
-the app and `bridge--print` shows it, so an app without the component (before 2.1.0 build 33, and Android for now)
-never shows a button that does nothing. A popover on iPad.
+### `print` (iOS, Android)
+The system print sheet (Android: print dialog) for the page on screen, since `window.print()` does nothing in the app's
+web view. The page's print styles apply, as in a browser (`.no-print` is left out). A Print button
+(`shared/_print_button`) starts hidden in the app and `bridge--print` shows it, so an app without the component (iOS
+before 2.1.0 build 33) never shows a button that does nothing. A popover on iPad.
 
 | Direction | Event | Data |
 |---|---|---|
