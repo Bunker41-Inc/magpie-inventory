@@ -3,7 +3,12 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.2.0 (2026-12-09)
+
+Magpie 2.2 has one scanner everywhere: the Scan page, the stock screens, receiving, barcode boxes and a count's list
+all scan in place with the same mechanical scanner, and the full-screen camera is gone from the web. In the iPhone app
+(2.1.0, build 33 and up) the Scan tab presses SCAN on the scanner on screen, and the shopping list prints. The public
+home page shows the app above the fold.
 
 * The public home page shows the app beside the headline on a computer, and right under the buttons on a phone, so it's
   in view without scrolling.
