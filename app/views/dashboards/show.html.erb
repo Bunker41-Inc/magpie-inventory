@@ -46,7 +46,8 @@
     <% end %>
   </div>
   <div class="mt-3 flex flex-wrap gap-2">
-    <button type="button" class="btn-secondary" data-action="scanner#open" data-scanner-mode-param="lookup"><%= icon("scan", class: "size-4") %> Scan</button>
+    <%# No mode, like the tab bar's Scan button: the Scan page, its camera opening (ADR-081). %>
+    <button type="button" class="btn-secondary" data-action="scanner#open"><%= icon("scan", class: "size-4") %> Scan</button>
     <% home_more_jobs.each do |job| %>
       <%= link_to job.path, class: "btn-secondary" do %><%= icon(job.icon, class: "size-4") %> <%= job.label %><% end %>
     <% end %>

@@ -14,7 +14,7 @@ keywords: [scan, scanner, scanning, barcode, qr, qr code, camera, webcam, usb, b
 Magpie reads barcodes and QR codes with the camera of your phone, tablet or computer, with a hand scanner that types like a keyboard, or from a code you type. In the iPhone and Android apps, the same scan buttons open the app's own scanner ([Using Magpie on your devices](/help/devices)).
 
 ## Scan with the camera
-The round button in the middle of the tab bar on a phone (the **Scan** tab in the iPhone app) opens the **Scan** page with its camera on. It's the same scanner as the one on a count: the camera in a window, a strip under it that says what you scanned, and a **SCAN** button. Nothing you scan here changes anything.
+The round button in the middle of the tab bar on a phone (the **Scan** tab in the iPhone app), and **Scan** on Home, open the **Scan** page with its camera on. It's the same scanner as the one on a count: the camera in a window, a strip under it that says what you scanned, and a **SCAN** button. Nothing you scan here changes anything.
 
 1. Hold the red line across the barcode or QR code.
 2. Press **SCAN**. Each press reads one code.
@@ -27,7 +27,7 @@ If nothing is read in a couple of seconds, the scanner says so: hold the red lin
 
 Under the scanner, **Type a code** and **Look up** show a typed code in the same strip, for a label that won't scan. On a computer the cursor starts in the box.
 
-The other scan buttons open the **Scan** sheet instead: **Scan** on Home, the scan button on **Search** and the item list, **Scan to count** on a count, or **Scan it** and **Scan an item** on the stock screens. Hold the code inside the box. When Magpie reads it, the phone vibrates (where it can), plays a short tone and opens what it found.
+The other scan buttons open the **Scan** sheet instead: the scan button on **Search** and the item list, **Scan to count** on a count, or **Scan it** and **Scan an item** on the stock screens. Hold the code inside the box. When Magpie reads it, the phone vibrates (where it can), plays a short tone and opens what it found.
 
 The sheet also has:
 
@@ -69,8 +69,8 @@ What happens depends on where you scan. On the screens below that have their own
 
 | Where you scan | What happens |
 |---|---|
-| The tab bar (the **Scan** page) | Shows what the item or place is, under the scanner, and stays ready for the next code. |
-| Home, **Search**, the item list | Opens the item or place. A serial number opens its item. |
+| The tab bar and **Scan** on Home (the **Scan** page) | Shows what the item or place is, under the scanner, and stays ready for the next code. |
+| **Search**, the item list | Opens the item or place. A serial number opens its item. |
 | **Update stock** (**Scan an item**) | Opens Update stock for the item. A place label starts it at that place. |
 | **Move stock** (**Scan an item**) | Opens Move stock for the item. A place label moves stock from that place. |
 | **Check out** (**Scan an item**) | Opens the check-out for that item. |

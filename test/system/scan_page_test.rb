@@ -133,6 +133,28 @@ class ScanPageSystemTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
   end
 
+  test "Scan on Home opens the Scan page with its camera on too, and an older app's full-screen scanner as before" do
+    script = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: FAKE_APP)
+    visit in_org(@org, "/")
+    find("main button", text: "Scan", exact_text: true).click
+    assert_current_path in_org(@org, "/scan?open=1")
+    assert_selector "[data-scan='open'][data-scan-native]", wait: 5
+    page.execute_script("window.__code = 'GLOVE-1'")
+    find(".head-trigger").click
+    within(".lookup-tape") { assert_text "Gloves" }
+    page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"])
+    script = nil
+
+    # An app build without the scan-head component can't show the camera in the page: its own scanner, as before.
+    visit in_org(@org, "/")
+    page.execute_script("window.MagpieNative = { scan: (options) => { window.nativeScan = options } }")
+    find("main button", text: "Scan", exact_text: true).click
+    assert_equal "lookup", page.evaluate_script("window.nativeScan.mode")
+    assert_current_path in_org(@org, "/")
+  ensure
+    page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
+  end
+
   test "in the iPhone app, ?open=1 opens the app's camera once its bridge is there; side buttons and the Scan tab pull the trigger" do
     script = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: APP_BRIDGE)
     as_the_app do
