@@ -6,6 +6,30 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 ## Unreleased
 
 * Typing a number and tapping **Done counting** straight away could ask "1 of 1 not counted yet. Finish counting anyway?" about the line just counted, when the phone was slow to save the number. Done counting now waits for it.
+* How long stock lasts (ADR-078), worked out from your own stock history only. An item's page says how fast it's used
+  ("You use about 1.3 a day: 39 ea used, 30 times, in the last 90 days") and how long what's on hand lasts ("About 12
+  days left at this rate · runs out around Dec 21"); places with their own minimum get their own. Use is stock used,
+  sold, thrown out, damaged or lost for good, less what's brought back; counts, corrections, moves, deliveries and
+  anything undone aren't. The last few weeks count most, and with fewer than 3 uses or under 2 weeks of history it says
+  there isn't enough history yet. Rates are kept up to date every night and whenever an item is used, so the items list
+  can sort 30,000 items by them.
+* The items list has a **Runs out** column, a **Runs out soonest** sort and a **Runs out** filter (within 7, 14 or 30
+  days, or before more could arrive). Home's **Needs you** has a row for items that will run out before an open order
+  or one placed today could arrive.
+* Suggested minimums: an item with no minimum, or one far from what it uses, suggests one (what it uses a day × the
+  vendor's lead time plus 7 days to spare) and a usual reorder amount (about 4 weeks' use, in whole packs), with one tap
+  to set it. **Suggested minimums** lists them all to check, change, narrow by category, vendor or place and set at
+  once; lowering ones start unticked, every change is in the audit log, and **Put them back** undoes the batch for a
+  day. **What to reorder** suggests about 4 weeks' use for items with no **Usually reorder**, instead of just enough to
+  get back to the minimum.
+* Lead times learned from your orders: a vendor's page says how long its orders usually take ("Usually arrives in 6
+  days (last 8 orders) · you set 5 days") with one tap to use it. With no lead time typed, the learned one sets
+  expected dates and forecasts, and says so; one someone typed is never changed.
+* With a year of history, an item whose coming weeks were much busier last year says so ("Last December you used 3× as
+  much").
+* The items API gives each item's `forecast`: daily use, days left, the date it runs out, what that's based on, and
+  the suggested minimum and reorder amount with the lead time used.
+
 * One clock everywhere (ADR-072). Times on screen, in emails, exports, imports and the API follow your own time zone if
   you chose one in Your account, else the organization's. Before, the organization's zone never reached the screen:
   anyone who hadn't picked their own saw UTC. The counting screen and the list of changes waiting on a device use the

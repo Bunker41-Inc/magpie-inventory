@@ -2480,6 +2480,46 @@ ALTER SEQUENCE public.units_id_seq OWNED BY public.units.id;
 
 
 --
+-- Name: usage_rates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.usage_rates (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    item_id bigint NOT NULL,
+    location_id bigint,
+    daily_rate numeric(18,6),
+    used numeric(18,4) DEFAULT 0.0 NOT NULL,
+    uses integer DEFAULT 0 NOT NULL,
+    history_days integer DEFAULT 0 NOT NULL,
+    last_used_at timestamp(6) without time zone,
+    last_year_used numeric(18,4),
+    last_year_uses integer,
+    computed_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT usage_rates_daily_rate_check CHECK (((daily_rate IS NULL) OR (daily_rate >= (0)::numeric)))
+);
+
+
+--
+-- Name: usage_rates_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.usage_rates_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: usage_rates_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.usage_rates_id_seq OWNED BY public.usage_rates.id;
+
+
+--
 -- Name: user_sessions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3116,6 +3156,13 @@ ALTER TABLE ONLY public.units ALTER COLUMN id SET DEFAULT nextval('public.units_
 
 
 --
+-- Name: usage_rates id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates ALTER COLUMN id SET DEFAULT nextval('public.usage_rates_id_seq'::regclass);
+
+
+--
 -- Name: user_sessions id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3644,6 +3691,14 @@ ALTER TABLE ONLY public.tags
 
 ALTER TABLE ONLY public.units
     ADD CONSTRAINT units_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: usage_rates usage_rates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates
+    ADD CONSTRAINT usage_rates_pkey PRIMARY KEY (id);
 
 
 --
@@ -4856,6 +4911,13 @@ CREATE UNIQUE INDEX index_unknown_scans_idempotency ON public.stock_count_unknow
 
 
 --
+-- Name: index_usage_rates_uniqueness; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_usage_rates_uniqueness ON public.usage_rates USING btree (organization_id, item_id, location_id) NULLS NOT DISTINCT;
+
+
+--
 -- Name: index_user_sessions_on_token_digest; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5077,6 +5139,14 @@ ALTER TABLE ONLY public.import_rows
 
 ALTER TABLE ONLY public.support_sessions
     ADD CONSTRAINT fk_rails_14cd9ea1fd FOREIGN KEY (organization_id, support_grant_id) REFERENCES public.support_grants(organization_id, id);
+
+
+--
+-- Name: usage_rates fk_rails_171d9433ad; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates
+    ADD CONSTRAINT fk_rails_171d9433ad FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
 --
@@ -5389,6 +5459,14 @@ ALTER TABLE ONLY public.checkouts
 
 ALTER TABLE ONLY public.offline_mutations
     ADD CONSTRAINT fk_rails_4d47acec01 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: usage_rates fk_rails_4ef4fd6ddc; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates
+    ADD CONSTRAINT fk_rails_4ef4fd6ddc FOREIGN KEY (organization_id, item_id) REFERENCES public.items(organization_id, id) ON DELETE CASCADE;
 
 
 --
@@ -6080,6 +6158,14 @@ ALTER TABLE ONLY public.stock_levels
 
 
 --
+-- Name: usage_rates fk_rails_c8f7d51ac7; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates
+    ADD CONSTRAINT fk_rails_c8f7d51ac7 FOREIGN KEY (organization_id, location_id) REFERENCES public.locations(organization_id, id) ON DELETE CASCADE;
+
+
+--
 -- Name: checkout_returns fk_rails_cae5c8294a; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6414,6 +6500,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209140000'),
 ('20261209130000'),
 ('20261209124500'),
 ('20261209110000'),

@@ -40,6 +40,8 @@ module Checkouts
         done = checkout.outstanding.zero?
         checkout.update!(status: done ? (checkout.returned_quantity.zero? ? "lost" : "returned") : "partially_returned", returned_at: (Time.current if done))
       end
+      # Lost isn't coming back, so it's usage (Inventory::Forecast, ADR-078); nothing goes through the ledger to say so.
+      UsageRatesJob.perform_later(checkout.organization_id, [ checkout.item_id ]) if outcome == "lost"
       true
     rescue Inventory::Ledger::Error, Authorization::NotAuthorized => e
       errors.add(:base, e.message)

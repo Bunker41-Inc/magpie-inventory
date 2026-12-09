@@ -14,7 +14,8 @@ module Dashboard
       @today = organization.zone.today
     end
 
-    def rows = @rows ||= [ *counts_to_review, *stale_counts, stock_approvals, order_approvals, orders_to_send, late_deliveries, overdue_checkouts, low_stock ].compact
+    def rows = @rows ||= [ *counts_to_review, *stale_counts, stock_approvals, order_approvals, orders_to_send, late_deliveries, overdue_checkouts,
+                           running_out, low_stock ].compact
 
     def any? = rows.any?
 
@@ -101,6 +102,18 @@ module Dashboard
       return if count.zero?
       Row.new("overdue_checkouts", "log-out", :warning, "#{count} #{count == 1 ? 'check-out is' : 'check-outs are'} overdue",
               "Oldest due #{date(@org.checkouts.overdue.minimum(:due_at).in_time_zone.to_date)}", routes.checkouts_path(tab: "overdue"))
+    end
+
+    # Items that will run out, at the rate they're used, before the next delivery on order or an order placed today could
+    # arrive (Inventory::Forecast, ADR-078). For the people who order or set minimums.
+    def running_out
+      return unless can?("items.manage") || (@org.feature?("purchasing") && can?("purchasing.manage"))
+      shortfalls = Inventory::Forecast.new(@org).running_out_before_delivery
+      return if shortfalls.empty?
+      first, count = shortfalls.first, shortfalls.size
+      arrives = first.order&.expected_on ? "#{first.order.reference} is due #{date(first.arrives_on)}" : "ordered today, more would arrive around #{date(first.arrives_on)}"
+      Row.new("running_out", "clock", :warning, "#{count} #{count == 1 ? 'item' : 'items'} will run out before more can arrive",
+              "#{first.item.name} runs out around #{date(first.runs_out_on)}; #{arrives}", routes.items_path(runs_out: "delivery", sort: "runs_out"))
     end
 
     # Low or out and not on order: what What to reorder lists. What's on order already is said, not counted.

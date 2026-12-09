@@ -8,7 +8,8 @@ learn:
   - How to link an item to its vendor and record the vendor's part number.
   - Where vendors and their part numbers show up on purchase orders, reorder suggestions and reports.
   - Who can see vendors and who can change them.
-keywords: [vendor, vendors, supplier, suppliers, distributor, manufacturer, wholesaler, part number, vendor sku, supplier sku, mpn, lead time, account number, contact]
+  - How Magpie learns how long a vendor's orders usually take, and how to use it as the lead time.
+keywords: [vendor, vendors, supplier, suppliers, distributor, manufacturer, wholesaler, part number, vendor sku, supplier sku, mpn, lead time, delivery time, usually arrives, account number, contact]
 audience: managers
 ---
 A vendor is anyone you buy from: a distributor, a wholesaler, a manufacturer or the shop down the road. Each item can name its usual vendor, and every purchase order is made out to one.
@@ -37,7 +38,10 @@ Choose **Add vendor** and fill in what you know. Only the name is required.
 
 Choose **Save**. To change a vendor later, open it and choose **Edit**.
 
-The account number, lead time and notes stay in Magpie. They aren't printed on purchase orders. Magpie uses the lead time for an order's expected date, so a late delivery shows as late, but not to work out how much to order.
+The account number, lead time and notes stay in Magpie. They aren't printed on purchase orders. Magpie uses the lead time for an order's expected date, so a late delivery shows as late, and to suggest minimums and spot items that will run out before more can arrive (see [How long stock lasts](/help/forecasting)).
+
+### How long their orders usually take
+Once 3 orders from a vendor have arrived, the vendor's page says how long they usually take, such as "Usually arrives in 6 days (last 8 orders) · you set 5 days". It's the middle of the last 10 orders, from the day each was placed to the day it was first received. Choose **Use 6 days** to make it the vendor's lead time; it's recorded in the audit log. Magpie never changes a lead time someone typed by itself. When the vendor has no lead time, the learned one sets the expected date on new orders and is used for suggestions, and both say so.
 
 You can also add vendors as you go:
 

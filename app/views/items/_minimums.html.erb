@@ -1,5 +1,6 @@
 <%# Minimum by location (ADR-025). Locals: item, minimums, locations (where one can still be added), covered (ids of the
-    minimums open orders delivering there cover, ADR-074). %>
+    minimums open orders delivering there cover, ADR-074), outlooks and suggestions (by the minimum's id: how long what's
+    there lasts, and a minimum its use there suggests when the one set is far off, ADR-078). %>
 <% manage = item.active? && can?("items.manage") %>
 <section class="card overflow-hidden" id="minimums" aria-labelledby="minimums-heading">
   <div class="px-4 sm:px-5 pt-4 pb-2">
@@ -19,6 +20,9 @@
             <span class="flex-1 min-w-0">
               <%= link_to level.location.path_name, location_path(level.location), class: "block font-medium truncate hover:underline" %>
               <span class="block text-[13px] text-muted">Minimum <%= qty(level.min_quantity, item) %><%= " · reorder #{qty(level.reorder_quantity, item)}" if level.reorder_quantity %></span>
+              <% if (outlook = local_assigns[:outlooks]&.dig(level.id)) && outlook.known? %>
+                <span class="block text-[13px] text-muted">Used <%= usage_rate_words(outlook.daily_rate, item) %> here · <%= days_left_words(outlook, brief: true) %></span>
+              <% end %>
             </span>
             <span class="text-right">
               <span class="block font-semibold tabular-nums"><%= qty(level.on_hand, item) %></span>
@@ -30,6 +34,20 @@
                             form: { data: { turbo_confirm: "Remove the minimum for #{level.location.name}?" } } do %><%= icon("x", class: "size-4") %><% end %>
             <% end %>
           </div>
+          <% if (suggestion = local_assigns[:suggestions]&.dig(level.id)) %>
+            <div class="mt-2 ml-8 rounded-lg bg-fill px-3 py-2 text-[13px]">
+              <p><%= suggestion_words(suggestion) %> <span class="text-muted"><%= current_minimum_words(suggestion) %></span></p>
+              <% if can_change %>
+                <%= form_with url: minimum_suggestions_path, class: "mt-1" do %>
+                  <%= hidden_field_tag "rows[#{suggestion.key}][apply]", "1", id: nil %>
+                  <%= hidden_field_tag "rows[#{suggestion.key}][min_quantity]", Quantity.to_api(suggestion.minimum), id: nil %>
+                  <%= hidden_field_tag "rows[#{suggestion.key}][reorder_quantity]", Quantity.to_api(level.reorder_quantity || suggestion.reorder_quantity), id: nil %>
+                  <%= hidden_field_tag :return_to, "item", id: nil %>
+                  <%= button_tag type: "submit", class: "link inline-flex items-center min-h-11" do %>Set <%= level.location.name %>'s minimum to <%= qty(suggestion.minimum, item) %><% end %>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
           <% if can_change %>
             <details class="mt-2 ml-8">
               <summary class="text-[13px] link cursor-pointer w-fit">Change</summary>

@@ -29,6 +29,8 @@ class Item < ApplicationRecord
   has_many :item_units, -> { order(:serial_number) }, dependent: :restrict_with_error
   has_many :stock_levels, dependent: :restrict_with_error
   has_many :reorder_levels, dependent: :delete_all
+  # How fast it's used (ADR-078): the whole item's rate, worked out by Inventory::Forecast.
+  has_one :usage_rate, -> { where(location_id: nil) }, inverse_of: :item
   has_many :kit_lines, dependent: :delete_all
   has_many :stock_movements, dependent: :restrict_with_error
   has_many :favorites, dependent: :delete_all

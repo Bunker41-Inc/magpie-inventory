@@ -8,7 +8,7 @@
     </div>
     <div class="field"><%= f.label :ship_to_location_id, "Deliver to", class: "label" %><%= f.select :ship_to_location_id, current_organization.locations.active.ordered.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, { include_blank: "—" }, class: "input" %></div>
     <div class="field"><%= f.label :expected_on, "Expected", class: "label" %><%= f.date_field :expected_on, class: "input", aria: { describedby: "expected-hint" } %>
-      <p class="hint" id="expected-hint">Left empty, it's today plus the vendor's lead time, if it has one.</p></div>
+      <p class="hint" id="expected-hint">Left empty, it's today plus the vendor's lead time, or how long its orders usually take when none is set.</p></div>
   </section>
   <section class="card card-pad">
     <div class="hidden sm:grid grid-cols-12 gap-2 text-xs font-medium uppercase tracking-wide text-muted pb-1">

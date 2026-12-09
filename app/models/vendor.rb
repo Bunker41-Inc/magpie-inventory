@@ -13,6 +13,22 @@ class Vendor < ApplicationRecord
 
   scope :ordered, -> { order(:name) }
 
-  # When an order placed on `day` should arrive: after the vendor's lead time, if it has one (ADR-074).
-  def expected_on(day) = lead_time_days && day + lead_time_days
+  # How long its orders usually take, worked out from them (Purchasing::LeadTimes, ADR-078); nil with too few orders.
+  def learned_lead_time
+    @learned_lead_time = Purchasing::LeadTimes.new(organization).for(self) unless defined?(@learned_lead_time)
+    @learned_lead_time
+  end
+
+  # The lead time someone typed, else the learned one: what expected dates use. What was typed is never changed by
+  # what's learned (ADR-078).
+  def planning_lead_time_days = lead_time_days || learned_lead_time&.days
+
+  # When an order placed on `day` should arrive: after the vendor's lead time, if it has one (ADR-074), or how long its
+  # orders usually take when none is typed (ADR-078).
+  def expected_on(day) = (days = planning_lead_time_days) && day + days
+
+  def reload(*)
+    remove_instance_variable(:@learned_lead_time) if defined?(@learned_lead_time)
+    super
+  end
 end

@@ -74,4 +74,14 @@ module TestData
     Item.where(id: item.id).update_all([ "quantity_on_hand = quantity_on_hand - ?", quantity ])
     txn
   end
+
+  # Runs the block while Inventory::Clock says it's `moment`: the ledger stamps movements with the database's clock, so
+  # this is how stock history is backdated (the forecast tests, ADR-078).
+  def at_clock(moment)
+    original = Inventory::Clock.method(:now)
+    Inventory::Clock.define_singleton_method(:now) { moment }
+    yield
+  ensure
+    Inventory::Clock.define_singleton_method(:now, original)
+  end
 end

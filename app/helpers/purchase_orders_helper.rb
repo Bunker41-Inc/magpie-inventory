@@ -19,6 +19,8 @@ module PurchaseOrdersHelper
     parts << "#{qty(suggestion.on_order, item, unit: false)} on order" if suggestion.on_order.positive?
     parts << "#{qty(suggestion.planned, item, unit: false)} in this list for single places" if suggestion.planned.positive?
     parts << "#{qty(suggestion.moving, item, unit: false)} moving in" if suggestion.moving.positive?
+    # No Usually reorder: a few weeks' use instead of just enough to sit at the minimum (ADR-078).
+    parts << "#{Inventory::Forecast::REORDER_DAYS / 7} weeks' use at #{usage_rate_words(suggestion.daily_rate, item)}" if suggestion.by_usage
     parts.join(" · ")
   end
 

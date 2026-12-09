@@ -2,7 +2,7 @@
 <div class="max-w-5xl mx-auto">
   <%= page_header("What to reorder", subtitle: "Items at or below a minimum, after counting what's already on order#{' and what other locations can spare' if @use_moves}.", back: { path: purchase_orders_path, label: "Purchase orders" }) %>
   <%# Why "2" when someone orders by the dozen: it tops up to the minimum unless the item says otherwise. %>
-  <p class="hint -mt-3 mb-4">Each amount is the item's usual reorder quantity, or just enough to get back to its minimum if that's more. To order more at a time, set <span class="font-medium">Usually reorder</span> on the item. You can change any amount before ordering.</p>
+  <p class="hint -mt-3 mb-4">Each amount is the item's usual reorder quantity, or just enough to get back to its minimum if that's more. Without a usual quantity, it's about <%= Inventory::Forecast::REORDER_DAYS / 7 %> weeks' use for items used often enough to tell. To order more at a time, set <span class="font-medium">Usually reorder</span> on the item. You can change any amount before ordering.<% if can?("items.manage") %> Items with no minimum aren't here: <%= link_to "see the minimums Magpie suggests", minimum_suggestions_path, class: "link" %>.<% end %></p>
   <% if @moves.any? %>
     <%= render "transfers/suggestions", moves: @moves, return_to: "reorder" %>
   <% end %>

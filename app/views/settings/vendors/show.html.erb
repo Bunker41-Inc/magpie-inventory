@@ -20,7 +20,20 @@
     <%= render "items/detail", label: "Website", value: (@vendor.website && link_to(@vendor.website, @vendor.website, class: "link", rel: "noopener noreferrer nofollow", target: "_blank")) %>
     <%= render "items/detail", label: "Account #", value: @vendor.account_number %>
     <%= render "items/detail", label: "Lead time", value: (@vendor.lead_time_days && pluralize(@vendor.lead_time_days, "day")) %>
-  </dl><% if @vendor.address.present? %><p class="mt-3 text-[14px] whitespace-pre-line"><%= @vendor.address %></p><% end %></div>
+  </dl><% if @vendor.address.present? %><p class="mt-3 text-[14px] whitespace-pre-line"><%= @vendor.address %></p><% end %>
+  <%# How long its orders really take, from placing one to its first delivery (ADR-078). Offered, never put in by itself. %>
+  <% learned = @vendor.learned_lead_time %>
+  <div class="mt-4 rounded-lg bg-fill p-3 text-[14px]" id="learned-lead-time">
+    <% if learned %>
+      <p>Usually arrives in <span class="font-medium"><%= pluralize(learned.days, "day") %></span> (last <%= pluralize(learned.orders, "order") %>)<%= @vendor.lead_time_days ? " · you set #{pluralize(@vendor.lead_time_days, 'day')}" : "" %>.</p>
+      <p class="mt-0.5 text-[13px] text-muted">From the day each order was placed to its first delivery.<%= " No lead time is set, so expected dates and forecasts use this." if @vendor.lead_time_days.nil? %></p>
+      <% if can?("purchasing.manage") && @vendor.active? && @vendor.lead_time_days != learned.days %>
+        <%= button_to lead_time_settings_vendor_path(@vendor), method: :patch, class: "btn-outline btn-sm mt-2" do %>Use <%= pluralize(learned.days, "day") %><% end %>
+      <% end %>
+    <% else %>
+      <p class="text-[13px] text-muted">Once <%= Purchasing::LeadTimes::MIN_ORDERS %> orders from <%= @vendor.name %> have arrived, Magpie says how long they usually take.</p>
+    <% end %>
+  </div></div>
   <div class="card overflow-hidden"><h3 class="font-semibold px-4 pt-4 pb-2">Items from this vendor</h3>
     <% if @items.any? %><div class="divide-line"><%= render partial: "items/row", collection: @items, as: :item %></div><% else %><p class="px-4 pb-4 text-[14px] text-muted">No items linked yet.</p><% end %>
   </div>

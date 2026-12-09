@@ -29,6 +29,8 @@ class ReorderLevel < ApplicationRecord
   scope :visible_to, ->(membership) { membership.restricted_to_locations? ? where(location_id: membership.visible_locations.select(:id)) : all }
 
   after_commit :check_alerts, on: %i[create update]
+  # A place with its own minimum gets its own usage rate (ADR-078).
+  after_create_commit { UsageRatesJob.perform_later(organization_id, [ item_id ]) }
   after_destroy_commit :resolve_alerts
   after_destroy_commit { SyncTombstone.record!(self) } # devices forget it (Offline::Catalog)
 
@@ -52,11 +54,12 @@ class ReorderLevel < ApplicationRecord
   # What to order for this location: its usual reorder quantity, or the
   # shortfall if that is more. Not the item's organization-wide reorder
   # quantity, which is sized for every location together. `on_hand` can be
-  # given to plan with stock that's about to move (Inventory::Rebalance).
-  def suggested_quantity(incoming: 0, on_hand: self.on_hand)
+  # given to plan with stock that's about to move (Inventory::Rebalance). `usual` stands in for a reorder quantity the
+  # place doesn't have (What to reorder passes a few weeks' use there, ADR-078).
+  def suggested_quantity(incoming: 0, on_hand: self.on_hand, usual: reorder_quantity)
     shortfall = min_quantity - (on_hand + incoming)
     return 0 if shortfall.negative?
-    [ reorder_quantity || 0, shortfall.ceil(item.decimal_places) ].max
+    [ usual || 0, shortfall.ceil(item.decimal_places) ].max
   end
 
   private
