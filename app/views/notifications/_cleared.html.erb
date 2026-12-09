@@ -1,0 +1,27 @@
+<%# Alerts that cleared themselves today, and why (ADR-079). Locals: page (a Paginator) %>
+<div class="mb-4">
+  <%= link_to notifications_path(tab: "attention"), class: "link text-[14px] inline-flex items-center gap-1", data: in_place_visit do %><%= icon("chevron-left", class: "size-4") %> All alerts<% end %>
+</div>
+<h2 class="font-semibold mb-1">Cleared today</h2>
+<p class="hint mb-3">Alerts close themselves when what they were about is put right: stock back above its minimum or covered by an order, a lot used up, maintenance done, a tool returned.</p>
+<% if page.empty? %>
+  <%= empty_state(title: "Nothing cleared yet today", icon: "check-circle") %>
+<% else %>
+  <div class="card overflow-hidden divide-line" id="cleared-alerts">
+    <% page.records.each do |alert| %>
+      <% text = capture do %>
+        <span class="size-8 shrink-0 rounded-full flex items-center justify-center bg-success-soft text-success" aria-hidden="true"><%= icon("check", class: "size-4") %></span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-medium line-clamp-2 break-words"><%= alert.title %></span>
+          <span class="block text-[13px] text-muted"><%= alert.resolution_label %> · <%= relative_time(alert.resolved_at) %><%= " · dismissed by #{alert.dismissed_by.name} first" if alert.dismissed_by %></span>
+        </span>
+      <% end %>
+      <% if alert.url_path %>
+        <%= link_to "#{TenantPath.prefix(current_organization)}#{alert.url_path}", class: "row-link" do %><%= text %><%= icon("chevron-right", class: "size-4 text-faint shrink-0") %><% end %>
+      <% else %>
+        <div class="row"><%= text %></div>
+      <% end %>
+    <% end %>
+  </div>
+  <%= render "shared/pagination", page: page %>
+<% end %>

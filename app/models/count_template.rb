@@ -17,6 +17,8 @@ class CountTemplate < ApplicationRecord
   scope :due, ->(date = Date.current) { where(active: true).where(next_run_on: ..date) }
 
   def cycle? = cycle_size.present?
+  # Chosen items (Count them every week, from items often off: ADR-079).
+  def scope_item_ids = Array(scope["item_ids"]).map(&:to_i)
 
   def schedule_label = "Every #{interval == 1 ? '' : "#{interval} "}#{FREQUENCIES[frequency].pluralize(interval)}"
 

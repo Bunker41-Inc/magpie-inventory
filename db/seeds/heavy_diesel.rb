@@ -513,6 +513,8 @@ class HeavyDieselSeed
       ids.each_slice(2_000) { |slice| Alerts::Evaluator.check_stock(@org, slice) }
       Alerts::Evaluator.daily(@org)
     end
+    # Already there before anyone signed in: no summary goes out about them (Alerts::Summary, ADR-079).
+    @org.alerts.open.where(notified_at: nil).update_all(notified_at: Time.current)
     # People have read what's more than a couple of days old.
     @org.notifications.where(created_at: ...2.days.ago).update_all("read_at = created_at + interval '3 hours'")
     say "Opened #{@org.alerts.open.count} alerts"

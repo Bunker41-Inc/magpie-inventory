@@ -1,15 +1,15 @@
 ---
 title: "Approving stock changes"
-summary: "Require someone's OK before stock is added, removed or corrected, above a limit if you like."
+summary: "Require someone's OK before stock is added, removed or corrected, above a number of units or an amount of money if you like."
 chapter: stock
 position: 5
 learn:
-  - How to turn on approvals, and how a limit lets small changes through.
+  - How to turn on approvals, and how a limit in units or money lets small changes through.
+  - What an approver sees before deciding, such as the value, the last count, recent changes and the person's record.
   - What approvers can do, and what someone without approval permission sees when they update stock.
-  - How to approve or reject one request, or approve several at once.
-  - What approving does when stock changed while the request waited.
+  - How to approve or reject one request, or several at once, and what approving does when stock changed meanwhile.
   - What approvals don't cover.
-keywords: [approval, approvals, approve, reject, request, adjustment request, waiting, pending, review, manager, sign off, threshold, limit, permission, bulk, select all, withdraw, cancel, self-approval, four eyes, shrinkage control]
+keywords: [approval, approvals, approve, reject, request, adjustment request, waiting, pending, review, manager, sign off, threshold, limit, value, money, worth, cost, permission, bulk, select all, withdraw, cancel, self-approval, four eyes, shrinkage control]
 audience: managers
 ---
 With approvals on, a stock change by someone without approval permission doesn't apply straight away. It waits as a request, and stock only changes once someone who can approve says yes. Use it when you want a second pair of eyes on write-offs and corrections, or on anything over a certain size.
@@ -18,7 +18,7 @@ With approvals on, a stock change by someone without approval permission doesn't
 Owners and admins turn approvals on in **Settings › General**, in the **Approvals** section:
 
 1. Tick **Stock changes need approval**.
-2. Optionally, set **Only changes larger than (units)** (see below).
+2. Optionally, set **Only changes of more than (units)**, **Or worth more than**, or both (see below).
 3. Choose **Save settings**.
 
 From then on, when someone without approval permission adds, removes or corrects stock, the change waits as a request. People who can approve still make changes directly, so a small team is never stuck waiting.
@@ -26,7 +26,12 @@ From then on, when someone without approval permission adds, removes or corrects
 ![The Approvals section of Settings › General, with Stock changes need approval ticked, a limit of 10 units, and the purchase order and self-approval settings](approvals-settings "Settings › General › Approvals")
 
 ### Only for bigger changes
-**Only changes larger than (units)** lets small changes through. With 10, removing 8 applies immediately and removing 12 waits. The limit is in the item's own units and compares the size of the change, whether it's going up or down; for **Set to**, it's the difference between the old and new quantity. Leave it empty to review every change.
+Two limits let small changes through. Leave both empty to review every change.
+
+- **Only changes of more than (units)**: with 10, removing 8 applies immediately and removing 12 waits. The limit is in the item's own units.
+- **Or worth more than** (in your currency): what a change is worth is its quantity times the item's cost. With $200, removing 3 pumps at $150 waits ($450), and removing 50 washers at 10¢ applies ($5).
+
+Fill in one or both: a change waits when it's over either. Both compare the size of the change, whether it's going up or down; for **Set to**, it's the difference between the old and new quantity. An item with no cost can't be judged in money, so with only a money limit its changes always wait; with a units limit too, the units decide.
 
 ### Approving your own requests
 By default nobody can approve a request they made themselves. Your own requests then aren't listed or counted as waiting for you, on **Approvals**, its menu number or Home's **Needs you**: the Waiting tab says how many of yours are waiting for someone else, with a link to them, and opening one says "Waiting for someone else to approve". Ticking **Allow people to approve their own requests** in the same section allows it. That setting covers purchase orders too.
@@ -37,7 +42,7 @@ Anyone whose role includes **Approve stock adjustment requests** can approve. Th
 Approvers see **Approvals** in the menu, with the number waiting. People whose changes wait see **My requests** instead. Both appear while approvals are on, or while something is still waiting.
 
 ## Ask for a change
-Use **Update stock** as usual (see [Adding, removing and correcting stock](/help/updating-stock)). When a change will need approval, the form says so, for example *Changes of more than 10 units here need approval before stock changes.*
+Use **Update stock** as usual (see [Adding, removing and correcting stock](/help/updating-stock)). When a change will need approval, the form says so, for example *Changes of more than 10 units or worth more than $200.00 here need approval before stock changes.*
 
 When you save, Magpie checks what it would check if the change applied now: that you can change stock there, that there's enough to remove, that the lot or serial numbers are right, and that a **Set to** is based on the latest number. Problems show straight away rather than when someone tries to approve.
 
@@ -63,6 +68,14 @@ Open **Approvals**. The **Waiting** tab lists what needs a decision, oldest at t
 - the reason, the note, the job reference and any serial numbers;
 - who asked, how long ago, and from where (**App**, **API**, **Offline device** or **New item**).
 
+**Before you decide** puts the rest in one place:
+
+- **Asked by**: the person and their role.
+- **Worth**: the change at the item's cost, and **Why it needs approval**: which limit it's over. People whose role doesn't show costs don't see the value or the money limit.
+- **Last counted here**: the item's last completed count at that place, how far off it was, and a link to it.
+- **Recent requests**: how the person's last 10 decided requests went, such as "Of the last 6 requests: 5 approved and 1 rejected."
+- **Recent changes here**: the last 5 stock changes to the item at that place, and who made them.
+
 Then:
 
 - **Approve** applies the change straight away. Add a note if you like. The change is recorded with you as the person who made it and a note naming who asked, and the entry in **Activity** shows both. You go straight to the next waiting request.
@@ -71,7 +84,7 @@ Then:
 ![A waiting request to remove 12 lock washers, showing the quantity when asked, now and after approval, with the Approve and Reject panels](approvals-request "Approvals › ADJ-000010")
 
 ## Approve several at once
-On the **Waiting** tab, each row shows the change, who asked, and the quantity now → after approval. A row that says *Stock changed since asked* had its quantity move while it waited.
+On the **Waiting** tab, each row shows the change, who asked, what it's worth (if you can see costs), and the quantity now → after approval. A row that says *Stock changed since asked* had its quantity move while it waited.
 
 1. Tick the requests you want, or **Select all** (**Select all on this page** when there's more than one page).
 2. Add a **Note for all (optional)** if you like.

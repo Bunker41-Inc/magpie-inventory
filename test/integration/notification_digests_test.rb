@@ -69,6 +69,20 @@ class NotificationDigestsTest < ActionDispatch::IntegrationTest
     assert_not NotificationDigestJob.due?("immediate", @org)
   end
 
+  test "the email has one line per kind, with how many and what to do (ADR-079)" do
+    daily = member_with("daily")
+    deliver = ->(title, count, path) { Alerts::Notifier.deliver(organization: @org, users: [ daily.user ], kind: "low_stock", title:, url_path: path, alerts_count: count) }
+    deliver.("3 items went low or out of stock", 3, "/purchase_orders/reorder")
+    deliver.("Bolts is low", 1, "/items/1")
+    Alerts::Notifier.deliver(organization: @org, users: [ daily.user ], kind: "approval_needed", title: "PO-1 needs approval", url_path: "/purchase_orders/1")
+    mail = NotificationMailer.with(user: daily.user, organization: @org, notifications: Notification.where(user: daily.user).to_a).digest
+    text = mail.text_part.body.to_s
+    assert_equal 2, text.lines.count { _1.start_with?("- ") }
+    assert_match %r{- 4 items went low or out of stock · Order these: http\S*/o/#{@org.slug}/purchase_orders/reorder}, text
+    assert_match %r{- PO-1 needs approval · Open: http\S*/o/#{@org.slug}/purchase_orders/1}, text
+    assert_equal 2, Nokogiri::HTML(mail.html_part.body.to_s).css("li").size
+  end
+
   test "the weekly email says it's the week's summary" do
     weekly = member_with("weekly")
     notify(weekly)

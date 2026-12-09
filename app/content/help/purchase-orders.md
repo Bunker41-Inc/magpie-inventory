@@ -73,7 +73,7 @@ When a draft is ready, choose **Submit**. If approvals are off, or the order is 
 Approval settings are in **Settings › General** under **Approvals**:
 
 - **Purchase orders need approval**: someone with approval permission must approve before ordering.
-- **Only at or above this total** (in your organization's currency): leave it empty to approve every order, or enter an amount so smaller orders skip approval. The total includes tax and shipping, less any discount.
+- **Only orders totalling at least** (in your organization's currency): an amount of money, compared with the order's total. Leave it empty to approve every order, or enter an amount so smaller orders skip approval. The total is the lines at their cost, plus tax and shipping, less any discount.
 - **Allow people to approve their own requests**: off by default. This setting also covers stock change requests.
 
 > Note: Approval applies to everyone who submits, owners included. With self-approval off, someone else has to approve an order you submitted.

@@ -8,33 +8,46 @@
   <%= link_to "Needs attention (#{number_with_delimiter(@alert_count)})", notifications_path(tab: "attention"), data: in_place_visit, aria: { current: @tab == "attention" } %>
 </div>
 <% if @tab == "attention" %>
-  <%# What the number counts, in one line (ADR-074): stock alerts are one per item low for all locations, and one per
-      item and place with its own minimum; what's already on order isn't raised. %>
-  <% if @alert_count.positive? %>
-    <p class="hint mb-4" id="attention-breakdown"><%= attention_breakdown(@alert_kinds) %></p>
-  <% end %>
-  <% if @alerts.empty? %>
-    <%= empty_state(title: "All clear", body: "Low stock, expiring lots, overdue tools and counts waiting for review show up here.", icon: "check-circle") %>
+  <% if @cleared %>
+    <%= render "notifications/cleared", page: @cleared %>
+  <% elsif @group %>
+    <%= render "notifications/alert_group_page", group: @group, alerts: @alerts, moves: @moves.to_a %>
   <% else %>
-    <div class="card overflow-hidden divide-line">
-      <% @alerts.records.each do |alert| %>
-        <% icon_tag = capture do %><span class="size-8 shrink-0 rounded-full flex items-center justify-center <%= alert.severity == 'critical' ? 'bg-danger-soft text-danger' : alert.severity == 'info' ? 'bg-info-soft text-info' : 'bg-warning-soft text-warning' %>"><%= icon("alert", class: "size-4") %></span><% end %>
-        <% text = capture do %><span class="flex-1 min-w-0">
-            <span class="block font-medium line-clamp-2 break-words"><%= alert.title %></span>
-            <span class="block text-[13px] text-muted line-clamp-2 break-words"><%= "#{alert.body} · " if alert.body.present? %><%= alert.kind_label %> · <%= relative_time(alert.triggered_at) %></span>
-          </span><% end %>
-        <div class="flex items-stretch">
-          <%# The whole row opens what the alert is about, like the rows under For you. %>
-          <% if alert.url_path %>
-            <%= link_to "#{TenantPath.prefix(current_organization)}#{alert.url_path}", class: "row-link flex-1 min-w-0" do %><%= icon_tag %><%= text %><%= icon("chevron-right", class: "size-4 text-faint shrink-0") %><% end %>
-          <% else %>
-            <div class="row flex-1 min-w-0"><%= icon_tag %><%= text %></div>
-          <% end %>
-          <% if can?("items.manage") %><div class="flex items-center pr-3"><%= button_to "Dismiss", dismiss_alert_path(alert), method: :patch, class: "btn-ghost btn-sm text-muted" %></div><% end %>
-        </div>
-      <% end %>
-    </div>
-    <%= render "shared/pagination", page: @alerts %>
+    <%# What the number counts, in one line (ADR-074): stock alerts are one per item low for all locations, and one per
+        item and place with its own minimum; what's already on order isn't raised. %>
+    <% if @alert_count.positive? %>
+      <p class="hint mb-2" id="attention-breakdown"><%= attention_breakdown(@alert_kinds) %></p>
+    <% end %>
+    <%# What cleared itself today, and why, rather than alerts vanishing unexplained (ADR-079). %>
+    <% if (cleared = @cleared_today.values.sum).positive? %>
+      <p class="mb-4 text-[14px]" id="cleared-today">
+        <%= link_to "Cleared today: #{number_with_delimiter(cleared)}", notifications_path(tab: "attention", cleared: "today"), class: "link font-medium" %>
+        <span class="text-muted">· <%= cleared_breakdown(@cleared_today) %></span>
+      </p>
+    <% elsif @alert_count.positive? %>
+      <div class="mb-4"></div>
+    <% end %>
+    <% if @groups.all.empty? %>
+      <%= empty_state(title: "All clear", body: "Low stock, expiring lots, overdue tools and counts waiting for review show up here.", icon: "check-circle") %>
+    <% else %>
+      <%# Grouped by kind, and stock by vendor, each with what can be done to all of it (Alerts::Groups, ADR-079). %>
+      <ul class="card overflow-hidden divide-line" aria-label="Alerts by kind" id="alert-groups">
+        <% @groups.all.each do |group| %>
+          <li id="<%= "alert-group-#{group.key}" %>">
+            <%= link_to notifications_path(tab: "attention", group: group.key), class: "row-link" do %>
+              <span class="size-10 shrink-0 rounded-xl flex items-center justify-center <%= alert_group_tone(group) %>" aria-hidden="true"><%= icon(alert_group_icon(group)) %></span>
+              <span class="flex-1 min-w-0">
+                <span class="block font-medium line-clamp-2 break-words"><%= group.title %></span>
+                <span class="block text-[13px] text-muted"><%= alert_group_detail(group) %></span>
+              </span>
+              <%= icon("chevron-right", class: "size-4 text-faint") %>
+            <% end %>
+            <%= render "notifications/alert_group_actions", group: group, moves: (group.stock? ? @moves_by_vendor.fetch(group.vendor&.id, []) : []),
+                                                             css: "px-4 sm:px-5 pb-3 sm:pl-[4.25rem]" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
   <% end %>
 <% else %>
   <% if @notifications.empty? %>

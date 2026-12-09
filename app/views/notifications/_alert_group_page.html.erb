@@ -1,0 +1,37 @@
+<%# One group opened from Needs attention (ADR-079): what can be done to all of it, the moves that cover some of it,
+    then each alert with its own actions. Locals: group, alerts (a Paginator), moves %>
+<div class="mb-4">
+  <%= link_to notifications_path(tab: "attention"), class: "link text-[14px] inline-flex items-center gap-1", data: in_place_visit do %><%= icon("chevron-left", class: "size-4") %> All alerts<% end %>
+</div>
+<section class="card mb-4" aria-labelledby="alert-group-title" id="alert-group">
+  <div class="row">
+    <span class="size-10 shrink-0 rounded-xl flex items-center justify-center <%= alert_group_tone(group) %>" aria-hidden="true"><%= icon(alert_group_icon(group)) %></span>
+    <span class="flex-1 min-w-0">
+      <h2 id="alert-group-title" class="font-semibold line-clamp-2 break-words"><%= group.title %></h2>
+      <span class="block text-[13px] text-muted"><%= alert_group_detail(group) %></span>
+    </span>
+  </div>
+  <%= render "notifications/alert_group_actions", group: group, moves: moves, css: "px-4 sm:px-5 pb-4 sm:pl-[4.25rem]" %>
+</section>
+<% if moves.any? %>
+  <%= render "transfers/suggestions", moves: moves, return_to: "attention" %>
+<% end %>
+<div class="card overflow-hidden divide-line" id="group-alerts">
+  <% alerts.records.each do |alert| %>
+    <% icon_tag = capture do %><span class="size-8 shrink-0 rounded-full flex items-center justify-center <%= alert.severity == 'critical' ? 'bg-danger-soft text-danger' : alert.severity == 'info' ? 'bg-info-soft text-info' : 'bg-warning-soft text-warning' %>"><%= icon("alert", class: "size-4") %></span><% end %>
+    <% text = capture do %><span class="flex-1 min-w-0">
+        <span class="block font-medium line-clamp-2 break-words"><%= alert.title %></span>
+        <span class="block text-[13px] text-muted line-clamp-2 break-words"><%= "#{alert.body} · " if alert.body.present? %><%= alert.kind_label %> · <%= relative_time(alert.triggered_at) %></span>
+      </span><% end %>
+    <div class="flex items-stretch">
+      <%# The whole row opens what the alert is about, like the rows under For you. %>
+      <% if alert.url_path %>
+        <%= link_to "#{TenantPath.prefix(current_organization)}#{alert.url_path}", class: "row-link flex-1 min-w-0" do %><%= icon_tag %><%= text %><%= icon("chevron-right", class: "size-4 text-faint shrink-0") %><% end %>
+      <% else %>
+        <div class="row flex-1 min-w-0"><%= icon_tag %><%= text %></div>
+      <% end %>
+      <% if can?("items.manage") %><div class="flex items-center pr-3"><%= button_to "Dismiss", dismiss_alert_path(alert), method: :patch, params: { group: group.key }, class: "btn-ghost btn-sm text-muted", aria: { label: "Dismiss #{alert.title}" } %></div><% end %>
+    </div>
+  <% end %>
+</div>
+<%= render "shared/pagination", page: alerts %>

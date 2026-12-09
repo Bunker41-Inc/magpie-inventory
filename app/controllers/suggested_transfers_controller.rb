@@ -31,6 +31,7 @@ class SuggestedTransfersController < ApplicationController
   def return_path
     case params[:return_to]
     when "reorder" then reorder_suggestions_path
+    when "attention" then notifications_path(tab: "attention")
     when /\Acount-(\d+)\z/ then stock_count_order_path(current_organization.stock_counts.find(Regexp.last_match(1)))
     else sites_path
     end

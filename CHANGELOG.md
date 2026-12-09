@@ -189,6 +189,33 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   code or barcode), so "washer 104" no longer also finds an item whose random label code happens to contain 104.
 * Offline, a count tab or place chosen while the list was still being drawn could show the view before it: "To count"
   chosen, and every line on the screen. Only the latest view is drawn now.
+* **Needs attention is grouped** (ADR-079): by kind, and low and out of stock by vendor, with how many ("Northern
+  Filtration: 193 low or out · 41 out of stock"). Each group offers **Order these** (draft orders for that vendor, as
+  What to reorder drafts them; without purchase orders, that vendor's Low stock report), **Move before you buy** when
+  another place can spare it, and **Dismiss all**, which asks first and keeps who did it. Opening a group lists its
+  alerts with their own Dismiss.
+* A dismissed alert stays dismissed while nothing changes, instead of coming back the next morning or at the next stock
+  change. It comes back if it gets worse (low becomes out of stock, expiring becomes expired) or clears and happens
+  again.
+* Alerts clear themselves, and say why: back above the minimum, covered by an order, minimum removed, a lot used up or
+  thrown out, maintenance done, a tool returned, lost or given more time, a count finished, reviewed or moved to a later
+  date. Changing an item's minimum or archiving it clears its alert at once. Needs attention shows **Cleared today: 8 ·
+  5 back above the minimum · 3 covered by an order**, and lists them.
+* Fewer, better notifications: one line per kind with how many and what to do ("14 items went low or out of stock · 1
+  out of stock · Order these"), sent every 10 minutes at most and not between 9 pm and 7 am on the organization's
+  clock. Nothing is sent for stock that's on order, or for an alert that cleared or was dismissed first. The emailed
+  summary has one line per kind with a link to act on it. Notification settings explain each kind.
+* **Approvals in money**: stock changes can wait for approval when they're worth more than an amount (quantity times
+  the item's cost), as well as or instead of more than a number of units. Over either limit waits. An item with no cost
+  waits under a money limit alone. Undo still refuses when putting a change back would need approval. Settings explain
+  both, and say a purchase order's limit is its total.
+* The approver sees, before deciding: who asked and their role, what the change is worth and which limit it's over,
+  stock before and after, the last count there, the latest changes there, and how the person's recent requests went.
+  Approvals list each request's value for people who see costs.
+* **Often off**: items whose counts were off in 3 of their last 4 (or off by a lot of money) are flagged on the item
+  page, on Counts and on the review, and places where a third of the lines counted are off are listed on Counts. Counts
+  offers a spot check of them now or **Count them every week** (a weekly schedule of just those items). The flag never
+  shows what was expected, and on a blind count's review only approvers see it.
 
 ## 2.0.0 (2026-12-08)
 

@@ -80,7 +80,7 @@ A return adds the quantity back at the **Back to** place as a stock change with 
 ## Due dates and overdue items
 A check-out is overdue once its due date and time have passed and it hasn't all come back. It turns red on the list and on its page, and moves onto the **Overdue** tab.
 
-Once a day, Magpie looks for check-outs that have become overdue and sends a notification to the person who checked it out, the person who has it (if they're on your team) and up to ten people whose role lets them check items in and out. People choose how they hear about it under **Checkouts due and overdue** in **Notifications › Settings**. See [Notifications and alerts](/help/notifications).
+Once a day, Magpie looks for check-outs that have become overdue and tells the person who checked it out, the person who has it (if they're on your team) and up to ten people whose role lets them check items in and out. Several at once come as one line ("3 check-outs are overdue · See who has them"). The alert closes on its own when the item is returned or recorded as lost, the check-out is undone, or its due date is moved later. People choose how they hear about it under **Check-outs overdue** in **Notifications › Settings**. See [Notifications and alerts](/help/notifications).
 
 ## People you lend to
 **Check-outs › Borrowers** lists everyone who has borrowed something or might (your team itself is in **Settings › People**). Team members appear with a **Team** badge after the first time something is checked out to them. Add anyone else, such as contractors, inspectors or another department, with **Add borrower**: a **Name**, and optionally **Email**, **Phone** and **Notes**. Someone added with **Someone new…** on the check-out form lands here too.

@@ -20,7 +20,7 @@
     <span class="flex-1 min-w-0">
       <span class="block font-medium line-clamp-2 break-words"><%= r.item.name %></span>
       <%# The requested change leads the second line, so a phone never cuts it off. %>
-      <span class="block text-[13px] text-muted line-clamp-2 break-words"><span class="font-medium <%= r.increase? ? 'text-success' : 'text-danger' %>"><%= r.summary %></span> · <%= [ r.reference, location_label(r.location), r.reason_label, (r.requested_by.name if show_requester), time_ago_in_words(r.created_at) + " ago" ].compact.join(" · ") %></span>
+      <span class="block text-[13px] text-muted line-clamp-2 break-words"><span class="font-medium <%= r.increase? ? 'text-success' : 'text-danger' %>"><%= r.summary %></span><%# What it's worth (ADR-079), for people who see costs. %><% if can?("stock.view_cost") && (worth = Inventory::AdjustmentApproval.value(r.quantity_change, r.item)) %> · worth <%= money(worth) %><% end %> · <%= [ r.reference, location_label(r.location), r.reason_label, (r.requested_by.name if show_requester), time_ago_in_words(r.created_at) + " ago" ].compact.join(" · ") %></span>
       <% if current && current != r.quantity_before %>
         <span class="block text-[13px] text-info truncate">Stock changed since asked (was <%= qty(r.quantity_before, r.item) %>)</span>
       <% end %>

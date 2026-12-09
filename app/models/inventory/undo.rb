@@ -102,7 +102,7 @@ module Inventory
       end
       return unless txn.kind == "adjustment"
       movements.each do |m|
-        if AdjustmentApproval.required?(organization: @organization, actor: @actor, location: m.location, quantity_change: -m.quantity_delta)
+        if AdjustmentApproval.required?(organization: @organization, actor: @actor, location: m.location, quantity_change: -m.quantity_delta, item: m.item)
           raise Refused, "Undoing this would need approval now. Put it right on Update stock, which sends it for approval."
         end
       end

@@ -2,7 +2,8 @@ module Alerts
   # Turns events into per-person notifications, honoring each member's
   # channel preferences (in-app, email, push) and email frequency
   # (immediate, or a daily, weekly or monthly digest). Alert-linked notifications are created at
-  # most once per person per alert.
+  # most once per person per alert. Alerts raised by the sweeps are told in summaries instead
+  # (Alerts::Summary, ADR-079): `alerts_count` says how many things one covers.
   module Notifier
     module_function
 
@@ -12,14 +13,14 @@ module Alerts
       Notification.where(organization:, kind:, url_path:, read_at: nil).update_all(read_at: Time.current)
     end
 
-    def deliver(organization:, users:, kind:, title:, body: nil, url_path: nil, alert: nil)
+    def deliver(organization:, users:, kind:, title:, body: nil, url_path: nil, alert: nil, alerts_count: nil)
       memberships = organization.memberships.active.where(user: Array(users).compact.uniq).includes(:user)
       memberships.filter_map do |membership|
         email = membership.notification_channel?(kind, "email")
         # Push sends a notification record, so push alone still needs one (and a tap on it opens it).
         push = membership.notification_channel?(kind, "push") && Push.configured?
         next unless membership.notification_channel?(kind, "in_app") || email || push
-        notification = Notification.create!(organization:, user: membership.user, alert:, kind:, title:, body:, url_path:, created_at: Time.current)
+        notification = Notification.create!(organization:, user: membership.user, alert:, kind:, title:, body:, url_path:, alerts_count:, created_at: Time.current)
         if email && email_frequency(membership) == "immediate"
           NotificationMailer.with(notification:).single.deliver_later
           notification.update_column(:emailed_at, Time.current)
@@ -59,7 +60,7 @@ module Alerts
 
     def count_submitted(count, actor: nil)
       alert = Evaluator.open!(count.organization, kind: "count_review", key: "count_review:#{count.id}", subject: count, severity: "info",
-                              title: "#{count.name} is ready for review", url_path: "/counts/#{count.id}/review")
+                              title: "#{count.name} is ready for review", url_path: "/counts/#{count.id}/review", notified: true)
       approvers = members_with(count.organization, "counts.approve").reject { |u| u == actor&.user }
       deliver(organization: count.organization, users: approvers, kind: "count_discrepancy",
               title: alert.title, url_path: alert.url_path, alert:)

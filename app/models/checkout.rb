@@ -22,9 +22,19 @@ class Checkout < ApplicationRecord
   scope :overdue, -> { open.where(due_at: ...Time.current) }
   scope :recent, -> { order(checked_out_at: :desc) }
 
+  # Back, lost, undone or given more time: its overdue alert clears now, saying which (ADR-079).
+  after_update_commit :settle_overdue_alert, if: -> { saved_change_to_status? || saved_change_to_due_at? }
+
   def open? = status.in?(%w[out partially_returned])
   def outstanding = quantity - returned_quantity - lost_quantity
   def overdue? = open? && due_at.present? && due_at.past?
   def status_label = overdue? ? "Overdue" : STATUSES[status]
   def holder_name = person&.name
+
+  private
+
+  def settle_overdue_alert
+    reason = open? ? ("rescheduled" unless overdue?) : Alerts::Evaluator::CHECKOUT_REASONS.fetch(status, "cleared")
+    Alerts::Evaluator.resolve!(organization, "checkout:#{id}:overdue", reason) if reason
+  end
 end

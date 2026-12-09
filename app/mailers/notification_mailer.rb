@@ -7,8 +7,11 @@ class NotificationMailer < ApplicationMailer
 
   HEADINGS = { "daily" => "today's summary", "weekly" => "this week's summary", "monthly" => "this month's summary" }.freeze
 
+  helper_method :tenant_link
+
   def digest
     @user, @organization, @notifications = params[:user], params[:organization], params[:notifications]
+    @lines = Notifications.digest_lines(@notifications)
     @heading = HEADINGS.fetch(params[:frequency].to_s, HEADINGS["daily"])
     @url = tenant_url(@organization, "/notifications")
     period = { "weekly" => "weekly ", "monthly" => "monthly " }[params[:frequency].to_s]
@@ -16,6 +19,8 @@ class NotificationMailer < ApplicationMailer
   end
 
   private
+
+  def tenant_link(path) = tenant_url(@organization, path)
 
   def recipient = params[:user] || params[:notification]&.user
   def recipient_organization = params[:organization] || params[:notification]&.organization

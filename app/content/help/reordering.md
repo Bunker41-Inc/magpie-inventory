@@ -142,6 +142,9 @@ Either way, Magpie makes one draft for each vendor and delivery place:
 
 One draft opens straight away; several take you to the purchase orders list. Nothing is ordered yet: check each draft, change amounts if you need to, and submit it. See [Purchase orders and receiving](/help/purchase-orders).
 
+## Order from Needs attention
+**Notifications › Needs attention** groups low and out-of-stock alerts by vendor ("Northern Filtration: 12 low or out"). **Order these** on a group drafts orders for just that vendor's items, worked out as **What to reorder** does, and **Move before you buy** shows when another place can spare some first. See [Alerts and notifications](/help/notifications).
+
 ## Order after a count
 A count is often when you find out what's short. When a count is completed, its review page shows **Order what's low**. Choose **What to order** to see what the count covered that's at or below a minimum, grouped by vendor, with **To order**, **Counted**, **Minimum** and **On order** for each item.
 

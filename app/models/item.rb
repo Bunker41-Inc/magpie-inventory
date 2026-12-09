@@ -69,6 +69,9 @@ class Item < ApplicationRecord
   before_validation :assign_identifiers, on: :create
   before_validation :apply_pending_tags
   before_validation { self.track_lots = true if track_expiry? }
+  # A new minimum, archiving or restoring raises or clears its stock alerts straight away, not at the next stock
+  # change or the daily sweep (ADR-079).
+  after_update_commit -> { StockAlertsJob.perform_later(organization_id, [ id ]) }, if: -> { saved_change_to_min_quantity? || saved_change_to_archived_at? }
 
   scope :ordered, -> { order(:name, :id) }
   scope :low_stock, -> { where.not(min_quantity: nil).where("items.quantity_on_hand <= items.min_quantity") }

@@ -1,0 +1,51 @@
+<%# Items and places whose counts are often off what was expected (Counts::OftenOff, ADR-079), and ways to count them
+    more often: a spot check now, or every week on a schedule. Locals: often_off ({ items:, places: }) %>
+<% items, places = often_off.values_at(:items, :places) %>
+<section class="card overflow-hidden" aria-labelledby="often-off-heading" id="often-off">
+  <div class="px-4 sm:px-5 pt-4 pb-2">
+    <h2 id="often-off-heading" class="font-semibold">Often off</h2>
+    <p class="text-[13px] text-muted mt-0.5">Counted off what was expected in <%= Counts::OftenOff::OFF_COUNTS %> of their last <%= Counts::OftenOff::LAST_COUNTS %> counts, or off by a lot of money. Counting them more often finds out why sooner.</p>
+  </div>
+  <% if items.any? %>
+    <ul class="divide-line border-t border-line" aria-label="Items often off">
+      <% items.first(8).each do |flag| %>
+        <li>
+          <%= link_to item_path(flag.item), class: "row-link" do %>
+            <span class="flex-1 min-w-0">
+              <span class="block font-medium line-clamp-2 break-words"><%= flag.item.name %></span>
+              <span class="block text-[13px] text-muted"><%= flag.off %> of the last <%= flag.counts %> counts<% if flag.drift&.positive? && can?("stock.view_cost") %> · <%= money(flag.drift) %> off in all<% end %></span>
+            </span>
+            <%= icon("chevron-right", class: "size-4 text-faint") %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% if items.size > 8 %><p class="px-4 sm:px-5 py-2 text-[13px] text-muted border-t border-line">and <%= pluralize(items.size - 8, "more item") %></p><% end %>
+    <% if can?("counts.manage") %>
+      <% ids = items.map { |flag| flag.item.id } %>
+      <div class="px-4 sm:px-5 py-3 border-t border-line flex flex-wrap items-center gap-2">
+        <%= button_to stock_counts_path, params: { stock_count: { scope_kind: "items", item_ids: ids, name: "Spot check: often off", blind: current_organization.crew_in_use? ? "1" : "0", start_now: "1" } },
+              class: "btn-primary btn-sm", form: { data: { turbo_submits_with: "Starting…" } } do %>
+          <%= icon("clipboard-check", class: "size-4") %> Spot check <%= ids.one? ? "it" : "these #{ids.size}" %> now
+        <% end %>
+        <%= button_to often_off_count_templates_path, params: { item_ids: ids }, class: "btn-secondary btn-sm" do %>
+          <%= icon("calendar", class: "size-4") %> Count <%= ids.one? ? "it" : "them" %> every week
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <% if places.any? %>
+    <h3 class="px-4 sm:px-5 pt-3 pb-1 font-medium border-t border-line">Places</h3>
+    <ul class="divide-line" aria-label="Places often off">
+      <% places.first(5).each do |flag| %>
+        <li class="row">
+          <span class="flex-1 min-w-0">
+            <span class="block font-medium break-words"><%= flag.location.path_name %></span>
+            <span class="block text-[13px] text-muted"><%= flag.off %> of <%= pluralize(flag.lines, "line") %> off in its last <%= Counts::OftenOff::LAST_COUNTS %> counts</span>
+          </span>
+          <% if can?("counts.manage") %><%= link_to "Count it", new_stock_count_path(location_id: flag.location.id), class: "btn-outline btn-sm" %><% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

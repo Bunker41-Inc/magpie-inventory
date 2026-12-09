@@ -49,11 +49,17 @@
   <% end %>
 
   <%= settings_section "Approvals" do %>
+    <%# Both limits in plain words (ADR-079): units, money, or both, and what a purchase order's total is. %>
+    <% amount = ->(v) { v && number_with_precision(v, precision: 2, strip_insignificant_zeros: true, delimiter: "") } %>
     <div class="space-y-4">
       <label class="flex items-start gap-3"><%= f.check_box :require_adjustment_approval, class: "checkbox mt-0.5" %><span><span class="block font-medium text-[14px]">Stock changes need approval</span><span class="block text-[13px] text-muted">Adding, removing or correcting stock by people without approval permission waits until someone approves it. Applies to the app, the API and offline devices. Counts, receiving, check-outs and moves have their own controls.</span></span></label>
-      <div class="field sm:w-64"><%= f.label :adjustment_approval_threshold, "Only changes larger than (units)", class: "label" %><%= f.number_field :adjustment_approval_threshold, min: 0, step: "any", class: "input", placeholder: "Any size", value: (v = @organization.adjustment_approval_threshold) && number_with_precision(v, precision: 2, strip_insignificant_zeros: true, delimiter: "") %><p class="hint">Smaller changes apply straight away.</p></div>
+      <div class="flex flex-wrap gap-4">
+        <div class="field sm:w-64"><%= f.label :adjustment_approval_threshold, "Only changes of more than (units)", class: "label" %><%= f.number_field :adjustment_approval_threshold, min: 0, step: "any", class: "input", placeholder: "Any size", value: amount.(@organization.adjustment_approval_threshold) %></div>
+        <div class="field sm:w-64"><%= f.label :adjustment_approval_value_threshold, "Or worth more than (#{@organization.currency})", class: "label" %><%= f.number_field :adjustment_approval_value_threshold, min: 0, step: "any", class: "input", placeholder: "Any value", value: amount.(@organization.adjustment_approval_value_threshold) %></div>
+      </div>
+      <p class="hint -mt-2" id="adjustment-approval-rule">Leave both empty and every change waits for approval. Fill in one or both and a change waits when it's over either; smaller ones apply straight away. What a change is worth is its quantity times the item's cost. An item with no cost can't be judged in money, so with only a money limit its changes always wait.</p>
       <label class="flex items-start gap-3"><%= f.check_box :po_approval_required, class: "checkbox mt-0.5" %><span><span class="block font-medium text-[14px]">Purchase orders need approval</span><span class="block text-[13px] text-muted">Someone with approval permission must approve before ordering.</span></span></label>
-      <div class="field sm:w-64"><%= f.label :po_approval_threshold, "Only at or above this total (#{@organization.currency})", class: "label" %><%= f.number_field :po_approval_threshold, min: 0, step: "any", class: "input", placeholder: "Any amount", value: (v = @organization.po_approval_threshold) && number_with_precision(v, precision: 2, strip_insignificant_zeros: true, delimiter: "") %></div>
+      <div class="field sm:w-64"><%= f.label :po_approval_threshold, "Only orders totalling at least (#{@organization.currency})", class: "label" %><%= f.number_field :po_approval_threshold, min: 0, step: "any", class: "input", placeholder: "Any total", value: amount.(@organization.po_approval_threshold) %><p class="hint">The order's total: its lines at their cost, plus tax and shipping, less any discount. Leave it empty and every order waits.</p></div>
       <label class="flex items-start gap-3"><%= f.check_box :allow_self_approval, class: "checkbox mt-0.5" %><span><span class="block font-medium text-[14px]">Allow people to approve their own requests</span><span class="block text-[13px] text-muted">Applies to purchase orders and stock change requests.</span></span></label>
     </div>
   <% end %>

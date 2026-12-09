@@ -37,6 +37,8 @@ class StockCount < ApplicationRecord
   validate :immutable_once_final, on: :update
 
   before_validation :assign_number, on: :create
+  # Finished, cancelled, reviewed or given a later date: its alerts clear now (ADR-079).
+  after_update_commit :settle_alerts, if: -> { saved_change_to_status? || saved_change_to_due_on? }
 
   scope :active, -> { where(status: %w[draft in_progress in_review]) }
   scope :finished, -> { where(status: %w[completed voided]) }
@@ -144,6 +146,17 @@ class StockCount < ApplicationRecord
 
   def assign_number
     self.number ||= organization&.next_number("stock_count")
+  end
+
+  def settle_alerts
+    if final?
+      Alerts::Evaluator.resolve!(organization, "count:#{id}:overdue", "finished")
+      Alerts::Evaluator.resolve!(organization, "count_review:#{id}", completed? ? "reviewed" : "finished")
+    elsif due_on.nil? || due_on >= organization.zone.today
+      Alerts::Evaluator.resolve!(organization, "count:#{id}:overdue", "rescheduled")
+    end
+    # Sent back for recounts: it isn't waiting for review any more, until counting finishes again.
+    Alerts::Evaluator.resolve!(organization, "count_review:#{id}", "cleared") if in_progress? && status_previously_was == "in_review"
   end
 
   # Completed and voided counts are immutable (only progress caches may move,

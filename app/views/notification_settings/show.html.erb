@@ -1,13 +1,15 @@
 <% content_for :title, "Notification settings" %>
 <div class="max-w-2xl mx-auto">
   <%= page_header("Notification settings", subtitle: "For #{current_organization.name}", back: { path: notifications_path, label: "Notifications" }) %>
+  <%# How alerts are told (ADR-079), so nobody expects one message per item. %>
+  <p class="hint mb-4" id="how-alerts-are-sent">Alerts about stock, lots, tools and counts come together: one line for each kind, saying how many and what to do, such as "14 items went low or out of stock · Order these". They go out every 10 minutes at most, and not between 9 pm and 7 am. Nothing is sent for stock that's already on order. Who gets each one follows their role and the places they work.</p>
   <%= form_with url: notification_settings_path, method: :patch, class: "space-y-5" do %>
     <section class="card overflow-hidden">
       <div class="grid grid-cols-[1fr_4rem_4rem_4rem] gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-muted bg-fill/60"><span>Notify me about</span><span class="text-center">In app</span><span class="text-center">Email</span><span class="text-center">Push</span></div>
       <div class="divide-line">
         <% Notifications::KINDS.each do |kind, label| %>
           <div class="grid grid-cols-[1fr_4rem_4rem_4rem] gap-2 items-center px-4 py-3 text-[14px]">
-            <span><%= label %></span>
+            <span><span class="block"><%= label %></span><span class="block text-[13px] text-muted"><%= Notifications::HINTS[kind] %></span></span>
             <% Notifications::CHANNELS.each do |channel| %>
               <%# A whole cell to tap, not just the 20px box. Push stays off until it's set up. %>
               <% push_off = channel == "push" && !Alerts::Push.configured? %>
@@ -25,7 +27,7 @@
         <legend class="label mb-1">Email</legend>
         <% freq = @membership.notification_preferences.fetch("email_frequency", "immediate") %>
         <label class="flex items-center gap-3 text-[14px] min-h-11 cursor-pointer"><%= radio_button_tag :email_frequency, "immediate", freq == "immediate", class: "size-5 shrink-0" %> As things happen</label>
-        <label class="flex items-center gap-3 text-[14px] min-h-11 cursor-pointer"><%= radio_button_tag :email_frequency, "daily", freq == "daily", class: "size-5 shrink-0" %> One summary a day</label>
+        <label class="flex items-center gap-3 text-[14px] min-h-11 cursor-pointer"><%= radio_button_tag :email_frequency, "daily", freq == "daily", class: "size-5 shrink-0" %> One summary a day, a line for each kind</label>
         <label class="flex items-center gap-3 text-[14px] min-h-11 cursor-pointer"><%= radio_button_tag :email_frequency, "weekly", freq == "weekly", class: "size-5 shrink-0" %> One summary a week, on Mondays</label>
         <label class="flex items-center gap-3 text-[14px] min-h-11 cursor-pointer"><%= radio_button_tag :email_frequency, "monthly", freq == "monthly", class: "size-5 shrink-0" %> One summary a month, on the 1st</label>
       </fieldset>
