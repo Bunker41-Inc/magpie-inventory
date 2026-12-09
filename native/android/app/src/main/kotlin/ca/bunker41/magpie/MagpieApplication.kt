@@ -2,6 +2,7 @@ package ca.bunker41.magpie
 
 import android.app.Application
 import android.content.Context
+import android.webkit.CookieManager
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -54,6 +55,8 @@ class MagpieApplication : Application() {
         Hotwire.config.logger.logLevel = if (BuildConfig.DEBUG) HotwireLogLevel.DEBUG else HotwireLogLevel.NONE
         // Adds "Magpie Android/<version>" after Hotwire Native's own user agent tokens.
         Hotwire.config.makeCustomWebView = { context -> MagpieWebView(context) }
+        // Before any page loads, so the service worker's requests are the app's too (AppConfig.NATIVE_APP_COOKIE).
+        CookieManager.getInstance().setCookie(AppConfig.baseUrl, AppConfig.NATIVE_APP_COOKIE)
 
         Hotwire.defaultFragmentDestination = MagpieWebFragment::class
         Hotwire.registerFragmentDestinations(MagpieWebFragment::class, HotwireWebBottomSheetFragment::class)
