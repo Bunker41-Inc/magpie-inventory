@@ -25,9 +25,9 @@ export default class extends Controller {
     this.sequence = 0
     // A lookup cut short by leaving the page doesn't come back as one still going.
     if (this.historyValue.some(entry => entry.state === "looking")) this.historyValue = this.historyValue.filter(entry => entry.state !== "looking")
-    // At a desk the box takes typing and a hand scanner's codes. On a phone (and in the apps) the keyboard would cover
-    // the scanner, so the cursor waits to be put there.
-    if (this.hasInputTarget && matchMedia("(pointer: fine)").matches && !document.body.classList.contains("native")) {
+    // At a desk the box takes typing and a hand scanner's codes, mouse or not (a PC run from a hand scanner has no
+    // pointer at all). On a touch screen (and in the apps) the keyboard would cover the scanner, so the cursor waits.
+    if (this.hasInputTarget && !matchMedia("(pointer: coarse)").matches && !document.body.classList.contains("native")) {
       this.inputTarget.focus({ preventScroll: true })
     }
   }
