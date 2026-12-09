@@ -58,6 +58,9 @@ Rails.application.routes.draw do
   resource :feedback, only: %i[new create]
   get "invitations/:token" => "invitation_acceptances#show", as: :invitation_acceptance
   post "invitations/:token" => "invitation_acceptances#create"
+  # Joining with an invite link someone shared (ADR-077).
+  get "join/:token" => "invite_link_joins#show", as: :join
+  post "join/:token" => "invite_link_joins#create"
 
   # Short scan URLs printed in QR labels: /s/<code>. Resolved only within orgs
   # the signed-in user belongs to.
@@ -259,6 +262,7 @@ Rails.application.routes.draw do
       resource :logo, only: %i[update destroy]
       resources :members, only: %i[index edit update destroy]
       resources :invitations, only: %i[new create destroy]
+      resources :invite_links, only: %i[create destroy] # ADR-077
       resources :roles
       resources :custom_fields, except: :show do
         patch :restore, on: :member

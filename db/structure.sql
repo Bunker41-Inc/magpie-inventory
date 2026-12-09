@@ -792,6 +792,48 @@ ALTER SEQUENCE public.invitations_id_seq OWNED BY public.invitations.id;
 
 
 --
+-- Name: invite_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.invite_links (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    role_id bigint NOT NULL,
+    created_by_id bigint NOT NULL,
+    token_digest character varying NOT NULL,
+    token text NOT NULL,
+    location_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    max_uses integer NOT NULL,
+    uses_count integer DEFAULT 0 NOT NULL,
+    expires_at timestamp(6) without time zone NOT NULL,
+    revoked_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT invite_links_max_uses_check CHECK (((max_uses >= 1) AND (max_uses <= 100))),
+    CONSTRAINT invite_links_uses_count_check CHECK (((uses_count >= 0) AND (uses_count <= max_uses)))
+);
+
+
+--
+-- Name: invite_links_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.invite_links_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: invite_links_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.invite_links_id_seq OWNED BY public.invite_links.id;
+
+
+--
 -- Name: item_barcodes; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2773,6 +2815,13 @@ ALTER TABLE ONLY public.invitations ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: invite_links id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links ALTER COLUMN id SET DEFAULT nextval('public.invite_links_id_seq'::regclass);
+
+
+--
 -- Name: item_barcodes id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3243,6 +3292,14 @@ ALTER TABLE ONLY public.imports
 
 ALTER TABLE ONLY public.invitations
     ADD CONSTRAINT invitations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: invite_links invite_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links
+    ADD CONSTRAINT invite_links_pkey PRIMARY KEY (id);
 
 
 --
@@ -3963,6 +4020,27 @@ CREATE INDEX index_invitations_on_organization_id_and_email ON public.invitation
 --
 
 CREATE UNIQUE INDEX index_invitations_on_token_digest ON public.invitations USING btree (token_digest);
+
+
+--
+-- Name: index_invite_links_on_created_by_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_invite_links_on_created_by_id ON public.invite_links USING btree (created_by_id);
+
+
+--
+-- Name: index_invite_links_on_organization_id_and_expires_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_invite_links_on_organization_id_and_expires_at ON public.invite_links USING btree (organization_id, expires_at);
+
+
+--
+-- Name: index_invite_links_on_token_digest; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_invite_links_on_token_digest ON public.invite_links USING btree (token_digest);
 
 
 --
@@ -4995,6 +5073,14 @@ ALTER TABLE ONLY public.support_sessions
 
 
 --
+-- Name: invite_links fk_rails_17b455caa3; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links
+    ADD CONSTRAINT fk_rails_17b455caa3 FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
 -- Name: count_templates fk_rails_19341badf2; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5723,6 +5809,14 @@ ALTER TABLE ONLY public.kits
 
 
 --
+-- Name: invite_links fk_rails_9e6df29505; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links
+    ADD CONSTRAINT fk_rails_9e6df29505 FOREIGN KEY (organization_id, role_id) REFERENCES public.roles(organization_id, id);
+
+
+--
 -- Name: saved_reports fk_rails_9f4ebdc617; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6267,6 +6361,14 @@ ALTER TABLE ONLY public.recent_views
 
 
 --
+-- Name: invite_links fk_rails_f7b847651f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links
+    ADD CONSTRAINT fk_rails_f7b847651f FOREIGN KEY (created_by_id) REFERENCES public.users(id);
+
+
+--
 -- Name: item_barcodes fk_rails_f8205c37a7; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6305,6 +6407,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209130000'),
 ('20261209100000'),
 ('20261209090000'),
 ('20261208190000'),

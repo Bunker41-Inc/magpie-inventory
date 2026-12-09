@@ -31,3 +31,27 @@
     <% end %>
   </div>
 <% end %>
+<% if @invite_links.any? %>
+  <%# Invite links (ADR-077): for people who can invite only, like this page. Copy one again, or turn it off. %>
+  <h3 class="font-semibold mb-2 mt-6">Invite links</h3>
+  <div class="card overflow-hidden divide-line">
+    <% @invite_links.each do |link| %>
+      <div class="px-4 py-3 space-y-2 text-[14px] target:bg-accent-soft" id="invite-link-<%= link.id %>" data-controller="copy">
+        <div class="flex items-start gap-3">
+          <%= icon("link", class: "size-5 text-muted shrink-0 mt-0.5") %>
+          <span class="flex-1 min-w-0">
+            <span class="block font-medium">Join as <%= link.role.name %><%= " · only #{link.locations.map { |l| location_label(l) }.to_sentence}" if link.location_ids.any? %></span>
+            <span class="block text-[13px] text-muted"><%= link.uses_count %> of <%= link.max_uses %> joined · expires <%= relative_time(link.expires_at) %> · made by <%= link.created_by.name %></span>
+          </span>
+          <%= button_to "Turn off", settings_invite_link_path(link), method: :delete, class: "btn-ghost btn-sm text-danger", form: { data: { turbo_confirm: "Turn off this link? Nobody else can join with it; people who joined stay." } } %>
+        </div>
+        <div class="flex gap-2">
+          <label class="sr-only" for="invite-link-url-<%= link.id %>">Invite link to join as <%= link.role.name %></label>
+          <input type="text" readonly value="<%= join_url(link.token, script_name: "") %>" id="invite-link-url-<%= link.id %>" class="input h-10 font-mono text-[13px] flex-1 min-w-0" data-copy-target="source" data-action="focus->copy#select">
+          <button type="button" class="btn-secondary btn-sm h-10" data-copy-target="button" data-action="copy#copy">Copy link</button>
+        </div>
+        <p class="sr-only" aria-live="polite" data-copy-target="status"></p>
+      </div>
+    <% end %>
+  </div>
+<% end %>

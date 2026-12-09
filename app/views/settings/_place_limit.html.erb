@@ -1,0 +1,35 @@
+<%# Limiting someone to some places: the sites (top-level places) first, since choosing one covers everything inside
+    it, and every place inside them behind "Choose places", with a box to find one. A parts room with 160 shelves
+    shows its few sites, not 160 checkboxes. Locals: name (the field), selected_ids, id_prefix, summary. %>
+<% places = current_organization.locations.active.ordered.to_a %>
+<% sites, inside = places.partition { |l| l.parent_id.nil? } %>
+<% selected = Array(selected_ids).map(&:to_i) %>
+<details class="group rounded-xl border border-line" <%= "open" if selected.any? %>>
+  <summary class="list-none flex items-center justify-between gap-2 px-3 min-h-11 cursor-pointer text-[14px] font-medium">
+    <span><%= summary %> <span class="font-normal text-muted">(optional)</span></span>
+    <%= icon("chevron-down", class: "size-4 text-muted transition-transform group-open:rotate-180") %>
+  </summary>
+  <div class="px-3 pb-3 space-y-3">
+    <p class="hint">Leave them all unticked for every place. A site includes everything inside it.</p>
+    <fieldset>
+      <legend class="label mb-1"><%= sites.one? ? "Site" : "Sites" %></legend>
+      <div class="grid sm:grid-cols-2 gap-x-3">
+        <% sites.each do |loc| %>
+          <label class="flex items-center gap-2 text-[14px] min-h-11"><%= check_box_tag name, loc.id, selected.include?(loc.id), class: "checkbox", id: "#{id_prefix}#{loc.id}" %><span class="break-words"><%= loc.name %></span></label>
+        <% end %>
+      </div>
+    </fieldset>
+    <% if inside.any? %>
+      <% chosen_inside = (selected & inside.map(&:id)).size %>
+      <details class="group/places rounded-xl border border-line" <%= "open" if chosen_inside.positive? %>>
+        <summary class="list-none flex items-center justify-between gap-2 px-3 min-h-11 cursor-pointer text-[14px] font-medium">
+          <span>Choose places <span class="font-normal text-muted">(<%= inside.size %> inside <%= sites.one? ? sites.first.name : "the sites" %><%= ", #{chosen_inside} chosen" if chosen_inside.positive? %>)</span></span>
+          <%= icon("chevron-down", class: "size-4 text-muted transition-transform group-open/places:rotate-180") %>
+        </summary>
+        <div class="px-3 pb-3">
+          <%= render "shared/location_checklist", name:, locations: inside, selected_ids: selected, id_prefix:, legend: "Only these places" %>
+        </div>
+      </details>
+    <% end %>
+  </div>
+</details>

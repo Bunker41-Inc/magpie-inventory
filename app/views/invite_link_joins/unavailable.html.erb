@@ -1,0 +1,6 @@
+<% content_for :title, "Link can't be used" %>
+<div class="w-full max-w-sm text-center">
+  <h1 class="text-[28px] font-bold tracking-tight">This link can't be used</h1>
+  <p class="mt-2 text-muted"><%= @link.unavailable_reason %> Ask whoever shared it for a new one.</p>
+  <%= link_to "Go to sign in", new_user_session_path, class: "btn-primary mt-6" %>
+</div>

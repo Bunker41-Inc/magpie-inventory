@@ -1322,6 +1322,24 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   offline item list has no on-order figures, so it can still show a covered item as low until it's back online. The
   `item.low_stock` webhook isn't sent for covered stock.
 
+## ADR-077 Invite links: one role, an expiry, a number of uses, and a way to turn it off
+* **Context.** A café owner's crew is in a group chat, not a list of addresses; typing each one, even several at once,
+  is the slow part of bringing a team in. A link anyone can use is also a way in for anyone it's forwarded to.
+* **Decision.** An invite link (`InviteLink`) is made on Invite people with that form's role and places, and lasts 1,
+  7 (default) or 30 days for 1 to 50 people (default 10). Only people who can invite (`members.manage`) make, see,
+  copy or turn off links, on Settings › People; the token is stored as a SHA-256 digest to find it by and encrypted
+  (Active Record encryption) so it can be copied again. A link can't be for Owner, nor for a role with more than its
+  maker's permissions. Joining (`/join/<token>`) makes the membership with the role and places and counts one use under
+  a row lock; it refuses when the link has expired, is used up or was turned off, when the plan has no seat left (seats
+  are checked at joining, not reserved by the link), and for someone suspended there or removed from it (the
+  `membership.removed` audit event: a link in a group chat may still reach them, so they come back only by an emailed
+  invitation). A new account confirms its
+  email as any sign-up does, since the link doesn't prove the address. Turned off on the demo site and in the demo
+  account (`not_in_demo`). Audit events record each link made, turned off and joined through.
+* **Consequences.** A forwarded link can let in someone unexpected until it's turned off or runs out; the People page
+  shows who joined, and the uses and expiry bound it. Owners are still invited by email. On a copy without open
+  sign-up, a link is a way to make an account, as an emailed invitation is.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1334,6 +1352,10 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
 | Example places at setup | On unless turned off, inside a place named after the business (ADR-072) | `organizations/new`, `Organizations::Presets.starting_places` |
 | A new organization's currency | From the device's time zone, else its language (America/Toronto: CAD), else USD | `Money.currency_for`, `currency_guess_controller.js` |
+| Invite links (ADR-077) | 7 days, 10 people; 1, 7 or 30 days and 1 to 50 people to choose from | `InviteLink::EXPIRY_CHOICES`, `USES_CHOICES` |
+| Waiting notice on a queued import | After 2 minutes without starting | `Import::WAITING_NOTICE_AFTER` |
+| Import: sleeves, cases and boxes with a count | Counted one by one, with the container as a pack (a checkbox turns it off) | `Imports::Units`, import option `packs_from_units` |
+| Import: places the file names that don't exist | Inside the site of **Put quantities in**, or the only site; vans, stores, warehouses, buildings and job sites beside it | `Imports::LocationResolver` (`OWN_PLACE_KINDS`) |
 | Home's setup checklist | Places, items or import, invite, labels, until each is done or skipped (for the whole organization) | `Dashboard::SetupSteps` |
 | Where a count opens | The place this person last counted at, in this count or the five before it | `StockCountsController#last_counted_place` |
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |

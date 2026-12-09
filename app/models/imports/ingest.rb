@@ -19,9 +19,9 @@ module Imports
       end
       import = organization.imports.create!(
         user:, kind:, filename: file.original_filename.to_s.first(200), headers:, source:, row_count: rows.size, checksum: checksum(file),
-        mapping: sales ? Sales::Parse.auto_map(headers) : Fields.auto_map(headers, custom_fields: organization.custom_field_definitions.active),
+        mapping: sales ? Sales::Parse.auto_map(headers) : guess_columns(organization, headers, rows),
         options: if sales then { "default_location_id" => organization.main_location(user.membership_for(organization).visible_locations)&.id }
-                 else { "match_by" => "sku", "update_existing" => false, "update_quantities" => false,
+                 else { "match_by" => "sku", "update_existing" => false, "update_quantities" => false, "packs_from_units" => true,
                         "default_location_id" => organization.main_location&.id }
                  end
       )
@@ -32,6 +32,12 @@ module Imports
         ImportRow.insert_all(slice.each_with_index.map { |data, i| { organization_id: organization.id, import_id: import.id, row_number: batch * 1000 + i + 2, data:, created_at: now, updated_at: now } })
       end
       import
+    end
+
+    # From the headers, and from what the first rows hold: the organization's place names make a Location column.
+    def guess_columns(organization, headers, rows)
+      Fields.auto_map(headers, custom_fields: organization.custom_field_definitions.active.ordered.to_a, rows: rows.first(200),
+                               place_names: organization.locations.active.distinct.pluck(:name))
     end
 
     # The same file uploaded again is recognized by this (Sales::Lines#already_taken).

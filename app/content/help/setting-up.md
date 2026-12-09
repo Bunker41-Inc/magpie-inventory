@@ -133,11 +133,13 @@ Start with your sites (each store, warehouse, van or job site), then add the roo
 See [Locations, categories and tags](/help/locations-and-categories) for moving, archiving and organizing places.
 
 ## Invite your team
-Owners and admins invite people from **Settings › People › Invite people**. Enter their **Email addresses** (one, or several separated by commas or new lines; they all get the same role), choose a **Role** (each one lists what it can and can't do; on a phone, only the chosen one does), optionally open **Limit to certain locations** to keep them to the places they work, add a **Personal note (optional)** and tap **Send invitation**. The invitation expires in 7 days, and pending ones can be cancelled from **Settings › People**.
+Owners and admins invite people from **Settings › People › Invite people**. Enter their **Email addresses** (one, or several separated by commas or new lines; they all get the same role), choose a **Role** (each one lists what it can and can't do; on a phone, only the chosen one does), optionally open **Limit to certain places** to keep them to the sites or places they work, add a **Personal note (optional)** and tap **Send invitation**. The invitation expires in 7 days, and pending ones can be cancelled from **Settings › People**.
+
+To reach everyone at once in a group chat, choose **Create invite link** under **Or share an invite link** instead, and copy the link from **Settings › People**. It expires, takes as many people as you choose and can be turned off. See [Share an invite link](/help/team-roles#share-an-invite-link).
 
 Nobody can invite someone with more access than they have, and only owners can make other owners. See [Team and roles](/help/team-roles).
 
-![Invite people: Email addresses, a Role list where each role says what it can and can't do, Limit to certain locations, and Personal note](setup-invite "Settings › People › Invite people")
+![Invite people: Email addresses, a Role list where each role says what it can and can't do, Limit to certain places, Personal note, and Or share an invite link](setup-invite "Settings › People › Invite people")
 
 ## Other settings
 The rest of **Settings** is covered in its own guides:
