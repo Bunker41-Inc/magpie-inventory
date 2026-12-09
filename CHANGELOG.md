@@ -5,6 +5,7 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 
 ## Unreleased
 
+* Typing a number and tapping **Done counting** straight away could ask "1 of 1 not counted yet. Finish counting anyway?" about the line just counted, when the phone was slow to save the number. Done counting now waits for it.
 * One clock everywhere (ADR-072). Times on screen, in emails, exports, imports and the API follow your own time zone if
   you chose one in Your account, else the organization's. Before, the organization's zone never reached the screen:
   anyone who hadn't picked their own saw UTC. The counting screen and the list of changes waiting on a device use the
