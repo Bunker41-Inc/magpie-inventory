@@ -82,11 +82,12 @@ class LotsAndHandScansSystemTest < ApplicationSystemTestCase
     visit in_org(@org, "/purchase_orders/#{po.id}/receipts/new")
     path = current_path
     hand_scan "T-100"
-    assert_text "T-100 wasn't added. Click in the Serial numbers box it belongs to, then scan again."
+    within(".inline-tape") { assert_text "T-100 wasn't added"; assert_text "Choose Scan beside the item it belongs to, then scan again." }
     assert_equal path, current_path
 
     find("textarea#serials_#{pump_line.id}").click
     hand_scan "P-500"
+    within(".inline-tape") { assert_text "Added to Pump · 1 of 1 entered" } # on the scanner head's tape too
     assert_equal "P-500", find("textarea#serials_#{pump_line.id}").value
     assert_no_text "wasn't added"
 

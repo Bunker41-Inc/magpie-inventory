@@ -52,15 +52,15 @@ class GuideLooseEndsTest < ActionDispatch::IntegrationTest
 
   # ---- hand scanners ----------------------------------------------------------------
 
-  test "screens that ask for an item take a hand scanner's code the way their own scan button does" do
+  test "screens that ask for an item take a hand scanner's code the way their own scanner head does" do
     get waste_path(org)
-    assert_select "[data-scan-mode=waste] button[data-scanner-mode-param=waste]"
+    assert_select "[data-scan-mode=waste] [data-controller=scan-head][data-scan-head-mode-value=waste]"
     get usage_path(org)
-    assert_select "[data-scan-mode=use] button[data-scanner-mode-param=use]"
+    assert_select "[data-scan-mode=use] [data-controller=scan-head][data-scan-head-mode-value=use]"
     get new_adjustment_path(org)
-    assert_select "[data-scan-mode=adjust] button[data-scanner-mode-param=adjust]"
+    assert_select "[data-scan-mode=adjust] [data-controller=scan-head][data-scan-head-mode-value=adjust]"
     get new_transfer_path(org)
-    assert_select "[data-scan-mode=move]"
+    assert_select "[data-scan-mode=move] [data-controller=scan-head][data-scan-head-mode-value=move]"
 
     drill = create_item(@org, name: "Drill", serialized: true)
     vendor = @org.vendors.create!(name: "Acme Supply")
@@ -69,7 +69,8 @@ class GuideLooseEndsTest < ActionDispatch::IntegrationTest
     get new_purchase_order_receipt_path(po, **org)
     assert_select "form[data-scan-mode=receive][data-controller~=receive]" do
       assert_select "[data-receive-target=message][hidden]"
-      assert_select "button[data-action~='receive#choose'][data-receive-line-param=?]", line.id.to_s
+      assert_select "button[data-action~='receive#scanHere'][data-receive-line-param=?]", line.id.to_s
+      assert_select "#receive-scanner[data-controller=scan-head][data-scan-head-mode-value=receive]"
       assert_select "textarea[data-action~='focus->receive#choose']"
     end
   end

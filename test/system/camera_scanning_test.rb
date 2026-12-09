@@ -43,14 +43,18 @@ class CameraScanningTest < ApplicationSystemTestCase
 
   def like_an_iphone = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: LIKE_IPHONE_SAFARI)
 
-  # The full-screen sheet, from a scan that fills in a screen: Update stock's Scan an item, where the label chooses the
-  # item. (The lookup buttons open the Scan page, ADR-081.)
+  # The full-screen sheet, from a scan button that fills in a box: the new item form's Barcode, where the label is
+  # written into the box. (The lookup buttons open the Scan page, ADR-081; the stock screens and receiving have a
+  # scanner head of their own, ADR-082.)
   def open_scanner
-    visit in_org(@org, "/adjustments/new")
-    click_on "Scan an item"
+    visit in_org(@org, "/items/new")
+    find("button[aria-label='Scan barcode']").click
   end
 
-  def item_chosen = in_org(@org, "/adjustments/new?item_id=#{@item.id}")
+  def assert_label_filled_in
+    assert_field "Barcode", with: "MAG-4417", wait: 10
+    assert_no_selector "dialog[open]" # one code, and the sheet closes
+  end
 
   def camera_permission(state)
     page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: "navigator.permissions.query = async () => ({ state: #{state.to_json} })")
@@ -58,14 +62,14 @@ class CameraScanningTest < ApplicationSystemTestCase
 
   # Notes whether the camera preview's video element is ever swapped for another (window outlives Turbo's visits).
   def open_scanner_watching_preview
-    visit in_org(@org, "/adjustments/new")
+    visit in_org(@org, "/items/new")
     execute_script(<<~JS)
       window.previewReplaced = false
       new MutationObserver(records => {
         if (records.some(r => [...r.removedNodes].some(n => n.dataset?.scannerTarget === "video"))) window.previewReplaced = true
       }).observe(document.body, { subtree: true, childList: true })
     JS
-    click_on "Scan an item"
+    find("button[aria-label='Scan barcode']").click
   end
 
   def camera_on? = evaluate_script("!!document.querySelector('[data-scanner-target=video]').srcObject?.active")
@@ -78,12 +82,11 @@ class CameraScanningTest < ApplicationSystemTestCase
     JS
   end
 
-  test "on an iPhone, the preview stays live and the label chooses the item" do
+  test "on an iPhone, the preview stays live and the label fills in the barcode box" do
     like_an_iphone
     open_scanner
 
-    assert_current_path item_chosen, wait: 10
-    assert_text "Gloves" # chosen on Update stock
+    assert_label_filled_in
   end
 
   # The installed web app on an iPhone can leave the first preview black after camera access is allowed, while the
@@ -94,7 +97,7 @@ class CameraScanningTest < ApplicationSystemTestCase
     camera_permission "prompt"
     open_scanner_watching_preview
 
-    assert_current_path item_chosen, wait: 10
+    assert_label_filled_in
     assert evaluate_script("window.previewReplaced"), "a new video element for the stream"
   end
 
@@ -102,14 +105,14 @@ class CameraScanningTest < ApplicationSystemTestCase
     camera_permission "granted"
     open_scanner_watching_preview
 
-    assert_current_path item_chosen, wait: 10
+    assert_label_filled_in
     assert_not evaluate_script("window.previewReplaced")
   end
 
-  test "with the browser's own barcode detector, where it has one, the label chooses the item" do
+  test "with the browser's own barcode detector, where it has one, the label fills in the barcode box" do
     open_scanner
 
-    assert_current_path item_chosen, wait: 10
+    assert_label_filled_in
   end
 
   # A native scanner's code on any other page (the Android app's Scan tab, a scan button in an older iPhone app): the
@@ -158,19 +161,53 @@ class CameraScanningTest < ApplicationSystemTestCase
     reset_viewport
   end
 
+  # Scan to count, on a count's list, keeps the sheet's camera running between codes.
   test "leaving the app releases the camera; coming back turns it on again" do
-    @item.update!(sku: "MAG-0000")
     like_an_iphone
-    open_scanner
-    assert_text "We don't recognize MAG-4417", wait: 10
-    assert camera_on?
+    count = count_with_the_item
+    visit in_org(@org, "/counts/#{count.id}")
+    find("summary", text: "Have barcodes? Scan them").click
+    click_on "Scan to count"
+    Timeout.timeout(10) { sleep 0.1 until camera_on? }
+    Timeout.timeout(10) { sleep 0.1 until count.lines.sole.reload.counted_quantity.to_i.positive? }
 
     switch_apps(away: true)
     assert_not camera_on?, "the camera is released while the app is in the background"
-    @item.update!(sku: "MAG-4417")
+    counted = count.lines.sole.reload.counted_quantity.to_i
 
     switch_apps(away: false)
-    assert_current_path item_chosen, wait: 10
+    Timeout.timeout(10) { sleep 0.1 until camera_on? }
+    Timeout.timeout(10) { sleep 0.1 until count.lines.sole.reload.counted_quantity.to_i > counted } # and still scans
+  end
+
+  # The scanner head built into Update stock (ADR-082) in a browser: the camera plays in its window, and one press of
+  # SCAN reads the label and chooses the item.
+  test "Update stock's scanner head reads the label with the browser's camera and chooses the item" do
+    assert_chosen_with_the_scanner_head
+  end
+
+  test "on an iPhone, Update stock's scanner head reads the label with ZXing" do
+    like_an_iphone
+    assert_chosen_with_the_scanner_head
+  end
+
+  test "receiving, the scanner head reads a serial number with the browser's camera" do
+    @org.update!(features: @org.features | %w[purchasing serials])
+    @item.update!(serialized: true, sku: nil)
+    shop = create_location(@org, name: "Shop")
+    po = @org.purchase_orders.create!(vendor: @org.vendors.create!(name: "Acme"), ship_to_location: shop)
+    line = po.lines.create!(organization: @org, item: @item, quantity_ordered: 2, unit_cost: 9)
+    owner = @org.memberships.joins(:role).find_by!(roles: { key: "owner" })
+    Purchasing::Workflow.submit!(po:, actor: owner)
+    Purchasing::Workflow.mark_ordered!(po:, actor: owner)
+    visit in_org(@org, "/purchase_orders/#{po.id}/receipts/new")
+    find("button[aria-label='Scan serial numbers of Gloves']").click
+    assert_selector "[data-scan='open']:not([data-scan-native])", wait: 10
+    assert camera_on_in_the_window?
+    find(".head-trigger").click
+    within(".inline-tape") { assert_text "Added to Gloves · 1 of 2 entered", wait: 10 }
+    assert_equal "MAG-4417", find("textarea#serials_#{line.id}").value
+    assert camera_on_in_the_window?, "the camera stays open for the next one"
   end
 
   # The counter's scanner head (ADR-070) in a browser: the camera plays in the counter's window, and one press of SCAN
@@ -187,11 +224,26 @@ class CameraScanningTest < ApplicationSystemTestCase
 
   private
 
-  def assert_counted_with_the_counter
+  def count_with_the_item
     shelf = create_location(@org, name: "Shelf")
     owner = @org.memberships.joins(:role).find_by!(roles: { key: "owner" })
     stock!(@item, shelf, 4, actor: owner)
-    count = Counts::Create.new(organization: @org, actor: owner, scope_kind: "everything").tap(&:save).count
+    Counts::Create.new(organization: @org, actor: owner, scope_kind: "everything").tap(&:save).count
+  end
+
+  def assert_chosen_with_the_scanner_head
+    visit in_org(@org, "/adjustments/new")
+    find("[data-scan='closed'] .head-shutter").click
+    assert_selector "[data-scan='open']:not([data-scan-native])", wait: 10
+    assert camera_on_in_the_window?
+    find(".head-trigger").click
+    assert_current_path in_org(@org, "/adjustments/new?item_id=#{@item.id}"), wait: 10
+    assert_text "Gloves"
+    assert_no_selector "dialog[open]"
+  end
+
+  def assert_counted_with_the_counter
+    count = count_with_the_item
     visit in_org(@org, "/counts/#{count.id}")
     click_on "One at a time"
     find("[data-scan='closed'] .head-shutter").click

@@ -24,7 +24,7 @@ Using stock needs a role that can update stock; restocking needs one that can mo
 ### Say what you used
 Under **What did you use?**:
 
-- **Scan it** opens the camera; or type in the search box (name, part number or barcode) and tap the item. Among equally good matches, the items you used lately come first.
+- Scan it with the scanner at the top: tap it (or press **SCAN**) to open the camera, then press **SCAN** to read the code. Or type in the search box (name, part number or barcode) and tap the item. Among equally good matches, the items you used lately come first.
 - **Kits** lists your kits (see below).
 - **Used often** lists the items used most at your places over the last 30 days, one tap each.
 

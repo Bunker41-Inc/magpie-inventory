@@ -1,0 +1,9 @@
+<%# The scanner head on a stock screen's "which item?" step (ADR-082): one press of SCAN chooses the item, as the full-
+    screen scanner did (pick_scanner_controller.js). mode: the screen's scan mode ("adjust", "move", "use"…), or
+    "choose" on one drawn offline. place: a place its label started this screen at (Update stock, Move stock), shown on
+    the tape. Kept for offline use with the screen, so nothing here depends on the address but place. %>
+<% place = local_assigns[:place] %>
+<%= render "shared/scan_head", mode:, owner: "pick-scanner", idle: "Scan an item to choose it",
+                               row: (place && { icon: "map-pin", name: place.path_name, detail: mode == "move" ? "Moving from here: now the item" : "Starting here: now the item" }),
+                               data: { controller: "pick-scanner", pick_scanner_mode_value: mode, pick_scanner_url_value: scan_path(format: :json),
+                                       action: "scanner:scanned@window->pick-scanner#scanned scan-head:say->pick-scanner#said" } %>

@@ -65,7 +65,7 @@ A button only shows for someone who can do that job:
 
 ## Log waste, or Damaged or missing
 1. Tap **Log waste** (or **Damaged or missing**, or **Damaged or lost**).
-2. Find the item: tap **Scan it**, search by name, SKU or barcode, or tap one under **Thrown out often** (what's been written off most at your places in the last 30 days).
+2. Find the item: scan it with the scanner at the top (press **SCAN** to open the camera, then again to read the code), search by name, SKU or barcode, or tap one under **Thrown out often** (what's been written off most at your places in the last 30 days).
 3. Choose why. Cafés and restaurants have **Expired**, **Went bad**, **Spilled or dropped** and **Made wrong**. Salons and spas have **Expired**, **Went bad**, **Spilled or dropped** and **Damaged**. Shops have **Damaged** and **Lost**; other businesses **Damaged**, **Lost** and **Expired**.
 4. Set how many (type it, or use − and +). Under **Where?** (when you have more than one place), the places that have the item come first, with how much is there, and where you last took it from is chosen for you (else where most of it is).
 5. For items with lots, **Which lot?** lists the lots there, first to expire first. A lot that's past its date, or thrown out as **Expired**, starts at all of it. Add a note under **Anything to add?** if it helps.

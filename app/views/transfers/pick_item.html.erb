@@ -1,2 +1,2 @@
 <% content_for :title, "Move stock" %>
-<%= render "stock_operations/pick_item", title: "Move stock", url: new_transfer_path, mode: "move" %>
+<%= render "stock_operations/pick_item", title: "Move stock", url: new_transfer_path, mode: "move", place: @from_location %>

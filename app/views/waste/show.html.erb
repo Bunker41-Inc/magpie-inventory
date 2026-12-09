@@ -4,11 +4,12 @@
   <%= page_header(w[:label], back: { path: dashboard_path, label: "Home" }) %>
 
   <% if @item.nil? %>
-    <%# Step 1: which item. A scan or a search comes back to this page with it chosen. %>
-    <%# data-scan-mode: a hand scanner and the tab bar's Scan button choose the item too (keyboard_scanner_controller). %>
+    <%# Step 1: which item, with the scanner head built in (ADR-082) or the search. A scan or a search comes back to this
+        page with it chosen. data-scan-mode: a hand scanner chooses the item too (keyboard_scanner_controller), and the
+        tab bar's Scan button presses SCAN. %>
     <div class="card card-pad space-y-4" data-scan-mode="waste">
       <h2 class="text-[17px] font-semibold"><%= w[:what] %></h2>
-      <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="waste"><%= icon("scan") %> Scan it</button>
+      <%= render "shared/pick_scanner", mode: "waste" %>
       <div class="flex items-center gap-3 text-[13px] text-faint"><span class="flex-1 border-t border-line"></span>or search<span class="flex-1 border-t border-line"></span></div>
       <%= form_with url: waste_path, method: :get, data: { controller: "autosubmit", turbo_action: "replace" } do %>
         <%= search_field_tag :q, params[:q], placeholder: "Item name, part number or barcode", class: "input h-12 text-[16px]", autocomplete: "off",

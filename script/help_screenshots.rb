@@ -170,10 +170,10 @@ SHOTS = [
   { name: "crew-role-settings", login: "cafe.owner@example.com", path: "/settings/roles/#{ID["cafe_crew"]}/edit", crop: "main" }, # the café's Crew role
 
   # Scanning and labels
-  # Home's Scan button opens the sheet; the tab bar's opens the Scan page (ADR-081).
-  # Scans that fill in a screen open the sheet; the lookup buttons open the Scan page (ADR-081).
-  { name: "scanning-sheet-phone", camera: true, path: "KESTREL/adjustments/new", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
-    step: ->(s) { s.click_on "Scan an item"; s.assert_selector("dialog[open]") } },
+  # A barcode box's scan button opens the sheet; the lookup buttons open the Scan page (ADR-081), and the stock screens
+  # and receiving have their own scanner head (ADR-082).
+  { name: "scanning-sheet-phone", camera: true, path: "KESTREL/items/new", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
+    step: ->(s) { s.find("button[aria-label='Scan barcode']").click; s.assert_selector("dialog[open]") } },
   # The Scan page's scanner after a code that's nothing, with the one before it (a known item) listed under it.
   { name: "scanning-unknown-phone", path: "KESTREL/scan", crop: "main",
     step: lambda { |s|
@@ -220,8 +220,9 @@ SHOTS = [
     crop: [ "main section:has(+ section > h2.text-danger)", "main section:has(> h2.text-danger)" ] },
 
   # Troubleshooting
-  { name: "camera-no-camera-phone", path: "KESTREL/", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
-    step: ->(s) { s.find("[aria-label='Scan a barcode']", match: :first).click; s.assert_no_text("Starting camera", wait: 10) } },
+  # The tab bar's Scan button opens the Scan page now (ADR-081), so a barcode box's scan button opens the sheet.
+  { name: "camera-no-camera-phone", path: "KESTREL/items/new", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
+    step: ->(s) { s.find("button[aria-label='Scan barcode']").click; s.assert_no_text("Starting camera", wait: 10) } },
   { name: "sync-saved-phone", path: "HARDWARE/counts", step: ->(s) { s.click_on("Full count", match: :first); s.click_on("List") } }, # the status at the top
   { name: "sync-offline-phone", path: "HARDWARE/counts", offline: true, step: ->(s) { s.click_on("Full count", match: :first) } }
 ].freeze

@@ -4,7 +4,7 @@ import { scanFeedback } from "lib/feedback"
 import { normalizeFormat, DETECTOR_FORMATS } from "lib/barcode_formats"
 import { visitFromScript } from "lib/native_in_place"
 
-// Camera barcode scanner for web, PWA and (as a fallback) native webviews.
+// The full-screen camera scanner (the Scan sheet) for web, PWA and (as a fallback) native webviews.
 //
 // Modes that need a server answer (lookup, adjust, move, capture…) POST to the
 // shared scan endpoint. The scan buttons that only look a code up (the tab bar's, Home's, Search's and the item
@@ -13,6 +13,9 @@ import { visitFromScript } from "lib/native_in_place"
 // `scanner:scanned` event and keep the camera running so people can walk a
 // warehouse scanning without reopening anything. "choose" emits one and
 // closes: a screen drawn offline picks the item on the device.
+//
+// The screens whose scans fill them in (choosing the item on the stock screens, receiving serial numbers) have a
+// scanner head of their own instead (ADR-082); the sheet still takes their hand scanners' codes and an older app's.
 //
 // The camera is always released on close, Turbo navigation, page hide and
 // controller disconnect.
@@ -67,8 +70,9 @@ export default class extends Controller {
     this.scanContext = event?.params?.context
 
     // A scanner head on screen reads it, so the Scan button pulls its trigger: the counter's while counting one at a
-    // time (ADR-070), and the Scan page's for the tab bar's button (ADR-081).
-    if ((this.mode === "count" || (!asked && this.mode === "lookup")) && window.MagpieScanHeadPull?.()) return
+    // time (ADR-070), the Scan page's (ADR-081), and the one built into a stock screen or the receiving screen
+    // (ADR-082) for the tab bar's button.
+    if ((!asked || this.mode === "count") && window.MagpieScanHeadPull?.()) return
 
     // A Scan button with no mode (the tab bar's, Home's, Search's, the item list's) anywhere else: the Scan page, its
     // camera opening. Not in an app build that can't show

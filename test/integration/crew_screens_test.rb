@@ -220,7 +220,7 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     sign_in @crew_user
     get new_adjustment_path(**org, change: "add", return_to: "deliveries")
     assert_select "h1", "Add what came in"
-    assert_select "button[data-scanner-mode-param=deliver]"
+    assert_select "[data-scan-mode=deliver] [data-controller=scan-head][data-scan-head-mode-value=deliver]"
     assert_select "input[type=hidden][name=return_to][value=deliveries]"
   end
 
