@@ -136,6 +136,7 @@ SHOTS = [
   { name: "po-approval", path: "KESTREL/purchase_orders/#{ID["po_waiting"]}", crop: "main" }, # the first waiting for approval
   { name: "po-receive", path: "KESTREL/purchase_orders/#{ID["po_ordered"]}/receipts/new", crop: "main" }, # an ordered one
   { name: "po-receive-phone", path: "KESTREL/purchase_orders/#{ID["po_ordered"]}/receipts/new", crop: "main section.overflow-x-auto" }, # one line at a time
+  { name: "po-put-away", path: "KESTREL/purchase_orders/#{ID["po_put_away"]}", crop: "#put-away", needs: "po_put_away" }, # a delivery in Receiving
   { name: "vendors-list", path: "KESTREL/settings/vendors", crop: "main" },
   { name: "vendors-show", path: "KESTREL/settings/vendors/#{ID["vendor"]}", crop: "main" }, # Northern Filtration Supply
   # A sales import (ADR-068): its columns and where it sold, then the preview below them.
@@ -191,6 +192,7 @@ SHOTS = [
   # Team, security and data
   { name: "team-people", path: "KESTREL/settings/members", crop: "main" },
   { name: "team-invite", path: "KESTREL/settings/members", crop: "main", step: ->(s) { s.click_on("Invite people") } },
+  { name: "team-invite-link", path: "KESTREL/settings/invitations/new", crop: "section[aria-labelledby='invite-link-heading']" }, # below the fold on the form
   { name: "team-roles-manager", path: "KESTREL/settings/roles/#{ID["manager"]}/edit", crop: "main" }, # the built-in Manager role
   { name: "security-account", path: "/account", tenant: false, crop: "main" },
   { name: "security-devices", path: "/account/security", tenant: false, max: 330, # two-step, and the first devices
@@ -317,6 +319,10 @@ Dir.mktmpdir do |tmp|
   SHOTS.each do |shot|
     name = shot.fetch(:name)
     next if ONLY && !ONLY.include?(name)
+    if shot[:needs] && ID[shot[:needs]].nil?
+      warn "#{name}: skipped, the demo data has no #{shot[:needs].tr("_", " ")} (see script/help_screenshot_ids.rb)"
+      next
+    end
     size = name.end_with?("-phone") ? PHONE : DESKTOP
     if shot[:camera] && !sessions.key?(true)
       base = sessions[false]
