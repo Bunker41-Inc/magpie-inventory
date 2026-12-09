@@ -3,6 +3,12 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## Unreleased
+
+* The shopping list's **Print** works in the iPhone and iPad app, with the system print sheet (app 2.1.0, build 33).
+  Older versions of the app, and the Android app for now, don't show the button, instead of showing one that does
+  nothing.
+
 ## 2.1.0 (2026-12-09)
 
 Magpie 2.1 works things out for you, from your own records only: how long stock lasts and the minimums its use

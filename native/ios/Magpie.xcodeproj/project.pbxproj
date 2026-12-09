@@ -44,6 +44,7 @@
 		B39111ECFEEF9CC7748B0316 /* OfflineQueueServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88EFF0B4FBB9B4414D5E5B27 /* OfflineQueueServiceTests.swift */; };
 		B52515649B9A2407444EACE6 /* HapticsComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 149149D176958F376A3E715D /* HapticsComponent.swift */; };
 		B7CF3E4D2EE41A64634FDE3E /* QueueFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E6AA9778F47A1AA473F240 /* QueueFileStore.swift */; };
+		B811D8A599C928405E3434FC /* PrintComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2949FECDACD45B3C797F60A /* PrintComponent.swift */; };
 		BCC5725841F045A74E8913DD /* BluetoothLabelPrinter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F992D5C1AFD825093C28A895 /* BluetoothLabelPrinter.swift */; };
 		BCC9DAA4E1B5B9BA000C3A78 /* SessionChangeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7653B61A13D336F025E61BD /* SessionChangeTests.swift */; };
 		BE19F9A772C7EA8BD6EB58F2 /* path-configuration.json in Resources */ = {isa = PBXBuildFile; fileRef = 3B95B1D8EC17449B31C7A648 /* path-configuration.json */; };
@@ -54,6 +55,7 @@
 		D58079286C54E7F259BF3A76 /* MagpieWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D2B3BB7E60F42D1C3DA97EA7 /* MagpieWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D7521787A87493CE980B254D /* LabelPrintJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78B03F25C1F76C99B516FD8 /* LabelPrintJob.swift */; };
 		DF2FD48F0698B609640C6D56 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBE3BE9A5E8C45F1DC19DCF0 /* Assets.xcassets */; };
+		E4919B9C242CD272E2453DD5 /* PrintComponentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B314D5C682CF6F2F2FCF44 /* PrintComponentTests.swift */; };
 		FF5A5F71FED33DD4727C052B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 851E66F136722C9356832E61 /* WidgetKit.framework */; };
 /* End PBXBuildFile section */
 
@@ -126,11 +128,13 @@
 		AC5A285EC4C1936D115AE30E /* ScannerLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerLogicTests.swift; sourceTree = "<group>"; };
 		B0E6AA9778F47A1AA473F240 /* QueueFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueFileStore.swift; sourceTree = "<group>"; };
 		B40D4015D43554E33440CB30 /* ScanHeadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanHeadTests.swift; sourceTree = "<group>"; };
+		B9B314D5C682CF6F2F2FCF44 /* PrintComponentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintComponentTests.swift; sourceTree = "<group>"; };
 		BBE3BE9A5E8C45F1DC19DCF0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C3EF631B6AF6FBE2264703DC /* Magpie.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Magpie.entitlements; sourceTree = "<group>"; };
 		C78B03F25C1F76C99B516FD8 /* LabelPrintJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelPrintJob.swift; sourceTree = "<group>"; };
 		D028F8F973AACDC83868FAF3 /* ScanHeadComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanHeadComponent.swift; sourceTree = "<group>"; };
 		D25071980AA654A8D92C310B /* DeepLinkRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkRouter.swift; sourceTree = "<group>"; };
+		D2949FECDACD45B3C797F60A /* PrintComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintComponent.swift; sourceTree = "<group>"; };
 		D2B3BB7E60F42D1C3DA97EA7 /* MagpieWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MagpieWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D4E09B812EEAB95EBC9281FE /* AppBoundDomainsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBoundDomainsTests.swift; sourceTree = "<group>"; };
 		D7653B61A13D336F025E61BD /* SessionChangeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionChangeTests.swift; sourceTree = "<group>"; };
@@ -236,6 +240,7 @@
 				149149D176958F376A3E715D /* HapticsComponent.swift */,
 				5C49FB81F197457614990A29 /* LabelPrinterComponent.swift */,
 				F7C54B123365E7C05F338EF8 /* OfflineQueueComponent.swift */,
+				D2949FECDACD45B3C797F60A /* PrintComponent.swift */,
 				D028F8F973AACDC83868FAF3 /* ScanHeadComponent.swift */,
 			);
 			path = Bridge;
@@ -258,6 +263,7 @@
 				1570A355049DE5ABD63644E2 /* IPadSidebarTests.swift */,
 				65B00707A47C1A8E743EDA87 /* LabelPrintJobTests.swift */,
 				88EFF0B4FBB9B4414D5E5B27 /* OfflineQueueServiceTests.swift */,
+				B9B314D5C682CF6F2F2FCF44 /* PrintComponentTests.swift */,
 				B40D4015D43554E33440CB30 /* ScanHeadTests.swift */,
 				AC5A285EC4C1936D115AE30E /* ScannerLogicTests.swift */,
 				D7653B61A13D336F025E61BD /* SessionChangeTests.swift */,
@@ -456,6 +462,7 @@
 				6C07DEE52876250CE92741A9 /* IPadSidebarTests.swift in Sources */,
 				6B006C2DFF5BC67FFDBFEBCA /* LabelPrintJobTests.swift in Sources */,
 				B39111ECFEEF9CC7748B0316 /* OfflineQueueServiceTests.swift in Sources */,
+				E4919B9C242CD272E2453DD5 /* PrintComponentTests.swift in Sources */,
 				0BD8134DB579262281C94CE7 /* ScanHeadTests.swift in Sources */,
 				996069BE1B3ECEAEA7CA5611 /* ScannerLogicTests.swift in Sources */,
 				BCC9DAA4E1B5B9BA000C3A78 /* SessionChangeTests.swift in Sources */,
@@ -484,6 +491,7 @@
 				67842A0DA9C9273D847A6388 /* OfflineQueueComponent.swift in Sources */,
 				3269C9236E72150856FBE279 /* OfflineQueueModels.swift in Sources */,
 				79BA2E850B794DA3CFA09A05 /* OfflineQueueService.swift in Sources */,
+				B811D8A599C928405E3434FC /* PrintComponent.swift in Sources */,
 				B7CF3E4D2EE41A64634FDE3E /* QueueFileStore.swift in Sources */,
 				419116E9BB107E2EA59754E0 /* ScanDebouncer.swift in Sources */,
 				8277FF0D2FA96DD07B334473 /* ScanHandoff.swift in Sources */,

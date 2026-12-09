@@ -336,6 +336,13 @@ class FewerTapsTest < ActionDispatch::IntegrationTest
     assert_select "button[type=submit]", text: "Add what I bought"
   end
 
+  test "in the app, Print goes to the system print sheet, and stays hidden until the app says it can print" do
+    cafe
+    get shopping_list_path(org), headers: { "User-Agent" => "Magpie iOS/2.1.0; Hotwire Native iOS; Turbo Native iOS; bridge-components: [print]" }
+    assert_select "button[hidden][data-controller='bridge--print'][data-action='bridge--print#print']", text: /Print/
+    assert_select "button[data-action='print#print']", count: 0, message: "window.print() does nothing in the app's web view"
+  end
+
   test "Add what I bought records each ticked line as received where it goes, in one go, with Undo" do
     cafe
     get shopping_list_path(org)
