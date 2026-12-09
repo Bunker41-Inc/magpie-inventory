@@ -923,7 +923,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Follows from it:** the app keeps iPad (1.x supported it, and an update can't drop a device family); the App ID
   keeps 1.x's iCloud, App Groups and push capabilities, unused, and needs Associated Domains turned on; 1.x's
   subscriptions come off sale before 2.0 is released; production's `APPLE_APP_IDS` names `<TEAMID>.com.simpleworks.beans`
-  so Universal Links verify. The Android app keeps `ca.bunker41.magpieinventory`: Google Play has no old listing.
+  so Universal Links verify. The Android app has its own package, `ca.bunker41.magpie` (`ca.bunker41.magpieinventory`
+  until 2026-12-09, never published): Google Play has no old listing.
 * **Rejected:** a new listing (needs another name, and 1.x's people would never hear of 2.0); a last 1.x release with
   an export in this app's import format (owner's call: not worth a release for 1.x's use).
 

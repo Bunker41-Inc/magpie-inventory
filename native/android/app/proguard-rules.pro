@@ -4,7 +4,7 @@
 # Hotwire reads @HotwireDestinationDeepLink from registered fragment destinations by reflection
 # and instantiates them by class name.
 -keepattributes RuntimeVisibleAnnotations
--keep class com.example.magpie.web.MagpieWebFragment { *; }
+-keep class ca.bunker41.magpie.web.MagpieWebFragment { *; }
 
 # WorkManager instantiates workers reflectively by class name.
--keep class com.example.magpie.offline.ReplayWorker { <init>(...); }
+-keep class ca.bunker41.magpie.offline.ReplayWorker { <init>(...); }

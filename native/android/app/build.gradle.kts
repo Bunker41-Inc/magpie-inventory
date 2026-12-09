@@ -34,12 +34,12 @@ val hasReleaseSigning = listOf(signingStoreFile, signingStorePassword, signingKe
 fun String.asBuildConfigString() = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
-    namespace = "com.example.magpie"
+    namespace = "ca.bunker41.magpie"
     compileSdk = 36
 
     defaultConfig {
-        // Placeholder application id; change before publishing (see README "Release checklist").
-        applicationId = "ca.bunker41.magpieinventory"
+        // The Play package: permanent once the app is published (README "Release checklist").
+        applicationId = "ca.bunker41.magpie"
         minSdk = 28
         targetSdk = 36
         versionCode = 1

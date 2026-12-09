@@ -9,7 +9,7 @@ are stored and replayed byte-for-byte.
 | | |
 |---|---|
 | Display name | `Magpie` (placeholder) |
-| applicationId / namespace | `ca.bunker41.magpieinventory` (the Play package; permanent once published) / `com.example.magpie` (Kotlin package, internal only) |
+| applicationId / namespace | `ca.bunker41.magpie` for both: the Play package (permanent once published) and the Kotlin package |
 | minSdk / targetSdk / compileSdk | 28 / 36 / 36 |
 | Hotwire Native Android | 1.4.1 (`dev.hotwire:core`, `dev.hotwire:navigation-fragments`) |
 | Toolchain | Gradle 9.8.2 (wrapper, checksum-pinned), AGP 9.5.1 with built-in Kotlin, KGP/Kotlin 2.4.21, JDK 21 |
@@ -109,13 +109,13 @@ Unit tests cover the pure-Kotlin parts:
 
    ```sh
    ./gradlew installDebug
-   adb shell am start -n ca.bunker41.magpieinventory/com.example.magpie.main.MainActivity
+   adb shell am start -n ca.bunker41.magpie/.main.MainActivity
    ```
 4. Deep links (development scheme and App Link paths):
 
    ```sh
-   adb shell am start -a android.intent.action.VIEW -d "magpie://s/ABC123" ca.bunker41.magpieinventory
-   adb shell am start -a android.intent.action.VIEW -d "https://magpieinventory.com/o/acme/items" ca.bunker41.magpieinventory
+   adb shell am start -a android.intent.action.VIEW -d "magpie://s/ABC123" ca.bunker41.magpie
+   adb shell am start -a android.intent.action.VIEW -d "https://magpieinventory.com/o/acme/items" ca.bunker41.magpie
    ```
    (The https form only opens the app without a chooser once App Links are verified; see below.)
 5. WebView debugging is enabled in debug builds: `chrome://inspect` on the host.
@@ -296,7 +296,7 @@ redirects):
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "ca.bunker41.magpieinventory",
+    "package_name": "ca.bunker41.magpie",
     "sha256_cert_fingerprints": ["<SHA-256 of the signing certificate>"]
   }
 }]
@@ -306,8 +306,8 @@ Use the fingerprint of the key that signs the installed APK: `keytool -list -v -
 release.jks -alias <alias>` for self-signed builds, or the **app signing key** fingerprint from
 Play Console (Setup › App integrity) when using Play App Signing (include the upload/debug keys
 too if you want those builds to verify). Check with
-`adb shell pm get-app-links ca.bunker41.magpieinventory` and re-verify with
-`adb shell pm verify-app-links --re-verify ca.bunker41.magpieinventory`.
+`adb shell pm get-app-links ca.bunker41.magpie` and re-verify with
+`adb shell pm verify-app-links --re-verify ca.bunker41.magpie`.
 
 ## Signing (release)
 
@@ -340,7 +340,7 @@ offline "needs attention" notification).
 
 ## Release checklist
 
-- [ ] `applicationId` is `ca.bunker41.magpieinventory` (the Kotlin `namespace` can stay). The launcher icon (`ic_launcher_foreground`, `ic_launcher_monochrome`) is generated from the brand artwork by `bin/rails brand:assets`.
+- [ ] `applicationId` is `ca.bunker41.magpie`. The launcher icon (`ic_launcher_foreground`, `ic_launcher_monochrome`) is generated from the brand artwork by `bin/rails brand:assets`.
 - [ ] `magpie.releaseBaseUrl` / `magpie.appLinkHost` default to magpieinventory.com; serve `assetlinks.json` for that host with the Play app-signing fingerprint.
 - [ ] Bump `versionCode`/`versionName` in `app/build.gradle.kts`.
 - [ ] Configure signing via env/Gradle properties; build `bundleRelease`; keep the upload key out of the repo.
