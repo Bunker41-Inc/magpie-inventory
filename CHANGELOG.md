@@ -165,6 +165,30 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * Kestrel Steel (`bin/rails demo:large`) has two kits: a 250-hour service for the haul trucks and a hydraulic service
   for the wheel loaders. Its put-aways are recorded against their receipts, as the app's are.
 * API: transactions add `reversal_of_id`, the transaction a reversal takes back (null for anything else).
+* Fewer taps (ADR-080). **Use** and **Damaged or lost** start at your usual amount for the item, the one you entered
+  most often in your last ten, and say so under the field ("Your usual: 4 qt"). Only your own changes from the last 90
+  days count, requests waiting for approval included; kits and undone changes don't. Offline the same, from the
+  device's copy. Kits keep their own amounts.
+* **Check out** offers the people who borrow that tool most often (the last 180 days, up to three, not you) as one-tap
+  choices above **Who's taking it?**. Nobody is chosen until you choose: before, it started on the person checking out.
+  Choosing yourself says so ("That's you. If someone else is taking it, choose them instead."). Offline too.
+* **Kits** suggests one for items used together: on the same job reference, the same day, on at least 3 jobs in the
+  last 90 days ("These 3 often go on the same job — make a kit?"). It shows on Kits, and after a Use on a job that
+  matches one. **Make a kit** opens the form with the items and their usual amounts, to check and save; **Not a kit**
+  stops offering that set to anyone in the organization. For people who can manage items.
+* Search puts what you used lately (the last 30 days) first among equally good matches, the latest first: the search
+  box, Search, and the item pickers on the stock screens. An exact name or SKU still comes first.
+* **Shopping list**, for businesses that buy at the shop rather than ordering from vendors (purchase orders off): what's
+  low or out, how much to buy (its **Usually reorder** amount, else about 4 weeks' use for items used often enough
+  to tell, or enough to be back above the minimum if that's more), and where it goes, grouped by store (the item's vendor). Tick things off as you buy them; the ticks stay on the phone until
+  they're added. **Add what I bought** records everything ticked as received in one go, one stock change per item,
+  with Undo. It prints, and asks for a lot number for items that keep lots. It's on Home's low row, the low items
+  list and the low stock report. With purchase orders on, those offer **Order what's low** as before, and the shopping
+  list points to What to reorder.
+* Searching a count offline matches items the way it does online (words starting the name or SKU, or a whole label
+  code or barcode), so "washer 104" no longer also finds an item whose random label code happens to contain 104.
+* Offline, a count tab or place chosen while the list was still being drawn could show the view before it: "To count"
+  chosen, and every line on the screen. Only the latest view is drawn now.
 
 ## 2.0.0 (2026-12-08)
 

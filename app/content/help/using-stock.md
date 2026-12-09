@@ -4,12 +4,12 @@ summary: "Log parts used on a job or products used for a service, take out a who
 chapter: stock
 position: 3
 learn:
-  - How to log what was used on a job or for a service, with a job reference, and bring back what wasn't.
-  - How kits take out everything a job or service uses in one go, each item from its own place, and how to set them up.
+  - How to log what was used on a job or for a service, starting at your usual amount, with a job reference, and bring back what wasn't.
+  - How kits take out everything a job or service uses in one go, each item from its own place, and how to set them up or take one Magpie suggests.
   - How to undo something saved by mistake.
   - How Restock my van tops a van back up to its minimums from the shop.
   - What each of these records, and how approvals and lots apply.
-keywords: [undo, use, used, usage, consume, consumption, job, job reference, work order, repair order, ro, service, parts, materials, technician, stylist, back bar, kit, recipe, service recipe, bill of materials, bom, return, unused, brought back, restock, replenish, top up, van, truck, minimum]
+keywords: [undo, usual, usual amount, suggested kit, make a kit, use, used, usage, consume, consumption, job, job reference, work order, repair order, ro, service, parts, materials, technician, stylist, back bar, kit, recipe, service recipe, bill of materials, bom, return, unused, brought back, restock, replenish, top up, van, truck, minimum]
 ---
 Technicians, stylists and field crews take stock out all day: parts for a repair, colour for a client, fittings for an install. The **Use** screen records that in a few taps, a **kit** takes out everything a job or service always needs at once, and **Restock my van** tops a van back up from the shop.
 
@@ -24,13 +24,13 @@ Using stock needs a role that can update stock; restocking needs one that can mo
 ### Say what you used
 Under **What did you use?**:
 
-- **Scan it** opens the camera; or type in the search box (name, part number or barcode) and tap the item.
+- **Scan it** opens the camera; or type in the search box (name, part number or barcode) and tap the item. Among equally good matches, the items you used lately come first.
 - **Kits** lists your kits (see below).
 - **Used often** lists the items used most at your places over the last 30 days, one tap each.
 
 Then fill in:
 
-1. **How much?**: in the item's own unit, so a stylist who tracks colour in millilitres enters 60. Use − and + or type it.
+1. **How much?**: in the item's own unit, so a stylist who tracks colour in millilitres enters 60. Use − and + or type it. It starts at your usual amount for this item, the one you entered most often in your last ten uses of it (over the last 90 days), and says so under the box: *Your usual: 60 ml*. Without one, it starts at 1. Only your own uses count, not kits or anything undone.
 2. **From where?**: shown when you can take stock from more than one place. The places that have the item come first, each with how much is there ("Aisle 01 › Shelf A · 36 ea"), then the places you used lately, then the rest. It starts where you last took this item from (a van or a back bar) if there's still some there, otherwise where most of it is. Ask for more than there is and *Only 4 ea here* shows under **How much?** before you save. Changing the place keeps what you've typed.
 3. **Which lot?**: for items kept in lots. It starts at the lot here that expires first. Each lot shows when it expires and how many are here.
 4. **Job reference**: in trades, construction, auto repair and facilities. Optional: the work order, repair order or job number it went on, up to 60 characters, such as *RO 4512*. It's filled in with the last reference you used today, on any phone or computer and offline too, so you type it once for several parts on the same job. Clear it when you start the next job.
@@ -72,6 +72,13 @@ People whose role lets them create and edit items set up kits. On the Use screen
 Choose **Save kit**. To change one, choose **Edit** next to it on **Kits**. **Remove kit** takes it off the list; stock already used through it keeps its history.
 
 Items with serial numbers can't be in a kit, because each unit has to be chosen.
+
+### Kits Magpie suggests
+When the same items keep going on the same job, **Kits** suggests making them a kit: *These 3 often go on the same job — make a kit?*, with how much of each and how many jobs they went on together. Magpie looks at what was used with the same job reference on the same day, and suggests items that went on at least 3 jobs together in the last 90 days. The suggestion also shows on the Use screen right after you use one of those items on a job.
+
+**Make a kit** opens **Add kit** with the items, the amounts usually used and a name made from them. Check it, change anything you like, and choose **Save kit**. **Not a kit** stops suggesting that set, for everyone in your organization.
+
+Suggestions come from job references, so businesses that don't record them won't see any. Only people who can set up kits see suggestions, and a set that's already a kit isn't suggested.
 
 ![The Kits screen listing Full colour and Highlights with what each takes out, and the Add kit button](kits-list "Kits")
 

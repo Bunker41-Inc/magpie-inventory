@@ -10,7 +10,7 @@ module ItemPicking
 
   def search_items_to_pick(scope = current_organization.items.active)
     return if params[:q].blank?
-    @item_search = Items::Search.new(scope, params[:q])
+    @item_search = Items::Search.new(scope, params[:q], membership: current_membership)
     @query_results = @item_search.ranked.includes(:unit, photos_attachments: :blob).limit(PICKER_RESULTS).to_a
   end
 end

@@ -12,17 +12,29 @@
   <% else %>
     <%# place-stock: "Only 4 ea here" as the amount or place changes. %>
     <%= form_with model: f_obj, scope: :checkout, url: checkouts_path(item_id: @item.id), class: "card card-pad space-y-5",
-                  data: { controller: "stepper holder place-stock", place_stock_unit_value: @item.unit_label, place_stock_decimals_value: @item.decimal_places,
+                  data: { controller: "stepper holder place-stock", holder_me_value: "user:#{current_user.id}", place_stock_unit_value: @item.unit_label, place_stock_decimals_value: @item.decimal_places,
                           place_stock_block_value: !current_organization.allow_negative_stock } do |f| %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
       <% if f_obj.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= f_obj.errors.full_messages.to_sentence %></div><% end %>
+      <%# Who borrows it most, one tap each (Checkouts::UsualHolders, ADR-080). Nobody is chosen until someone is, and
+          choosing yourself says so: that's usually a mistake. %>
       <div class="field">
         <%= label_tag :holder, "Who's taking it?", class: "label" %>
+        <% if @usual_holders.any? %>
+          <div class="flex flex-wrap items-center gap-2 mb-2" role="group" aria-labelledby="usual-holders">
+            <span id="usual-holders" class="text-[13px] text-muted">Usually</span>
+            <% @usual_holders.each do |holder| %>
+              <button type="button" class="btn-outline btn-sm max-w-full aria-pressed:bg-accent-soft aria-pressed:text-accent aria-pressed:border-accent" aria-pressed="<%= params[:holder] == holder.key %>"
+                      data-holder-target="choice" data-holder-key-param="<%= holder.key %>" data-action="holder#choose"><span class="truncate"><%= holder.name %></span></button>
+            <% end %>
+          </div>
+        <% end %>
         <%= select_tag :holder, grouped_options_for_select({
               "Team" => @members.map { |u| [u.name, "user:#{u.id}"] },
               "Other people" => @people.reject(&:user_id).map { |p| [p.name, "person:#{p.id}"] },
-              "" => [["Someone new…", "new"]] }, params[:holder] || "user:#{current_user.id}"),
-              class: "input", data: { action: "holder#toggle", holder_target: "select" } %>
+              "" => [["Someone new…", "new"]] }, params[:holder], prompt: "Choose who"),
+              class: "input", aria: { describedby: "holder-is-you" }, data: { action: "holder#toggle", holder_target: "select" } %>
+        <p id="holder-is-you" class="text-[13px] text-warning mt-1" role="status" data-holder-target="you" <%= "hidden" unless params[:holder] == "user:#{current_user.id}" %>>That's you. If someone else is taking it, choose them instead.</p>
         <%= text_field_tag :new_person_name, params[:new_person_name], placeholder: "Their name", class: "input mt-2", hidden: params[:holder] != "new", data: { holder_target: "newName" }, aria: { label: "New person's name" } %>
       </div>
       <div class="field">

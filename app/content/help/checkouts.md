@@ -35,7 +35,7 @@ Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with 
 
 The form shows the item and how many are available. **Change** picks a different item. Then fill in:
 
-- **Who's taking it?**: anyone on your team (under **Team**), someone you've lent to before (under **Other people**), or **Someone new…**, which asks for their name and adds them to your people list. It starts on you.
+- **Who's taking it?**: anyone on your team (under **Team**), someone you've lent to before (under **Other people**), or **Someone new…**, which asks for their name and adds them to your people list. Nobody is chosen at first. Above the list, **Usually** offers up to three people who took this item most often in the last 180 days: tap a name to choose them. You're never one of them. Choose yourself and the form says *That's you*, in case you meant someone else.
 - **From**: the place it's leaving, with how many are there. Only places that have the item, and that you can see, are listed. It starts where you last took this item from if there's still some there, otherwise where most of it is.
 - **Lot**: for an item tracked by lot, which batch is going out. It starts on the one that expires first at that place. See [Lots, expiry dates and serial numbers](/help/lots-and-serials).
 - **Serial number** or **Quantity**: for an item with serial numbers, choose the serial number on the one you're handing over; one goes out at a time. For anything else, enter how many, or use − and +.

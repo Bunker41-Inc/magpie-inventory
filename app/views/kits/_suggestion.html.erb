@@ -1,0 +1,16 @@
+<%# "Make a kit?" (Kits::Suggestions, ADR-080): items often used together on the same job, with the amount each usually
+    takes. Make a kit opens the new kit filled in, to look over and save; Not a kit is remembered for everyone.
+    Locals: suggestion, return_to ("kits" or "use") %>
+<section class="card card-pad space-y-3" aria-labelledby="kit-suggestion-<%= suggestion.key %>" data-kit-suggestion="<%= suggestion.key %>">
+  <h2 id="kit-suggestion-<%= suggestion.key %>" class="font-semibold">These <%= suggestion.size %> often go on the same job — make a kit?</h2>
+  <ul class="text-[14px] space-y-1">
+    <% suggestion.items.each do |item| %>
+      <li class="flex gap-2"><span class="font-medium tabular-nums shrink-0"><%= qty(suggestion.quantity(item), item) %></span> <span class="min-w-0 break-words"><%= item.name %></span></li>
+    <% end %>
+  </ul>
+  <p class="text-[13px] text-muted">Used together on <%= pluralize(suggestion.jobs, "job") %> in the last <%= Kits::Suggestions::DAYS %> days.</p>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to "Make a kit", new_kit_path(suggestion: suggestion.key), class: "btn-primary btn-sm" %>
+    <%= button_to "Not a kit", kit_suggestion_dismissals_path, params: { items: suggestion.key, return_to: }, class: "btn-ghost btn-sm", form: { class: "contents" } %>
+  </div>
+</section>

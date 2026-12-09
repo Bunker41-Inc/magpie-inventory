@@ -40,7 +40,8 @@
     <%# place-stock: "Only 4 ea here" as the amount or place changes, and a lot past its date starts at all of it. %>
     <%= form_with url: waste_path, method: :post, class: "card card-pad space-y-5",
                   data: { controller: "stepper place-stock", turbo_action: "replace", place_stock_unit_value: @item.unit_label,
-                          place_stock_decimals_value: @item.decimal_places, place_stock_block_value: !current_organization.allow_negative_stock } do %>
+                          place_stock_decimals_value: @item.decimal_places, place_stock_block_value: !current_organization.allow_negative_stock,
+                          place_stock_start_value: (Quantity.to_api(@usual_quantity) if @usual_quantity) || "1" } do %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
       <%= hidden_field_tag :item_id, @item.id %>
       <% if a&.errors&.any? %>
@@ -69,12 +70,14 @@
         <%= label_tag :quantity, "How many? (#{@item.unit_label})", class: "label" %>
         <div class="flex items-stretch gap-2">
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
+          <%# A lot past its date starts at all of it; otherwise this person's usual amount (StockHabits, ADR-080), saying so quietly. %>
           <%= text_field_tag :quantity, params[:quantity].presence || @quantity || "1", inputmode: "decimal", required: true, autocomplete: "off",
-                             class: "input h-12 text-center text-xl font-semibold tabular-nums", aria: { describedby: "waste-quantity-short" },
+                             class: "input h-12 text-center text-xl font-semibold tabular-nums", aria: { describedby: [ "waste-quantity-short", ("waste-quantity-usual" if @usual_shown) ].compact.join(" ") },
                              data: { stepper_target: "input", step: @item.quantity_step, place_stock_target: "quantity", action: "input->place-stock#typed" } %>
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
         </div>
         <p id="waste-quantity-short" class="field-error" role="status" data-place-stock-target="message" hidden></p>
+        <% if @usual_shown %><p id="waste-quantity-usual" class="hint">Your usual: <%= qty(@usual_quantity, @item) %></p><% end %>
       </div>
 
       <% if @locations.size > 1 %>

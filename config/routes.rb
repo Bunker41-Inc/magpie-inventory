@@ -172,6 +172,8 @@ Rails.application.routes.draw do
     # ADR-034: stock used on a job (with a job reference, ADR-064) or for a service (one item or a kit), and topping up a van.
     resource :usage, only: %i[show create], controller: "usage", path: "use"
     resources :kits, except: :show
+    # "Make a kit?" said no to (ADR-080).
+    resources :kit_suggestion_dismissals, only: :create, path: "kits/suggestions/dismissed"
     resources :item_groups, only: %i[new create show edit update], path: "products" do
       member do
         patch :stock
@@ -179,6 +181,8 @@ Rails.application.routes.draw do
       end
     end
     resource :restock, only: %i[show create], controller: "restock"
+    # What's low, to buy at the shop, for businesses without purchase orders (ADR-080).
+    resource :shopping_list, only: %i[show create], path: "shopping-list"
     post "transfers/suggested" => "suggested_transfers#create", as: :suggested_transfers
     get "sites" => "sites#index", as: :sites
     resources :stock_transactions, only: %i[index show], path: "activity" do

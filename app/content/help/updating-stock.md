@@ -60,7 +60,7 @@ The reason is what reports group by, so pick the one that says what happened.
 Magpie won't let a removal take a place below zero. You'll see how many are there and how many you asked for. If your team sometimes uses stock before it's been recorded as arriving, an owner or admin can tick **Allow negative stock** in **Settings › General** under **Stock rules**. Leaving it off is safer.
 
 ## Write off waste, damage and loss
-Removing stock as **Damaged** or **Lost** on Update stock writes it off. So do the reasons on the write-off screen that businesses with frontline staff get: **Log waste** in cafés, kitchens and salons, **Damaged or missing** in shops, **Damaged or lost** elsewhere. That screen offers the reasons for your kind of business, such as **Expired**, **Went bad**, **Spilled or dropped** and **Made wrong**, and shows what was written off today. See [Crew screens for frontline staff](/help/crew-screens).
+Removing stock as **Damaged** or **Lost** on Update stock writes it off. So do the reasons on the write-off screen that businesses with frontline staff get: **Log waste** in cafés, kitchens and salons, **Damaged or missing** in shops, **Damaged or lost** elsewhere. That screen offers the reasons for your kind of business, such as **Expired**, **Went bad**, **Spilled or dropped** and **Made wrong**, and shows what was written off today. Its amount starts at your usual one for the item, the one you entered most often in your last ten write-offs of it, and says so (*Your usual: 2 ea*). See [Crew screens for frontline staff](/help/crew-screens).
 
 Every write-off, from either screen, appears in **Reports › Stock movements › Waste and write-offs** with why, who and what it cost (see [Reports and exports](/help/reports)).
 

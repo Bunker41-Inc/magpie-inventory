@@ -13,7 +13,7 @@ class SearchesController < ApplicationController
         end
         if @query.present?
           # How many match, the best first, and where most of each is (ADR-073).
-          @search = Items::Search.new(current_organization.items.active, @query)
+          @search = Items::Search.new(current_organization.items.active, @query, membership: current_membership)
           @count = @search.count
           @items = @search.ranked.includes(:unit, :category, photos_attachments: :blob).limit(RESULTS).to_a
           @places = Items::MainPlaces.for(@items, membership: current_membership)
@@ -32,7 +32,7 @@ class SearchesController < ApplicationController
       format.json do
         scope = current_organization.items.active
         scope = scope.where(serialized: false, track_lots: false) if params[:untracked] == "1"
-        search = Items::Search.new(scope, @query)
+        search = Items::Search.new(scope, @query, membership: current_membership)
         items = search.ranked.includes(:unit, :item_packs).limit(RESULTS).to_a
         suggested = items.empty? && search.suggestions.any?
         items = search.suggestions.tap { |list| ActiveRecord::Associations::Preloader.new(records: list, associations: %i[unit item_packs]).call } if suggested

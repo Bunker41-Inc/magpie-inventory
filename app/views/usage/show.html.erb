@@ -7,6 +7,7 @@
     <%= render "usage/kit" %>
 
   <% elsif @item.nil? %>
+    <% if @kit_suggestion %><div class="mb-4"><%= render "kits/suggestion", suggestion: @kit_suggestion, return_to: "use" %></div><% end %>
     <div class="card card-pad space-y-4" data-scan-mode="use">
       <h2 class="text-[17px] font-semibold">What did you use?</h2>
       <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="use"><%= icon("scan") %> Scan it</button>
@@ -75,13 +76,16 @@
         <%= label_tag :quantity, "How much? (#{@item.unit_label})", class: "label" %>
         <div class="flex items-stretch gap-2">
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
-          <%= text_field_tag :quantity, params[:quantity].presence || "1", inputmode: "decimal", required: true, autocomplete: "off",
-                             class: "input h-12 text-center text-xl font-semibold tabular-nums", aria: { describedby: "use-quantity-short" },
+          <%# Starts at this person's usual amount for the item (StockHabits, ADR-080), saying so quietly. %>
+          <% usual = params[:quantity].blank? && @usual_quantity && @usual_quantity != 1 %>
+          <%= text_field_tag :quantity, params[:quantity].presence || (Quantity.to_api(@usual_quantity) if @usual_quantity) || "1", inputmode: "decimal", required: true, autocomplete: "off",
+                             class: "input h-12 text-center text-xl font-semibold tabular-nums", aria: { describedby: [ "use-quantity-short", ("use-quantity-usual" if usual) ].compact.join(" ") },
                              data: { stepper_target: "input", step: @item.quantity_step, place_stock_target: "quantity", returning_target: "quantity",
                                      action: "input->place-stock#typed input->returning#update" } %>
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
         </div>
         <p id="use-quantity-short" class="field-error" role="status" data-place-stock-target="message" hidden></p>
+        <% if usual %><p id="use-quantity-usual" class="hint">Your usual: <%= qty(@usual_quantity, @item) %></p><% end %>
       </div>
 
       <% if @locations.size > 1 %>

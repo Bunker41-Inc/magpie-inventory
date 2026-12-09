@@ -1116,6 +1116,40 @@ ALTER SEQUENCE public.kit_lines_id_seq OWNED BY public.kit_lines.id;
 
 
 --
+-- Name: kit_suggestion_dismissals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.kit_suggestion_dismissals (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    item_ids bigint[] NOT NULL,
+    user_id bigint,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT kit_suggestion_dismissals_items_check CHECK ((cardinality(item_ids) >= 2))
+);
+
+
+--
+-- Name: kit_suggestion_dismissals_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.kit_suggestion_dismissals_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: kit_suggestion_dismissals_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.kit_suggestion_dismissals_id_seq OWNED BY public.kit_suggestion_dismissals.id;
+
+
+--
 -- Name: kits; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2911,6 +2945,13 @@ ALTER TABLE ONLY public.kit_lines ALTER COLUMN id SET DEFAULT nextval('public.ki
 
 
 --
+-- Name: kit_suggestion_dismissals id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kit_suggestion_dismissals ALTER COLUMN id SET DEFAULT nextval('public.kit_suggestion_dismissals_id_seq'::regclass);
+
+
+--
 -- Name: kits id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3406,6 +3447,14 @@ ALTER TABLE ONLY public.kit_lines
 
 
 --
+-- Name: kit_suggestion_dismissals kit_suggestion_dismissals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kit_suggestion_dismissals
+    ADD CONSTRAINT kit_suggestion_dismissals_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: kits kits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3746,6 +3795,13 @@ ALTER TABLE ONLY public.webhook_endpoints
 --
 
 CREATE INDEX idx_on_organization_id_item_id_created_at_639f6ca50e ON public.stock_movements USING btree (organization_id, item_id, created_at);
+
+
+--
+-- Name: idx_on_organization_id_item_ids_a1eacde861; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_on_organization_id_item_ids_a1eacde861 ON public.kit_suggestion_dismissals USING btree (organization_id, item_ids);
 
 
 --
@@ -4299,6 +4355,13 @@ CREATE UNIQUE INDEX index_kit_lines_on_kit_id_and_item_id ON public.kit_lines US
 --
 
 CREATE INDEX index_kit_lines_on_organization_id_and_item_id ON public.kit_lines USING btree (organization_id, item_id);
+
+
+--
+-- Name: index_kit_suggestion_dismissals_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_kit_suggestion_dismissals_on_user_id ON public.kit_suggestion_dismissals USING btree (user_id);
 
 
 --
@@ -5566,6 +5629,14 @@ ALTER TABLE ONLY public.stock_movements
 
 
 --
+-- Name: kit_suggestion_dismissals fk_rails_61577decde; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kit_suggestion_dismissals
+    ADD CONSTRAINT fk_rails_61577decde FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
 -- Name: adjustment_requests fk_rails_623f5df916; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6310,6 +6381,14 @@ ALTER TABLE ONLY public.stock_count_lines
 
 
 --
+-- Name: kit_suggestion_dismissals fk_rails_e01be737c2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kit_suggestion_dismissals
+    ADD CONSTRAINT fk_rails_e01be737c2 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: stock_levels fk_rails_e282ecc8ca; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6500,6 +6579,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209160000'),
 ('20261209140000'),
 ('20261209130000'),
 ('20261209124500'),
