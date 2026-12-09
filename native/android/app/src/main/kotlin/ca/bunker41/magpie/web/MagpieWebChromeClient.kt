@@ -10,7 +10,6 @@ interface CameraAsker {
     fun cameraGranted(): Boolean
     fun shouldExplainCamera(): Boolean
     fun askForCamera(explainFirst: Boolean, answer: (Boolean) -> Unit)
-    fun stopAskingForCamera()
 }
 
 /**
@@ -46,8 +45,7 @@ class MagpieWebChromeClient(session: Session, private val camera: CameraAsker) :
 
     override fun onPermissionRequestCanceled(request: PermissionRequest) {
         if (waiting === request) {
-            waiting = null
-            camera.stopAskingForCamera()
+            waiting = null // its answer, when it comes, goes nowhere
         } else {
             super.onPermissionRequestCanceled(request)
         }

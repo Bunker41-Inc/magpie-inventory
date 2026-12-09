@@ -14,6 +14,8 @@ import ca.bunker41.magpie.MagpieApplication
 import ca.bunker41.magpie.R
 import ca.bunker41.magpie.offline.MutationOutcome
 import ca.bunker41.magpie.offline.QueueSnapshot
+import ca.bunker41.magpie.web.CameraPermission
+import ca.bunker41.magpie.web.CameraPermissionHost
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -25,13 +27,16 @@ import dev.hotwire.navigation.navigator.NavigatorConfiguration
 import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 import kotlinx.coroutines.launch
 
-class MainActivity : HotwireActivity(), TabRestarter {
+class MainActivity : HotwireActivity(), TabRestarter, CameraPermissionHost {
     private lateinit var tabs: TabsController
     private lateinit var bottomNav: BottomNavigationView
     private var pendingDeepLink: String? = null
     private var deepLinkAttempts = 0
     private var banner: Snackbar? = null
     private var bannerKey: String? = null
+
+    /** The pages' camera permission, asked here so the answer outlives the screen that asked. */
+    override val cameraPermission = CameraPermission(this)
 
     /**
      * On every tab but Home: Back pops the tab's own pages first, as Hotwire's back callback does,
