@@ -3,6 +3,32 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## Unreleased
+
+* One clock everywhere (ADR-072). Times on screen, in emails, exports, imports and the API follow your own time zone if
+  you chose one in Your account, else the organization's. Before, the organization's zone never reached the screen:
+  anyone who hadn't picked their own saw UTC. The counting screen and the list of changes waiting on a device use the
+  same zone. Recurring counts are made on the organization's own day: they're checked every hour, not once at midnight
+  UTC.
+* Every new organization starts with one place named after the business, so the first scan has somewhere to go.
+  **Add example places** is on unless turned off, and says what it adds for the business type ("Bean There Café › Back
+  room, Fridge, Freezer and Front counter"): the business's own premises become that place, and vans and job sites sit
+  beside it. The setup screen says the business type can't be changed later (the name and currency can), and picks the
+  currency from the device's time zone or language (America/Toronto: Canadian dollars).
+* The count screen opens where you last counted, and **Counting at** sits above the counter and its empty state. With
+  **All locations** chosen, a code Magpie doesn't know is kept to name instead of refused, and naming it asks **Where
+  was it?** An empty counter offers **Scan the first item** instead of a second **Done counting**.
+* Home keeps a short **Getting set up** list: add your places, add your items or import a list, invite someone, and
+  print labels. Each step stays until it's done or skipped (**✕**, for everyone in the organization), and people only
+  see the steps they can do. It replaces the Getting started list (count, review, schedule, invite) and the "No
+  barcodes?" steps on the first-run card. **Import** is in the Items page header, not only when the list is empty.
+* Crew with nothing to count are told so. Their Count button says "Nothing to count right now", or how many counts are
+  waiting, and Counts says a manager starts them, with their other jobs to hand, instead of "Start with one shelf".
+* Signing up says what's wrong in plain words ("The passwords don't match"), and the header doesn't offer **Create
+  account** on the sign-up form, even after a mistake. **Invite people** takes several addresses at once, separated by
+  commas or new lines, all with the same role. On a phone only the chosen role spells out what it can do, so the choice
+  stays in view.
+
 ## 2.0.0 (2026-12-08)
 
 Magpie 2.0 is simpler: jobs, comments, pick lists and the separate sales imports are gone, folders and categories are

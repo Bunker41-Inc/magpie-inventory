@@ -3,6 +3,7 @@ class StockAlertsJob < ApplicationJob
   discard_on ActiveRecord::RecordNotFound
 
   def perform(organization_id, item_ids)
-    Alerts::Evaluator.check_stock(Organization.find(organization_id), item_ids)
+    organization = Organization.find(organization_id)
+    in_time_zone(organization:) { Alerts::Evaluator.check_stock(organization, item_ids) }
   end
 end

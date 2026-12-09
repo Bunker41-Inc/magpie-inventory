@@ -1,8 +1,9 @@
 # Solid Queue recurring tasks. Times are UTC.
 shared: &shared
+  # Each organization's templates run on its own calendar (RecurringCountsJob), so this checks every hour.
   recurring_counts:
     class: RecurringCountsJob
-    schedule: every day at 5am
+    schedule: every hour at minute 5
   daily_alerts:
     class: DailyAlertsJob
     schedule: every day at 6am

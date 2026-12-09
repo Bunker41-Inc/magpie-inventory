@@ -41,7 +41,7 @@
     <% if @received_today.any? %>
       <div class="card overflow-hidden divide-line">
         <% @received_today.each do |movement| %>
-          <% at = movement.created_at.in_time_zone(current_organization.zone) %>
+          <% at = movement.created_at.in_time_zone %>
           <div class="row">
             <span class="flex-1 min-w-0">
               <span class="block font-medium line-clamp-2 break-words"><%= movement.item.name %></span>

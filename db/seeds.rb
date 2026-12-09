@@ -14,7 +14,7 @@ if user.new_record?
 end
 
 unless user.organizations.exists?(name: "Demo Hardware Co")
-  org = Organizations::Setup.call(user:, name: "Demo Hardware Co", use_case: "tools_equipment")
+  org = Organizations::Setup.call(user:, name: "Demo Hardware Co", use_case: "tools_equipment", main_place: Organizations::SampleData::MAIN_PLACE)
   Organizations::SampleData.new(user).populate(org)
   puts "Created #{org.name} (/o/#{org.slug}/)"
 end

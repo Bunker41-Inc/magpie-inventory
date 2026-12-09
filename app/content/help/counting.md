@@ -63,7 +63,7 @@ Open the count from **Counts** (or **Continue counting** on Home). The progress 
 
 There are two ways to count, and the switch at the top changes between them: **One at a time** shows one item at a time, and **List** shows them all. Phones and tablets start with one at a time and remember the one you chose. A computer always opens on the list, and **One at a time** is there when you want it.
 
-**Counting at** lets you show one place at a time, or **All locations in this count**. Lines are listed in the order of your places, with what's still to count first. In the list, use **Find an item** to search, and **All**, **To count** and **Counted** to filter.
+**Counting at**, at the top, lets you show one place at a time, or **All locations in this count**. A count opens at the place you last counted at, in this count or the ones before it. Lines are listed in the order of your places, with what's still to count first. In the list, use **Find an item** to search, and **All**, **To count** and **Counted** to filter.
 
 ### One at a time
 You see one item, where it is, and the expected quantity unless it's a blind count. Counting works like a hand tally clicker, with the number at the top and the buttons at the bottom where your thumb is: press the big **+1** for each one you see, and the number rolls up. The − knob takes one away. Drag the ribbed wheel sideways to count up or down one at a time, or use **+10** and **−10** for ten at a time. To enter the number instead, tap the number or the keyboard button beside **+1**. Then choose **Next item**. Items come in the order of your places, so you walk the shelves once.
@@ -84,7 +84,7 @@ At the top of the counter, behind a shutter, is a camera window. Tap it, or pres
 - Every scan is saved straight away. While the scanner is open, **Next** sits beside **SCAN**, and it only moves you on to the next item to count.
 - Under the window, the last scan shows what it came to and whether it's saved: **Saving**, **✓ Saved**, **On phone** with no connection (it's sent when you're back online), or **New code** for a barcode that isn't in the count. Tap it to go back to that item. **Undo** takes that scan back off and returns to the item you were on.
 - Amber means it wasn't counted: a barcode Magpie doesn't know yet (it's kept, to name later), or one it couldn't place.
-- With **All locations in this count**, a scan counts the item wherever it is in the count. If it's in more than one place, it counts it at the place of the item you're on.
+- With **All locations in this count**, a scan counts the item wherever it is in the count. If it's in more than one place, it counts it at the place of the item you're on. A barcode Magpie doesn't know is kept without a place, and naming it asks **Where was it?**
 - With the scanner open, the counter makes room for the camera: ten at a time is under the keyboard button. Close the scanner with the × in the window.
 
 ![The counter with its scanner open: a label under the red line in the camera window, the number below it, +1, and SCAN with Next beside it](counts-scanner-phone "Counts › Scan with the counter")
@@ -99,7 +99,7 @@ In the list, type the number on each line, or use − and +. Typing a number set
 ### Scan
 In the list, open **Have barcodes? Scan them**, set **Each scan counts** (1 to start with), and choose **Scan to count**. Each scan adds that many to the item's line at the place you're counting. A hand scanner or the **Scan** button in the tab bar counts too. One at a time, the counter has its own scanner (above).
 
-- In a count of several places, a scan counts the item where it is in the count. Choose **Counting at** to keep scans to one place, or scan a location's label to switch to that place.
+- In a count of several places, a scan counts the item where it is in the count. Choose **Counting at** to keep scans to one place, or scan a location's label to switch to that place. A new barcode scanned with **All locations in this count** is kept to name, and you say where it was when you name it.
 - An item found at a place where it wasn't expected is added to the count as a new line, marked *found during count*, as long as that place and item are part of the count. Otherwise Magpie says it isn't part of this count.
 - Items with serial numbers are counted by scanning each serial number, so Magpie knows which units are there. Each one counts once, however many times it's scanned.
 - If an item has several lots at the place, or is tracked by lot and has no line there yet, Magpie asks which lot it is. Choose one of the lots it lists or type the lot number, check **How many**, and choose **Count it**.

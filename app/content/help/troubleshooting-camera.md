@@ -77,4 +77,4 @@ On a count, after the camera reads a code it ignores that same code for about a 
 
 A hand-held scanner counts every trigger pull, even the same code twice in a row.
 
-If a scan on a count says to choose where you're counting, pick a place under **Counting at**, or scan the place's label first. See [Counting your inventory](/help/counting).
+If a scan on a count says to choose where you're counting, the item is in more than one place in the count: pick a place under **Counting at**, or scan the place's label first. See [Counting your inventory](/help/counting).

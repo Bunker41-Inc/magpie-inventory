@@ -12,7 +12,7 @@ module Api
       before_action :authenticate_token!
       rate_limit to: 600, within: 1.minute, by: -> { @api_token&.id || request.remote_ip },
                  with: -> { render_error(:rate_limited, "Too many requests. Slow down and retry after a minute.", status: :too_many_requests) }
-      around_action :use_organization_time_zone
+      around_action :use_time_zone
 
       rescue_from ActiveRecord::RecordNotFound, with: -> { render_error(:not_found, "Not found", status: :not_found) }
       rescue_from ActiveRecord::RecordInvalid, with: ->(e) { render_error(:invalid, e.record.errors.full_messages.to_sentence, status: :unprocessable_content, details: e.record.errors.to_hash) }
@@ -54,7 +54,8 @@ module Api
         raise Authorization::NotAuthorized unless current_membership&.can?(permission, location:)
       end
 
-      def use_organization_time_zone(&) = Time.use_zone(current_organization&.zone || "UTC", &)
+      # Dates the API writes (a count's name) follow the same rule as the screens (DisplayZone).
+      def use_time_zone(&) = DisplayZone.use(user: Current.user, organization: current_organization, &)
 
       def render_error(code, message, status:, details: nil)
         render json: { error: { code:, message:, details: }.compact }, status:

@@ -14,7 +14,7 @@ audience: managers
 An import adds items to Magpie from a spreadsheet, with their stock in each place, and creates the places, categories and vendors the file names. You check how the columns are matched and preview every row before anything is added.
 
 ## Before you import
-People whose role lets them import data can import: owners, admins and managers, unless you've changed the roles. They open it from **Settings › Import**; anyone who can import sees **Settings** in the menu, with the sections their role allows. Before your first count, **Import your list first** on Home leads there too, and so does **Import a spreadsheet** on the Items and Locations pages while they're empty.
+People whose role lets them import data can import: owners, admins and managers, unless you've changed the roles. They open it from **Settings › Import**; anyone who can import sees **Settings** in the menu, with the sections their role allows. So does **Import** at the top of the Items page, any time. Before your first count, **Import your list first** on Home leads there too, as does **Or import a list** under **Getting set up**, and **Import a spreadsheet** on the Items and Locations pages while they're empty.
 
 Your file needs:
 

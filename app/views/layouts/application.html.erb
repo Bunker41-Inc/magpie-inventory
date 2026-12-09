@@ -12,6 +12,8 @@
     <meta name="turbo-refresh-scroll" content="preserve">
     <%= tag.meta name: "current-organization", content: current_organization&.slug %>
     <%= tag.meta name: "current-user", content: current_user&.id %>
+    <%# Times drawn on the device follow the same clock as the server's (lib/time_zone.js, DisplayZone). %>
+    <%= tag.meta name: "time-zone", content: Time.zone.tzinfo.name %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>

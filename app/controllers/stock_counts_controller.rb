@@ -47,6 +47,8 @@ class StockCountsController < ApplicationController
     @locations = count_locations
     @location = @locations.find { |l| l.id == params[:location_id].to_i } if params[:location_id].present?
     @location ||= @locations.first if @locations.size == 1 # one place to count: scanning works immediately
+    # Otherwise where this person last counted, unless they chose All locations (location_id=all).
+    @location ||= last_counted_place if @counter && @count.in_progress? && params[:location_id].blank?
     lines = @count.lines.includes(:lot, location: [], item: [ :unit, :item_packs, { photos_attachments: :blob } ]).joins(:item, :location)
     lines = lines.where(location_id: Location.subtree_of(@location).select(:id)) if @location
     lines = lines.where(location_id: current_membership.visible_locations.select(:id)) if current_membership.restricted_to_locations?
@@ -202,6 +204,27 @@ class StockCountsController < ApplicationController
   end
 
   def count_locations = @count.countable_locations(current_membership)
+
+  RECENT_COUNTS = 5
+
+  # The place of this person's last entry (or code kept to name) in this count, else in the few counts started just
+  # before it, if that place is part of this one: picking up where they left off, or at their usual shelf.
+  def last_counted_place
+    by_id = @locations.index_by(&:id)
+    return if by_id.size < 2
+    earlier = current_organization.stock_counts.where.not(id: @count.id).where(started_at: ..@count.started_at, status: %w[in_progress in_review completed])
+                                  .order(started_at: :desc).limit(RECENT_COUNTS).ids
+    [ [ @count.id ], earlier ].each do |count_ids|
+      next if count_ids.empty?
+      entry = StockCountEntry.where(organization: current_organization, stock_count_id: count_ids, user: current_user).joins(:line)
+                             .where(stock_count_lines: { location_id: by_id.keys }).order(created_at: :desc).pick(:created_at, "stock_count_lines.location_id")
+      scan = StockCountUnknownScan.where(organization: current_organization, stock_count_id: count_ids, user: current_user, location_id: by_id.keys)
+                                  .order(created_at: :desc).pick(:created_at, :location_id)
+      last = [ entry, scan ].compact.max_by(&:first)
+      return by_id[last.last] if last
+    end
+    nil
+  end
 
   def count_error(exception)
     redirect_back fallback_location: stock_count_path(@count), alert: exception.message, status: :see_other

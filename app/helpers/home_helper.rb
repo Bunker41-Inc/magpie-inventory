@@ -57,7 +57,8 @@ module HomeHelper
     elsif can?("counts.perform") then stock_counts_path
     end
     return unless path
-    return HomeJob.new("count", "Count", "What's on the shelf", "clipboard-check", path, nil) unless continuing
+    # Without counts.manage there's nothing to start, only counts a manager started (none just now).
+    return HomeJob.new("count", "Count", can?("counts.manage") ? "What's on the shelf" : "Nothing to count right now", "clipboard-check", path, nil) unless continuing
     badge = "Due today" if continuing.due_on && continuing.due_on <= current_organization.zone.today
     HomeJob.new("count", "Continue counting", continuing.name, "clipboard-check", path, badge)
   end

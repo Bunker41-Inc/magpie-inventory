@@ -7,6 +7,7 @@
 import { el, quantityText } from "lib/offline_count"
 import { lookupCandidates } from "lib/barcode_lookup"
 import { queueChange } from "lib/offline_changes"
+import { shortTime } from "lib/time_zone"
 
 const native = () => document.body.classList.contains("native")
 const RESULTS = 20
@@ -472,7 +473,7 @@ export class StockScreen {
 export function drawChanges(container, { stock, counts, onClear }) {
   const pending = [...stock.filter(op => op.status === "pending"), ...counts.filter(op => op.status === "pending")]
   const refused = [...stock, ...counts].filter(op => op.status === "conflict")
-  const when = (op) => new Date(op.recorded_at || op.body?.recorded_at || op.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+  const when = (op) => shortTime(new Date(op.recorded_at || op.body?.recorded_at || op.createdAt), { alwaysDay: true })
   const describe = (op) => op.label ? op.label.charAt(0).toUpperCase() + op.label.slice(1) : `${op.countName || "Count"}: ${op.body?.quantity ?? ""}`
   const list = (ops, extra) => el("ul", { class: "card overflow-hidden divide-line" }, ops.map(op => el("li", { class: "row" },
     el("span", { class: "flex-1 min-w-0" }, el("span", { class: "block font-medium break-words" }, describe(op)),

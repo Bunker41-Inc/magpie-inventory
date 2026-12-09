@@ -89,7 +89,7 @@ Below them:
 
 How counting is going (the last count and its accuracy, **Count freshness** and the next scheduled count) is on **Counts**. The latest stock changes are on **Activity**. Your starred items are under **Filter › Only my favorites** on **Items**, and **Search** lists them, with the items you opened lately, before you type.
 
-Until your first count is done, Home leads with starting one, and a **Getting started** checklist follows you until you've counted, reviewed, scheduled counts and invited someone. See [Your first count](/help/getting-started).
+Until your first count is done, Home leads with starting one. A short **Getting set up** list (add your places, add your items or import a list, invite someone, print labels) stays until each step is done or skipped. See [Your first count](/help/getting-started).
 
 ![Home on a computer: the big job buttons, Needs you, and Stock health](overview-home "Home")
 

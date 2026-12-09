@@ -1,5 +1,5 @@
 <%# Stock used or brought back today (Use stock). Locals: movement %>
-<% at = movement.created_at.in_time_zone(current_organization.zone) %>
+<% at = movement.created_at.in_time_zone %>
 <% job_reference = movement.stock_transaction.job_reference %>
 <div class="row">
   <span class="flex-1 min-w-0">

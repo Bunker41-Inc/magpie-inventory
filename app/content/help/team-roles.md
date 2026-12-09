@@ -17,8 +17,8 @@ Everyone in your organization has one role. The role decides what they can do, a
 ## Invite people
 Owners and admins (people whose role lets them invite people and manage roles) go to **Settings › People** and choose **Invite people**.
 
-1. Type their **Email**.
-2. Choose a **Role**. Each one shows its description and a plain summary of what it can and can't do, like whether they'll see costs.
+1. Type their **Email addresses**: one, or several separated by commas or new lines. Everyone you list gets the same role and note. If any address has a problem, like a typo or someone already in the organization, nothing is sent until you fix it.
+2. Choose a **Role**. Each one shows its description and a plain summary of what it can and can't do, like whether they'll see costs. On a phone, only the chosen role shows them, so tap a role to see what it can do.
 3. Optionally, open **Limit to certain locations** and tick the places they work (see [Limit people to certain locations](#limit-people-to-certain-locations)).
 4. Optionally, add a **Personal note**. It's shown when they open the invitation.
 5. Choose **Send invitation**.
@@ -29,7 +29,7 @@ They get an email with a link that works for 7 days. Someone new to Magpie types
 
 Invitations still waiting are listed under **Pending invitations** on **Settings › People**, with the role, who sent it and when it expires. **Cancel** stops the link from working. If a link expires, invite them again.
 
-![The Invite people form, with the email field, a list of roles each with a summary of what it can and can't do, and the optional location limit and personal note](team-invite "Settings › People › Invite people")
+![The Invite people form, with the email addresses box, a list of roles each with a summary of what it can and can't do, and the optional location limit and personal note](team-invite "Settings › People › Invite people")
 
 ## Built-in roles
 | Role | What it's for |

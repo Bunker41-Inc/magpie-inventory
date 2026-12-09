@@ -13,6 +13,10 @@
   <% if can?("items.manage") %>
     <% if @category %><%= link_to edit_category_path(@category), class: "btn-ghost", title: "Rename category" do %><%= icon("pencil", class: "size-4") %><span class="sr-only">Edit category</span><% end %><% end %>
     <%= link_to new_category_path(parent_id: @category&.id), class: "btn-outline btn-icon sm:w-auto sm:px-3.5", data: { turbo_frame: "dialog" } do %><%= icon("folder", class: "size-4") %><span class="sr-only sm:not-sr-only">New category</span><% end %>
+  <% end %>
+  <%# Not only for an empty list: a second spreadsheet, or the rest of the stock, comes after the first item. %>
+  <% if can?("data.import") %><%= link_to new_import_path, class: "btn-outline btn-icon sm:w-auto sm:px-3.5" do %><%= icon("upload", class: "size-4") %><span class="sr-only sm:not-sr-only">Import</span><% end %><% end %>
+  <% if can?("items.manage") %>
     <%= link_to new_item_path(category_id: @category&.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add item<% end %>
   <% end %>
 <% end %>

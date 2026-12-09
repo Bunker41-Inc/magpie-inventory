@@ -6,6 +6,8 @@ class ImportJob < ApplicationJob
 
   def perform(import)
     return if import.finished?
-    import.sales? ? Imports::Sales::Apply.call(import) : Imports::Run.call(import)
+    in_time_zone(organization: import.organization, user: import.user) do
+      import.sales? ? Imports::Sales::Apply.call(import) : Imports::Run.call(import)
+    end
   end
 end

@@ -206,6 +206,11 @@ module ApplicationHelper
                 (tag.span("Uses the simple crew screens.", class: "block") if role.crew_screens?) ].compact)
   end
 
+  # A record's errors as sentences: "Enter your name. The passwords don't match." (config/locales/en.yml).
+  def error_sentences(record)
+    record.errors.full_messages.map { |message| message.end_with?(".", "?", "!") ? message : "#{message}." }.join(" ")
+  end
+
   # magpie: the magpie in place of the icon, for the key empty states (direction D, ADR-056).
   def empty_state(title:, body: nil, icon: "inbox", magpie: false, &actions)
     render "shared/empty_state", title:, body:, icon_name: icon, magpie:, actions: (actions ? capture(&actions) : nil)

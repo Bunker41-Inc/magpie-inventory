@@ -17,6 +17,9 @@ class NotificationMailer < ApplicationMailer
 
   private
 
+  def recipient = params[:user] || params[:notification]&.user
+  def recipient_organization = params[:organization] || params[:notification]&.organization
+
   def tenant_url(organization, path)
     options = Rails.application.config.action_mailer.default_url_options || {}
     base = "#{options[:protocol] || 'https'}://#{options[:host]}#{":#{options[:port]}" if options[:port]}"
