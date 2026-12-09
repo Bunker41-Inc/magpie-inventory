@@ -43,7 +43,7 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "2.1.0"
 
         buildConfigField("String", "APP_LINK_HOST", appLinkHost.asBuildConfigString())
         manifestPlaceholders["appLinkHost"] = appLinkHost

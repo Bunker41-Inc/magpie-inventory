@@ -3,6 +3,15 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.2.1 (2026-12-09)
+
+* The Android app, before its first release: pages it opens through the device's offline copy (the service worker) are
+  the app's, where they came back as the website's with its own tab bar and back links once the app had been opened over
+  https; Back steps back through a tab's pages before going to Home; signing in or out starts every tab again, so the
+  sign-in page is no longer one Back away from Home; the shopping list's **Print** opens the system print dialog; and
+  the first scan after allowing the camera shows the camera, where it said camera access was blocked until it was opened
+  again.
+
 ## 2.2.0 (2026-12-09)
 
 Magpie 2.2 has one scanner everywhere: the Scan page, the stock screens, receiving, barcode boxes and a count's list
