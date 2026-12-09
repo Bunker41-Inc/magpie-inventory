@@ -3,7 +3,7 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.2.1 (2026-12-09)
 
 * The Android app, before its first release: pages it opens through the device's offline copy (the service worker) are
   the app's, where they came back as the website's with its own tab bar and back links once the app had been opened over
