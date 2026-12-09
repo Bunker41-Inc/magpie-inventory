@@ -25,6 +25,25 @@ class UsabilityTestFixesSystemTest < ApplicationSystemTestCase
     assert_equal 5, @org.stock_counts.last.lines.sole.counted_quantity
   end
 
+  test "Done counting waits for a number still being saved on a slow device" do
+    visit in_org(@org, "/counts/new")
+    find("label", text: "A location").click
+    check "Shelf"
+    click_on "Start counting"
+    assert_text "Counting started"
+    page.execute_script(<<~JS) # saving to the device's outbox takes a moment, as on a busy phone
+      const outbox = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector("[data-controller~='count-session']"), "count-session").outbox
+      const put = outbox.put.bind(outbox)
+      outbox.put = (op) => new Promise(resolve => setTimeout(resolve, 600)).then(() => put(op))
+    JS
+
+    find("input[aria-label^='Counted quantity of Gloves']").fill_in(with: "5")
+    message = accept_confirm(wait: 10) { click_on "Done counting" }
+    assert_equal "Finish counting? Next you'll check any differences before stock changes.", message
+    assert_text "Counting finished"
+    assert_equal 5, @org.stock_counts.last.lines.sole.counted_quantity
+  end
+
   test "the tabs follow the count as lines are counted" do
     visit in_org(@org, "/counts/new")
     find("label", text: "A location").click

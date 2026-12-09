@@ -266,6 +266,7 @@ export default class extends Controller {
       clearTimeout(this.commitTimer)
       const active = document.activeElement
       if (active && this.inputTargets.includes(active)) this.commit({ target: active })
+      await this.saving // or a number typed just before would be missed, and the question would say it isn't counted
       await this.flush()
       const waiting = (await this.outbox.pending()).filter(op => op.countId === this.countIdValue)
       if (waiting.length || this.offlineView()) {
@@ -361,7 +362,10 @@ export default class extends Controller {
       body: { ...body, client_uuid: null, recorded_at: new Date().toISOString() }
     }
     op.body.client_uuid = op.id
-    await this.outbox.put(op)
+    // Done counting waits for this (finish): a number typed a moment before may still be going into the outbox.
+    const saved = this.outbox.put(op)
+    this.saving = Promise.allSettled([ this.saving, saved ])
+    await saved
     window.MagpieNative?.enqueue?.({
       id: op.id, type: "count_entry.create", recorded_at: op.body.recorded_at,
       payload: { count_id: this.countIdValue, line_id: body.line_id, location_id: body.location_id, code: body.code, quantity: body.quantity, mode: body.mode, packs: body.packs }
