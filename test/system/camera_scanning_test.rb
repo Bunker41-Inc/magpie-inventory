@@ -59,6 +59,21 @@ class CameraScanningTest < ApplicationSystemTestCase
 
   def like_an_iphone = before_each_page(LIKE_IPHONE_SAFARI)
 
+  # The item page's Add a barcode, filled in by one press of its scanner head's SCAN, focused for Add, and added.
+  def add_a_barcode_by_scanning
+    visit in_org(@org, "/items/#{@item.id}")
+    find("button[aria-label='Scan barcode']").click
+    assert_selector "[data-scan='open']:not([data-scan-native])", wait: 10
+    assert camera_on_in_the_window?
+    find(".head-trigger").click
+    assert_field with: "MAG-4417", wait: 10
+    assert_equal "value", page.evaluate_script("document.activeElement.name"), "the box it went into, ready for Add"
+    Timeout.timeout(5) { sleep 0.05 while camera_on_in_the_window? }
+    assert_no_selector ".head-trigger", visible: true
+    find("#item_barcode_form input[type=submit]").click
+    assert_selector "li", text: "MAG-4417"
+  end
+
   # A barcode box's scanner head (ADR-083): the new item form's Barcode, where the label is written into the box. Its
   # scan button opens the head under the box, camera on; one press of SCAN reads one code.
   def open_scanner
@@ -135,17 +150,14 @@ class CameraScanningTest < ApplicationSystemTestCase
 
   # The item page's Add a barcode: its scan button once never filled the box in (it looked for the wrong box).
   test "on the item page, Scan barcode reads the label into Add a barcode" do
-    visit in_org(@org, "/items/#{@item.id}")
-    find("button[aria-label='Scan barcode']").click
-    assert_selector "[data-scan='open']:not([data-scan-native])", wait: 10
-    assert camera_on_in_the_window?
-    find(".head-trigger").click
-    assert_field with: "MAG-4417", wait: 10
-    assert_equal "value", page.evaluate_script("document.activeElement.name"), "the box it went into, ready for Add"
-    Timeout.timeout(5) { sleep 0.05 while camera_on_in_the_window? }
-    assert_no_selector ".head-trigger", visible: true
-    find("#item_barcode_form input[type=submit]").click
-    assert_selector "li", text: "MAG-4417"
+    add_a_barcode_by_scanning
+  end
+
+  # With no built-in detector (Chrome on Linux, Firefox), ZXing can read the code before the press of SCAN is over, and
+  # the press then focused SCAN instead of the box.
+  test "on the item page, a label read with ZXing leaves Add a barcode ready, not SCAN" do
+    before_each_page("delete window.BarcodeDetector")
+    add_a_barcode_by_scanning
   end
 
   # A native scanner's code on a page with no scanner head for it (the Android app's Scan tab, a Scan button in an older

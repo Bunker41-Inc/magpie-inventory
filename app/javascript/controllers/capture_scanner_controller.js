@@ -67,13 +67,25 @@ export default class extends Controller {
     const field = this.fieldTarget
     field.value = code
     field.focus({ preventScroll: true })
+    setTimeout(() => this.refocus())
     field.dispatchEvent(new Event("input", { bubbles: true }))
     field.dispatchEvent(new Event("change", { bubbles: true }))
     if (via === "head") window.dispatchEvent(new CustomEvent("capture:scan-result", { detail: { known: true, code } }))
     else scanFeedback(true, null)
     if (this.hasStatusTarget) this.statusTarget.textContent = ""
     clearTimeout(this.putAwayTimer)
-    this.putAwayTimer = setTimeout(() => this.putAway(), via === "head" ? PUT_AWAY_MS : 0)
+    this.putAwayTimer = setTimeout(() => {
+      this.putAway()
+      this.refocus()
+    }, via === "head" ? PUT_AWAY_MS : 0)
+  }
+
+  // The box again, ready for Add, once the press of SCAN that read the code is over: a quick read (ZXing, where there's
+  // no built-in detector) lands while SCAN is still down, and the end of the press focuses SCAN. Unless something else
+  // has been chosen since.
+  refocus() {
+    const active = document.activeElement
+    if (!active || active === document.body || this.scannerTarget.contains(active)) this.fieldTarget.focus({ preventScroll: true })
   }
 
   // The head closed itself (×): put it away, unless it couldn't start and is offering a photo instead.
