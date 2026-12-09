@@ -13,50 +13,48 @@
       ]
     }) %>
 
-<%# Hero %>
+<%# Hero: what Magpie does and the app itself, side by side on a computer so both are in view without scrolling; on a
+    phone the app follows the buttons, with what's included under it. %>
 <section class="relative isolate overflow-hidden">
   <div class="hero-backdrop" aria-hidden="true"></div>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 sm:pb-24">
-    <div class="max-w-4xl mx-auto text-center">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-14 lg:pt-16 pb-16 sm:pb-20 lg:pb-24 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] gap-x-12 xl:gap-x-16 gap-y-9 sm:gap-y-14 items-center">
+    <div class="text-center lg:text-left">
       <% pill = "group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 pl-1.5 pr-3 py-1 text-[13px] font-medium shadow-card hover:border-line-strong" %>
-      <div class="flex flex-wrap justify-center gap-2">
+      <div class="flex flex-wrap justify-center lg:justify-start gap-2">
         <% if Beta.enabled? %>
           <%= link_to beta_path, class: pill do %>
-            <span class="badge-accent">Beta</span> <span>Hosted free during the beta<span class="hidden sm:inline">, with every feature</span></span> <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
+            <span class="badge-accent">Beta</span> <span><span class="sm:hidden">Hosted free</span><span class="hidden sm:inline">Hosted free during the beta, with every feature</span></span> <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
           <% end %>
         <% end %>
         <%= link_to open_source_path, class: pill do %>
-          <span class="badge-neutral"><%= icon("code", class: "size-3.5") %>Open source</span> <span class="sm:hidden">Free to run yourself</span><span class="hidden sm:inline">Free to run on your own server</span> <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
+          <span class="badge-neutral"><%= icon("code", class: "size-3.5") %>Open source</span> <span class="hidden sm:inline">Free to run on your own server</span> <%= icon("chevron-right", class: "size-4 text-muted transition-transform group-hover:translate-x-0.5") %>
         <% end %>
       </div>
-      <h1 class="display-xl mt-6">Know what you have at every site, and <span class="text-accent-ink">trust the number.</span></h1>
-      <p class="lede mt-6 max-w-2xl mx-auto">Your first count is your setup. Walk the shelves together with a phone or a hand scanner, even with no signal, and every site's numbers are ready to trust. Then move stock between sites before you buy more.</p>
-      <div class="mt-9 flex flex-wrap justify-center gap-3">
-        <%= marketing_start_link(class: "btn-primary btn-lg") %>
+      <h1 class="display-xl lg:text-[clamp(2.75rem,0.9rem+2.9vw,4rem)] mt-5 sm:mt-6">Know what you have at every site, and <span class="text-accent-ink">trust the number.</span></h1>
+      <p class="lede mt-5 sm:mt-6 max-w-2xl mx-auto lg:mx-0">Your first count is your setup. Walk the shelves together with a phone or a hand scanner, even with no signal, and every site's numbers are ready to trust. Then move stock between sites before you buy more.</p>
+      <div class="mt-7 sm:mt-9 flex flex-wrap justify-center lg:justify-start gap-3">
+        <%= marketing_start_link(class: "btn-primary h-12 px-5 text-[16px] sm:btn-lg") %>
         <% if demo %>
-          <%= link_to marketing_demo_label, demo, class: "btn-outline btn-lg" %>
+          <%= link_to marketing_demo_label, demo, class: "btn-outline h-12 px-5 text-[16px] sm:btn-lg" %>
         <% else %>
-          <%= link_to "See how it works", "#features", class: "btn-outline btn-lg" %>
+          <%= link_to "See how it works", "#features", class: "btn-outline h-12 px-5 text-[16px] sm:btn-lg" %>
         <% end %>
       </div>
-      <ul class="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[14px] text-muted">
-        <% [ "No credit card", "Any phone, tablet or computer", "Counts work offline" ].each do |point| %>
-          <li class="inline-flex items-center gap-1.5"><%= icon("check", class: "size-4 text-accent-ink") %><%= point %></li>
-        <% end %>
-      </ul>
+      <%= render "home/hero_points", class_name: "hidden lg:flex lg:justify-start mt-6" %>
     </div>
 
-    <div class="relative mt-14 sm:mt-20 max-w-5xl mx-auto pr-[12%] sm:pr-[10%] glow">
+    <div class="relative w-full max-w-3xl lg:max-w-none mx-auto pr-[12%] sm:pr-[10%] lg:pr-[9%] glow">
       <%= marketing_shot(Marketing.shot("dashboard", "Home for Kestrel Steel: big buttons to carry on counting, move, receive and use stock, what needs you (approvals waiting, a late delivery, overdue check-outs), stock health and 30,000 items."), eager: true) %>
       <%= marketing_shot(Marketing.shot("count-phone", "Counting on a phone with the tally clicker: an item's number in rolling digit wheels, the +1 plunger, and SCAN at the bottom to open the scanner.", phone: true), eager: true,
                          class_name: "absolute -bottom-6 sm:-bottom-10 right-0 w-[27%] max-w-60") %>
-      <p class="hidden md:flex absolute -left-8 top-[44%] items-center gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] font-medium shadow-pop">
+      <p class="hidden md:flex absolute -left-3 lg:-left-8 top-[44%] items-center gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] font-medium shadow-pop">
         <span class="size-7 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("building-warehouse", class: "size-4") %></span> Every site on one Home
       </p>
       <p class="hidden md:flex absolute right-[22%] -bottom-4 items-center gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] font-medium shadow-pop">
         <span class="size-7 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("wifi-off", class: "size-4") %></span> Keeps counting without signal
       </p>
     </div>
+    <%= render "home/hero_points", class_name: "flex lg:hidden justify-center" %>
   </div>
 </section>
 
