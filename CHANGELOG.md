@@ -3,7 +3,14 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.1.0 (2026-12-09)
+
+Magpie 2.1 works things out for you, from your own records only: how long stock lasts and the minimums its use
+suggests, vendors' real lead times, your usual amounts, alerts grouped by vendor that clear themselves, approval limits
+in money, and items whose counts are often off. It also adds Undo, put-away after receiving, invite links, a shopping
+list for businesses that buy at the shop, smarter imports and search, and fixes for counting and working offline.
+Updating a self-hosted copy needs nothing more than the new image; quiet hours for alerts are off unless you turn
+them on in Settings › General.
 
 * Typing a number and tapping **Done counting** straight away could ask "1 of 1 not counted yet. Finish counting anyway?" about the line just counted, when the phone was slow to save the number. Done counting now waits for it.
 * How long stock lasts (ADR-078), worked out from your own stock history only. An item's page says how fast it's used
