@@ -1,8 +1,10 @@
-<%# Shared "which item?" step for Update stock / Move stock. %>
+<%# Shared "which item?" step for Update stock, Move stock, Check out and Add what came in: the scanner head built in
+    (ADR-082) or the search. data-scan-mode: a hand scanner chooses the item too, and the tab bar's Scan button presses
+    SCAN. Locals: title, url, mode, place (a place's label started it there) %>
 <div class="max-w-xl mx-auto">
   <%= page_header(title, back: { path: dashboard_path, label: "Home" }) %>
   <div class="card card-pad space-y-4" data-scan-mode="<%= mode %>">
-    <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="<%= mode %>"><%= icon("scan") %> Scan an item</button>
+    <%= render "shared/pick_scanner", mode:, place: local_assigns[:place] %>
     <div class="flex items-center gap-3 text-[13px] text-faint"><span class="flex-1 border-t border-line"></span>or search<span class="flex-1 border-t border-line"></span></div>
     <%= form_with url: url, method: :get, data: { controller: "autosubmit", turbo_action: "replace" } do %>
       <%= hidden_field_tag :location_id, params[:location_id] if params[:location_id] %>

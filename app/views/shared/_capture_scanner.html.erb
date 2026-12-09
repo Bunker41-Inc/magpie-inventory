@@ -1,0 +1,5 @@
+<%# A barcode box's scanner head (ADR-083), put away under the box until its scan button opens it (capture_scanner_controller,
+    on whatever holds the box, the button and this). One press of SCAN reads one code into the box and puts it away. %>
+<div class="mt-3" data-capture-scanner-target="scanner" hidden>
+  <%= render "shared/scan_head", mode: "capture", owner: "capture-scanner", tape: false %>
+</div>

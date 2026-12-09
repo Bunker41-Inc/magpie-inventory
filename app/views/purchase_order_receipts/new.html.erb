@@ -1,13 +1,16 @@
 <% content_for :title, "Receive #{@po.reference}" %>
 <%# Only what's still expected is walked and listed; lines already in full stay below, folded, for anything extra. %>
 <% waiting, received = @po.lines.includes(:item).partition { |line| line.outstanding.positive? } %>
+<% serialized = @po.lines.any? { |line| line.item.serialized? } %>
 <div class="max-w-3xl mx-auto">
   <%= page_header("Receive #{@po.reference}", subtitle: @po.vendor.name, back: { path: purchase_order_path(@po), label: @po.reference }) %>
-  <%# data-scan-mode: a hand scanner adds serial numbers here instead of opening the item it finds. %>
+  <%# data-scan-mode: a hand scanner adds serial numbers here instead of opening the item it finds, and the tab bar's Scan
+      button presses the scanner head's SCAN. %>
   <%# offline-form: saved with no connection, the receipt waits on the device and is sent when it's back (ADR-051). %>
   <%= form_with url: purchase_order_receipts_path(@po), class: "space-y-5",
                 data: { controller: "receive offline-form walk", scan_mode: "receive", walk_key_value: "receive", walk_write_value: true, walk_end_text_value: "Add notes below if you like.",
-                        action: "scanner:scanned@window->receive#scanned submit->offline-form#submit counter:change->walk#changed counter:typed->walk#typed walk:refresh->walk#refresh walk:show->receive#walkedTo",
+                        receive_scan_head_outlet: "#receive-scanner",
+                        action: "scanner:scanned@window->receive#scanned scan-head:say->receive#said submit->offline-form#submit counter:change->walk#changed counter:typed->walk#typed walk:refresh->walk#refresh walk:show->receive#walkedTo",
                         offline_form_type_value: "purchase_order.receive", offline_form_user_value: current_user.id, offline_form_org_value: current_organization.slug,
                         offline_form_record_value: @po.id, offline_form_label_value: "received #{@po.reference} from #{@po.vendor.name}",
                         offline_form_changes_url_value: offline_changes_path } do %>
@@ -17,6 +20,15 @@
       <div class="field"><%= label_tag :location_id, "Receive into", class: "label" %><%= select_tag :location_id, place_options(@choices, params[:location_id].presence&.to_i || @po.ship_to_location_id), class: "input" %></div>
       <% if waiting.any? %><div class="flex items-end"><button type="button" class="btn-outline w-full" data-action="receive#fillAll">Everything arrived</button></div><% end %>
     </section>
+    <%# One scanner head for the whole order (ADR-082): each press of SCAN adds a serial number to the line chosen with its
+        Scan button or by clicking in its box, or the only line that takes them; the tape says which (receive#drawTape).
+        The camera stays open between presses. %>
+    <% if serialized %>
+      <section aria-label="Scan serial numbers">
+        <%= render "shared/scan_head", mode: "receive", owner: "receive", id: "receive-scanner", filled: true,
+                                       idle: "Choose Scan beside an item to scan its serial numbers" %>
+      </section>
+    <% end %>
     <%# One line at a time on a phone, with the tally clicker (walk_controller.js, ADR-058); what's typed or clicked goes
         into the same boxes, so the receipt is sent as before (and kept on the device with no connection). %>
     <% if waiting.empty? %>

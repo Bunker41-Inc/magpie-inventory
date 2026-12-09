@@ -923,7 +923,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Follows from it:** the app keeps iPad (1.x supported it, and an update can't drop a device family); the App ID
   keeps 1.x's iCloud, App Groups and push capabilities, unused, and needs Associated Domains turned on; 1.x's
   subscriptions come off sale before 2.0 is released; production's `APPLE_APP_IDS` names `<TEAMID>.com.simpleworks.beans`
-  so Universal Links verify. The Android app keeps `ca.bunker41.magpieinventory`: Google Play has no old listing.
+  so Universal Links verify. The Android app has its own package, `ca.bunker41.magpie` (`ca.bunker41.magpieinventory`
+  until 2026-12-09, never published): Google Play has no old listing.
 * **Rejected:** a new listing (needs another name, and 1.x's people would never hear of 2.0); a last 1.x release with
   an export in this app's import format (owner's call: not worth a release for 1.x's use).
 
@@ -1515,6 +1516,125 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   history: a new organization sees none for a while. The shopping list doesn't track partly bought lines or prices;
   buying through vendors is what purchase orders are for.
 
+## ADR-081 The Scan button opens a lookup scanner: the counter's scanner head, to see what a code is
+* **Context.** The main Scan button (the web tab bar's, the iPhone app's Scan tab) opened a full-screen camera that
+  read whatever came into view and went straight to it, so each lookup was a new screen and back again. Counting had
+  meanwhile got a scanner built into the clicker (ADR-070) that reads one code per pull of a trigger, which the owner
+  liked, and asked for the same instrument for looking things up.
+* **Decision.** The Scan page (`/o/<org>/scan`) is that scanner head on its own: the camera window behind its shutter,
+  the tape under it and **SCAN** at the bottom, with the counter's look in both themes and none of its counting parts.
+  One pull reads one code and gives up after 2.5 s, as counting does (`scan_head_controller.js`, mode "lookup"). A read
+  is looked up (`POST /scan`, mode `lookup`, which now also sends what's on hand as the app writes it, the SKU, where
+  most of it is among the places the person can see and in how many, the picture, and a serial number's state); the
+  light waits for the answer and goes green for anything found, amber for a code that's nothing, and the tape says what
+  it is, without leaving the page. Tapping it opens the item or place; an unknown code offers **Create an item with this
+  barcode** to people who can add items. The tape keeps the last answer, the three before it are listed under the
+  scanner, and each is read out. **Type a code** stays under the scanner and shows its answer the same way, as does a
+  hand scanner; a computer puts the cursor in it, a phone doesn't (its keyboard would cover the scanner). The tab bar's
+  Scan button, **Scan** on Home and Search's and the item list's scan buttons, the ones that only look a code up, go to
+  the page with `?open=1`, which opens the camera at once, and on the page (or with the counter on screen) they pull the
+  trigger instead; scans that fill in a screen keep the full-screen scanner. In the iPhone app (build 33) the Scan tab
+  does the same: it pulls the scanner head on screen, else routes to `/o/<org>/scan?open=1` for the organization on
+  screen (`/go/scan?open=1` elsewhere), which the path configuration pushes onto the current tab rather than presenting
+  as a modal, so the Scan tab stays in view; the page uses the `scan-head` component and the side buttons unchanged. The
+  home-screen Scan shortcut opens `/go/scan?open=1` too. The service worker keeps the page; offline, or when the server
+  doesn't answer within 5 s, a code is looked up on the device's copy (ADR-048): items by label code, barcode or SKU and
+  places by label code, marked "on this device", and anything else says it needs a connection.
+* **Consequences.** Looking up several things is one screen and one button, the way counting is. Older app builds (the
+  App Store's before 33) still present their full-screen scanner from the Scan tab and hand the code to `/go/scan`,
+  where the page shows it on the tape; on the page itself their scanner head opens that full-screen scanner in lookup
+  mode. Android works the same way until it has the `scan-head` component. Serial numbers aren't on the device, so they
+  need a connection. The full-screen scanner stays for scans that fill in a screen (choosing the item on the stock
+  screens, counting from the list, receiving serial numbers, a barcode box) and for older app builds. The help's
+  screenshot of an unknown code needs capturing again.
+* Superseded in part by ADR-082: choosing the item on the stock screens and receiving serial numbers have the scanner
+  head built in, instead of the full-screen scanner.
+
+## ADR-082 The scanner head built into the screens whose scans fill them in
+* **Context.** After the Scan page (ADR-081), the scans that fill in a screen still opened the full-screen camera:
+  **Scan an item** on Update stock, Move stock, Check out and Add what came in, **Scan it** on Use stock and Log waste,
+  and **Scan** beside each serial-numbered line when receiving an order. That covered the screen being filled in, read
+  whatever came into view, and on a delivery opened one camera per line. The owner asked for the counter's instrument
+  there too, built into the screen.
+* **Decision.** Those screens have the scanner head in place of their scan button (`shared/_scan_head`): the camera
+  window behind its shutter, the tape and **SCAN**, with the counter's and the Scan page's look, compact (a shorter
+  window and trigger, a one-row tape) so the search box and the order's lines stay close. It starts shut and never
+  opens the camera on arrival; the first press of **SCAN** opens it, as on the counter and the Scan page, and each press
+  after that reads one code and gives up after 2.5 s. `scan_head_controller.js` is the same controller in a new mode
+  each time: every mode but counting waits for the page's answer (`<mode>:scan-result`), and the light goes green or
+  amber with it.
+  * **Choosing the item** (`pick_scanner_controller.js`, the screen's own mode: `adjust`, `move`, `checkout`, `deliver`,
+    `use`, `waste`): a read is looked up as the full-screen scanner did it (`POST /scan` with the mode). An item goes
+    green with its name on the tape and the screen carries on to it (`next_url`); a place's label on Update stock, Add
+    what came in and Move stock does what it did (starts there), and the screen it comes back to keeps the place on the
+    tape; on Use stock, Log waste and Check out a place's label is amber ("That's a place"), since it chose nothing
+    there. A code that's nothing is amber, "We don't recognize" and the code, with **Create an item with this barcode**
+    for people who can add items, and the scanner stays ready. The search for choosing by name is unchanged. Drawn
+    offline (ADR-049) the chooser has the same head in `choose` mode, and the item is found on the device.
+  * **Receiving** (mode `receive`, `receive_controller.js`): one head for the order, shown when a line takes serial
+    numbers. Each press adds one serial number to the line it's for: the one whose **Scan** was pressed or whose box was
+    clicked in last, the line on screen one at a time, or the only serial-numbered line. **Scan** beside a line now
+    sends the scans there and opens the camera (brought into view). The tape says where scans go before the first one,
+    then the serial number and the item it went to with how many are entered; amber for one already in the list for
+    that item (a serial number is one unit of its item) and for a scan with no line chosen ("wasn't added: choose Scan
+    beside the item it belongs to"). The camera stays open between presses. Nothing here needs the server, so it works
+    offline as receiving does (ADR-051).
+  The tab bar's Scan button and the iPhone app's Scan tab press **SCAN** on these screens (`MagpieScanHeadPull`), as on
+  the counter and the Scan page; the side buttons do too. A hand scanner's codes, and an older app's full-screen
+  scanner's, take the same path as before: through the full-screen scanner's lookup on the stock screens, and onto the
+  receiving tape.
+* **Consequences.** Scanning on these screens is the same instrument everywhere. Older app builds (no `scan-head`
+  component) still get their full-screen scanner from the head, in the screen's mode: one code to choose an item,
+  continuous for receiving. The full-screen sheet stays for counting from the list (**Scan to count**, **Scan the first
+  item**), a barcode box's scan button and older app builds. A press of **SCAN** with the shutter closed opens the
+  camera without reading, as on the counter. The help's screenshots of these screens need capturing again.
+  *Superseded in part by ADR-083:* the sheet is gone, and a hand scanner's code shows on the head's tape.
+
+## ADR-083 The scanner head everywhere, and no full-screen camera on the web
+* **Context.** After ADR-082 the web's full-screen sheet (the layout's `dialog`, `scanner_controller.js`'s camera) was
+  left for counting from a count's list, a barcode box's scan button (an item's **Add a barcode**, the new item form,
+  the offline item form) and the codes that came in without a head: a hand scanner's and an older app's. It was a
+  second camera to keep working, with its own reader, picker, flashlight and typed-code box, and the item page's scan
+  button never filled its box (it looked for an id the box didn't have). The owner asked for the new camera everywhere,
+  with each screen scanning as it did.
+* **Decision.** Every scan on the web goes through a scanner head (`scan_head_controller.js`); the sheet, its CSS and
+  its camera code are removed.
+  * **A barcode box** (mode `capture`, `capture_scanner_controller.js`, `shared/_capture_scanner`): the scan button opens
+    a compact head under the box, camera on. One press reads one code into the box (focused, with input and change
+    fired, as typing it would) and the head puts itself away; nothing read is amber and it stays out. The button says
+    whether it's out (`aria-expanded`) and puts it away when pressed again. The same on the item page, the new and edit
+    item forms and the item form drawn offline (`offline_item_form.js`).
+  * **A count's list** (mode `count`): a head at the top of the list, shut until wanted; on a phone or tablet it stays
+    at the top of the screen while open, with each scanned line brought in under it and SCAN kept above the tab bar.
+    **Scan to count** opens it; **Scan the first item** switches to the list (not remembered) and opens it. Each press
+    goes through count-session's scan handling as before (an item or a pack, a place's label switches places, a code
+    that's not in the count is kept to name later), and the list jumps to the line and marks it (`count-line-scanned`),
+    offline too. The tape is count-session's, drawn on every head that has one, with Undo. The counter one at a time is
+    unchanged.
+  * **The tab bar's Scan button** presses the head on screen: an open one first, then one in view, then any shown.
+    With none, it opens the Scan page (ADR-081). `MagpieScanHeadPull` goes away when the last head does.
+  * **Codes that don't come through a head's window** (a hand scanner's, an older app's full-screen scanner's) are
+    offered to the screen's head as `scanner:handed`: a head in that mode takes it onto its tape (reading it as SCAN
+    would when open, answering it on the tape when shut). Counting and receiving take them as before. With no head,
+    `scanner_controller.js` looks the code up (`POST /scan`) and opens what it is; a code that's nothing, or any code
+    offline, opens the Scan page with it (`/scan#code=`), which looks it up there, on the device when offline.
+  * **Torch and photos move into the head.** A flashlight button shows on the window when the camera's track offers
+    `torch`, and goes off with the camera. When the camera can't start (blocked, none, not https), the head says why
+    and offers **Scan from a photo** (BarcodeDetector, ZXing otherwise); a code read from it is a scan like any other.
+    The camera picker and the sheet's typed-code box aren't carried over: the head uses the back camera, and each
+    screen keeps its own way to type (the Scan page's box, the barcode box, the search).
+  * **The Android app** (`Hotwire Native Android`, which has no `scan-head` component) uses the head's camera in the
+    page: `MagpieWebChromeClient` grants the page `RESOURCE_VIDEO_CAPTURE` for Magpie's own origin once the app has
+    the CAMERA permission, asking for it (with the reason first once it's been turned down). If the page still can't
+    have the camera, the head falls back to the app's full-screen scanner (`MagpieNative.scan`), and every head does
+    until the web view loads the app afresh (`lib/camera_choice.js`). The native barcode-scanner component stays.
+  * **Older iPhone builds** (no `scan-head`) keep their full-screen scanner everywhere, in the screen's mode: one code
+    for a barcode box or choosing an item, continuous for counting and receiving.
+* **Consequences.** One camera on the web, so the reader, the flashlight and the photo fallback are fixed once. Leaving
+  the app shuts the head, and coming back leaves it shut (a press opens it again), as on the counter. The help's sheet
+  screenshots are deleted; the head's are added to the screenshot script (`scanning-barcode-box-phone`,
+  `camera-blocked-phone`) for capturing.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1549,6 +1669,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Kit suggestions (ADR-080) | Items on the same job reference and day, 3 or more jobs in 90 days, up to 8 items; 3 on Kits; turned down for everyone | `Kits::Suggestions::MIN_JOBS`, `DAYS`, `MAX_ITEMS`; `KitsController::SUGGESTIONS` |
 | Search ranks what you used (ADR-080) | Your changes in the last 30 days, within each kind of match | `StockHabits::RECENT_DAYS`, `Items::Search#ranked` |
 | How much the shopping list buys (ADR-080) | Usually reorder, else 4 weeks' use where there's enough history (ADR-078), or back above the minimum in whole units if that's more | `ShoppingList#amount` |
+| The Scan page's tape (ADR-081) | The last answer and the 3 before it; the server gets 5 s before the device's copy answers | `lookup_scanner_controller.js` (`KEEP`, `SERVER_WAIT_MS`) |
 | Invite links (ADR-077) | 7 days, 10 people; 1, 7 or 30 days and 1 to 50 people to choose from | `InviteLink::EXPIRY_CHOICES`, `USES_CHOICES` |
 | Waiting notice on a queued import | After 2 minutes without starting | `Import::WAITING_NOTICE_AFTER` |
 | Import: sleeves, cases and boxes with a count | Counted one by one, with the container as a pack (a checkbox turns it off) | `Imports::Units`, import option `packs_from_units` |

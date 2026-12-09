@@ -39,7 +39,7 @@ You can add Magpie to a phone's or tablet's home screen, and install it on a com
 - **Android (Chrome):** open the browser menu, then **Add to Home screen** or **Install app**.
 - **Computer (Chrome or Edge):** use the install button in the address bar, or **Install** in the browser menu.
 
-On Android and on a computer, touch and hold the Magpie icon (or right-click it) for a **Scan** shortcut that opens the scanner in your last organization. iPhone and iPad don't offer shortcuts for home-screen web apps.
+On Android and on a computer, touch and hold the Magpie icon (or right-click it) for a **Scan** shortcut that opens the **Scan** page in your last organization, its camera on. iPhone and iPad don't offer shortcuts for home-screen web apps.
 
 The exact words depend on the browser and its version. Everything works the same as in the browser, including the camera and counting without a connection. See [Counting without a connection](/help/counting-offline).
 
@@ -55,7 +55,8 @@ What a scan does depends on where you are:
 
 - If the cursor is in a box, such as **Search**, an item's barcode field or **Type a code**, the scanner types the code into it.
 - On a counting screen, a scan counts. Where a screen asks for an item, such as **Update stock** or **Log waste**, it chooses the item. When receiving an order, it adds a serial number.
-- Anywhere else, Magpie looks the code up and opens the item or place it belongs to. If nothing has that code, the scan sheet says so, and people who can add items get **Create item**.
+- On the **Scan** page, it shows what the code is under the scanner, as **SCAN** does.
+- Anywhere else, Magpie looks the code up and opens the item or place it belongs to. If nothing has that code, the **Scan** page opens and says so, and people who can add items get **Create an item with this barcode**.
 
 Every trigger pull counts, even the same code twice in a row, so scanning five identical boxes counts five. A code needs at least four characters to be picked up when the cursor isn't in a box. See [Scanning barcodes](/help/scanning).
 
@@ -74,7 +75,7 @@ Magpie is built to meet WCAG 2.2 level AA, and every screen is checked automatic
 
 - **Keyboard:** the first link on every page is **Skip to content**. On a computer, **/** jumps to Search, and Escape closes dialogs and sheets. After each page change, focus moves to the page's content.
 - **Screen readers:** a new page's title is announced, and so are messages like "Saved". Error messages stay until you close them, and a form that comes back with errors moves focus to the list of what to fix.
-- **No camera needed:** every scanner has a box to type a code, and **Scan from a photo** reads a code from a picture instead.
+- **No camera needed:** next to every scanner you can type the code or search for the item, and when the camera can't start, **Scan from a photo** reads a code from a picture instead.
 - **More than colour:** states like low or out of stock are written in words as well as shown in colour.
 - **Zoom and touch:** pages reflow when you zoom in, and buttons are large enough to tap on touch screens. Animations are reduced when your device asks for less motion.
 

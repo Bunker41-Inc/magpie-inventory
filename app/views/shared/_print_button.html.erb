@@ -1,0 +1,8 @@
+<%# Print: the browser's own print, or in the app the system print sheet ("print" bridge component, docs/NATIVE.md).
+    In the app it starts hidden and bridge--print shows it, so an app without printing never shows a button that does
+    nothing. The page's print styles leave out what's only for the screen (.no-print). %>
+<% if native_app? %>
+  <button type="button" class="btn-secondary btn-sm no-print" data-controller="bridge--print" data-action="bridge--print#print" hidden><%= icon("printer", class: "size-4") %> Print</button>
+<% else %>
+  <button type="button" class="btn-secondary btn-sm no-print" data-controller="print" data-action="print#print"><%= icon("printer", class: "size-4") %> Print</button>
+<% end %>

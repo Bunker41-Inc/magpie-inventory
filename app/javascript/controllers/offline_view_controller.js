@@ -18,7 +18,7 @@ const STOCK = ["move", "adjust", "waste", "use", "restock", "checkout"]
 const FORMS = ["item-new", "item-edit"]
 
 export default class extends Controller {
-  static targets = ["content", "icons"]
+  static targets = ["content", "icons", "scanner"]
   static values = { kind: String, user: String, org: String, itemsUrl: String, mutationsUrl: String, changesUrl: String, config: Object }
 
   connect() {
@@ -73,7 +73,8 @@ export default class extends Controller {
       this.drawStock(data, options.params)
     } else if (FORMS.includes(this.kindValue)) {
       const form = new ItemForm(this.contentTarget, { kind: this.kindValue, data, config: this.configValue, user: this.userValue, org: this.orgValue,
-                                                      itemsUrl: this.itemsUrlValue, changesUrl: this.changesUrlValue, params: options.params })
+                                                      itemsUrl: this.itemsUrlValue, changesUrl: this.changesUrlValue, params: options.params,
+                                                      scanner: this.scanner })
       form.onSaved = (message) => { this.message = message; this.draw() }
       form.draw(this.message)
       this.message = null
@@ -86,7 +87,7 @@ export default class extends Controller {
     const previous = this.screen
     this.screen = new StockScreen(this.contentTarget, { kind: this.kindValue, data, config: this.configValue, user: this.userValue,
                                                          org: this.orgValue, icon: this.icon, changesUrl: this.changesUrlValue,
-                                                         delivery: params.get("return_to") === "deliveries" })
+                                                         delivery: params.get("return_to") === "deliveries", scanner: this.scanner })
     if (previous) {
       Object.assign(this.screen, { message: previous.message, placeId: previous.placeId, lastSaved: previous.lastSaved, backOnline: previous.backOnline })
     } else {
@@ -100,9 +101,14 @@ export default class extends Controller {
     this.screen.draw()
   }
 
+  // The scanner head, as the server draws it: the one that chooses the item (shared/_pick_scanner, mode "choose",
+  // ADR-082), or a barcode box's (shared/_capture_scanner, ADR-083).
+  scanner = () => this.hasScannerTarget ? this.scannerTarget.content.firstElementChild?.cloneNode(true) : null
+
+  // A code for the chooser, from its head: read, a hand scanner's or a photo's. The head's light answers its own reads.
   scanned(event) {
-    const { code, mode } = event.detail || {}
-    if (mode === "choose" && code && this.screen) this.screen.scanned(code)
+    const { code, mode, via } = event.detail || {}
+    if (mode === "choose" && code && this.screen) this.screen.scanned(code, { light: via === "head" })
   }
 
   async drawChanges() {

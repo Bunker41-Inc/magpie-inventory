@@ -36,7 +36,7 @@ On iPad (iOS 18 and later) the tabs are a sidebar when the window is at least 1,
 
 Signing in or out restarts every tab on Home (`SessionChange`): tabs load lazily, so one opened while signed out would otherwise stay on the sign-in page.
 
-Scan tab: selection is intercepted (`ScanTabInterceptor`) and the native scanner opens in `lookup` mode. On a code the app ensures the web scan page is showing (visit `/go/scan`, a modal per path config) and dispatches `scanner:external` `{code, symbology, mode:"lookup"}` into it once the page's `scanner` Stimulus controller exists (polls up to ~10 s). Reason: that listener only exists on the scan page, so a bare dispatch from an arbitrary screen would be dropped, and the web controller already owns lookup, rate limiting and navigation.
+Scan tab (ADR-081): selection is intercepted (`ScanTabInterceptor`). It pulls the trigger of the scanner head on screen (`window.MagpieScanHeadPull()`: the one-at-a-time counter's, the Scan page's, or the one built into a stock screen or the receiving screen, ADR-082); with none on screen it routes to the web Scan page with its camera opening (`ScanPage.url`: `/o/<org>/scan?open=1` for the organization on screen, so the device's copy opens offline, else `/go/scan?open=1`). The path configuration pushes `?open=1` onto the current tab, so the Scan tab stays in view and pulls the page's trigger, as the side buttons do (`scan-head` component). The page looks codes up and shows what they are; no lookup logic lives in Swift. Builds before 33 presented the full-screen scanner here and handed the code to `/go/scan` as `scanner:external`; the web page still takes that from them.
 
 ## Deep links
 - Custom scheme (development): `magpie://s/<code>`, `magpie://o/<org>/...` map onto the configured base URL. Try: `xcrun simctl openurl booted magpie://s/ABC123`.
@@ -45,7 +45,7 @@ Scan tab: selection is intercepted (`ScanTabInterceptor`) and the native scanner
   Only `/s/*` and `/o/*` on the configured base host are routed; everything else is ignored.
 
 ## Signing
-No secrets or team IDs are committed (`DEVELOPMENT_TEAM` is empty). Set your team in Xcode (Signing & Capabilities) or pass `DEVELOPMENT_TEAM=XXXXXXXXXX` to `xcodebuild`. Keep it out of `project.yml` or use a local, git-ignored xcconfig.
+No secrets are committed. `DEVELOPMENT_TEAM` in `project.yml` is Bunker41's team (`4ZTMY9Z42V`), which publishes Magpie, so Xcode and `xcodebuild` sign with it without any setting. For your own signing, change it there along with the bundle id and App Group, or pass `DEVELOPMENT_TEAM=XXXXXXXXXX` to `xcodebuild`.
 
 ## Widgets and the App Group
 Home Screen and Lock Screen widgets (ADR-059) live in the `MagpieWidgets` extension. They only read a snapshot the app writes into an App Group container (`Shared/WidgetSnapshot.swift`, written by `App/WidgetSnapshotWriter.swift` from `GET /api/v1/summary` and the offline queue). The group is `APP_GROUP_IDENTIFIER` in `project.yml` (Magpie's is `group.com.simpleworks.beans`); for your own signing, use a group of your own and turn on App Groups for both App IDs (the app's and `<bundle id>.widgets`), or let Xcode's automatic signing do it. Without the group the app still runs; the widgets show "Open Magpie and sign in".

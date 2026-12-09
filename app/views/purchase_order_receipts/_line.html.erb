@@ -38,12 +38,14 @@
       <div class="field">
         <div class="flex items-center justify-between gap-2">
           <%= label_tag "serials_#{line.id}", "Serial numbers, one per line", class: "label" %>
-          <button type="button" class="btn-outline" data-action="receive#choose scanner#open" data-scanner-mode-param="receive" data-scanner-context-param="<%= line.id %>" data-receive-line-param="<%= line.id %>"
+          <%# Sends the scanner head's scans to this line, opening its camera (receive#scanHere, ADR-082). %>
+          <button type="button" class="btn-outline" data-action="receive#scanHere" data-receive-line-param="<%= line.id %>"
                   aria-label="Scan serial numbers of <%= item.name %>"><%= icon("scan", class: "size-4") %> Scan</button>
         </div>
         <%= text_area_tag "serials[#{line.id}]", params.dig(:serials, line.id.to_s), id: "serials_#{line.id}", rows: 3, class: "input font-mono text-[14px]",
               autocomplete: "off", spellcheck: false, aria: { describedby: "serials_#{line.id}_count" },
-              data: { receive_target: "serials", line_id: line.id, per_package: Quantity.to_api(line.units_per_package), outstanding: Quantity.to_api(line.stock_quantity(line.outstanding)),
+              data: { receive_target: "serials", line_id: line.id, item_id: item.id, item_name: item.name,
+                      per_package: Quantity.to_api(line.units_per_package), outstanding: Quantity.to_api(line.stock_quantity(line.outstanding)),
                       action: "input->receive#serialsChanged focus->receive#choose" } %>
         <p id="serials_<%= line.id %>_count" class="text-[13px] text-muted" aria-live="polite"></p>
       </div>

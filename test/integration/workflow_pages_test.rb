@@ -124,7 +124,7 @@ class WorkflowPagesTest < ActionDispatch::IntegrationTest
     get new_purchase_order_receipt_path(po, **org)
     assert_response :success
     assert_select "textarea[name='serials[#{turbo_line.id}]']"
-    assert_select "button[data-scanner-mode-param=receive][data-scanner-context-param='#{turbo_line.id}']"
+    assert_select "button[data-action~='receive#scanHere'][data-receive-line-param='#{turbo_line.id}']"
     assert_select "input[type=date][name='lot_expiries[#{oil_line.id}]']"
     assert_select "input[name='lots[#{oil_line.id}]']"
 

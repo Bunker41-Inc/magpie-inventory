@@ -9,7 +9,7 @@ are stored and replayed byte-for-byte.
 | | |
 |---|---|
 | Display name | `Magpie` (placeholder) |
-| applicationId / namespace | `ca.bunker41.magpieinventory` (the Play package; permanent once published) / `com.example.magpie` (Kotlin package, internal only) |
+| applicationId / namespace | `ca.bunker41.magpie` for both: the Play package (permanent once published) and the Kotlin package |
 | minSdk / targetSdk / compileSdk | 28 / 36 / 36 |
 | Hotwire Native Android | 1.4.1 (`dev.hotwire:core`, `dev.hotwire:navigation-fragments`) |
 | Toolchain | Gradle 9.8.2 (wrapper, checksum-pinned), AGP 9.5.1 with built-in Kotlin, KGP/Kotlin 2.4.21, JDK 21 |
@@ -33,7 +33,10 @@ app/src/main/kotlin/com/example/magpie/
   main/TabsController.kt    Bottom navigation (4 Hotwire navigators + native Scan action)
   main/MagpieTab.kt         Tab definitions (/go/home, /go/items, Scan, /go/counts, /go/more)
   main/DeepLinks.kt         App Link / magpie:// resolver (pure, unit-tested)
-  web/MagpieWebFragment.kt  Default web destination with native loading + error (Retry) screens
+  web/MagpieWebFragment.kt  Default web destination with native loading + error (Retry) screens, and the
+                            CAMERA permission for the pages' scanner heads
+  web/MagpieWebChromeClient.kt  Grants the page's camera request (getUserMedia) to Magpie's origin
+  web/WebCamera.kt          The decision for a page's camera request (pure, unit-tested)
   web/MagpieWebView.kt      Appends "Magpie Android/<version>" to Hotwire's user agent
   bridge/                   barcode-scanner, haptics, offline-queue bridge components
   scanner/                  ScannerActivity (CameraX + ML Kit), ScanSessions, Symbology, ScanDebouncer
@@ -85,6 +88,8 @@ Unit tests cover the pure-Kotlin parts:
   exponential backoff; other 4xx / malformed bodies kept; 401 → sign-in required and no retries
   until a new token is configured; not-configured; organization switch; `clear` wipes queue
   and token but keeps the device id.
+* `WebCameraTest` – which page camera requests are granted, asked for (with the reason first or
+  not), denied (another origin) or left to Hotwire.
 * `SymbologyTest`, `ScanDebouncerTest`, `DeepLinksTest`, `UrlsTest`, `CredentialStoreTest`.
 
 ## Running on the emulator
@@ -104,13 +109,13 @@ Unit tests cover the pure-Kotlin parts:
 
    ```sh
    ./gradlew installDebug
-   adb shell am start -n ca.bunker41.magpieinventory/com.example.magpie.main.MainActivity
+   adb shell am start -n ca.bunker41.magpie/.main.MainActivity
    ```
 4. Deep links (development scheme and App Link paths):
 
    ```sh
-   adb shell am start -a android.intent.action.VIEW -d "magpie://s/ABC123" ca.bunker41.magpieinventory
-   adb shell am start -a android.intent.action.VIEW -d "https://magpieinventory.com/o/acme/items" ca.bunker41.magpieinventory
+   adb shell am start -a android.intent.action.VIEW -d "magpie://s/ABC123" ca.bunker41.magpie
+   adb shell am start -a android.intent.action.VIEW -d "https://magpieinventory.com/o/acme/items" ca.bunker41.magpie
    ```
    (The https form only opens the app without a chooser once App Links are verified; see below.)
 5. WebView debugging is enabled in debug builds: `chrome://inspect` on the host.
@@ -121,7 +126,9 @@ For a LAN IP instead, also add that IP to `app/src/debug/res/xml/network_securit
 
 **Camera scanning cannot be meaningfully verified on an emulator.** The emulator's virtual
 scene camera can show a preview, but reliable barcode decoding, autofocus, torch and real
-lighting need a physical device.
+lighting need a physical device. On one, check the scanner heads' camera in the page: the CAMERA
+prompt on the first press, the reason after turning it down once, and the full-screen scanner after
+turning it down for good.
 
 ## Configuration
 
@@ -166,20 +173,35 @@ adds the action item and lazy host creation.
 ### Scan tab (choice and why)
 
 Tapping Scan evaluates JavaScript in the current tab's WebView that calls
-`window.MagpieNative.scan({ mode: "lookup", continuous: false })` — the function the page's
-`barcode-scanner` bridge controller installs. That sends the normal bridge `scan` message to the
-native component, the scanner opens, and the reply goes back through the bridge, where the web
-controller dispatches `scanner:external` with `{ code, symbology, mode: "lookup" }` and the page's
-scanner controller does the lookup (`POST /o/<org>/scan`) and navigates to the result.
+`window.MagpieScanHeadPull()`: it presses SCAN on the page's scanner head on screen (the counter's,
+the Scan page's, a stock screen's, a count list's or a barcode box's; ADR-081 to ADR-083), as the
+iPhone app's Scan tab does. When nothing takes it (no head on screen, signed out, still loading),
+the tab routes to `/go/scan?open=1`: the Scan page on the current tab (not a modal, per the path
+configuration), its camera opening at once. All meaning of a code (lookup, unknown-code handling,
+navigation) stays in Rails.
 
-Chosen because it is exactly the path docs/NATIVE.md describes ("dispatching the web scanner
-through the bridge"), it is the same code path as in-page scan buttons, and all meaning of a code
-(lookup, unknown-code handling, navigation) stays in Rails. Injecting a `scanner:external` event
-from native would bypass the bridge contract and skip the web's own state. If the current page has
-no bridge (signed out, outside an organization, still loading) the tab falls back to visiting
-`/go/scan` (presented modally by the path configuration).
+### The camera in the page (ADR-083)
+
+The pages' scanner heads use the camera in the web view (getUserMedia), with their own reader,
+flashlight and **Scan from a photo**, as in a browser; the web picks this for a user agent with
+`Hotwire Native Android` and no `scan-head` component (`app/javascript/lib/camera_choice.js`).
+`web/MagpieWebChromeClient.kt` (installed by `MagpieWebFragment.createWebChromeClient`) answers the
+page's permission request:
+
+* only `RESOURCE_VIDEO_CAPTURE` on its own, and only for the app's own origin (`AppConfig.baseUrl`);
+  any other request is left to Hotwire's `HotwireWebChromeClient`, and another origin is denied;
+* granted when the runtime `CAMERA` permission is; otherwise it's asked for, with the full-screen
+  scanner's reason shown first (Continue / Not now) when `shouldShowRequestPermissionRationale`
+  says so, and the page is granted or denied with the answer.
+
+The decision is the pure `web/WebCamera.kt` (unit-tested in `WebCameraTest`). When the page still
+can't have the camera (turned down, permanently denied, no camera), the head opens the full-screen
+`barcode-scanner` below in its mode instead, and every head goes straight there after (until the
+web view loads the app afresh); its denied panel links to Settings.
 
 ### `barcode-scanner`
+
+The fallback for the pages' scanner heads (see above).
 
 * `scan` `{ mode, continuous, title }` opens a full-screen `ScannerActivity` (CameraX
   `PreviewView` + ML Kit analyzer at ~1280×720, keep-only-latest backpressure).
@@ -274,7 +296,7 @@ redirects):
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "ca.bunker41.magpieinventory",
+    "package_name": "ca.bunker41.magpie",
     "sha256_cert_fingerprints": ["<SHA-256 of the signing certificate>"]
   }
 }]
@@ -284,8 +306,8 @@ Use the fingerprint of the key that signs the installed APK: `keytool -list -v -
 release.jks -alias <alias>` for self-signed builds, or the **app signing key** fingerprint from
 Play Console (Setup › App integrity) when using Play App Signing (include the upload/debug keys
 too if you want those builds to verify). Check with
-`adb shell pm get-app-links ca.bunker41.magpieinventory` and re-verify with
-`adb shell pm verify-app-links --re-verify ca.bunker41.magpieinventory`.
+`adb shell pm get-app-links ca.bunker41.magpie` and re-verify with
+`adb shell pm verify-app-links --re-verify ca.bunker41.magpie`.
 
 ## Signing (release)
 
@@ -318,7 +340,7 @@ offline "needs attention" notification).
 
 ## Release checklist
 
-- [ ] `applicationId` is `ca.bunker41.magpieinventory` (the Kotlin `namespace` can stay). The launcher icon (`ic_launcher_foreground`, `ic_launcher_monochrome`) is generated from the brand artwork by `bin/rails brand:assets`.
+- [ ] `applicationId` is `ca.bunker41.magpie`. The launcher icon (`ic_launcher_foreground`, `ic_launcher_monochrome`) is generated from the brand artwork by `bin/rails brand:assets`.
 - [ ] `magpie.releaseBaseUrl` / `magpie.appLinkHost` default to magpieinventory.com; serve `assetlinks.json` for that host with the Play app-signing fingerprint.
 - [ ] Bump `versionCode`/`versionName` in `app/build.gradle.kts`.
 - [ ] Configure signing via env/Gradle properties; build `bundleRelease`; keep the upload key out of the repo.

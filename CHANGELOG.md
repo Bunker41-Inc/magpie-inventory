@@ -3,6 +3,46 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.2.0 (2026-12-09)
+
+Magpie 2.2 has one scanner everywhere: the Scan page, the stock screens, receiving, barcode boxes and a count's list
+all scan in place with the same mechanical scanner, and the full-screen camera is gone from the web. In the iPhone app
+(2.1.0, build 33 and up) the Scan tab presses SCAN on the scanner on screen, and the shopping list prints. The public
+home page shows the app above the fold.
+
+* The public home page shows the app beside the headline on a computer, and right under the buttons on a phone, so it's
+  in view without scrolling.
+* The shopping list's **Print** works in the iPhone and iPad app, with the system print sheet (app 2.1.0, build 33).
+  Older versions of the app, and the Android app for now, don't show the button, instead of showing one that does
+  nothing.
+* The Scan button in the tab bar, **Scan** on Home, and the scan buttons on Search and the item list open a scanner
+  like the counter's: the camera in a window, a strip under it and a **SCAN** button. Each press reads one code and
+  the strip says what it is (the item's name and picture, its SKU, where it is and how many are on hand, or a place)
+  without leaving the page; tap it to open it, or press again for the next one. An unknown code turns the light amber
+  and offers **Create an item with this barcode**. The last few scans are listed under it, and **Type a code** stays
+  for labels that won't scan. Offline it looks codes up on the device. In the iPhone app the Scan tab opens it too and
+  then presses **SCAN**, as the side buttons do (app 2.1.0, build 33); older versions of the app keep their
+  full-screen scanner, and what it reads shows on the page.
+* The same scanner is built into the screens where a scan fills something in, instead of the full-screen camera.
+  Update stock, Move stock, Check out, Add what came in, Use stock and logging waste have it above the search box: it
+  starts shut, **SCAN** opens it, and each press after that reads one code. An item turns the light green, shows its
+  name and carries on with it; a place's label starts Update stock or Move stock there, as before; a code that's
+  nothing turns it amber, offers **Create an item with this barcode** to people who can add items, and the scanner
+  stays ready. Receiving an order with serial-numbered items has one scanner for the order: **Scan** beside a line
+  sends the scans there and opens the camera, each press adds one serial number to that line, and the strip says
+  which item it went to (amber for one already in the list, or when no line is chosen). The camera stays open
+  between presses, and it works offline. The tab bar's Scan button, the iPhone app's Scan tab and its side buttons
+  press **SCAN** on these screens; older versions of the app keep their full-screen scanner.
+* The full-screen camera is gone from the web: every scan goes through that scanner. A barcode box's scan button (on
+  an item's page, the new item form and the item form offline) opens it under the box; one press reads the code into
+  the box and puts it away. A count's list has it at the top: **Scan to count** and **Scan the first item** open it,
+  each press counts as before, and the list jumps to the line and marks it, offline too. The item page's scan button
+  now fills in its box. A hand scanner's codes show on the scanner on screen, and on a screen without one an unknown
+  code opens the Scan page with it, which looks it up on the device when offline. The scanner has a flashlight button
+  when the camera has a light, and **Scan from a photo** when the camera can't start. The camera picker is gone: it
+  uses the back camera. In the Android app the scanner's camera runs in the page, asking for camera access first,
+  with the full-screen scanner only when it can't have it, and the Scan tab presses **SCAN** on the scanner on screen.
+
 ## 2.1.0 (2026-12-09)
 
 Magpie 2.1 works things out for you, from your own records only: how long stock lasts and the minimums its use

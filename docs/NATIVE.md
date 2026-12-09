@@ -15,7 +15,7 @@ native/android   Kotlin, Hotwire Native Android (Gradle)
 | Purpose | Endpoint | Notes |
 |---|---|---|
 | Start URL | `GET /` | Redirects to the last organization's dashboard, or to sign-in |
-| Tab entry points | `GET /go/home`, `/go/items`, `/go/counts`, `/go/locations`, `/go/scan`, `/go/activity`, `/go/search`, `/go/more` | Redirect into the last-used organization |
+| Tab entry points | `GET /go/home`, `/go/items`, `/go/counts`, `/go/locations`, `/go/scan`, `/go/activity`, `/go/search`, `/go/more` | Redirect into the last-used organization (`/go/scan?open=1` keeps `?open=1`: the Scan page's camera opens at once) |
 | Path configuration | `GET /configurations/ios_v1.json`, `/configurations/android_v1.json` | Hotwire Native rules (modal contexts, pull-to-refresh) |
 | Native detection | User-Agent contains `Hotwire Native` | Rails hides web chrome (sidebar, tab bar) for native |
 | Device token | `POST /o/<org>/native/device_token` (session cookie + CSRF, called by web JS) | Returns `{token, expires_at, organization, api_base, scopes}` |
@@ -34,7 +34,7 @@ a hidden element rendered only for native requests inside an organization.
 
 | Direction | Event | Data |
 |---|---|---|
-| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"receive"\|"waste"\|"deliver"\|"use", continuous: Bool, title: String }` |
+| web → native | `scan` | `{ mode: "lookup"\|"adjust"\|"move"\|"capture"\|"count"\|"receive"\|"waste"\|"deliver"\|"use"\|"checkout"\|"choose", continuous: Bool, title: String }` |
 | native → web | reply (repeatable for continuous) | `{ code: String, symbology: String }` |
 | native → web | reply | `{ cancelled: true }` when the person closes the scanner |
 | native → web | reply | `{ error: "camera_denied" \| "unavailable" }` |
@@ -50,12 +50,26 @@ a hidden element rendered only for native requests inside an organization.
   with a button to open Settings.
 * Android: ML Kit Barcode Scanning + CameraX `PreviewView` (continuous),
   torch toggle, runtime `CAMERA` permission with rationale and denied state.
+  Since ADR-083 it's the fallback: the pages' scanner heads use the camera in
+  the web view (see "Android: the camera in the page" below).
+* iPhone builds without `scan-head` still get it from every scanner head, in
+  the head's mode: one code for a barcode box (`capture`) and for choosing an
+  item, continuous on a count (the counter's head and the list's) and when
+  receiving.
 
 ### `scan-head` (iOS)
 
 The counter's scanner head (ADR-070): a camera window inside the one-at-a-time counter, read one code per pull of the
-trigger. The page draws the shutter and the SCAN trigger; the app draws the picture, laser, corners, a flash on a read,
-the torch and a close button, in a view laid over the page's window.
+trigger. The Scan page (`/o/<org>/scan`, ADR-081) has the same head on its own, to look codes up: the page shows what
+each code is on the tape under the window and stays ready for the next. The screens whose scans fill them in have it
+built in (ADR-082): the stock screens' "which item?" step (Update stock, Move stock, Check out, Add what came in, Use
+stock, Log waste), where a read chooses the item, and receiving an order, where each read adds a serial number to a
+line. Since ADR-083 there's no other camera on the web: a barcode box's scan button opens one under the box, where a
+read fills the box in and the head puts itself away (`capture`), and a count's list has one at the top (`count`, as
+the counter's). All use this contract unchanged; the page's `scan_head_controller.js` decides what a read means
+(`mode` "count", "lookup", "capture", the stock screen's mode, "choose" on one drawn offline, or "receive"). The page draws the shutter and the
+SCAN trigger; the app draws the picture, laser, corners, a flash on a read, the torch and a close button, in a view
+laid over the page's window. One head is on screen at a time.
 
 | Direction | Event | Data |
 |---|---|---|
@@ -74,8 +88,22 @@ the torch and a close button, in a view laid over the page's window.
 * Codes are taken only while the trigger is pulled, and only from the band around the laser (`rectOfInterest`).
 * Side buttons: `AVCaptureEventInteraction` (iOS 17.2+; volume, and Camera Control on iPhone 16), which iOS delivers
   only while the app's camera runs and the view is on screen.
-* An app without the component: the page opens the full-screen `barcode-scanner` in `count` mode instead (the web view
-  doesn't play camera video in place). Android: the browser camera fallback until it has the component.
+* An iPhone build without the component: the page opens the full-screen `barcode-scanner` instead, in the head's
+  mode: `count` (continuous) on the counter and a count's list, `lookup` (one code) on the Scan page, `capture` (one
+  code) for a barcode box, the screen's mode on the stock screens (one code, which chooses the item as before), and
+  `receive` (continuous) when receiving. Its code comes back as `scanner:external` and shows on the head's tape
+  (`scanner:handed`), or fills in the box.
+* Android: the camera in the page. The Android app has no `scan-head` component, but its web view plays the page's
+  camera, so the head runs as in a browser (getUserMedia, the head's own reader, flashlight and **Scan from a
+  photo**). `lib/camera_choice.js` decides: user agent `Hotwire Native Android`, no `scan-head` component, and
+  `navigator.mediaDevices.getUserMedia` there. `MagpieWebChromeClient.onPermissionRequest` answers the page: only
+  `RESOURCE_VIDEO_CAPTURE`, only for the app's own origin (`AppConfig.baseUrl`), granted once the runtime `CAMERA`
+  permission is (asked for with the scanner's reason shown first when Android says to, `WebCamera`); anything else is
+  left to Hotwire. If getUserMedia still fails, the head opens the full-screen `barcode-scanner` in its mode, and every
+  head goes straight there after, until the web view loads the app afresh.
+* The Scan page opened with `?open=1` opens the camera at once: in the app, as soon as the `scan-head` bridge
+  controller has connected (the page waits up to 2 s for it). The page is kept by the service worker, so it opens
+  offline too, and looks codes up on the device's copy of the items and places when the server can't be reached.
 
 ### `haptics`
 
@@ -91,6 +119,16 @@ Prints labels on a Bluetooth label printer (Phomemo M110/M120/M220, ADR-063). Th
 | web → native | `print` | `{ model: "m110", label, total, writes: [{ data: base64, delay: ms }] }` | `{ ok: true }` or `{ ok: false, error, cancelled? }` |
 | web → native | `forget` | `{}` | |
 | web → native | `pdf` | `{ name, data: base64 }`: a PDF for the system's preview (Print, Share), instead of loading it into the web view, which leaves the page behind it stuck | `{ ok }` |
+
+### `print` (iOS)
+The system print sheet for the page on screen, since `window.print()` does nothing in the app's web view. The page's
+print styles apply, as in a browser (`.no-print` is left out). A Print button (`shared/_print_button`) starts hidden in
+the app and `bridge--print` shows it, so an app without the component (before 2.1.0 build 33, and Android for now)
+never shows a button that does nothing. A popover on iPad.
+
+| Direction | Event | Data |
+|---|---|---|
+| web → native | `print` | `{ title }`: the print job's name (else "Magpie") |
 
 ### `offline-queue`
 
@@ -123,14 +161,26 @@ Replay rules (native):
 
 ## 3. Navigation & UX
 
-* Tabs: Home (`/go/home`), Items (`/go/items`), Scan (native action → opens
-  scanner in `lookup` mode by dispatching the web scanner through the bridge; on
-  a count's one-at-a-time counter it pulls the counter's trigger instead, via
-  `window.MagpieScanHeadPull()`),
+* Tabs: Home (`/go/home`), Items (`/go/items`), Scan (native action, ADR-081:
+  it pulls the trigger of the scanner head on screen, via
+  `window.MagpieScanHeadPull()`, which is the one-at-a-time counter's, the
+  Scan page's, the one built into a stock screen or the receiving screen
+  (ADR-082), or a count's list's or a barcode box's (ADR-083): an open head
+  first, then one in view; with none on screen it routes to the Scan page with
+  `?open=1`, so its camera opens straight away: `/o/<org>/scan?open=1` for
+  the organization of the page on screen, else `/go/scan?open=1`. The path
+  configuration pushes that onto the current tab rather than presenting a
+  modal, so the Scan tab stays in view to pull the trigger again, as do the
+  side buttons. App builds before 33 present the full-screen `lookup`
+  scanner instead and hand its code to `/go/scan` (a modal) as
+  `scanner:external` once `[data-scanner-ready]` is set; the page shows it on
+  its tape. Android does the same through the bridge),
   Counts (`/go/counts`), More (`/go/more`: everything that isn't a tab, the same
   list as the web's More sheet, starting with Search). On iOS the first screen of
   each tab also has a search button in its title bar.
-* Modal context for forms per path configuration.
+* Modal context for forms per path configuration. `/scan` is a modal (older
+  builds' hand-off); `/scan?open=1` is pushed with pull-to-refresh off (rules
+  see the query string).
 * Titles: the title bar shows the page's `<title>`, which in the native apps is
   the page's short heading without the brand (`document_title`). So pages don't
   repeat it there: `page_header` moves its heading to the title bar (visually

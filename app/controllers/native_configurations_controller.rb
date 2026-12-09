@@ -12,7 +12,11 @@ class NativeConfigurationsController < ActionController::API
           properties: { context: "modal", pull_to_refresh_enabled: false } },
         { patterns: [ "/counts/\\d+$" ], properties: { pull_to_refresh_enabled: false } },
         { patterns: [ "/users/sign_in", "/users/sign_up" ], properties: { context: "default", presentation: "replace_root" } },
-        { patterns: [ "/scan$" ], properties: { context: "modal" } }
+        { patterns: [ "/scan$" ], properties: { context: "modal" } },
+        # The Scan page opened by the iPhone app's Scan tab (build 33 on, ADR-081): on the tab you're on, not a modal, so
+        # the Scan tab stays in view and pulls its trigger, and without pull-to-refresh, so a drag isn't a reload.
+        # Rules see the query string, so the older builds' /go/scan (no ?open=1) stays a modal.
+        { patterns: [ "/scan\\?open=1$" ], properties: { context: "default", pull_to_refresh_enabled: false } }
       ],
       platform:
     }

@@ -19,7 +19,7 @@
     { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" }
   ],
   "shortcuts": [
-    <%# /go/scan opens Scan in the organization you last used (HomeController#go). %>
-    { "name": "Scan", "short_name": "Scan", "description": "Scan a barcode or QR code", "url": "/go/scan", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    <%# /go/scan opens Scan in the organization you last used (HomeController#go), its camera opening (ADR-081). %>
+    { "name": "Scan", "short_name": "Scan", "description": "Scan a barcode or QR code", "url": "/go/scan?open=1", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

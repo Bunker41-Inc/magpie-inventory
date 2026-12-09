@@ -35,32 +35,32 @@ class GuideLooseEndsTest < ActionDispatch::IntegrationTest
 
   # ---- Scan shortcut ----------------------------------------------------------------
 
-  test "the home-screen Scan shortcut opens Scan in your organization, after signing in if need be" do
+  test "the home-screen Scan shortcut opens Scan in your organization, its camera opening, after signing in if need be" do
     get "/manifest.json"
     shortcut = JSON.parse(response.body)["shortcuts"].find { |s| s["name"] == "Scan" }
-    assert_equal "/go/scan", shortcut["url"]
+    assert_equal "/go/scan?open=1", shortcut["url"]
 
     get shortcut["url"]
-    assert_redirected_to "/o/#{@org.slug}/scan"
+    assert_redirected_to "/o/#{@org.slug}/scan?open=1"
 
     sign_out @user
     get shortcut["url"]
     assert_redirected_to new_user_session_path
     post user_session_path, params: { user: { email: @user.email, password: "correct horse battery" } }
-    assert_redirected_to "/go/scan"
+    assert_redirected_to "/go/scan?open=1"
   end
 
   # ---- hand scanners ----------------------------------------------------------------
 
-  test "screens that ask for an item take a hand scanner's code the way their own scan button does" do
+  test "screens that ask for an item take a hand scanner's code the way their own scanner head does" do
     get waste_path(org)
-    assert_select "[data-scan-mode=waste] button[data-scanner-mode-param=waste]"
+    assert_select "[data-scan-mode=waste] [data-controller=scan-head][data-scan-head-mode-value=waste]"
     get usage_path(org)
-    assert_select "[data-scan-mode=use] button[data-scanner-mode-param=use]"
+    assert_select "[data-scan-mode=use] [data-controller=scan-head][data-scan-head-mode-value=use]"
     get new_adjustment_path(org)
-    assert_select "[data-scan-mode=adjust] button[data-scanner-mode-param=adjust]"
+    assert_select "[data-scan-mode=adjust] [data-controller=scan-head][data-scan-head-mode-value=adjust]"
     get new_transfer_path(org)
-    assert_select "[data-scan-mode=move]"
+    assert_select "[data-scan-mode=move] [data-controller=scan-head][data-scan-head-mode-value=move]"
 
     drill = create_item(@org, name: "Drill", serialized: true)
     vendor = @org.vendors.create!(name: "Acme Supply")
@@ -69,7 +69,8 @@ class GuideLooseEndsTest < ActionDispatch::IntegrationTest
     get new_purchase_order_receipt_path(po, **org)
     assert_select "form[data-scan-mode=receive][data-controller~=receive]" do
       assert_select "[data-receive-target=message][hidden]"
-      assert_select "button[data-action~='receive#choose'][data-receive-line-param=?]", line.id.to_s
+      assert_select "button[data-action~='receive#scanHere'][data-receive-line-param=?]", line.id.to_s
+      assert_select "#receive-scanner[data-controller=scan-head][data-scan-head-mode-value=receive]"
       assert_select "textarea[data-action~='focus->receive#choose']"
     end
   end

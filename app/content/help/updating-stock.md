@@ -19,7 +19,7 @@ To move stock from one place to another, use **Move** instead (see [Moving stock
 You can start from several places:
 
 - **An item's page**: choose **Update stock** under the quantity. To change the stock at one particular place, choose the pencil next to that place under **Where it is**. For an item with lots, each lot has its own pencil.
-- **Home**: the **Update stock** tile. Scan the item with **Scan an item**, or type its name, SKU, part number or barcode in the search box and tap it.
+- **Home**: the **Update stock** tile. Scan the item with the scanner at the top (press **SCAN** to open the camera, then again to read the code), or type its name, SKU, part number or barcode in the search box and tap it.
 - **A location's page**: **Update stock** above **What's here** opens the same search with that place already chosen.
 
 The built-in Owner, Admin, Manager and Member roles can update stock, and so can the frontline role on crew screens. Viewers can't. If someone's access is limited to certain locations, they can only update stock there.

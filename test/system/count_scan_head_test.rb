@@ -107,7 +107,6 @@ class CountScanHeadTest < ApplicationSystemTestCase
     assert_selector "[data-scan='open']", wait: 5 # closed: the first pull opens it
     page.execute_script("window.__code = 'GLOVE-1'; document.querySelector(\"[aria-label='Scan a barcode']\").click()")
     assert_selector ".head-tape-row", text: "Gloves", wait: 5
-    assert_no_selector "dialog[open]" # not the full-screen scanner
   end
 
   test "with the scanner open, the camera, SCAN and Next fit an iPhone SE's screen in the app" do
