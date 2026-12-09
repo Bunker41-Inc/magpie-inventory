@@ -4,14 +4,14 @@
   <%= page_header("Move stock", back: { path: item_path(@item), label: @item.name }) %>
   <div class="card p-4 mb-4 flex items-center gap-3">
     <%= render "items/thumb", item: @item, size: "size-12" %>
-    <div class="flex-1 min-w-0"><p class="font-semibold truncate"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
+    <div class="flex-1 min-w-0"><p class="font-semibold break-words"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
     <%= link_to "Change", new_transfer_path, class: "btn-ghost btn-sm" %>
   </div>
 
   <% if @open_counts.present? %>
     <div class="mb-4 rounded-xl bg-info-soft text-info px-4 py-3 text-sm flex items-start gap-2">
       <%= icon("info", class: "size-4 mt-0.5 shrink-0") %>
-      <p><%= @item.name %> is being counted at <%= @from_location.name %> (<%= safe_join(@open_counts.map { |c| link_to(c.reference, stock_count_path(c), class: "underline") }, ", ") %>). Moving it now is fine: the count keeps the move when stock is updated.</p>
+      <p><%= @item.name %> is being counted at <%= location_short_label(@from_location) %> (<%= safe_join(@open_counts.map { |c| link_to(c.reference, stock_count_path(c), class: "underline") }, ", ") %>). Moving it now is fine: the count keeps the move when stock is updated.</p>
     </div>
   <% end %>
   <% if @sources.empty? %>
@@ -25,12 +25,13 @@
         <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><ul class="list-disc pl-5"><% t.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div>
       <% end %>
       <div class="field">
+        <%# Each place by the end of its path no other place shares ("Aisle 01 › Shelf B"); the full path under it when that says more. %>
+        <% from_path = location_label(@from_location) if @from_location && location_label(@from_location) != location_short_label(@from_location) %>
         <%= label_tag :from_location_id, "From", class: "label" %>
-        <%= select_tag :from_location_id, options_for_select(@source_locations.map { |location, total| [ "#{location.name} — #{qty(total, @item)}", location.id ] }, @from_location&.id), class: "input",
-              aria: { describedby: ("from-location-path" if @from_location&.ancestor_ids.present?) },
+        <%= select_tag :from_location_id, options_for_select(@source_locations.map { |location, total| [ "#{location_short_label(location)} — #{qty(total, @item)}", location.id ] }, @from_location&.id), class: "input",
+              aria: { describedby: ("from-location-path" if from_path) },
               data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_transfer_path(item_id: @item.id), navigate_param_value: "from_location_id" } %>
-        <%# The full path only when it says more than the name (a shelf inside an aisle), not "Dry storage" twice. %>
-        <% if @from_location&.ancestor_ids.present? %><p id="from-location-path" class="hint"><%= location_label(@from_location) %></p><% end %>
+        <% if from_path %><p id="from-location-path" class="hint"><%= from_path %></p><% end %>
       </div>
       <% if @item.track_lots? && @lot_levels.any? %>
         <div class="field">
@@ -42,7 +43,7 @@
       <div class="flex justify-center -my-2 text-faint"><%= icon("arrow-down") %></div>
       <div class="field">
         <%= label_tag :to_location_id, "To", class: "label" %>
-        <%= select_tag :to_location_id, options_for_select(@locations.reject { |l| l == @from_location }.map { |l| [l.path_name, l.id] }, @to_location&.id), include_blank: "Choose a location", required: true, class: input_class(t, :to_location) %>
+        <%= select_tag :to_location_id, options_for_select(location_options(@locations.reject { |l| l == @from_location }), @to_location&.id), include_blank: "Choose a location", required: true, class: input_class(t, :to_location) %>
         <%= field_error(t, :to_location) %>
       </div>
       <% if @item.serialized? %>

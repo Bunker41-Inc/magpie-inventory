@@ -42,7 +42,7 @@ class AdjustmentsController < ApplicationController
     @location = current_membership.visible_locations.find_by(id: params[:location_id]) if params[:location_id].present?
     @location ||= default_location
     @lot = @item.lots.find_by(id: params[:lot_id]) if @item&.track_lots? && params[:lot_id].present?
-    @query_results = current_organization.items.active.search(params[:q]).ordered.limit(20) if @item.nil? && params[:q].present?
+    search_items_to_pick if @item.nil?
   end
 
   # Only places this app knows: a named place, or one of these paths.

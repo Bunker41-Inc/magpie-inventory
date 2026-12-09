@@ -8,7 +8,7 @@ import { connect } from "lib/idb"
 const STORES = ["items", "levels", "locations", "categories", "minimums", "meta"]
 
 function open(namespace) {
-  return connect(`magpie-store:${namespace}`, 3, (db, event) => {
+  return connect(`magpie-store:${namespace}`, 4, (db, event) => {
     if (event.oldVersion < 1) {
       for (const name of ["items", "locations"]) db.createObjectStore(name, { keyPath: "id" })
       const levels = db.createObjectStore("levels", { keyPath: "id" })
@@ -23,8 +23,10 @@ function open(namespace) {
     if (event.oldVersion < 3) {
       if (db.objectStoreNames.contains("folders")) db.deleteObjectStore("folders")
       db.createObjectStore("categories", { keyPath: "id" })
-      for (const name of STORES) event.target.transaction.objectStore(name).clear()
     }
+    // Version 4: items carry the other numbers they're found by (search_text: part numbers, custom fields, ADR-073), so
+    // everything is fetched again.
+    if (event.oldVersion < 4) for (const name of STORES) event.target.transaction.objectStore(name).clear()
   })
 }
 

@@ -25,7 +25,10 @@ class CheckoutsController < ApplicationController
     authorize!("checkouts.manage")
     offline_screen!("checkout", **offline_checkout)
     @item = current_organization.items.active.find_by(id: params[:item_id])
-    return render(:pick_item) unless @item
+    unless @item
+      search_items_to_pick # the pick step's search box (it showed nothing before)
+      return render(:pick_item)
+    end
     @form = Checkouts::CheckOut.new(due_at: current_organization.checkout_default_days.days.from_now.end_of_day)
     load_form_context
   end

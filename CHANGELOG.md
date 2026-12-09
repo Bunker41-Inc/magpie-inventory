@@ -28,6 +28,24 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   account** on the sign-up form, even after a mistake. **Invite people** takes several addresses at once, separated by
   commas or new lines, all with the same role. On a phone only the chosen role spells out what it can do, so the choice
   stays in view.
+* Search says how many items match, and **See all** opens the rest in Items with the same search. Each result shows
+  how much there is and where most of it is, among the places you can see ("39 in Aisle 01 › Shelf A · 1 more place").
+* Search finds a part by any number on it: its SKU, the vendor's part number, other part numbers (OEM, aftermarket,
+  old) and custom field values, with or without dashes or spaces (LF11355 finds LF-11355), or part of one (1355). A
+  misspelt word is corrected to a word your own items use ("oil filtr" shows the oil filters and says so). With nothing
+  found, **Did you mean** offers the nearest names before **Add as a new item**. The item pickers on Use, Damaged or
+  lost, Move, Update stock and Check out search the same way, and Check out's search box now shows what it finds.
+* Add item warns as you type when an item already has the same name, SKU, barcode or part number ("Already have Oil
+  filter, bypass spin-on (LF-11355) · 39 ea in Aisle 01 › Shelf A — open it?"). Saving still adds the new item.
+* Places are listed as a tree everywhere you choose one: each place, then the places inside it, with numbers counting
+  up ("Aisle 2" before "Aisle 10"), by their full path. Messages and lists name a place by as much of its path as tells
+  it apart: "Moved 2 ea from Aisle 01 › Shelf B to Receiving".
+* Long item names show in full in search results, pickers and phone lists, instead of being cut off; one-line buttons
+  keep the end of the name, where the size or part number is.
+* **Adding several** places takes ranges: "Bin 1-12" adds Bin 1 to Bin 12, "Bin 01-12" keeps the zeros, "Shelf A-F"
+  adds Shelf A to Shelf F, and the form shows what it will add before you save (up to 200 at a time).
+* Offline, search finds items by their other part numbers and custom fields too. Devices fetch their copy again once
+  after updating.
 
 ## 2.0.0 (2026-12-08)
 

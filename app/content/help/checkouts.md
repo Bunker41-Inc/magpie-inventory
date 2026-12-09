@@ -31,7 +31,7 @@ Each row shows the item (with its serial number, if it has one), when it's due, 
 ![The Check-outs list on the Out tab, with tools out to mechanics and contractors, several due dates shown in red as overdue](checkouts-list "Check-outs")
 
 ## Check something out
-Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with **Scan an item**, or search for it by name, SKU or barcode and tap it in the results. You can also start from the **Check out a tool** button on [crew screens](/help/crew-screens).
+Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with **Scan an item**, or search for it by name, SKU, part number or barcode and tap it in the results. You can also start from the **Check out a tool** button on [crew screens](/help/crew-screens).
 
 The form shows the item and how many are available. **Change** picks a different item. Then fill in:
 

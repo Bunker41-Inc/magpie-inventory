@@ -41,7 +41,13 @@ class LocationsController < ApplicationController
   def create
     @location = current_organization.locations.build(location_params)
     authorize!("locations.manage", location: @location.parent) if @location.parent
-    names = params[:names].to_s.lines.map(&:strip).compact_blank.uniq
+    # One name per line, ranges spelled out: "Bin 1-12" is twelve places (ADR-073).
+    list = Locations::NameList.new(params[:names])
+    if list.error
+      @location.errors.add(:base, list.error)
+      return render(:new, status: :unprocessable_content)
+    end
+    names = list.names
     return create_several(names) if names.size > 1
     @location.name = names.first if names.one? && @location.name.blank?
     @location.kind = Location.guess_kind(@location.name, parent: @location.parent) if params[:kind_chosen].blank? && @location.name.present?
@@ -49,7 +55,7 @@ class LocationsController < ApplicationController
       AuditEvent.record("location.created", auditable: @location, data: { name: @location.name })
       # Building out a place (bins in a warehouse): back to it, ready for the next one.
       if (parent = @location.parent)
-        redirect_to location_path(parent), notice: "#{@location.name} added inside #{parent.name}."
+        redirect_to location_path(parent), notice: "#{@location.name} added inside #{helpers.location_short_label(parent)}."
       else
         redirect_to location_path(@location), notice: "#{@location.name} added."
       end
@@ -127,7 +133,7 @@ class LocationsController < ApplicationController
       end
     end
     created.each { |l| AuditEvent.record("location.created", auditable: l, data: { name: l.name }) }
-    notice = "#{helpers.pluralize(created.size, 'location')} added#{" inside #{parent.name}" if parent}."
+    notice = "#{helpers.pluralize(created.size, 'location')} added#{" inside #{helpers.location_short_label(parent)}" if parent}."
     redirect_to(parent ? location_path(parent) : locations_path, notice:)
   rescue ActiveRecord::RecordInvalid => e
     @location.errors.add(:base, "“#{e.record.name}”: #{e.record.errors.full_messages.to_sentence}. Nothing was added.")

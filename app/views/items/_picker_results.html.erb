@@ -1,0 +1,37 @@
+<%# What a "which item?" search box found (ItemPicking): the best first, each whole name (similar parts differ at the
+    end: size, length, part number) and what's on hand; a misspelling's correction said; with nothing, the nearest
+    names. Locals: link (item => where choosing it goes), data (the links' data attributes). %>
+<% search = @item_search %>
+<% data = local_assigns[:data] %>
+<% if @query_results.any? %>
+  <% if search.corrected? %>
+    <p class="text-[14px] text-muted">No items match “<%= search.query %>”. Showing <strong class="text-ink font-medium">“<%= search.corrected_query %>”</strong> instead.</p>
+  <% end %>
+  <div class="-mx-4 sm:-mx-5 divide-line border-t border-line">
+    <% @query_results.each do |item| %>
+      <%= link_to link.call(item), class: "row-link min-h-14", data: do %>
+        <%= render "items/thumb", item: item %>
+        <span class="flex-1 min-w-0 break-words font-medium"><%= item.name %></span>
+        <span class="tabular-nums text-muted shrink-0"><%= qty(item.quantity_on_hand, item) %></span>
+      <% end %>
+    <% end %>
+  </div>
+  <% if @query_results.size == ItemPicking::PICKER_RESULTS && search.count > @query_results.size %>
+    <p class="text-[13px] text-muted" role="status"><%= @query_results.size %> of <%= number_with_delimiter(search.count) %> shown. Type more of the name or number to narrow them down.</p>
+  <% end %>
+<% else %>
+  <div class="text-[14px] text-muted space-y-2">
+    <p>No items match “<%= search.query %>”.</p>
+    <% if (nearest = search.suggestions).any? %>
+      <p>Did you mean</p>
+      <div class="-mx-4 sm:-mx-5 divide-line border-y border-line">
+        <% nearest.each do |item| %>
+          <%= link_to link.call(item), class: "row-link min-h-12 text-ink", data: do %>
+            <span class="flex-1 min-w-0 break-words font-medium"><%= item.name %></span>
+            <span class="tabular-nums text-muted shrink-0"><%= qty(item.quantity_on_hand, item) %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

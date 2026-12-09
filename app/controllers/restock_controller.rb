@@ -29,7 +29,7 @@ class RestockController < ApplicationController
       end
     end
     flash[:alert] = problems.to_sentence if problems.any?
-    flash[:notice] = "Moved #{moved.to_sentence} to #{@place.name}." if moved.any?
+    flash[:notice] = "Moved #{moved.to_sentence} to #{helpers.location_short_label(@place)}." if moved.any?
     redirect_to restock_path(location_id: @place.id), status: :see_other
   end
 

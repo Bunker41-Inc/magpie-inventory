@@ -6,7 +6,7 @@
 
   <div class="card p-4 mb-4 flex items-center gap-3">
     <%= render "items/thumb", item: @item, size: "size-12" %>
-    <div class="flex-1 min-w-0"><p class="font-semibold truncate"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
+    <div class="flex-1 min-w-0"><p class="font-semibold break-words"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
     <%= link_to "Change", new_adjustment_path(location_id: @location&.id, **(params[:return_to] == "deliveries" ? { change: "add", return_to: "deliveries" } : {})), class: "btn-ghost btn-sm" %>
   </div>
 
@@ -26,7 +26,7 @@
 
       <div class="field">
         <%= label_tag :location_id, "Location", class: "label" %>
-        <%= select_tag :location_id, options_for_select(@locations.map { |l| [l.path_name, l.id] }, @location&.id), class: "input",
+        <%= select_tag :location_id, options_for_select(location_options(@locations), @location&.id), class: "input",
               data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_adjustment_path(item_id: @item.id), navigate_param_value: "location_id", navigate_carry_value: "adjustment[change]:change" } %>
         <% if @item.track_lots? && !@lot %>
           <% lot_levels = @item.stock_levels.where(location: @location).where.not(lot_id: nil).where("quantity > 0").includes(:lot).sort_by { |s| [ s.lot.expires_on ? 0 : 1, s.lot.expires_on || Date.current, s.lot.number ] } %>

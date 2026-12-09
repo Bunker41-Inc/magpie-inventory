@@ -51,7 +51,7 @@
       <%= link_to item_path(level.item), class: "row-link" do %>
         <%= render "items/thumb", item: level.item %>
         <span class="flex-1 min-w-0">
-          <span class="block font-medium line-clamp-2 break-words"><%= level.item.name %></span>
+          <span class="block font-medium break-words"><%= level.item.name %></span>
           <span class="block text-[13px] text-muted truncate"><%= level.location_id == @location.id ? "Here" : level.location.path_name.delete_prefix("#{@location.path_name} › ") %><%= " · Lot #{level.lot.number}" if level.lot %></span>
         </span>
         <span class="font-semibold tabular-nums"><%= qty(level.quantity, level.item) %></span>

@@ -129,6 +129,7 @@ Rails.application.routes.draw do
       end
       collection do
         get :archived
+        get :duplicates
         patch :bulk
       end
       resources :barcodes, only: %i[create destroy], controller: "item_barcodes"

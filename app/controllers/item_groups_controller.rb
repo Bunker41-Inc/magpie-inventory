@@ -67,7 +67,7 @@ class ItemGroupsController < ApplicationController
       adjustment.save ? changed += 1 : problems << "#{item.variant_label}: #{adjustment.errors.full_messages.to_sentence}"
     end
     flash[:alert] = problems.to_sentence if problems.any?
-    flash[:notice] = "#{helpers.pluralize(changed, 'number')} saved at #{location.name}." if changed.positive? || problems.empty?
+    flash[:notice] = "#{helpers.pluralize(changed, 'number')} saved at #{helpers.location_short_label(location)}." if changed.positive? || problems.empty?
     redirect_to item_group_path(@group, location_id: location.id), status: :see_other
   end
 

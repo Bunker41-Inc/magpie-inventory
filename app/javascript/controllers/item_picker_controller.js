@@ -37,25 +37,40 @@ export default class extends Controller {
     try {
       const response = await fetch(url, { headers: { Accept: "application/json" }, signal: this.request.signal })
       if (!response.ok) throw new Error(response.status)
-      const { items } = await response.json()
+      const { items, corrected, suggested } = await response.json()
       if (query !== this.inputTarget.value.trim()) return
-      this.render(items)
+      this.render(items, null, this.heading(query, corrected, suggested))
     } catch (error) {
       if (error.name !== "AbortError") this.render([], "Couldn't search right now. Check your connection.")
     }
   }
 
-  render(items, message = null) {
+  // Nothing matched as typed: what was searched instead ("oil filter" for "oil filtr"), or the nearest names (Items::Search).
+  heading(query, corrected, suggested) {
+    if (corrected) return `No items match “${query}”. Showing “${corrected}”:`
+    if (suggested) return `No items match “${query}”. Did you mean:`
+    return null
+  }
+
+  render(items, message = null, heading = null) {
     this.items = items
     this.active = -1
     this.listTarget.replaceChildren(...items.map((item, i) => this.option(item, i)))
+    if (heading && items.length) {
+      const note = document.createElement("li")
+      note.setAttribute("role", "presentation")
+      note.className = "px-3 py-2 text-[13px] text-muted"
+      note.textContent = heading
+      this.listTarget.prepend(note)
+    }
     if (!items.length) {
       const empty = document.createElement("li")
       empty.className = "px-3 py-2.5 text-[14px] text-muted"
-      empty.textContent = message || "No items match. Try part of the name, the SKU or a barcode."
+      empty.textContent = message || "No items match. Try part of the name, a part number or a barcode."
       this.listTarget.append(empty)
     }
-    this.announce(items.length ? `${items.length === 30 ? "30 or more" : items.length} items. Use the arrow keys to choose.` : (message || "No items match."))
+    const count = `${items.length === 30 ? "30 or more" : items.length} items. Use the arrow keys to choose.`
+    this.announce(items.length ? (heading ? `${heading} ${count}` : count) : (message || "No items match."))
     this.open()
   }
 

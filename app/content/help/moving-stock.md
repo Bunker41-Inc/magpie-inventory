@@ -34,7 +34,7 @@ The built-in Owner, Admin, Manager and Member roles can move stock, and so can t
 
 ## Start from a place or a scan
 - **A location's page**: **Move stock** above **What's here** asks which item, with that place already chosen as **From**.
-- **Home**: the **Move stock** tile asks which item. Choose **Scan an item**, or search by name, SKU or barcode.
+- **Home**: the **Move stock** tile asks which item. Choose **Scan an item**, or search by name, SKU, part number or barcode.
 - **Scanning**: on that screen, scanning an item opens its move; scanning a location's label chooses that place as **From**, then asks for the item.
 - **Crew screens**: the **Move stock** button opens the same screen (see [Crew screens for frontline staff](/help/crew-screens)).
 

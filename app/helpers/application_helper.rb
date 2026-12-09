@@ -134,6 +134,18 @@ module ApplicationHelper
 
   def qty(value, item = nil, unit: true) = Quantity.format(value, item, unit:)
 
+  # A long name shortened in the middle, for a one-line button: similar parts differ at the end (the size, the length,
+  # the part number), so the end stays, and a bracketed part number stays whole ("Hydraulic hose assembly, -10…
+  # (HY-1234)"). The counter's middleTrim (count_session_controller.js) does the same.
+  def middle_trim(text, max = 40)
+    text = text.to_s
+    return text if text.length <= max
+    code = text[/\s(\([^()]{1,14}\))\z/, 1]
+    return "#{text[0, max - code.length - 2].rstrip}… #{code}" if code && code.length < max - 4
+    tail = (max - 1) / 2
+    "#{text[0, max - 1 - tail].rstrip}…#{text[-tail..].lstrip}"
+  end
+
   # Rails lists only its own zone names. A zone saved from the browser at
   # sign-up ("America/Toronto") goes first, so it shows and stays selected
   # instead of the select falling back to the first zone in the list.
@@ -144,11 +156,16 @@ module ApplicationHelper
 
   # A location's full path ("Heavy Diesel Stores › Aisle 14 › Shelf C"):
   # shelf and bin names repeat across aisles. One query per request.
-  def location_label(location)
-    return "" unless location
-    @location_names ||= current_organization.locations.pluck(:id, :name).to_h
-    [ *location.ancestor_ids, location.id ].filter_map { |id| @location_names[id] }.join(" › ")
-  end
+  def location_label(location) = location ? location_labels.full(location) : ""
+
+  # The shortest end of its path that no other place shares: "Aisle 14 › Shelf C", or "Receiving" when there's one.
+  # For messages and lists; where a place is chosen, the full path (location_options).
+  def location_short_label(location) = location ? location_labels.short(location) : ""
+
+  # [[full path, id], …] for a select of places, in the order given (Location.ordered: each place, then what's inside it).
+  def location_options(locations) = locations.map { |location| [ location_label(location), location.id ] }
+
+  def location_labels = @location_labels ||= Locations::Labels.new(current_organization)
 
   # A quantity in a numeric (.num) table column: the number, then the unit in
   # a fixed-width slot, so the digits line up even when units differ

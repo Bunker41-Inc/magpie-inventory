@@ -9,9 +9,11 @@
     <% if location.new_record? %>
       <details class="mt-1" <%= "open" if params[:names].present? %>>
         <summary class="text-[13px] link cursor-pointer w-fit">Adding several? Put one name per line</summary>
-        <%= text_area_tag :names, params[:names], rows: 5, class: "input mt-2", placeholder: "Shelf A1\nShelf A2\nShelf A3", aria: { label: "Names, one per line" },
+        <%= text_area_tag :names, params[:names], rows: 5, class: "input mt-2", placeholder: "Receiving\nBin 1-12\nShelf A-F", aria: { label: "Names, one per line", describedby: "names-hint names-preview" },
                           data: { location_kind_target: "names", action: "input->location-kind#several" } %>
-        <p class="hint">Each gets the type and the “Inside” below. Leave the type as it is and each one's type is guessed from its name.</p>
+        <%# What will be added, ranges spelled out the way Locations::NameList does. %>
+        <p id="names-preview" class="hint text-ink" aria-live="polite" hidden data-location-kind-target="preview"></p>
+        <p id="names-hint" class="hint">A range adds one place for each: “Bin 1-12” adds Bin 1 to Bin 12, “Shelf A-F” adds Shelf A to Shelf F. Each gets the type and the “Inside” below. Leave the type as it is and each one's type is guessed from its name.</p>
       </details>
     <% end %>
   </div>
@@ -25,7 +27,7 @@
     <div class="field">
       <%= f.label :parent_id, "Inside another place?", class: "label" %>
       <% candidates = current_organization.locations.active.ordered.reject { |l| location.persisted? && (l.id == location.id || l.descendant_of?(location)) } %>
-      <%= f.select :parent_id, candidates.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, { include_blank: "No, it's a place of its own" }, class: input_class(location, :parent) %>
+      <%= f.select :parent_id, location_options(candidates), { include_blank: "No, it's a place of its own" }, class: input_class(location, :parent) %>
       <%= field_error(location, :parent) %>
     </div>
   </div>
