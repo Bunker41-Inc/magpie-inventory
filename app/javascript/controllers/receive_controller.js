@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { scanFeedback, scanStatus } from "lib/feedback"
+import { scanFeedback } from "lib/feedback"
 import { el } from "lib/offline_count"
 import { tapeRow, tapeIdle, tapeIcons } from "lib/scan_tape"
 
@@ -79,11 +79,10 @@ export default class extends Controller {
   }
 
   // What a scan came to: on the tape (the scanner head's light waits for it when it read the code, else the beep or
-  // buzz), and on the full-screen scanner's status line while that's open. Without a scanner head (nothing on the
-  // order takes serial numbers), the message at the top says why it wasn't added.
+  // buzz). Without a scanner head (nothing on the order takes serial numbers), the message at the top says why it
+  // wasn't added.
   answer({ code, via, message, row, field = null, ok = false }) {
     if (!this.hasTapeTarget) this.say(ok ? null : message)
-    scanStatus(message, ok)
     this.drawTape(tapeRow(row, this.icon))
     if (via === "head") window.dispatchEvent(new CustomEvent("receive:scan-result", { detail: { known: ok, code } }))
     else scanFeedback(ok, field || (this.hasTapeTarget ? this.tapeTarget : this.messageTarget))

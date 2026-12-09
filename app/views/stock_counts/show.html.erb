@@ -106,7 +106,8 @@
                 <label for="scan-quantity" class="label">Each scan counts</label>
                 <input id="scan-quantity" type="number" min="1" step="any" value="1" inputmode="decimal" class="input tabular-nums" data-count-session-target="scanQuantity">
               </div>
-              <button type="button" class="btn-primary flex-1 sm:flex-none" data-action="scanner#open" data-scanner-mode-param="count"><%= icon("scan") %> Scan to count</button>
+              <%# Opens the scanner head at the top of the list. %>
+              <button type="button" class="btn-primary flex-1 sm:flex-none" data-action="count-session#scanToCount"><%= icon("scan") %> Scan to count</button>
             </div>
           </details>
         </div>
@@ -127,6 +128,13 @@
     <%= render "stock_counts/found_codes", count: @count %>
 
     <div data-count-session-target="listView">
+    <% if @counter && @count.in_progress? %>
+      <%# The list's scanner head (ADR-083), at its top: each press counts one code as the counter's does (count-session
+          #scanned), and the list jumps to its line. The counter has its own, so only one is on screen at a time. %>
+      <div class="count-scanner mb-4" data-role="list-scanner">
+        <%= render "shared/scan_head", mode: "count", tape: :count %>
+      </div>
+    <% end %>
     <%= form_with url: stock_count_path(@count), method: :get, class: "flex flex-wrap gap-2 mb-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
       <%= hidden_field_tag :location_id, @location&.id || ("all" if params[:location_id] == "all") %>
       <label class="relative flex-1 min-w-48"><span class="sr-only">Find an item in this count</span>

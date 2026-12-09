@@ -127,7 +127,6 @@ class ScanPageSystemTest < ApplicationSystemTestCase
     page.execute_script("window.__code = 'GLOVE-1'")
     find("nav[aria-label='Primary'] button[aria-label='Scan a barcode']").click
     within(".lookup-tape") { assert_text "Gloves" }
-    assert_no_selector "dialog[open]" # not the full-screen scanner
     assert_current_path in_org(@org, "/scan?open=1")
   ensure
     page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
@@ -155,7 +154,7 @@ class ScanPageSystemTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
   end
 
-  test "Search's and the item list's scan buttons open the Scan page too; a barcode box's scan button keeps the sheet" do
+  test "Search's and the item list's scan buttons open the Scan page too; a barcode box's opens its own scanner head" do
     viewport(1280, 900) # the item list's scan button sits with its filters on a wide screen
     visit in_org(@org, "/search")
     find("main button[aria-label='Scan']").click
@@ -165,10 +164,11 @@ class ScanPageSystemTest < ApplicationSystemTestCase
     find("main button[aria-label='Scan a barcode']").click
     assert_current_path in_org(@org, "/scan?open=1")
 
-    # A scan that fills in a box (ADR-081); the stock screens and receiving have their own scanner head (ADR-082).
+    # A scan that fills in a box: the head under it (ADR-083), as the stock screens and receiving have theirs (ADR-082).
     visit in_org(@org, "/items/#{@gloves.id}")
+    page.execute_script(FAKE_APP)
     find("button[aria-label='Scan barcode']").click
-    assert_selector "dialog[open]"
+    assert_selector "[data-scan-head-mode-value='capture'][data-scan='open']"
     assert_current_path in_org(@org, "/items/#{@gloves.id}")
   end
 
@@ -206,7 +206,6 @@ class ScanPageSystemTest < ApplicationSystemTestCase
     page.execute_script("window.dispatchEvent(new CustomEvent('scanner:external', { detail: { code: 'GLOVE-1', symbology: 'code_128', mode: 'lookup' } }))")
     within(".lookup-tape") { assert_text "Gloves"; assert_text "12 ea" }
     assert_current_path in_org(@org, "/scan")
-    assert_no_selector "dialog[open]"
   end
 
   test "a typed code and a hand scanner's show the same way; a computer puts the cursor in the box, a phone doesn't" do

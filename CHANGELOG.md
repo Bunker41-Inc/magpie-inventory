@@ -26,6 +26,15 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   which item it went to (amber for one already in the list, or when no line is chosen). The camera stays open
   between presses, and it works offline. The tab bar's Scan button, the iPhone app's Scan tab and its side buttons
   press **SCAN** on these screens; older versions of the app keep their full-screen scanner.
+* The full-screen camera is gone from the web: every scan goes through that scanner. A barcode box's scan button (on
+  an item's page, the new item form and the item form offline) opens it under the box; one press reads the code into
+  the box and puts it away. A count's list has it at the top: **Scan to count** and **Scan the first item** open it,
+  each press counts as before, and the list jumps to the line and marks it, offline too. The item page's scan button
+  now fills in its box. A hand scanner's codes show on the scanner on screen, and on a screen without one an unknown
+  code opens the Scan page with it, which looks it up on the device when offline. The scanner has a flashlight button
+  when the camera has a light, and **Scan from a photo** when the camera can't start. The camera picker is gone: it
+  uses the back camera. In the Android app the scanner's camera runs in the page, asking for camera access first,
+  with the full-screen scanner only when it can't have it, and the Scan tab presses **SCAN** on the scanner on screen.
 
 ## 2.1.0 (2026-12-09)
 

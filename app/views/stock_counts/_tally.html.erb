@@ -26,13 +26,7 @@
       scan and moves to its item, so scanning finds the item and +1 counts the rest. %>
   <div class="device mt-3.5 mx-auto w-full max-w-[22rem] px-3.5 pt-3.5 pb-4 flex flex-col items-stretch gap-3"
        data-controller="scan-head" data-scan="closed">
-    <div class="head-window" data-scan-head-target="window">
-      <video class="head-video" data-scan-head-target="video" playsinline muted aria-hidden="true"></video>
-      <span class="head-corners" aria-hidden="true"></span>
-      <span class="head-laser" aria-hidden="true"></span>
-      <button type="button" class="head-close" data-action="scan-head#close" aria-label="Close the scanner"><span><%= icon("x", class: "size-3.5") %></span></button>
-      <button type="button" class="head-shutter" data-action="scan-head#open"><%= icon("scan", class: "size-5") %> Tap to open the scanner</button>
-    </div>
+    <%= render "shared/scan_head_window" %>
     <%# The last scan, what it came to and whether it's saved: every scan saves at once, so nothing waits for Next. Tap
         it to go back to its item. Drawn by count-session#drawTape; only with the scanner open. %>
     <ol class="head-tape" data-role="tape" aria-label="Last scan" hidden></ol>
@@ -112,8 +106,9 @@
   <p class="mt-1 text-muted max-w-sm mx-auto" data-role="done-body"></p>
   <div class="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
     <button type="button" class="btn-outline" data-action="count-session#tallySkipped" data-role="skipped" hidden></button>
-    <%# Nothing on the list yet (count-session#showTallyDone): scanning starts it; Done counting is in the header. %>
-    <button type="button" class="btn-primary" data-action="scanner#open" data-scanner-mode-param="count" data-role="scan-first" hidden><%= icon("scan", class: "size-4") %> Scan the first item</button>
+    <%# Nothing on the list yet (count-session#showTallyDone): scanning starts it, with the list's scanner head (the
+        counter has no item to show yet); Done counting is in the header. %>
+    <button type="button" class="btn-primary" data-action="count-session#scanFirst" data-role="scan-first" hidden><%= icon("scan", class: "size-4") %> Scan the first item</button>
     <div data-role="done-action"><%= render "stock_counts/done_button", count:, remaining:, approver: %></div>
   </div>
 </div>

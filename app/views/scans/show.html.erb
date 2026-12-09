@@ -2,13 +2,13 @@
 <%# The Scan page (ADR-081): the counter's scanner head (ADR-070) on its own, to see what a code is. A window onto the
     camera behind a shutter, the tape under it, SCAN at the bottom (or the phone's side buttons in the iPhone app). One
     press reads one code; what it is shows on the tape and the scanner stays ready for the next. Opened from a Scan
-    button (?open=1) the camera opens at once. lookup-scanner looks codes up, from SCAN, a hand scanner, the code box or
-    an older app's full-screen scanner, which hands its codes to this page. Kept on the device for offline use, so
-    nothing here depends on the address. %>
+    button (?open=1) the camera opens at once. lookup-scanner looks codes up: from the head (SCAN, a hand scanner, an
+    older app's full-screen scanner, a photo), the code box, and another screen's that had nowhere to show it (#code=).
+    Kept on the device for offline use, so nothing the server draws here depends on the address. %>
 <div class="max-w-md mx-auto" data-controller="lookup-scanner"
      data-lookup-scanner-url-value="<%= scan_path(format: :json) %>" data-lookup-scanner-items-url-value="<%= items_path %>"
      data-lookup-scanner-user-value="<%= current_user.id %>" data-lookup-scanner-org-value="<%= current_organization.slug %>"
-     data-action="scanner:scanned@window->lookup-scanner#scanned scanner:lookup@window->lookup-scanner#handedIn scan-head:say->lookup-scanner#said">
+     data-action="scanner:scanned@window->lookup-scanner#scanned scan-head:say->lookup-scanner#said">
   <%= page_header("Scan", subtitle: "Point at a barcode or QR code and press SCAN to see what it is. Nothing changes.") %>
   <% if @unknown %>
     <div class="card card-pad mb-4 bg-warning-soft" role="alert">
@@ -20,13 +20,7 @@
 
   <div class="device lookup-device mx-auto w-full max-w-[22rem] px-3.5 pt-3.5 pb-4 flex flex-col items-stretch gap-3"
        data-controller="scan-head" data-scan-head-mode-value="lookup" data-scan-head-open-with-value="open" data-scan="closed">
-    <div class="head-window" data-scan-head-target="window">
-      <video class="head-video" data-scan-head-target="video" playsinline muted aria-hidden="true"></video>
-      <span class="head-corners" aria-hidden="true"></span>
-      <span class="head-laser" aria-hidden="true"></span>
-      <button type="button" class="head-close" data-action="scan-head#close" aria-label="Close the scanner"><span><%= icon("x", class: "size-3.5") %></span></button>
-      <button type="button" class="head-shutter" data-action="scan-head#open"><%= icon("scan", class: "size-5") %> Tap to open the scanner</button>
-    </div>
+    <%= render "shared/scan_head_window" %>
     <%# What the last code is (lookup-scanner#draw): tap it to open it. %>
     <ol class="head-tape lookup-tape" aria-label="Last scan" data-lookup-scanner-target="tape">
       <li class="lookup-idle">What you scan shows here</li>

@@ -48,12 +48,14 @@
           <label class="flex items-start gap-3 text-[14px] min-h-11"><%= check_box_tag :quantity_in_packs, "1", params[:quantity_in_packs] == "1", class: "checkbox mt-0.5" %><span>The quantity above is in these packs <span class="block text-[13px] text-muted">4 cases of 12 is kept as 48. You can count in cases later.</span></span></label>
         </div>
       </details>
-      <div class="field">
+      <%# The scan button opens a scanner head under the box (shared/_capture_scanner, ADR-083). %>
+      <div class="field" data-controller="capture-scanner" data-action="scanner:scanned->capture-scanner#scanned scan-head:say->capture-scanner#said scan-head:closed->capture-scanner#closed">
         <%= label_tag :barcode, "Barcode", class: "label" %>
         <div class="flex gap-2">
-          <%= text_field_tag :barcode, @barcode, placeholder: "Optional — scan or type", class: "input font-mono", autocomplete: "off" %>
-          <button type="button" class="btn-icon btn-outline shrink-0" data-action="scanner#open" data-scanner-mode-param="capture" data-scanner-target-param="#barcode" aria-label="Scan barcode"><%= icon("scan", class: "size-4") %></button>
+          <%= text_field_tag :barcode, @barcode, placeholder: "Optional — scan or type", class: "input font-mono", autocomplete: "off", data: { capture_scanner_target: "field" } %>
+          <button type="button" class="btn-icon btn-outline shrink-0" data-capture-scanner-target="button" data-action="capture-scanner#toggle" aria-label="Scan barcode" aria-expanded="false"><%= icon("scan", class: "size-4") %></button>
         </div>
+        <%= render "shared/capture_scanner" %>
       </div>
       <div class="field">
         <span class="label">Photo</span>

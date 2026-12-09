@@ -62,7 +62,6 @@ class InlineScannersTest < ApplicationSystemTestCase
     end
     assert_selector "[data-scan='open']" # the flash is over, the camera still open
     assert_current_path in_org(@org, "/adjustments/new")
-    assert_no_selector "dialog[open]" # not the full-screen scanner
 
     # Nothing in view: the pull gives up and says what to do.
     scan nil
@@ -134,7 +133,6 @@ class InlineScannersTest < ApplicationSystemTestCase
     visit in_org(@org, "/waste")
     tab_bar_scan
     assert_selector "[data-scan='open'][data-scan-native]", wait: 5
-    assert_no_selector "dialog[open]" # not the full-screen scanner
     page.execute_script("window.__code = 'GLOVE-1'")
     tab_bar_scan
     assert_current_path in_org(@org, "/waste?item_id=#{@gloves.id}"), wait: 5
@@ -170,7 +168,7 @@ class InlineScannersTest < ApplicationSystemTestCase
     assert_equal({ "mode" => "move", "continuous" => false }, page.evaluate_script("window.nativeScan"))
   end
 
-  test "a hand scanner still chooses the item as before" do
+  test "a hand scanner's code chooses the item too" do
     open_screen "/adjustments/new"
     hand_scan "GLOVE-1"
     assert_current_path in_org(@org, "/adjustments/new?item_id=#{@gloves.id}"), wait: 5
