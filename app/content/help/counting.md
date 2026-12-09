@@ -195,6 +195,8 @@ Some items keep disagreeing with the record: easy to miscount, used without bein
 - The same list shows **Places** where a third or more of the lines counted in their last 4 counts were off (3 at least), with **Count it**.
 - On a count's review, their lines say *Often off in its last counts*.
 
+![The Often off list on Counts: four items with how many of their last counts were off and the money they were off by in all, Spot check these now and Count them every week, and a shelf under Places with 3 of 8 lines off and Count it](counts-often-off "Counts › Often off")
+
 The flag never shows what was expected, so it's safe for counters to see. On a blind count's review, only people who approve counts see it.
 
 ## Count freshness

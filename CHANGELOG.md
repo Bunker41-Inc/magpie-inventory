@@ -203,8 +203,13 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   5 back above the minimum · 3 covered by an order**, and lists them.
 * Fewer, better notifications: one line per kind with how many and what to do ("14 items went low or out of stock · 1
   out of stock · Order these"), sent every 10 minutes at most. An organization can hold them overnight: **Hold alerts
-  overnight** in Settings › General, off unless turned on, with the hours to choose (9 pm to 7 am to start with). Nothing is sent for stock that's on order, or for an alert that cleared or was dismissed first. The emailed
-  summary has one line per kind with a link to act on it. Notification settings explain each kind.
+  overnight** in Settings › General, off unless turned on, with the hours to choose (9 pm to 7 am to start with).
+  Nothing is sent for stock that's on order, or for an alert that cleared or was dismissed first. The emailed summary
+  has one line per kind with a link to act on it. Notification settings explain each kind, and say whether alerts go
+  out day and night or wait overnight.
+* The demo's Kestrel Steel uses a few dozen fast-moving filters, fittings, seals and bolts on most jobs and counts them
+  every Friday, and mechanics take a few without booking them out, so how long stock lasts, suggested minimums and
+  **Often off** all have something to show. The help guides have new screenshots of them.
 * **Approvals in money**: stock changes can wait for approval when they're worth more than an amount (quantity times
   the item's cost), as well as or instead of more than a number of units. Over either limit waits. An item with no cost
   waits under a money limit alone. Undo still refuses when putting a change back would need approval. Settings explain

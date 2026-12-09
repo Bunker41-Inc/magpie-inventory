@@ -17,6 +17,8 @@ Magpie looks at what you've used to say how long the rest will last. It's worked
 ## How fast an item is used
 Open an item and find **How fast it's used**. It says how much you use, such as "You use about 1.3 a day", and what that's based on: how much was used, how many times, and over how many days.
 
+![How fast it's used on an item's page: about 3.6 a week, from 32 used 11 times in the last 60 days, and a suggested minimum of 6 because Northern Filtration Supply takes 3 days, with Set minimum to 6 ea and Every suggestion](forecast-usage "Item › How fast it's used")
+
 What counts as use is stock that left and isn't coming back:
 
 - Stock used or sold, including sales imports.
@@ -38,6 +40,8 @@ Rates are worked out again every night, and straight away for an item whenever i
 Next to the stock on an item's page, a line says how long what's on hand lasts at that rate, such as "About 12 days left at this rate · runs out around Dec 21". Choose it to go to **How fast it's used**.
 
 In the **Items** list on a computer, the **Runs out** column shows the date and how many days that is. On a phone, an item that runs out within a month says so under its name.
+
+![Items filtered to Runs out within 30 days and sorted Runs out soonest: items out of stock first, marked Out now, then the date each runs out and how many days away it is, such as Dec 20 and 11 days](forecast-runs-out "Items › Runs out within 30 days")
 
 To see what runs out soonest:
 
@@ -66,6 +70,8 @@ Choose **Set minimum to** to use it. Magpie records the change in the audit log,
 
 ### Set many at once
 Choose **Every suggestion** on an item, or **Suggested minimums** on the items list filtered to **No minimum set**, to open **Suggested minimums**. It lists every suggestion with what it's for, the minimum now and the suggested **Minimum** and **Usually reorder**, each of which you can change.
+
+![Suggested minimums with Show, Category, Vendor and Place, 40 suggestions, and rows with the minimum now and the suggested Minimum and Usually reorder: most marked Higher than needed and unticked, and an engine oil with No minimum, ticked](forecast-suggested-minimums "Items › Suggested minimums")
 
 - **Show** narrows the list to items with no minimum, minimums too low or minimums higher than needed. **Category**, **Vendor** and **Place** narrow it further.
 - Suggestions that would raise a minimum, or set one, start ticked. Suggestions that would lower one start unticked, so stock isn't cut back without a look.

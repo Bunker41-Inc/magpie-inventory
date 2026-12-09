@@ -48,4 +48,13 @@ module SettingsHelper
   def settings_section(title, description = nil, &block)
     render "settings/section", title:, description:, body: capture(&block)
   end
+
+  # An hour of the day as people say it: "Midnight", "7 am", "Noon", "9 pm".
+  def hour_of_day(hour) = { 0 => "Midnight", 12 => "Noon" }.fetch(hour) { "#{hour % 12} #{hour < 12 ? 'am' : 'pm'}" }
+
+  # When the organization holds alerts overnight (ADR-079), else nil.
+  def alert_quiet_hours(organization)
+    from, til = organization.alert_quiet_from, organization.alert_quiet_until
+    "between #{hour_of_day(from)} and #{hour_of_day(til)}" if organization.alert_quiet_hours && from != til
+  end
 end

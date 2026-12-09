@@ -92,7 +92,7 @@ Click the bin icon on a photo or file to remove it. Removing one can't be undone
 ## The item page
 Open any item to see everything about it. Across the top are the star, **Edit**, and the **More actions** menu with **Full history**, **Print label** and **Count this item**, plus **Duplicate** and **Archive** for people who can edit items.
 
-![An item page showing stock on hand with its pack breakdown, where it is, details, barcodes and packs](item-page "An item's page")
+![An item page showing stock on hand with its pack breakdown, where it is, how fast it's used, details, barcodes and packs](item-page "An item's page")
 
 The main column shows:
 

@@ -45,7 +45,7 @@ The form shows the item and how many are available. **Change** picks a different
 
 Choose **Check out**. The stock leaves the **From** place straight away and the check-out page opens. If the item isn't in stock anywhere you can check out from, the form says **Nothing available** instead.
 
-![The Check out form for a digital multimeter, with who's taking it, the tool crib as the place it comes from, a serial number to choose and the due date](checkouts-new "Check-outs › Check out")
+![The Check out form for a digital multimeter, with who's taking it and the person who usually borrows it, the tool crib as the place it comes from, a serial number to choose and the due date](checkouts-new "Check-outs › Check out")
 
 ### What gets recorded
 A check-out is a stock change with the reason **Checked out**, so it appears in [Activity](/help/activity) and in the item's history with who did it and who has it now. On-hand stock at the **From** place goes down by what went out. A serial number shows as checked out until it comes back.

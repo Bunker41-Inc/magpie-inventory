@@ -79,6 +79,8 @@ Buy at the shop or the cash-and-carry rather than ordering from vendors in Magpi
 - Each line says where it goes: the place with its own minimum, otherwise where most of the item is.
 - Lines are grouped by store: the item's vendor. Items without one are under **No store set**, at the end.
 
+![The Shopping list on a phone, with Print, the items under No store set, each with how much is left, its minimum and where it goes, a box for how many to buy, and Add what I bought at the bottom](reorder-shopping-list-phone "Shopping list")
+
 Tick each line as it goes in the basket. The ticks stay on your phone if you close the page or lose signal. Back at work, choose **Add what I bought**: everything ticked is recorded as received where it goes, one stock change per item, noted *Shopping list*. For items kept in lots, enter the lot number (and the expiry date, if the item keeps one) first. If any line can't be added, nothing is, and the page says which line and why. The message offers **Undo** for 30 seconds. If your organization requires approval for stock changes, the same rules as **Update stock** apply.
 
 **Print** prints the list, grouped by store. Items with serial numbers are added on **Update stock**, where each serial number is entered.

@@ -49,7 +49,7 @@ Click **Filter** to open the filters. Each one applies as soon as you choose it,
 
 With a **Stock** filter on, the heading says what's showing, with **Show everything** to drop it. When you're looking at low or out-of-stock items, purchase orders are on and you can manage purchasing, **Order what's low** takes you to what to reorder (see [Reordering](/help/reordering)).
 
-![The Filter panel open over the item list, with Stock, Last counted, Location, Tag and Type](item-list-filters "Items › Filter")
+![The Filter panel open over the item list, with Only my favorites, Stock, Runs out, Last counted, Location, Tag and Type](item-list-filters "Items › Filter")
 
 Home opens this list already filtered from each group under **Stock health** and the low-stock line under **Needs you**, and **Counts** does from each age under **Count freshness**.
 

@@ -48,7 +48,7 @@ You can also add vendors as you go:
 - On an item's form, type a name in **Or type a new vendor's name** under **Vendor**. If a vendor with that name already exists, the item is linked to it; otherwise it's added. This needs the same permission as adding a vendor.
 - When you import items, a **Vendor** column links each item to the vendor with that name, adding any that are new. See [Importing items](/help/importing).
 
-![A vendor's page, with contact details and the items bought from them](vendors-show "Settings › Vendors › vendor")
+![A vendor's page, with contact details, the lead time learned from its last orders with Use 6 days, and the items bought from them](vendors-show "Settings › Vendors › vendor")
 
 ## Link items to a vendor
 Open an item, choose **Edit** and find **More details**:

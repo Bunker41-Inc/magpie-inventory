@@ -64,6 +64,13 @@ class HeavyDieselSeed
                [ "loss", "Shelf short after the weekend; not found in the bays" ], [ "damage", "Bag split; contaminated with grit" ] ].freeze
     RETURN_NOTES = [ "Cracked housing", "Case missing", "Display flickers", "Bent; tagged out for repair" ].freeze
 
+    # As in any stores, a few dozen parts get most of the use: the filters, fittings, fuses, seals, bolts and clamps
+    # that go on nearly every job. They're what usage rates, days left and suggested minimums learn from (ADR-078), and
+    # they're counted every Friday. Mechanics help themselves to a few without booking them out, so the count often
+    # finds those short (Counts::OftenOff, ADR-079).
+    FAST_MOVERS = 30
+    UNBOOKED = 5
+
     def play_history
       @real_now = Time.current
       @agenda = Hash.new { |hash, day| hash[day] = [] }
@@ -123,6 +130,7 @@ class HeavyDieselSeed
       schedule(time_on(day, 13, 13.5)) { restock_trucks } if day.wednesday?
       schedule(time_on(day, 8.5, 9)) { lend_loaners } if day.monday? || day.thursday?
       schedule(time_on(day, 6.8, 6.95)) { start_cycle_count } if day.monday?
+      schedule(time_on(day, 13.5, 14)) { start_cycle_count(@fast_template) } if day.friday?
       schedule(time_on(day, 10, 15)) { request_adjustment } if day.thursday? || (day.monday? && @r.rand < 0.5)
       if day.tuesday? || day.thursday?
         2.times { |i| key = @vendor_rotation.next; schedule(time_on(day, 9 + i, 9.8 + i)) { raise_po(key) } }
@@ -148,6 +156,9 @@ class HeavyDieselSeed
       @truck_items = @org.reorder_levels.where(location: @trucks[1]).order(:id).pluck(:item_id)
       @vendor_rotation = (VENDORS.keys - %i[tools]).cycle
       @on_order = Set.new
+      busy = @catalog.select { |e| e[:family].line_stock && e[:place] == :shelf && e[:row][:item_type] == "consumable" && e[:row][:min_quantity] }
+      @fast_movers = busy.reject { |e| e[:row][:serialized] || e[:row][:track_lots] }.map { |e| e[:id] }.sample(FAST_MOVERS, random: @r)
+      @unbooked = @fast_movers.sample(UNBOOKED, random: @r).to_set
     end
 
     def member(key) = @people.fetch(key)
@@ -253,9 +264,10 @@ class HeavyDieselSeed
     def work_order_usage
       job = active_jobs.reject { |j| j[:spec][:key] == :site }.sample(random: @r) if @r.rand < 0.65
       ids = job ? job[:spec][:categories].flat_map { |f| @pools[f] } : @all_parts
-      lines = stocked(ids, @r.rand(1..3)).map do |id|
+      fast = @r.rand < 0.85 ? stocked(@fast_movers, @r.rand(1..3)) : [] # filters, fittings or bolts, on most jobs
+      lines = (stocked(ids - fast, @r.rand(1..3)) + fast).map do |id|
         item = @items[id]
-        line(item, @home[id], -[ @r.rand(1..4), on_hand(item, @home[id]).floor ].min, "usage")
+        line(item, @home[id], -[ @r.rand(1..(fast.include?(id) ? 5 : 4)), on_hand(item, @home[id]).floor ].min, "usage")
       end
       if @r.rand < 0.2 && (id = @chemicals.sample(random: @r)) && (lot = lot_with(@items[id], @flammables, 1))
         lines << line(@items[id], @flammables, -1, "usage", lot:)
@@ -447,8 +459,9 @@ class HeavyDieselSeed
     # received into Receiving and put away.
     def raise_po(key, items: nil, limit: @r.rand(6..25), submit: true, place: true, cancel: false, notes: nil)
       vendor = @vendors.fetch(key)
-      items ||= @org.items.where(vendor:, archived_at: nil).where("quantity_on_hand <= min_quantity")
-                    .where.not(id: @on_order.to_a).order(:number).limit(limit).pluck(:id).map { |id| @items[id] }
+      items ||= @org.items.where(vendor:, archived_at: nil).where("quantity_on_hand <= min_quantity").where.not(id: @on_order.to_a)
+                    .order(Arel.sql(Item.sanitize_sql_array([ "id IN (?) DESC", @fast_movers.presence || [ 0 ] ])), :number) # the fast movers first
+                    .limit(limit).pluck(:id).map { |id| @items[id] }
       return if items.empty?
       po = @org.purchase_orders.new(vendor:, ship_to_location: @receiving, created_by: member(:lead).user, notes:,
                                     expected_on: workday_after(Date.current, vendor.lead_time_days + 1))
@@ -543,15 +556,21 @@ class HeavyDieselSeed
       @template = @org.count_templates.create!(name: "Weekly cycle count: stores aisles", frequency: "weekly", interval: 1,
                                                cycle_size: 150, scope: { "location_ids" => @aisles.map(&:id) }, next_run_on: first_monday,
                                                assignee_user_ids: [ member(:clerk).user_id ], created_by: member(:lead).user)
+      return if @fast_movers.empty? # an empty item list would count everything
+      first_friday = @opened_at.to_date + 1
+      first_friday += 1 until first_friday.friday?
+      @fast_template = @org.count_templates.create!(name: "Weekly count: counter fast movers", frequency: "weekly", interval: 1,
+                                                    scope: { "item_ids" => @fast_movers, "location_ids" => @aisles.map(&:id) }, next_run_on: first_friday,
+                                                    assignee_user_ids: [ member(:clerk).user_id ], created_by: member(:lead).user)
     end
 
     # Started from the template first thing Monday, counted through the day,
     # reviewed and completed by the stores lead Tuesday morning. When the
     # history starts on a Monday, that first morning comes before the template
     # is set up (its first run is the next Monday), so there's no count yet.
-    def start_cycle_count
-      return unless @template
-      count = Counts::FromTemplate.call(@template) or return
+    def start_cycle_count(template = @template)
+      return unless template
+      count = Counts::FromTemplate.call(template) or return
       finish = count_lines(count, count.lines.order(:id).to_a, Time.current + 1_200)
       schedule(finish + 900) { Counts::Workflow.submit!(count: count.reload, actor: member(:clerk)) }
       schedule(time_on(workday_after(Date.current), 8.4, 8.9)) { complete_count(count) }
@@ -568,7 +587,9 @@ class HeavyDieselSeed
     def record_count(count, count_line)
       item = @items[count_line.item_id]
       counted = on_hand(item, count_line.location, count_line.lot)
-      counted = [ counted + [ -2, -1, -1, 1, 2 ].sample(random: @r), BigDecimal(0) ].max if @r.rand < 0.04
+      if @unbooked.include?(item.id) && counted >= 1 && @r.rand < 0.75 then counted -= [ @r.rand(1..3), counted.floor ].min
+      elsif @r.rand < 0.04 then counted = [ counted + [ -2, -1, -1, 1, 2 ].sample(random: @r), BigDecimal(0) ].max
+      end
       Counts::RecordEntry.call(count:, actor: member(:clerk), client_uuid: next_key("count"), line: count_line, quantity: counted.to_s("F"), mode: "set")
     end
 
@@ -576,8 +597,11 @@ class HeavyDieselSeed
       count.reload
       Counts::Analysis.for(count).unresolved.each do |row|
         off = row.variance.nonzero?
-        Counts::Workflow.resolve!(count:, actor: member(:lead), line: row.line, resolution: off ? "adjust" : "keep",
-                                  note: off ? "Recounted; the count is right" : "Moved while it was being counted")
+        note = if !off then "Moved while it was being counted"
+        elsif @unbooked.include?(row.line.item_id) && row.variance.negative? then "Short again: taken from the bin without being booked out"
+        else "Recounted; the count is right"
+        end
+        Counts::Workflow.resolve!(count:, actor: member(:lead), line: row.line, resolution: off ? "adjust" : "keep", note:)
       end
       complete_keeping_what_was_used(count)
     end

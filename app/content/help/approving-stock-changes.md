@@ -23,7 +23,7 @@ Owners and admins turn approvals on in **Settings › General**, in the **Approv
 
 From then on, when someone without approval permission adds, removes or corrects stock, the change waits as a request. People who can approve still make changes directly, so a small team is never stuck waiting.
 
-![The Approvals section of Settings › General, with Stock changes need approval ticked, a limit of 10 units, and the purchase order and self-approval settings](approvals-settings "Settings › General › Approvals")
+![The Approvals section of Settings › General, with Stock changes need approval ticked, a limit of 10 units and no money limit, and the purchase order and self-approval settings](approvals-settings "Settings › General › Approvals")
 
 ### Only for bigger changes
 Two limits let small changes through. Leave both empty to review every change.
@@ -81,7 +81,7 @@ Then:
 - **Approve** applies the change straight away. Add a note if you like. The change is recorded with you as the person who made it and a note naming who asked, and the entry in **Activity** shows both. You go straight to the next waiting request.
 - **Reject** needs a reason, which the person who asked will see. Stock isn't changed.
 
-![A waiting request to remove 12 lock washers, showing the quantity when asked, now and after approval, with the Approve and Reject panels](approvals-request "Approvals › ADJ-000010")
+![A waiting request to remove 26 hex bolts, showing the quantity when asked, now and after approval, Before you decide with who asked, what it's worth, why it needs approval, the last count, the requester's recent requests and the recent changes, and the Approve and Reject panels](approvals-request "Approvals › ADJ-000015")
 
 ## Approve several at once
 On the **Waiting** tab, each row shows the change, who asked, what it's worth (if you can see costs), and the quantity now → after approval. A row that says *Stock changed since asked* had its quantity move while it waited.
