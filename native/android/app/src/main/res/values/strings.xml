@@ -34,6 +34,7 @@
     <string name="scanner_permission_title">Camera access</string>
     <string name="scanner_permission_rationale">Magpie uses the camera only to read barcodes and QR codes. Nothing is recorded or uploaded.</string>
     <string name="scanner_permission_continue">Continue</string>
+    <string name="scanner_permission_not_now">Not now</string>
     <string name="scanner_permission_denied_title">Camera access is off</string>
     <string name="scanner_permission_denied_body">To scan codes, allow camera access for Magpie in Settings. You can also type codes in the app instead.</string>
     <string name="scanner_open_settings">Open Settings</string>
