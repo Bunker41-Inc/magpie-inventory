@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { postJSON, uuid } from "lib/http"
-import { scanFeedback, scanStatus } from "lib/feedback"
+import { scanFeedback } from "lib/feedback"
 import { Outbox } from "lib/outbox"
 import { KV } from "lib/kv"
 import { lookupCandidates, indexLines } from "lib/barcode_lookup"
@@ -32,6 +32,15 @@ const FAR_GAP = 5
 const FAR_RATIO = 3
 // How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
 const RIB = 16
+
+// How much of the bottom of the screen the tab bar and its raised Scan button cover (none from lg up, where it's hidden).
+function tabBarCover() {
+  const bar = [...document.querySelectorAll("nav[aria-label='Primary']")]
+    .find(nav => nav.getClientRects().length && getComputedStyle(nav).position === "fixed")
+  return bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + 24 : 0
+}
+
+const scrolling = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
 
 // Shortens a long item name from the middle, keeping its end, where the part number usually is: a part number in
 // brackets stays whole ("Transmission friction disc (TR-23661)" → "Transmissi… (TR-23661)").
@@ -191,6 +200,7 @@ export default class extends Controller {
         input.value = this.format((parseFloat(input.value) || 0) + (parseFloat(quantity) || 1) * packMultiplier(code, line))
       }
       if (!navigator.onLine || this.networkFailed) { scanFeedback(true, row); this.say(`${line.item_name}: counted on this device`, true) }
+      this.showLine(row)
       const from = this.mode === "tally" ? this.tallyId : null
       this.scanResult(true)
       this.enqueue({ line_id: line.id, code, symbology, quantity, mode: "add", source: "scan" }, { row, label: line.item_name })
@@ -418,6 +428,7 @@ export default class extends Controller {
         this.showNewLine(`${data.line.item_name} · lot ${op.body.lot_number} · ${data.line.location_name}: ${data.line.display}`)
       } else if (data.status === "ok" && data.line) {
         this.updateRow(data.line)
+        if (op.body.source === "scan" && !op.body.line_id) this.showLine(this.findRow(data.line.id)) // not known here before
         if (op.body.source === "scan" || op.body.lot_number) {
           if (op.body.source === "scan") this.scanResult(true)
           if (!this.justScannedByHead()) scanFeedback(true, this.findRow(data.line.id))
@@ -913,10 +924,14 @@ export default class extends Controller {
     await this.renderTally({ focus: true })
   }
 
-  // ---- the scanner head (ADR-070) ----------------------------------------------
-  // While the scanner is open the counter is compact (CSS, data-scanning): Next moves beside SCAN, and the message says
-  // every scan is already saved, so Next only goes on to the next item still to count.
-  headOpened() {
+  // ---- the scanner heads (ADR-070, ADR-083) -----------------------------------
+  // The counter has one, and the list another at its top (only one is shown at a time). Both count a scan the same way
+  // (#scanned) and share the tape. While the counter's is open the counter is compact (CSS, data-scanning): Next moves
+  // beside SCAN, and the message says every scan is already saved, so Next only goes on to the next item still to count.
+  counterHead(event) { return !!event?.target?.closest?.("[data-role='tally-item']") }
+
+  headOpened(event) {
+    if (!this.counterHead(event)) return
     this.scanning = true
     this.tallyItem?.setAttribute("data-scanning", "")
     this.showUndo(!!this.lastScan)
@@ -925,7 +940,8 @@ export default class extends Controller {
     this.say("Every scan is saved as you go. Next only moves on to the next item to count.", true)
   }
 
-  headClosed() {
+  headClosed(event) {
+    if (!this.counterHead(event)) return
     this.scanning = false
     this.tallyItem?.removeAttribute("data-scanning")
     this.showUndo(!!this.lastScan)
@@ -937,6 +953,11 @@ export default class extends Controller {
   tapeAdd(row) {
     this.tape = [row]
     this.drawTape()
+    // The tape under the list's window may have just appeared, making the scanner taller: the line stays in view under
+    // it, and SCAN above the tab bar.
+    if (this.mode === "tally") return
+    const line = row.lineId && this.findRow(row.lineId)
+    line?.offsetParent ? this.scrollToLine(line) : this.keepListHeadInView()
   }
 
   tapeResult(op, state, data) {
@@ -952,9 +973,12 @@ export default class extends Controller {
     this.drawTape()
   }
 
+  // On the counter's head and the list's.
   drawTape() {
-    const tape = this.tallyItem?.querySelector("[data-role='tape']")
-    if (!tape) return
+    this.element.querySelectorAll("[data-role='tape']").forEach(tape => this.drawTapeOn(tape))
+  }
+
+  drawTapeOn(tape) {
     const rows = this.tape || []
     tape.hidden = rows.length === 0
     const words = { saving: "Saving", saved: "✓ Saved", device: "On phone", new: "New code", refused: "Not saved" }
@@ -977,13 +1001,71 @@ export default class extends Controller {
     }))
   }
 
-  // Back to a scanned item from the tape.
+  // Back to a scanned item from the tape: the counter goes to it, or the list to its line.
   tapeJump(event) {
     const lineId = event.currentTarget.dataset.lineId
     if (!lineId) return
+    if (this.mode !== "tally") return this.showLine(this.findRow(lineId))
     this.forgetScan()
     this.tallyId = lineId
     this.renderTally({ focus: true })
+  }
+
+  // A scan on the list: its line, brought into view and lit up for a moment (under the head, which stays at the top of
+  // a phone's screen while the camera is open).
+  showLine(row) {
+    if (!row || this.mode === "tally" || !row.offsetParent) return
+    this.scrollToLine(row)
+    row.classList.remove("count-line-scanned")
+    void row.offsetWidth
+    row.classList.add("count-line-scanned")
+  }
+
+  // On a phone or tablet the list's scanner stays at the top of the screen while it's open (application.css): the line
+  // goes just under it. Nothing goes under the tab bar.
+  scrollToLine(row) {
+    const scanner = this.element.querySelector("[data-role='list-scanner']")
+    const pinned = scanner && getComputedStyle(scanner).position === "sticky"
+    row.style.scrollMarginTop = pinned ? `${scanner.offsetHeight + 16}px` : ""
+    row.style.scrollMarginBottom = `${tabBarCover()}px`
+    row.scrollIntoView({ block: pinned ? "start" : window.innerWidth < 640 ? "center" : "nearest", behavior: scrolling() })
+  }
+
+  // The list's head, open: all of it, SCAN too, in view above the tab bar.
+  keepListHeadInView() {
+    const head = this.listHead()
+    if (!head || head.state === "closed" || !head.element.offsetParent) return
+    head.element.style.scrollMarginBottom = `${tabBarCover()}px`
+    head.element.scrollIntoView({ block: "nearest", behavior: scrolling() })
+  }
+
+  // The list's head (stock_counts/show): Scan to count brings it into view and opens it; Scan the first item, on an empty
+  // count, shows the list for it (without changing which view this device opens on).
+  listHead() {
+    const element = this.element.querySelector("[data-role='list-scanner'] [data-controller~='scan-head']")
+    return element && this.application.getControllerForElementAndIdentifier(element, "scan-head")
+  }
+
+  scanToCount() {
+    const head = this.listHead()
+    if (!head) return
+    head.open()
+    setTimeout(() => this.keepListHeadInView(), 300) // once its window has grown (250 ms, application.css)
+  }
+
+  scanFirst() {
+    if (this.mode === "tally") {
+      this.mode = "list"
+      this.applyMode()
+    }
+    this.scanToCount()
+  }
+
+  // Every head's camera off, for a sheet over the page (which lot).
+  closeHeads() {
+    this.element.querySelectorAll("[data-controller~='scan-head']").forEach(element => {
+      this.application.getControllerForElementAndIdentifier(element, "scan-head")?.close()
+    })
   }
 
   // What the counter's scanner says (nothing read, the camera blocked), in the counter's message line.
@@ -1190,9 +1272,8 @@ export default class extends Controller {
     if (!this.hasLotDialogTarget) { this.say(title, false); return }
     const dialog = this.lotDialogTarget
     const form = dialog.querySelector("form")
-    // One sheet at a time: the camera stops while the lot is chosen.
-    const scanner = document.querySelector("[data-scanner-target='dialog'][open]")
-    if (scanner) scanner.close()
+    // The camera stops while the lot is chosen.
+    this.closeHeads()
     this.lotItemName = item
     dialog.querySelector("[data-role='lot-title']").textContent = title
     dialog.querySelector("[data-role='lot-place']").textContent = `At ${place}`
@@ -1459,7 +1540,6 @@ export default class extends Controller {
   }
 
   say(message, ok) {
-    scanStatus(message, ok)
     const shown = this.mode === "tally" && this.tallyItem?.querySelector("[data-role='message']")
     if (shown) { shown.textContent = message; shown.classList.remove("text-warning"); shown.classList.toggle("text-danger", !ok); shown.classList.toggle("text-muted", ok) }
     if (!this.hasLastTarget) return

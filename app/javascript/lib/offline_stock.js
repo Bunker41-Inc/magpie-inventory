@@ -13,6 +13,7 @@ import { lookupCandidates } from "lib/barcode_lookup"
 import { queueChange, changesOutbox } from "lib/offline_changes"
 import { OfflineStore, todaysJobReference } from "lib/offline_store"
 import { shortTime } from "lib/time_zone"
+import { scanFeedback } from "lib/feedback"
 
 const native = () => document.body.classList.contains("native")
 const RESULTS = 20
@@ -152,21 +153,17 @@ export class StockScreen {
     this.item ? this.drawForm() : this.drawChooser()
   }
 
-  // A code from the scanner ("choose" mode): the item on this device, if it's here. From the scanner head in the
-  // chooser (ADR-082) its tape and light say so first ("choose:scan-result"), and one that isn't here leaves the
-  // scanner ready for the next.
-  scanned(code, { fromHead = false } = {}) {
+  // A code from the chooser's scanner head ("choose" mode, ADR-082): read, a hand scanner's, an older app's or a photo's.
+  // The item on this device, if it's here: the tape says so first ("choose:scan-result", and the head's light for its
+  // own reads; the rest beep here), and one that isn't here leaves the scanner ready for the next.
+  scanned(code, { light = false } = {}) {
     const item = itemForCode(this.data, code)
-    if (fromHead) {
-      window.dispatchEvent(new CustomEvent("choose:scan-result", { detail: item
-        ? { known: true, code, state: "found", kind: "item", name: item.name, detail: `${code} · on this device` }
-        : { known: false, code, state: "offline", detail: "No item with this code is on this device. Search below instead." } }))
-      const head = this.head
-      if (item) setTimeout(() => { if (head?.isConnected) { this.item = item; this.message = null; this.draw() } }, CHOSEN_MS)
-      return
-    }
-    if (item) { this.item = item; this.message = null } else { this.message = [`No item with the code ${code} is on this device.`, false] }
-    this.draw()
+    window.dispatchEvent(new CustomEvent("choose:scan-result", { detail: item
+      ? { known: true, code, state: "found", kind: "item", name: item.name, detail: `${code} · on this device` }
+      : { known: false, code, state: "offline", detail: "No item with this code is on this device. Search below instead." } }))
+    if (!light) scanFeedback(!!item, null)
+    const head = this.head
+    if (item) setTimeout(() => { if (head?.isConnected) { this.item = item; this.message = null; this.draw() } }, CHOSEN_MS)
   }
 
   frame(...children) {
@@ -208,9 +205,8 @@ export class StockScreen {
   drawChooser(query = "") {
     const search = el("input", { type: "search", id: "offline-item-search", autocomplete: "off", placeholder: "Search name, part number or barcode", class: "input", value: query })
     const results = el("div", { class: "card overflow-hidden divide-line mt-3" })
-    // The scanner head, as on the server's screen; a page kept from before it had one opens the full-screen scanner.
+    // The scanner head, as on the server's screen. data-scan-mode: a hand scanner's codes go to it too.
     this.head = this.scanner?.() || null
-    const scan = this.head ? null : el("button", { type: "button", class: "btn-secondary", "data-action": "scanner#open", "data-scanner-mode-param": "choose" }, this.icon("scan", "size-4"), "Scan")
     const or = this.head ? el("div", { class: "flex items-center gap-3 my-4 text-[13px] text-faint" }, el("span", { class: "flex-1 border-t border-line" }), "or search", el("span", { class: "flex-1 border-t border-line" })) : null
     const show = () => {
       const q = search.value.trim()
@@ -231,9 +227,9 @@ export class StockScreen {
     }
     const empty = el("p", { class: "mt-3 text-muted" }, "Nothing on this device matches. Only items kept here can be found offline.")
     search.addEventListener("input", show)
-    this.frame(el("div", { class: "card card-pad" }, this.head, or,
+    this.frame(el("div", { class: "card card-pad", "data-scan-mode": "choose" }, this.head, or,
       el("label", { for: search.id, class: "label" }, "Find an item"),
-      el("div", { class: "flex gap-2" }, search, scan)), results, empty)
+      el("div", { class: "flex gap-2" }, search)), results, empty)
     show()
     if (!native()) search.focus()
   }

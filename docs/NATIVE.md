@@ -50,6 +50,12 @@ a hidden element rendered only for native requests inside an organization.
   with a button to open Settings.
 * Android: ML Kit Barcode Scanning + CameraX `PreviewView` (continuous),
   torch toggle, runtime `CAMERA` permission with rationale and denied state.
+  Since ADR-083 it's the fallback: the pages' scanner heads use the camera in
+  the web view (see "Android: the camera in the page" below).
+* iPhone builds without `scan-head` still get it from every scanner head, in
+  the head's mode: one code for a barcode box (`capture`) and for choosing an
+  item, continuous on a count (the counter's head and the list's) and when
+  receiving.
 
 ### `scan-head` (iOS)
 
@@ -58,8 +64,10 @@ trigger. The Scan page (`/o/<org>/scan`, ADR-081) has the same head on its own, 
 each code is on the tape under the window and stays ready for the next. The screens whose scans fill them in have it
 built in (ADR-082): the stock screens' "which item?" step (Update stock, Move stock, Check out, Add what came in, Use
 stock, Log waste), where a read chooses the item, and receiving an order, where each read adds a serial number to a
-line. All use this contract unchanged; the page's `scan_head_controller.js` decides what a read means (`mode` "count",
-"lookup", the stock screen's mode, "choose" on one drawn offline, or "receive"). The page draws the shutter and the
+line. Since ADR-083 there's no other camera on the web: a barcode box's scan button opens one under the box, where a
+read fills the box in and the head puts itself away (`capture`), and a count's list has one at the top (`count`, as
+the counter's). All use this contract unchanged; the page's `scan_head_controller.js` decides what a read means
+(`mode` "count", "lookup", "capture", the stock screen's mode, "choose" on one drawn offline, or "receive"). The page draws the shutter and the
 SCAN trigger; the app draws the picture, laser, corners, a flash on a read, the torch and a close button, in a view
 laid over the page's window. One head is on screen at a time.
 
@@ -80,11 +88,19 @@ laid over the page's window. One head is on screen at a time.
 * Codes are taken only while the trigger is pulled, and only from the band around the laser (`rectOfInterest`).
 * Side buttons: `AVCaptureEventInteraction` (iOS 17.2+; volume, and Camera Control on iPhone 16), which iOS delivers
   only while the app's camera runs and the view is on screen.
-* An app without the component: the page opens the full-screen `barcode-scanner` instead (the web view doesn't play
-  camera video in place), in `count` mode (continuous) on the counter and `lookup` mode (one code) on the Scan page,
-  whose code comes back as `scanner:external` and shows on the tape. On the stock screens it's the screen's mode (one
-  code, which chooses the item as before), and `receive` (continuous) when receiving. Android: the same full-screen
-  scanner until it has the component.
+* An iPhone build without the component: the page opens the full-screen `barcode-scanner` instead, in the head's
+  mode: `count` (continuous) on the counter and a count's list, `lookup` (one code) on the Scan page, `capture` (one
+  code) for a barcode box, the screen's mode on the stock screens (one code, which chooses the item as before), and
+  `receive` (continuous) when receiving. Its code comes back as `scanner:external` and shows on the head's tape
+  (`scanner:handed`), or fills in the box.
+* Android: the camera in the page. The Android app has no `scan-head` component, but its web view plays the page's
+  camera, so the head runs as in a browser (getUserMedia, the head's own reader, flashlight and **Scan from a
+  photo**). `lib/camera_choice.js` decides: user agent `Hotwire Native Android`, no `scan-head` component, and
+  `navigator.mediaDevices.getUserMedia` there. `MagpieWebChromeClient.onPermissionRequest` answers the page: only
+  `RESOURCE_VIDEO_CAPTURE`, only for the app's own origin (`AppConfig.baseUrl`), granted once the runtime `CAMERA`
+  permission is (asked for with the scanner's reason shown first when Android says to, `WebCamera`); anything else is
+  left to Hotwire. If getUserMedia still fails, the head opens the full-screen `barcode-scanner` in its mode, and every
+  head goes straight there after, until the web view loads the app afresh.
 * The Scan page opened with `?open=1` opens the camera at once: in the app, as soon as the `scan-head` bridge
   controller has connected (the page waits up to 2 s for it). The page is kept by the service worker, so it opens
   offline too, and looks codes up on the device's copy of the items and places when the server can't be reached.
@@ -148,8 +164,9 @@ Replay rules (native):
 * Tabs: Home (`/go/home`), Items (`/go/items`), Scan (native action, ADR-081:
   it pulls the trigger of the scanner head on screen, via
   `window.MagpieScanHeadPull()`, which is the one-at-a-time counter's, the
-  Scan page's, or the one built into a stock screen or the receiving screen
-  (ADR-082); with none on screen it routes to the Scan page with
+  Scan page's, the one built into a stock screen or the receiving screen
+  (ADR-082), or a count's list's or a barcode box's (ADR-083): an open head
+  first, then one in view; with none on screen it routes to the Scan page with
   `?open=1`, so its camera opens straight away: `/o/<org>/scan?open=1` for
   the organization of the page on screen, else `/go/scan?open=1`. The path
   configuration pushes that onto the current tab rather than presenting a

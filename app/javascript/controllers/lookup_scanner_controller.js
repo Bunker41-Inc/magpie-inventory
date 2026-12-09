@@ -8,8 +8,9 @@ import { itemPath } from "lib/offline_items"
 import { scanRow, tapeIdle } from "lib/scan_tape"
 
 // The Scan page (ADR-081): what a code is, on the tape under the scanner head's window, with the scanner left ready
-// for the next. Codes come from the head's SCAN trigger (scanner:scanned, mode "lookup"), the code box, and a hand
-// scanner or an older app's full-screen scanner (scanner_controller hands those on as scanner:lookup). Each is looked
+// for the next. Codes come from the head (scanner:scanned, mode "lookup": its SCAN trigger, a hand scanner, an older
+// app's full-screen scanner, a photo), the code box, and from another screen that had nowhere to show one
+// (scanner_controller, which comes here with it after #code= when it isn't anything, or there's no connection). Each is looked
 // up on the server (POST /scan, as every scanner does) or, with no connection, on this device's copy of the items and
 // places (ADR-048), which knows items by label code, barcode and SKU and places by label code; serial numbers need the
 // server. The head's light waits for the answer ("lookup:scan-result"). The last few are kept in the history value,
@@ -30,6 +31,12 @@ export default class extends Controller {
     if (this.hasInputTarget && !matchMedia("(pointer: coarse)").matches && !document.body.classList.contains("native")) {
       this.inputTarget.focus({ preventScroll: true })
     }
+    // A code from another screen (#code=…): looked up here, and the address cleaned up so a reload doesn't do it again.
+    const handed = new URLSearchParams(window.location.hash.slice(1)).get("code")
+    if (handed) {
+      history.replaceState(history.state, "", window.location.pathname + window.location.search)
+      this.lookUp(handed, null)
+    }
   }
 
   historyValueChanged() { this.draw() }
@@ -40,14 +47,6 @@ export default class extends Controller {
     const { code, symbology, mode, via } = event.detail || {}
     if (mode !== "lookup" || !code) return
     this.lookUp(code, symbology, { fromHead: via === "head" })
-  }
-
-  // A hand scanner, or a code from an app's full-screen scanner: shown here instead of going to it.
-  handedIn(event) {
-    const { code, symbology } = event.detail || {}
-    if (!code) return
-    event.preventDefault()
-    this.lookUp(code, symbology)
   }
 
   typed(event) {

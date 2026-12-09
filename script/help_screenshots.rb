@@ -32,7 +32,9 @@ DEMO = "demo@example.com"
 # "HARDWARE/…" are demo@example.com's organizations; otherwise after the
 # login's own /o/<slug>, unless tenant: false), and optionally crop (a CSS
 # selector, or several for a box around them all; the whole screen when left
-# out), max (the tallest crop, in CSS pixels) and step (what to open).
+# out), max (the tallest crop, in CSS pixels), tall (a window as tall as the
+# page even for a crop on the first screen, so a form's pinned buttons sit at
+# its end, not over the crop) and step (what to open).
 # Ids are records in the demo data (`bin/rails db:seed`, `bin/rails demo:large`);
 # after rebuilding it, check the ones a shot names still show the same thing.
 # The records the shots open, found by what they are (script/help_screenshot_ids.rb): ids change with every reseed.
@@ -170,10 +172,9 @@ SHOTS = [
   { name: "crew-role-settings", login: "cafe.owner@example.com", path: "/settings/roles/#{ID["cafe_crew"]}/edit", crop: "main" }, # the café's Crew role
 
   # Scanning and labels
-  # A barcode box's scan button opens the sheet; the lookup buttons open the Scan page (ADR-081), and the stock screens
-  # and receiving have their own scanner head (ADR-082).
-  { name: "scanning-sheet-phone", camera: true, path: "KESTREL/items/new", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
-    step: ->(s) { s.find("button[aria-label='Scan barcode']").click; s.assert_selector("dialog[open]") } },
+  # A barcode box's scan button opens a scanner head under the box (ADR-083), aimed at a label (out of focus).
+  { name: "scanning-barcode-box-phone", camera: true, path: "KESTREL/items/new", crop: ".field:has([data-capture-scanner-target='scanner'])", tall: true,
+    step: ->(s) { s.find("button[aria-label='Scan barcode']").click; s.assert_selector("[data-scan='open']"); sleep 1.5 } },
   # The Scan page's scanner after a code that's nothing, with the one before it (a known item) listed under it.
   { name: "scanning-unknown-phone", path: "KESTREL/scan", crop: "main",
     step: lambda { |s|
@@ -220,9 +221,15 @@ SHOTS = [
     crop: [ "main section:has(+ section > h2.text-danger)", "main section:has(> h2.text-danger)" ] },
 
   # Troubleshooting
-  # The tab bar's Scan button opens the Scan page now (ADR-081), so a barcode box's scan button opens the sheet.
-  { name: "camera-no-camera-phone", path: "KESTREL/items/new", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
-    step: ->(s) { s.find("button[aria-label='Scan barcode']").click; s.assert_no_text("Starting camera", wait: 10) } },
+  # The Scan page's scanner with camera access blocked: what it says, and Scan from a photo (ADR-083). The browser
+  # answers every camera prompt yes, so this page is told no as a browser that blocks it would.
+  { name: "camera-blocked-phone", path: "KESTREL/scan", crop: [ ".lookup-device", "[data-lookup-scanner-target='status']" ],
+    step: lambda { |s|
+      s.execute_script("navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'))")
+      s.find(".head-shutter").click
+      s.assert_text("Camera access is blocked")
+      s.assert_selector("button", text: /scan from a photo/i)
+    } },
   { name: "sync-saved-phone", path: "HARDWARE/counts", step: ->(s) { s.click_on("Full count", match: :first); s.click_on("List") } }, # the status at the top
   { name: "sync-offline-phone", path: "HARDWARE/counts", offline: true, step: ->(s) { s.click_on("Full count", match: :first) } }
 ].freeze
@@ -307,7 +314,7 @@ def capture(session, shot, png)
     size = shot[:name].end_with?("-phone") ? PHONE : DESKTOP
     max = shot[:max] || (shot[:name].end_with?("-phone") ? 844 : 1100)
     clip = box(session, shot[:crop], max)
-    if clip[:y] + clip[:height] > size[:height]
+    if shot[:tall] || clip[:y] + clip[:height] > size[:height]
       tall = [ [ session.evaluate_script("document.documentElement.scrollHeight"), size[:height] ].max, 4000 ].min
       browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: size[:width], height: tall, deviceScaleFactor: 2, mobile: size[:mobile])
       sleep 0.3

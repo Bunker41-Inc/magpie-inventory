@@ -49,7 +49,6 @@ class MobileLayoutTest < ApplicationSystemTestCase
     visit in_org(@org, "/items")
     assert evaluate_script("matchMedia('(pointer: coarse)').matches"), "touch screen emulated"
     assert_equal "16px", font_size.("input[name=q]")
-    assert_equal "16px", font_size.("[data-scanner-target=cameraSelect]"), "the camera picker too"
     assert_no_match(/maximum-scale|user-scalable/, find("meta[name=viewport]", visible: false)[:content])
   ensure
     page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)

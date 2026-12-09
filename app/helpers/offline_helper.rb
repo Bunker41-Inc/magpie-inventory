@@ -1,6 +1,8 @@
 module OfflineHelper
   # The stock screens drawn offline that start by choosing an item, with the scanner head (ADR-082).
   OFFLINE_CHOOSERS = %w[move adjust waste use checkout].freeze
+  # The item forms drawn offline, whose barcode box has a scanner head (ADR-083).
+  OFFLINE_ITEM_FORMS = %w[item-new item-edit].freeze
 
   # The screens this person can use offline, kept ahead of time by the service worker (offline_sync_controller.js), so
   # they open with no connection even if they weren't opened online.
@@ -26,9 +28,13 @@ module OfflineHelper
     tag.div(data:) { tag.div(content, data: { offline_view_target: "content" }) + render("shared/offline_icons") + offline_scanner }
   end
 
-  # The scanner head the chooser drawn offline uses, in "choose" mode (the item is found on the device).
+  # The scanner head a screen drawn offline uses: the chooser's, in "choose" mode (the item is found on the device), or
+  # the item form's barcode box's.
   def offline_scanner
-    return "".html_safe unless OFFLINE_CHOOSERS.include?(offline_screen[:kind])
-    tag.template(render("shared/pick_scanner", mode: "choose"), data: { offline_view_target: "scanner" })
+    kind = offline_screen[:kind]
+    head = if OFFLINE_CHOOSERS.include?(kind) then render("shared/pick_scanner", mode: "choose")
+    elsif OFFLINE_ITEM_FORMS.include?(kind) then render("shared/capture_scanner")
+    end
+    head ? tag.template(head, data: { offline_view_target: "scanner" }) : "".html_safe
   end
 end

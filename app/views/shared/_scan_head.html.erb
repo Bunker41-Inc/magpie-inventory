@@ -1,30 +1,33 @@
-<%# The scanner head (ADR-070, ADR-081) built into a screen whose scans fill it in (ADR-082): the camera window behind
-    its shutter (closed until it's tapped or SCAN is pressed), the tape under it for the last scan, and SCAN, with the
-    counter's and the Scan page's look, compact so the rest of the screen stays close. scan_head_controller reads one
-    code per press; the screen's controller (owner) answers it, writes the tape and says what the head says (status).
-    The tape shows with the camera open, or with something on it (data-filled). Locals: mode, owner (the controller
-    whose targets the tape, status and icons are), idle (what the tape says before a scan), data (the wrapper's: a
-    controller, values and actions), id (the head's), row (what the tape starts with: { icon:, name:, detail: }), filled %>
-<% target = :"#{owner.underscore}_target" %>
+<%# The scanner head (ADR-070, ADR-081) built into a screen (ADR-082, ADR-083): the camera window behind its shutter
+    (closed until it's tapped or SCAN is pressed), the tape under it for the last scan, and SCAN, with the counter's and
+    the Scan page's look, compact so the rest of the screen stays close. scan_head_controller reads one code per press;
+    the screen's controller (owner) answers it, writes the tape and says what the head says (status).
+    Locals: mode; owner (the controller whose targets the tape, status and icons are); tape: :lookup (the default: one
+    row, lookup-scanner's look, shown with the camera open or with something on it, data-filled), :count (the counter's,
+    drawn by count-session) or false (none: a barcode box's); idle (what a lookup tape says before a scan); data (the
+    wrapper's: a controller, values and actions); id (the head's); row (what a lookup tape starts with:
+    { icon:, name:, detail: }); filled %>
+<% tape = local_assigns.fetch(:tape, :lookup) %>
+<% owner = local_assigns[:owner] %>
+<% target = owner && :"#{owner.underscore}_target" %>
 <% row = local_assigns[:row] %>
 <%= tag.div class: "inline-scanner", data: local_assigns[:data] || {} do %>
   <%= tag.div id: local_assigns[:id], class: "device inline-device mx-auto w-full max-w-[22rem] flex flex-col items-stretch",
               data: { controller: "scan-head", scan_head_mode_value: mode, scan: "closed" } do %>
-    <div class="head-window" data-scan-head-target="window">
-      <video class="head-video" data-scan-head-target="video" playsinline muted aria-hidden="true"></video>
-      <span class="head-corners" aria-hidden="true"></span>
-      <span class="head-laser" aria-hidden="true"></span>
-      <button type="button" class="head-close" data-action="scan-head#close" aria-label="Close the scanner"><span><%= icon("x", class: "size-3.5") %></span></button>
-      <button type="button" class="head-shutter" data-action="scan-head#open"><%= icon("scan", class: "size-5") %> Tap to open the scanner</button>
-    </div>
-    <%= tag.ol class: "head-tape inline-tape", aria: { label: "Last scan" }, data: { target => "tape", filled: (true if row || local_assigns[:filled]) } do %>
-      <% if row %>
-        <li class="lookup-row" data-state="found"><div class="lookup-main">
-          <span class="lookup-thumb" aria-hidden="true"><%= icon(row[:icon]) %></span>
-          <span class="min-w-0"><span class="lookup-name"><%= row[:name] %></span><span class="lookup-detail"><%= row[:detail] %></span></span><span></span>
-        </div></li>
-      <% else %>
-        <li class="lookup-idle"><%= idle %></li>
+    <%= render "shared/scan_head_window" %>
+    <% if tape == :count %>
+      <%# The last scan, what it came to and whether it's saved (count-session#drawTape); tap it to go to its line. %>
+      <ol class="head-tape count-tape" data-role="tape" aria-label="Last scan" hidden></ol>
+    <% elsif tape %>
+      <%= tag.ol class: "head-tape inline-tape", aria: { label: "Last scan" }, data: { target => "tape", filled: (true if row || local_assigns[:filled]) } do %>
+        <% if row %>
+          <li class="lookup-row" data-state="found"><div class="lookup-main">
+            <span class="lookup-thumb" aria-hidden="true"><%= icon(row[:icon]) %></span>
+            <span class="min-w-0"><span class="lookup-name"><%= row[:name] %></span><span class="lookup-detail"><%= row[:detail] %></span></span><span></span>
+          </div></li>
+        <% else %>
+          <li class="lookup-idle"><%= local_assigns[:idle] %></li>
+        <% end %>
       <% end %>
     <% end %>
     <%# The trigger reads on the press, as the counter's does (stock_counts/_tally). %>
@@ -33,9 +36,13 @@
       <%= icon("scan", class: "size-5") %><span class="font-mono font-bold text-[17px] tracking-[0.24em]">SCAN</span>
     </button>
   <% end %>
-  <%# What the scanner says: nothing read, the camera blocked. %>
-  <%= tag.p class: "mt-2 text-center text-[14px] text-muted empty:hidden", role: "status", data: { target => "status" } %>
-  <%= tag.template data: { target => "icons" } do %>
-    <% %w[package map-pin help alert wifi-off scan chevron-right check].each do |name| %><span data-icon="<%= name %>"><%= icon(name) %></span><% end %>
+  <% if target %>
+    <%# What the scanner says: nothing read, the camera blocked. %>
+    <%= tag.p class: "mt-2 text-center text-[14px] text-muted empty:hidden", role: "status", data: { target => "status" } %>
+    <% if tape == :lookup %>
+      <%= tag.template data: { target => "icons" } do %>
+        <% %w[package map-pin help alert wifi-off scan chevron-right check].each do |name| %><span data-icon="<%= name %>"><%= icon(name) %></span><% end %>
+      <% end %>
+    <% end %>
   <% end %>
 <% end %>

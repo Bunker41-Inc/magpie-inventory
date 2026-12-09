@@ -100,7 +100,7 @@ Until your first count is done, Home leads with starting one. A short **Getting 
 **Search** finds items by name, SKU, barcode, serial number, the vendor's part number or other part numbers, and also finds places and categories by name. On a computer, press **/** to jump to it from anywhere. When what you type is exactly one item's barcode or serial number, an **Exact match** banner links straight to it. If nothing matches and you can add items, **Add “…” as a new item** starts one with that name. See [Finding items](/help/finding-items).
 
 ### Scan
-The round **Scan** button on a phone, the **Scan** button on Home and the scan button beside the search box all open the camera. Scanning a code opens the item or place it belongs to. On a counting screen, a scan counts instead. A code Magpie doesn't know changes nothing; people who can add items get **Create item**. A hand-held scanner works anywhere without opening anything. See [Scanning barcodes](/help/scanning).
+The round **Scan** button on a phone, the **Scan** button on Home and the scan button beside the search box all open the **Scan** page, its camera on, which shows what a code is. On a counting screen, a scan counts instead, and the stock screens have their own scanner. A code Magpie doesn't know changes nothing; people who can add items get **Create an item with this barcode**. A hand-held scanner works anywhere without opening anything. See [Scanning barcodes](/help/scanning).
 
 ### More
 On a phone, **More** opens everything that isn't a tab: **Search**, the rest of the menu, **Settings**, **Notifications**, **Help**, **Send feedback** and **Your account**. The organization's name is at the top, with **Switch** beside it.

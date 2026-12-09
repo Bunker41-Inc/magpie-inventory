@@ -40,8 +40,8 @@ function categoryOptions(categories) {
 }
 
 export class ItemForm {
-  constructor(container, { kind, data, config, user, org, itemsUrl, changesUrl, params }) {
-    Object.assign(this, { container, kind, data, config, user, org, itemsUrl, changesUrl, params })
+  constructor(container, { kind, data, config, user, org, itemsUrl, changesUrl, params, scanner = null }) {
+    Object.assign(this, { container, kind, data, config, user, org, itemsUrl, changesUrl, params, scanner })
   }
 
   draw(message = null) {
@@ -72,8 +72,10 @@ export class ItemForm {
     const reorder = input(item?.reorder_quantity, { inputmode: "decimal" })
     const barcodes = new Set(item?.barcodes || [])
     const barcodeList = el("ul", { class: "flex flex-wrap gap-2" })
-    const newBarcode = input("", { placeholder: "Type or scan a barcode", id: "offline-barcode" })
-    const scan = el("button", { type: "button", class: "btn-secondary", "data-action": "scanner#open", "data-scanner-mode-param": "capture", "data-scanner-target-param": "#offline-barcode" }, "Scan")
+    const newBarcode = input("", { placeholder: "Type or scan a barcode", id: "offline-barcode", "data-capture-scanner-target": "field" })
+    // The scanner head under the box, as the server draws it (shared/_capture_scanner, ADR-083): one code into the box.
+    const head = this.scanner?.() || null
+    const scan = head ? el("button", { type: "button", class: "btn-secondary", "data-capture-scanner-target": "button", "data-action": "capture-scanner#toggle", "aria-expanded": "false" }, "Scan") : null
     const showBarcodes = () => barcodeList.replaceChildren(...[...barcodes].map(code => {
       const remove = el("button", { type: "button", class: "link", "aria-label": `Remove barcode ${code}` }, "Remove")
       remove.addEventListener("click", () => { barcodes.delete(code); showBarcodes() })
@@ -86,7 +88,8 @@ export class ItemForm {
 
     const form = el("form", { class: "card card-pad space-y-5", novalidate: true },
       field("Name", name), field("SKU", sku),
-      el("div", { class: "field" }, el("label", { for: newBarcode.id, class: "label" }, "Barcodes"), barcodeList, el("div", { class: "flex gap-2 mt-2" }, newBarcode, scan)),
+      el("div", { class: "field", "data-controller": "capture-scanner", "data-action": "scanner:scanned->capture-scanner#scanned scan-head:say->capture-scanner#said scan-head:closed->capture-scanner#closed" },
+        el("label", { for: newBarcode.id, class: "label" }, "Barcodes"), barcodeList, el("div", { class: "flex gap-2 mt-2" }, newBarcode, scan), head),
       field("Category", category), field("Description", description),
       el("div", { class: "grid grid-cols-2 gap-3" }, field("Minimum", minimum, "Low when at or below this"), field("Reorder quantity", reorder)))
 

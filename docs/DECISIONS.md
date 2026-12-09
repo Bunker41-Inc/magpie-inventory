@@ -1587,6 +1587,52 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   continuous for receiving. The full-screen sheet stays for counting from the list (**Scan to count**, **Scan the first
   item**), a barcode box's scan button and older app builds. A press of **SCAN** with the shutter closed opens the
   camera without reading, as on the counter. The help's screenshots of these screens need capturing again.
+  *Superseded in part by ADR-083:* the sheet is gone, and a hand scanner's code shows on the head's tape.
+
+## ADR-083 The scanner head everywhere, and no full-screen camera on the web
+* **Context.** After ADR-082 the web's full-screen sheet (the layout's `dialog`, `scanner_controller.js`'s camera) was
+  left for counting from a count's list, a barcode box's scan button (an item's **Add a barcode**, the new item form,
+  the offline item form) and the codes that came in without a head: a hand scanner's and an older app's. It was a
+  second camera to keep working, with its own reader, picker, flashlight and typed-code box, and the item page's scan
+  button never filled its box (it looked for an id the box didn't have). The owner asked for the new camera everywhere,
+  with each screen scanning as it did.
+* **Decision.** Every scan on the web goes through a scanner head (`scan_head_controller.js`); the sheet, its CSS and
+  its camera code are removed.
+  * **A barcode box** (mode `capture`, `capture_scanner_controller.js`, `shared/_capture_scanner`): the scan button opens
+    a compact head under the box, camera on. One press reads one code into the box (focused, with input and change
+    fired, as typing it would) and the head puts itself away; nothing read is amber and it stays out. The button says
+    whether it's out (`aria-expanded`) and puts it away when pressed again. The same on the item page, the new and edit
+    item forms and the item form drawn offline (`offline_item_form.js`).
+  * **A count's list** (mode `count`): a head at the top of the list, shut until wanted; on a phone or tablet it stays
+    at the top of the screen while open, with each scanned line brought in under it and SCAN kept above the tab bar.
+    **Scan to count** opens it; **Scan the first item** switches to the list (not remembered) and opens it. Each press
+    goes through count-session's scan handling as before (an item or a pack, a place's label switches places, a code
+    that's not in the count is kept to name later), and the list jumps to the line and marks it (`count-line-scanned`),
+    offline too. The tape is count-session's, drawn on every head that has one, with Undo. The counter one at a time is
+    unchanged.
+  * **The tab bar's Scan button** presses the head on screen: an open one first, then one in view, then any shown.
+    With none, it opens the Scan page (ADR-081). `MagpieScanHeadPull` goes away when the last head does.
+  * **Codes that don't come through a head's window** (a hand scanner's, an older app's full-screen scanner's) are
+    offered to the screen's head as `scanner:handed`: a head in that mode takes it onto its tape (reading it as SCAN
+    would when open, answering it on the tape when shut). Counting and receiving take them as before. With no head,
+    `scanner_controller.js` looks the code up (`POST /scan`) and opens what it is; a code that's nothing, or any code
+    offline, opens the Scan page with it (`/scan#code=`), which looks it up there, on the device when offline.
+  * **Torch and photos move into the head.** A flashlight button shows on the window when the camera's track offers
+    `torch`, and goes off with the camera. When the camera can't start (blocked, none, not https), the head says why
+    and offers **Scan from a photo** (BarcodeDetector, ZXing otherwise); a code read from it is a scan like any other.
+    The camera picker and the sheet's typed-code box aren't carried over: the head uses the back camera, and each
+    screen keeps its own way to type (the Scan page's box, the barcode box, the search).
+  * **The Android app** (`Hotwire Native Android`, which has no `scan-head` component) uses the head's camera in the
+    page: `MagpieWebChromeClient` grants the page `RESOURCE_VIDEO_CAPTURE` for Magpie's own origin once the app has
+    the CAMERA permission, asking for it (with the reason first once it's been turned down). If the page still can't
+    have the camera, the head falls back to the app's full-screen scanner (`MagpieNative.scan`), and every head does
+    until the web view loads the app afresh (`lib/camera_choice.js`). The native barcode-scanner component stays.
+  * **Older iPhone builds** (no `scan-head`) keep their full-screen scanner everywhere, in the screen's mode: one code
+    for a barcode box or choosing an item, continuous for counting and receiving.
+* **Consequences.** One camera on the web, so the reader, the flashlight and the photo fallback are fixed once. Leaving
+  the app shuts the head, and coming back leaves it shut (a press opens it again), as on the counter. The help's sheet
+  screenshots are deleted; the head's are added to the screenshot script (`scanning-barcode-box-phone`,
+  `camera-blocked-phone`) for capturing.
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |

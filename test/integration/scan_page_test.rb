@@ -49,10 +49,10 @@ class ScanPageTest < ActionDispatch::IntegrationTest
     assert_includes screens, "#{o}/scan"
   end
 
-  test "the tab bar's Scan button knows where the Scan page is, with its camera opening" do
+  test "the tab bar's Scan button knows where the Scan page is" do
     get "#{o}/"
-    assert_select "body[data-scanner-page-url-value=?]", "#{o}/scan?open=1"
-    assert_select "nav[aria-label=Primary] button[data-action='scanner#open']:not([data-scanner-mode-param])[aria-label='Scan a barcode']"
+    assert_select "body[data-scanner-page-url-value=?]", "#{o}/scan"
+    assert_select "nav[aria-label=Primary] button[data-action='scanner#open'][aria-label='Scan a barcode']"
   end
 
   test "a lookup says what the tape shows: on hand, SKU, where most of it is and in how many places, and its picture" do

@@ -1,0 +1,13 @@
+<%# The scanner head's window (scan_head_controller), the same in every head: the camera picture behind a shutter (closed
+    until it's tapped or SCAN is pressed), the corners and red line, × to close it and the flashlight where the browser
+    can turn the camera's on. With no camera (refused, missing), Scan from a photo reads a picture of the code instead. %>
+<div class="head-window" data-scan-head-target="window">
+  <video class="head-video" data-scan-head-target="video" playsinline muted aria-hidden="true"></video>
+  <span class="head-corners" aria-hidden="true"></span>
+  <span class="head-laser" aria-hidden="true"></span>
+  <button type="button" class="head-torch" data-scan-head-target="torch" data-action="scan-head#torch" aria-label="Flashlight" aria-pressed="false" hidden><span><%= icon("flashlight", class: "size-3.5") %></span></button>
+  <button type="button" class="head-close" data-action="scan-head#close" aria-label="Close the scanner"><span><%= icon("x", class: "size-3.5") %></span></button>
+  <button type="button" class="head-shutter" data-action="scan-head#open"><%= icon("scan", class: "size-5") %> Tap to open the scanner</button>
+</div>
+<button type="button" class="head-photo" data-scan-head-target="photoButton" data-action="scan-head#choosePhoto" hidden><%= icon("image", class: "size-4") %> Scan from a photo</button>
+<input type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true" data-scan-head-target="photo" data-action="change->scan-head#readPhoto">

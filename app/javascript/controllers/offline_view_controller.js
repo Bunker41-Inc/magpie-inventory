@@ -73,7 +73,8 @@ export default class extends Controller {
       this.drawStock(data, options.params)
     } else if (FORMS.includes(this.kindValue)) {
       const form = new ItemForm(this.contentTarget, { kind: this.kindValue, data, config: this.configValue, user: this.userValue, org: this.orgValue,
-                                                      itemsUrl: this.itemsUrlValue, changesUrl: this.changesUrlValue, params: options.params })
+                                                      itemsUrl: this.itemsUrlValue, changesUrl: this.changesUrlValue, params: options.params,
+                                                      scanner: this.scanner })
       form.onSaved = (message) => { this.message = message; this.draw() }
       form.draw(this.message)
       this.message = null
@@ -100,13 +101,14 @@ export default class extends Controller {
     this.screen.draw()
   }
 
-  // The scanner head that chooses the item, as the server draws it (shared/_pick_scanner, mode "choose", ADR-082). A
-  // copy of the page kept from before it had one has none: the chooser has a Scan button for the full-screen scanner.
+  // The scanner head, as the server draws it: the one that chooses the item (shared/_pick_scanner, mode "choose",
+  // ADR-082), or a barcode box's (shared/_capture_scanner, ADR-083).
   scanner = () => this.hasScannerTarget ? this.scannerTarget.content.firstElementChild?.cloneNode(true) : null
 
+  // A code for the chooser, from its head: read, a hand scanner's or a photo's. The head's light answers its own reads.
   scanned(event) {
     const { code, mode, via } = event.detail || {}
-    if (mode === "choose" && code && this.screen) this.screen.scanned(code, { fromHead: via === "head" })
+    if (mode === "choose" && code && this.screen) this.screen.scanned(code, { light: via === "head" })
   }
 
   async drawChanges() {

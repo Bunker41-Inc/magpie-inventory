@@ -22,7 +22,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="h-full <%= 'native' if native_app? %>" data-controller="app keyboard-scanner<%= ' scanner' if tenant_request? %>" data-action="keydown->keyboard-scanner#capture"<% if tenant_request? %> data-scanner-scan-url-value="<%= scan_path(format: :json) %>" data-scanner-page-url-value="<%= scan_path(open: 1) %>"<% end %>>
+  <body class="h-full <%= 'native' if native_app? %>" data-controller="app keyboard-scanner<%= ' scanner' if tenant_request? %>" data-action="keydown->keyboard-scanner#capture"<% if tenant_request? %> data-scanner-scan-url-value="<%= scan_path(format: :json) %>" data-scanner-page-url-value="<%= scan_path %>"<% end %>>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn-primary">Skip to content</a>
     <%= render "shared/offline_banner" %>
     <%= render "shared/demo_banner" %>
@@ -52,7 +52,6 @@
 
     <%= render "shared/flash" %>
     <%= render "shared/announcer" %>
-    <%= render "shared/scanner" if tenant_request? %>
     <% if tenant_request? && current_membership %>
       <%# Keeps this device's copy of the items, places and stock up to date for offline use (ADR-048). %>
       <div hidden data-controller="offline-sync" data-offline-sync-user-value="<%= current_user.id %>"

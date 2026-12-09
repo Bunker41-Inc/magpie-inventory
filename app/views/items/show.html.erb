@@ -228,11 +228,15 @@
         <% end %>
       </ul>
       <% if can?("items.manage") && @item.active? %>
-        <%= form_with url: item_barcodes_path(@item), id: "item_barcode_form", class: "mt-3 flex gap-2", data: { controller: "scan-field" } do |f| %>
-          <%= f.text_field :value, placeholder: "Add a barcode", class: "input h-10", required: true, autocomplete: "off", data: { scan_field_target: "input" }, aria: { label: "Barcode value" } %>
-          <button type="button" class="btn-icon btn-outline" data-action="scanner#open" data-scanner-mode-param="capture" data-scanner-target-param="<%= "#item_barcode_value" %>" aria-label="Scan barcode"><%= icon("scan", class: "size-4") %></button>
-          <%= f.submit "Add", class: "btn-secondary" %>
-        <% end %>
+        <%# The scan button opens a scanner head under the box (shared/_capture_scanner, ADR-083). %>
+        <div data-controller="capture-scanner" data-action="scanner:scanned->capture-scanner#scanned scan-head:say->capture-scanner#said scan-head:closed->capture-scanner#closed">
+          <%= form_with url: item_barcodes_path(@item), id: "item_barcode_form", class: "mt-3 flex gap-2" do |f| %>
+            <%= f.text_field :value, placeholder: "Add a barcode", class: "input h-10", required: true, autocomplete: "off", data: { capture_scanner_target: "field" }, aria: { label: "Barcode value" } %>
+            <button type="button" class="btn-icon btn-outline" data-capture-scanner-target="button" data-action="capture-scanner#toggle" aria-label="Scan barcode" aria-expanded="false"><%= icon("scan", class: "size-4") %></button>
+            <%= f.submit "Add", class: "btn-secondary" %>
+          <% end %>
+          <%= render "shared/capture_scanner" %>
+        </div>
         <% if (packs = @item.item_packs.to_a).any? %>
           <p class="mt-2 text-[13px] text-muted">The next barcode is on:
             <%= select_tag :item_pack_id, options_for_select([ [ "Each (1 #{@item.unit_label})", "" ] ] + packs.map { |p| [ p.label, p.id ] }),
