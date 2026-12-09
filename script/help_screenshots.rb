@@ -171,8 +171,9 @@ SHOTS = [
 
   # Scanning and labels
   # Home's Scan button opens the sheet; the tab bar's opens the Scan page (ADR-081).
-  { name: "scanning-sheet-phone", camera: true, path: "KESTREL/", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
-    step: ->(s) { s.find("main button[data-scanner-mode-param='lookup']", text: "Scan").click; s.assert_selector("dialog[open]") } },
+  # Search's scan button still opens the sheet (Home's and the tab bar's open the Scan page, ADR-081).
+  { name: "scanning-sheet-phone", camera: true, path: "KESTREL/search", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
+    step: ->(s) { s.find("main button[data-scanner-mode-param='lookup'][aria-label='Scan']").click; s.assert_selector("dialog[open]") } },
   # The Scan page's scanner after a code that's nothing, with the one before it (a known item) listed under it.
   { name: "scanning-unknown-phone", path: "KESTREL/scan", crop: "main",
     step: lambda { |s|
