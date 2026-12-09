@@ -34,11 +34,15 @@ class MainActivity : HotwireActivity() {
     private var bannerKey: String? = null
 
     /**
-     * Lower priority than Hotwire's own back callback (which pops the current tab's stack and
-     * is only enabled when there is something to pop): at a tab's root, Back returns to Home.
+     * On every tab but Home: Back pops the tab's own pages first, as Hotwire's back callback does,
+     * and returns to Home from the tab's first page. It's checked before Hotwire's callback, so it
+     * must do both: going straight to Home would leave the tab's pages behind.
      */
     private val backToHome = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = tabs.select(MagpieTab.HOME)
+        override fun handleOnBackPressed() {
+            val navigator = delegate.currentNavigator
+            if (navigator?.host?.navController?.previousBackStackEntry != null) navigator.pop() else tabs.select(MagpieTab.HOME)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
