@@ -25,7 +25,7 @@ People who can edit items can set minimums. By default that's owners, admins, ma
 Open the item, choose **Edit** and find **More details**:
 
 - **Minimum quantity**: the item's total across every location. When the total drops to this number or below, the item is low.
-- **Usually reorder**: how many you normally order at once. Without it, suggested orders only top up to the minimum.
+- **Usually reorder**: how many you normally order at once. Without it, suggested orders top up to the minimum, or order about 4 weeks' use for items used often enough to tell.
 
 To give many items the same minimum, tick them in the **Items** list, type the number in **Min qty** and choose **Apply**.
 
@@ -35,6 +35,8 @@ Once you have more than one location, the item's page has a **Minimum by locatio
 Stock in places inside a location counts toward its minimum, so a minimum on a van covers the bins in the van. A place's **Usually reorder** is used only for that place; the item's own amount is meant for every location together.
 
 ![The Minimum by location section of an item, with a minimum for a field service truck marked Low stock](reorder-minimums "Item › Minimum by location")
+
+Not sure what minimum to set? Once an item has been used a few times, its page suggests one from how fast it's used and how long the vendor takes, and **Suggested minimums** sets many at once. See [How long stock lasts](/help/forecasting).
 
 > Tip: Moving from a spreadsheet? The import matches columns for the minimum, the reorder quantity, and a minimum and reorder quantity at the row's location. See [Importing items](/help/importing).
 
@@ -79,9 +81,9 @@ Magpie starts with each place that's at or below its own minimum:
 
 1. It adds what's at the place (including places inside it), what's on order for delivery there, and anything a suggested move will bring in.
 2. The shortfall is the minimum minus that total.
-3. The suggestion is the place's **Usually reorder**, or the shortfall if that's more.
+3. The suggestion is the place's **Usually reorder**, or the shortfall if that's more. A place with no **Usually reorder** gets about 4 weeks' use there instead, once it's been used often enough to tell.
 
-Then it checks each item's all-locations minimum the same way, counting the place suggestions above as already coming, so nothing is ordered twice. That suggestion uses the item's own **Usually reorder**.
+Then it checks each item's all-locations minimum the same way, counting the place suggestions above as already coming, so nothing is ordered twice. That suggestion uses the item's own **Usually reorder**, or about 4 weeks' use without one (see [How long stock lasts](/help/forecasting)).
 
 **On order** is what's still to arrive on orders that are **Draft**, **Waiting for approval**, **Approved**, **Ordered** or **Partly received**. Drafts count, so making drafts twice doesn't double the order. For a place's minimum, only orders delivering to that place or a place inside it count. When an order is closed short, what didn't arrive stops counting as on order and shows up here again.
 
@@ -103,7 +105,7 @@ The orders under **Then buy** cover only what moving can't, and a row says "afte
 ### Read the list
 The line at the top says how many rows there are, and how many low items aren't listed because they're already on order. The most urgent come first: out of stock, then the furthest below the minimum for its size (2 of 10 before 4 of 6).
 
-Under each item, a line says why it's there, such as "min 9 · have 4 · 12 on order", with anything a move brings in or other rows already plan for its places. Each row shows **Suggested**, **Minimum**, **On hand**, **On order**, **Cost** (the item's cost for the suggested amount), **For** (the place, or **All locations** for the item-wide minimum) and **Vendor**. On a phone, the vendor and place sit under the item too, so nothing needs a sideways swipe. With more than one vendor, a **Vendor** menu narrows the list to one. Long lists come 100 rows a page.
+Under each item, a line says why it's there, such as "min 9 · have 4 · 12 on order", with anything a move brings in or other rows already plan for its places, and "4 weeks' use at about 2 a day" when the amount comes from how fast it's used. Each row shows **Suggested**, **Minimum**, **On hand**, **On order**, **Cost** (the item's cost for the suggested amount), **For** (the place, or **All locations** for the item-wide minimum) and **Vendor**. On a phone, the vendor and place sit under the item too, so nothing needs a sideways swipe. With more than one vendor, a **Vendor** menu narrows the list to one. Long lists come 100 rows a page.
 
 Above the list, **Order total** adds up every row on every page at each item's cost, with a subtotal for each vendor. Rows for items without a cost aren't in the total, and it says how many.
 
@@ -122,7 +124,7 @@ Either way, Magpie makes one draft for each vendor and delivery place:
 - Rows for an all-locations minimum are delivered to your first location (the first top-level place you set up). You can change it on the draft.
 - Items with a pack for orders are ordered in whole packs, with the pack size as **Per package** and a unit cost of the item's cost times the pack size.
 - The item's vendor part number is copied onto the line, for the PDF.
-- If the vendor has a lead time, the draft expects delivery that many days from today.
+- If the vendor has a lead time, the draft expects delivery that many days from today. Without one, how long the vendor's orders usually take is used, once 3 have arrived.
 
 One draft opens straight away; several take you to the purchase orders list. Nothing is ordered yet: check each draft, change amounts if you need to, and submit it. See [Purchase orders and receiving](/help/purchase-orders).
 

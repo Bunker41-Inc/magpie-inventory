@@ -7,9 +7,10 @@
      data-action="turbo:before-visit@document->offline-view#beforeVisit turbo:render@document->offline-view#pageRendered">
 <% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => (current_organization.feature?("purchasing") ? "Low or out of stock, not on order" : "Low or out of stock"),
                    "on_order" => "On order", "not_stocked" => "Out, not stocked (no minimum)", "no_min" => "No minimum set" }[params[:stock]] %>
-<% stock_label = [ ("Your favorites" if params[:starred] == "1"), stock_label ].compact.join(", ").presence %>
+<% runs_out_label = ItemsController::RUNS_OUT[params[:runs_out]]&.then { |label| "Runs out #{label.downcase_first}" } %>
+<% stock_label = [ ("Your favorites" if params[:starred] == "1"), stock_label, runs_out_label ].compact.join(", ").presence %>
 <%= page_header(@category ? @category.name : "Items",
-                subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "starred", "page")), class: "link") ])),
+                subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "starred", "runs_out", "page")), class: "link") ])),
                 back: (@category ? { path: items_path(category: @category.parent_id), label: @category.parent&.name || "All items" } : nil)) do %>
   <% if can?("items.manage") %>
     <% if @category %><%= link_to edit_category_path(@category), class: "btn-ghost", title: "Rename category" do %><%= icon("pencil", class: "size-4") %><span class="sr-only">Edit category</span><% end %><% end %>
@@ -87,6 +88,13 @@
   <% end %>
   <% if %w[low out at_risk].include?(@filters[:stock]) %><div class="mb-3"><%= render "shared/order_prompt" %></div><% end %>
   <% if @filters[:stock] == "on_order" %><p class="hint mb-3">At or below a minimum, with enough on open purchase orders to take it back above. They aren't counted as low on Home or in What to reorder.</p><% end %>
+  <%# Runs out (ADR-078): what the dates are worked out from, and minimums to suggest for what has none. %>
+  <% if @filters[:runs_out].present? || @filters[:sort] == "runs_out" %>
+    <p class="hint mb-3">At the rate each item has been used lately, from what's on hand now. Items used fewer than <%= Inventory::Forecast::MIN_USES %> times, or for less than <%= Inventory::Forecast::MIN_HISTORY_DAYS / 7 %> weeks, have no date yet<%= @filters[:runs_out] == "delivery" ? ". Before more could arrive: sooner than the next delivery on order, or than the vendor's lead time for a new order" : "" %>.</p>
+  <% end %>
+  <% if @filters[:stock] == "no_min" && can?("items.manage") %>
+    <p class="hint mb-3">Magpie can suggest a minimum for items used often enough to tell. <%= link_to "Suggested minimums", minimum_suggestions_path(kind: "new"), class: "link" %></p>
+  <% end %>
   <%= form_with url: bulk_items_path, method: :patch, id: "bulk-form", data: { controller: "bulk-select" } do %>
     <% if @view == "grid" %>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
@@ -102,18 +110,20 @@
             <button type="button" class="btn-ghost btn-sm ml-auto" data-action="bulk-select#toggleSelecting" data-bulk-select-target="selectButton" aria-pressed="false">Select</button>
           </div>
         <% end %>
-        <div class="md:hidden divide-line"><%= render partial: "items/row", collection: @page.records, as: :item, locals: { selectable: can?("items.manage"), stock_groups: @stock_groups, on_order: @on_order } %></div>
+        <div class="md:hidden divide-line"><%= render partial: "items/row", collection: @page.records, as: :item,
+              locals: { selectable: can?("items.manage"), stock_groups: @stock_groups, on_order: @on_order, outlooks: @outlooks,
+                        runs_out: params[:sort] == "runs_out" || params[:runs_out].present? } %></div>
         <%= scroll_table(label: "Items", card: false, inset: true, wrapper_class: "hidden md:block") do %>
           <table class="table">
             <thead>
               <tr>
                 <% if can?("items.manage") %><th class="pinned-lead"><input type="checkbox" class="checkbox" data-action="bulk-select#toggleAll" aria-label="Select all"></th><% end %>
-                <th class="pinned">Name</th><th>SKU</th><th>Category</th><th class="num">Quantity</th><th class="num">Min</th>
+                <th class="pinned">Name</th><th>SKU</th><th>Category</th><th class="num">Quantity</th><th>Runs out</th><th class="num">Min</th>
                 <% if can?("stock.view_cost") %><th class="num">Value</th><% end %>
                 <th>Updated</th>
               </tr>
             </thead>
-            <tbody><%= render partial: "items/table_row", collection: @page.records, as: :item, locals: { stock_groups: @stock_groups, on_order: @on_order } %></tbody>
+            <tbody><%= render partial: "items/table_row", collection: @page.records, as: :item, locals: { stock_groups: @stock_groups, on_order: @on_order, outlooks: @outlooks } %></tbody>
           </table>
         <% end %>
       </div>

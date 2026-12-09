@@ -1386,6 +1386,39 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   shows who joined, and the uses and expiry bound it. Owners are still invited by email. On a copy without open
   sign-up, a link is a way to make an account, as an emailed invitation is.
 
+## ADR-078 Forecasting from usage: Magpie's own arithmetic, kept in a table
+* **Context.** Minimums were guesses typed once and rarely revisited, so items ran out before an order could arrive
+  and others sat at minimums worth a year of use. Magpie had the history to say how fast things go, but nothing read
+  it. Smart features are worked out from Magpie's own records only: no AI services, models or outside predictions.
+* **Decision.** An item's daily rate (`Inventory::Forecast`) is what left and isn't coming back over the last 90 days,
+  or since its first record if that's later: used or sold, picked (before pick lists went), thrown out, damaged or
+  lost, and check-outs marked lost (dated when they went out). Stock brought back counts against it. Counts,
+  corrections, moves between your own places, deliveries, imports, found stock, check-ins and anything undone or
+  reversed aren't usage. Each use counts half as much every 28 days, divided by the same weights over the history, so
+  a steady rate comes out as itself. Under 14 days of history or fewer than 3 uses there's no rate ("not enough history
+  yet"). A place with its own minimum (ADR-025) gets its own rate, from use there and inside it. Rates are worked out
+  in one SQL statement per organization and kept in `usage_rates` (`UsageRate`, public to the rest of the app): every
+  night at 5am UTC, and for the items a use, write-off, brought-back stock, reversal or lost check-out touched. Days left
+  are on hand ÷ rate, worked out when read. The suggested minimum is rate × (lead time + 7 days to spare), rounded up
+  to a whole number once it's 1 or more; the suggested reorder amount is 4 weeks' use, in whole order packs. A minimum is
+  suggested again only when it's under half or over twice the suggestion and 2 or more off. The lead time is the
+  vendor's as typed, else learned (`Purchasing::LeadTimes`: the middle of the last 10 orders' days from placing to first
+  delivery, in the organization's days, once 3 have arrived), else 7 days assumed; whichever it is, the words say so.
+  Learned lead times stand in for expected dates when none is typed and are offered on the vendor's page with one tap
+  (audited); they never replace what someone typed. Seasonality is said only with a year of history and when the
+  coming 4 weeks last year used at least twice the recent rate. The item page, the items list (Runs out column, sort
+  and filter), Home's Needs you (one row: items that run out before more can arrive), What to reorder (4 weeks' use
+  instead of just reaching the minimum, where there's no Usually reorder) and the items API (`forecast`) read it. Set
+  suggested minimums previews every suggestion, editable and filterable; nothing is saved until confirmed, each
+  change is audited under one batch, and the batch can be put back for a day where nobody has changed it since.
+  Suggestions that lower a minimum start unticked. ADR-074's definition of low is unchanged.
+* **Consequences.** Sorting 30,000 items by when they run out is a join, not a calculation, and a stock change works
+  out only the items it touched (one organization's refresh takes milliseconds, the demo's 30,000 items about 60 ms).
+  Rates can be a day behind for changes that don't go through the ledger (a check-out returned as lost refreshes at
+  once; an edit to a place's dates doesn't). Usage rates aren't in Export everything: they're worked out again from the
+  stock history. Items used in bursts (a big job every quarter) get a rate that's honest about the average and wrong
+  about the next week; the words always say what the number is based on.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1397,6 +1430,14 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | When a typed count is asked about | 5 or more off what was expected, and 3 times as many or a third as many; flagged on review for blind counts | `Counts::FarOff`, `count_session_controller.js` (`FAR_GAP`, `FAR_RATIO`) |
 | Put-away after receiving | Offered on the order for 14 days, when a line has a usual place (where most of it is, else where it went last) | `Purchasing::PutAway::RECENT` |
 | What counts as on order (ADR-074) | Open orders from draft to partly received | `Purchasing::OnOrder::OPEN_STATUSES` |
+| How far back usage counts, and how fast it fades (ADR-078) | The last 90 days; each use counts half as much every 28 days | `Inventory::Forecast::WINDOW_DAYS`, `HALF_LIFE_DAYS` |
+| Enough history for a rate (ADR-078) | 14 days and 3 uses | `Inventory::Forecast::MIN_HISTORY_DAYS`, `MIN_USES` |
+| Suggested minimum and reorder amount (ADR-078) | Use over the lead time plus 7 days to spare; 4 weeks' use to reorder, in whole packs | `Inventory::Forecast::SAFETY_DAYS`, `REORDER_DAYS` |
+| Lead time with none typed or learned (ADR-078) | 7 days | `Inventory::Forecast::DEFAULT_LEAD_DAYS` |
+| When a minimum is suggested again (ADR-078) | Under half or over twice the suggestion, and 2 or more off; lowering ones start unticked | `Inventory::Forecast::STALE_RATIO`, `STALE_GAP`; `minimum_suggestions/index` |
+| Learned lead times (ADR-078) | The middle of the last 10 orders, once 3 have arrived | `Purchasing::LeadTimes::RECENT`, `MIN_ORDERS` |
+| Seasonality (ADR-078) | Said with a year of history, when the coming 4 weeks last year used 2× the recent rate or more | `Inventory::Forecast::SEASON_DAYS`, `SEASON_RATIO` |
+| When usage rates are worked out (ADR-078) | Every night at 5am UTC, and for the items a use or reversal touches | `config/recurring.yml` (`usage_rates`), `config/initializers/ledger_subscribers.rb` |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
 | Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
 | Recent places and today's job reference (ADR-075) | 5 places from the last 30 days; the job reference until the organization's day ends | `StockHabits::RECENT_PLACES`, `RECENT_DAYS` |

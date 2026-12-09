@@ -12,7 +12,7 @@
     <details class="relative" data-controller="dropdown" data-action="click@window->dropdown#closeOnOutside keydown.esc->dropdown#close">
       <summary class="list-none btn-outline cursor-pointer">
         <%= icon("filter", class: "size-4") %><span class="sr-only sm:not-sr-only">Filter</span>
-        <% active = filters.slice(:location, :tag, :vendor, :stock, :counted, :type, :starred).values.count(&:present?) %>
+        <% active = filters.slice(:location, :tag, :vendor, :stock, :counted, :type, :starred, :runs_out).values.count(&:present?) %>
         <% if active.positive? %><span class="badge-accent"><%= active %><span class="sr-only"> active</span></span><% end %>
       </summary>
       <div class="absolute right-0 mt-1 z-30 w-72 rounded-xl bg-raised shadow-pop p-4 space-y-3">
@@ -24,6 +24,11 @@
         <div class="field">
           <%= label_tag :stock, "Stock", class: "label" %>
           <%= select_tag :stock, options_for_select([["Any", ""], ["In stock", "in"], ["Healthy", "healthy"], ["Low stock", "low"], ["Out of stock", "out"], ["Low or out of stock", "at_risk"], *([["On order", "on_order"]] if current_organization.feature?("purchasing")), ["Out, not stocked", "not_stocked"], ["No minimum set", "no_min"]], filters[:stock]), class: "input", data: { action: "autosubmit#submit" } %>
+        </div>
+        <%# At the rate each is used (ADR-078); items without enough history aren't included. %>
+        <div class="field">
+          <%= label_tag :runs_out, "Runs out", class: "label" %>
+          <%= select_tag :runs_out, options_for_select([["Any time", ""]] + ItemsController::RUNS_OUT.invert.to_a, filters[:runs_out]), class: "input", data: { action: "autosubmit#submit" } %>
         </div>
         <div class="field">
           <%= label_tag :counted, "Last counted", class: "label" %>
@@ -52,7 +57,7 @@
     </div>
     <label class="flex items-center gap-2 text-[14px] text-muted">
       <span class="sr-only sm:not-sr-only">Sort</span>
-      <%= select_tag :sort, options_for_select([["Name", "name"], ["Most stock", "-quantity"], ["Least stock", "quantity"], ["Recently updated", "-updated"], ["Item number", "number"]], filters[:sort]), class: "input h-9 py-0 w-auto", aria: { label: "Sort" }, data: { action: "autosubmit#submit" } %>
+      <%= select_tag :sort, options_for_select([["Name", "name"], ["Runs out soonest", "runs_out"], ["Most stock", "-quantity"], ["Least stock", "quantity"], ["Recently updated", "-updated"], ["Item number", "number"]], filters[:sort]), class: "input h-9 py-0 w-auto", aria: { label: "Sort" }, data: { action: "autosubmit#submit" } %>
     </label>
   </div>
 <% end %>

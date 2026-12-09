@@ -124,6 +124,7 @@ class HeavyDieselSeed
       build_kits
     end
     play_history
+    Inventory::Forecast.refresh!(@org) # how fast each part is used, from the history just played (ADR-078)
     open_alerts
 
     # The demo login still lands in the small demo; Kestrel Steel is in the organization switcher.

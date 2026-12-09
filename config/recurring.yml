@@ -10,6 +10,10 @@ shared: &shared
   organization_purge:
     class: OrganizationPurgeJob
     schedule: every day at 3am
+  # How fast each item is used, from the ledger (ADR-078): late evening in the Americas, after the day's work.
+  usage_rates:
+    class: UsageRatesJob
+    schedule: every day at 5am
   notification_digest:
     class: NotificationDigestJob
     schedule: every day at 1pm

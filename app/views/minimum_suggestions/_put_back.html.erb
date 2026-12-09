@@ -1,0 +1,11 @@
+<%# After setting suggested minimums (ADR-078): put them back as they were, where nobody has changed them since.
+    Locals: batch (the batch they were set in), item (when set from an item's page). %>
+<% item = local_assigns[:item] %>
+<div class="mb-5 rounded-xl bg-fill px-4 py-3 text-[14px] flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
+  <span class="flex-1 min-w-0">Set from how fast <%= item ? "it's" : "things are" %> used. The old <%= item ? "values are" : "minimums are" %> in the audit log<%= item ? " and the item's history" : "" %>.</span>
+  <%= form_with url: put_back_minimum_suggestions_path, class: "shrink-0" do %>
+    <%= hidden_field_tag :batch, batch, id: nil %>
+    <% if item %><%= hidden_field_tag :return_to, "item", id: nil %><%= hidden_field_tag :item_id, item.id, id: nil %><% end %>
+    <%= button_tag type: "submit", class: "btn-outline btn-sm", data: { turbo_submits_with: "Putting back…" } do %><%= icon("undo", class: "size-4") %> Put <%= item ? "it" : "them" %> back<% end %>
+  <% end %>
+</div>

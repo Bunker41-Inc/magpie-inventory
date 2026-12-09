@@ -6,14 +6,17 @@ module Purchasing
   # nothing is ordered twice. Before buying for a location, stock other
   # locations can spare is moved (Inventory::Rebalance, ADR-027), unless moves
   # are turned off. Most urgent first: out of stock, then furthest below the
-  # minimum for its size.
+  # minimum for its size. Where there's no Usually reorder, a few weeks' use
+  # (Inventory::Forecast.reorder_for, ADR-078) stands in for it, so an order
+  # isn't just enough to sit at the minimum again.
   class ReorderSuggestions
     OPEN_STATUSES = OnOrder::OPEN_STATUSES
 
     # on_order: what's on open orders for it; planned: what the location suggestions in this list will bring (the
     # organization-wide row counts them too, so nothing is ordered twice).
-    Suggestion = Data.define(:item, :location, :minimum, :on_hand, :on_order, :moving, :suggested, :vendor, :planned) do
-      def initialize(moving: 0, minimum: nil, planned: 0, **) = super
+    # by_usage: the amount is a few weeks' use (there's no Usually reorder); daily_rate: the rate it's from.
+    Suggestion = Data.define(:item, :location, :minimum, :on_hand, :on_order, :moving, :suggested, :vendor, :planned, :by_usage, :daily_rate) do
+      def initialize(moving: 0, minimum: nil, planned: 0, by_usage: false, daily_rate: nil, **) = super
       def key = [ item.id, location&.id ].join("-")
       def out? = on_hand <= 0
 
@@ -88,15 +91,27 @@ module Purchasing
 
     def for_organization(planned)
       on_order = @on_order.totals
-      @org.items.active.low_stock.includes(:vendor, :unit, :item_packs).order(:name).filter_map do |item|
+      items = @org.items.active.low_stock.includes(:vendor, :unit, :item_packs).order(:name).to_a
+      rates = daily_rates(items.reject(&:reorder_quantity).map(&:id))
+      items.filter_map do |item|
         ordered, coming = on_order[item.id] || 0, planned[item.id] || 0
         @low << [ item.id, item.quantity_on_hand + ordered > item.min_quantity ]
         shortfall = item.min_quantity - (item.quantity_on_hand + ordered + coming)
         next if shortfall.negative?
-        suggested = [ item.reorder_quantity || 0, shortfall.ceil(item.decimal_places) ].max
+        rate = rates[[ item.id, nil ]]
+        usual = item.reorder_quantity || (rate && Inventory::Forecast.reorder_for(item, rate))
+        suggested = [ usual || 0, shortfall.ceil(item.decimal_places) ].max
         next unless suggested.positive?
-        Suggestion.new(item:, location: nil, minimum: item.min_quantity, on_hand: item.quantity_on_hand, on_order: ordered, planned: coming, suggested:, vendor: item.vendor)
+        Suggestion.new(item:, location: nil, minimum: item.min_quantity, on_hand: item.quantity_on_hand, on_order: ordered, planned: coming, suggested:, vendor: item.vendor,
+                       by_usage: item.reorder_quantity.nil? && rate.present? && suggested == usual, daily_rate: rate)
       end
+    end
+
+    # { [item_id, location_id or nil] => daily rate } for those with enough history (Inventory::Forecast, ADR-078).
+    def daily_rates(item_ids, location_ids: nil)
+      return {} if item_ids.empty?
+      UsageRate.where(organization_id: @org.id, item_id: item_ids, location_id: location_ids).known
+               .pluck(:item_id, :location_id, :daily_rate).to_h { |item_id, location_id, rate| [ [ item_id, location_id ], rate ] }
     end
 
     def for_locations
@@ -111,12 +126,16 @@ module Purchasing
       levels.each { |level| @low << [ level.item_id, level.on_hand + incoming[level.id] > level.min_quantity ] }
       rebalance = Inventory::Rebalance.new(@org, membership: @membership)
       @moves = rebalance.plan(levels.map { |level| [ level, incoming[level.id] ] }) if @use_moves
+      without_usual = levels.reject(&:reorder_quantity)
+      rates = daily_rates(without_usual.map(&:item_id).uniq, location_ids: without_usual.map(&:location_id).uniq)
       levels.sort_by { |l| [ l.item.name, l.location.path_name ] }.filter_map do |level|
         moving = rebalance.moving_into(level)
-        suggested = level.suggested_quantity(incoming: incoming[level.id] + moving)
+        rate = level.reorder_quantity ? nil : rates[[ level.item_id, level.location_id ]]
+        usual = level.reorder_quantity || (rate && Inventory::Forecast.reorder_for(level.item, rate))
+        suggested = level.suggested_quantity(incoming: incoming[level.id] + moving, usual:)
         next unless suggested.positive?
         Suggestion.new(item: level.item, location: level.location, minimum: level.min_quantity, on_hand: level.on_hand, on_order: incoming[level.id], moving:,
-                       suggested:, vendor: level.item.vendor)
+                       suggested:, vendor: level.item.vendor, by_usage: rate.present? && suggested == usual, daily_rate: rate)
       end
     end
   end

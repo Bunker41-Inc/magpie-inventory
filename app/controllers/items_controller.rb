@@ -7,8 +7,11 @@ class ItemsController < ApplicationController
     "-quantity" => { quantity_on_hand: :desc, id: :asc },
     "quantity" => { quantity_on_hand: :asc, id: :asc },
     "-updated" => { updated_at: :desc, id: :desc },
-    "number" => { number: :asc }
+    "number" => { number: :asc },
+    "runs_out" => nil # soonest first, from how fast each is used (Inventory::Forecast, ADR-078)
   }.freeze
+  # Items › Filter › Runs out (ADR-078): within so many days at the rate it's used, or before more could arrive.
+  RUNS_OUT = { "7" => "Within 7 days", "14" => "Within 14 days", "30" => "Within 30 days", "delivery" => "Before more could arrive" }.freeze
 
   def index
     @filters = filter_params
@@ -22,11 +25,13 @@ class ItemsController < ApplicationController
       @category_row = current_organization.categories.active.where(parent_id: @category&.parent_id).ordered
       @subcategories = @category ? @category.children.active.ordered : Category.none
     end
-    @page = Paginator.new(scope.includes(:unit, :category, photos_attachments: :blob).order(SORTS.fetch(@filters[:sort], SORTS["name"])), page: params[:page])
-    # Each row's stock badge and what's on order (ADR-074), for this page only.
+    scope = @filters[:sort] == "runs_out" ? Inventory::Forecast.order_by_runs_out(scope) : scope.order(SORTS[@filters[:sort]] || SORTS["name"])
+    @page = Paginator.new(scope.includes(:unit, :category, photos_attachments: :blob), page: params[:page])
+    # Each row's stock badge, what's on order (ADR-074) and when it runs out (ADR-078), for this page only.
     ids = @page.records.map(&:id)
     @stock_groups = stock_health.groups_for(ids)
     @on_order = Purchasing::OnOrder.new(current_organization).entries(ids)
+    @outlooks = forecast.outlooks(@page.records)
     @view = %w[grid list].include?(params[:view]) ? params[:view] : (current_user.preferences["items_view"] || "list")
     current_user.update_column(:preferences, current_user.preferences.merge("items_view" => @view)) if params[:view].present?
     # Kept for offline use: drawn there from what the device keeps, for any search or category (ADR-048).
@@ -51,6 +56,7 @@ class ItemsController < ApplicationController
     @on_order = Purchasing::OnOrder.new(current_organization).entries([ @item.id ])[@item.id] || []
     @stock_group = Items::Health.new(current_organization, membership: current_membership).group_of(@item) if @item.active?
     load_minimums
+    load_forecast
   end
 
   def history
@@ -196,6 +202,8 @@ class ItemsController < ApplicationController
   def stock_health = @stock_health ||= Items::Health.new(current_organization, membership: current_membership)
   helper_method :stock_health
 
+  def forecast = @forecast ||= Inventory::Forecast.new(current_organization)
+
   # What the offline item forms need that the device doesn't keep (ADR-050): units, the places starting stock can go.
   def offline_item_form
     units = current_organization.units.ordered.to_a
@@ -206,7 +214,7 @@ class ItemsController < ApplicationController
   end
 
   def filter_params
-    params.permit(:q, :category, :location, :tag, :vendor, :stock, :counted, :type, :sort, :starred).to_h.symbolize_keys
+    params.permit(:q, :category, :location, :tag, :vendor, :stock, :counted, :type, :sort, :starred, :runs_out).to_h.symbolize_keys
   end
 
   def filtered_items(scope)
@@ -229,6 +237,12 @@ class ItemsController < ApplicationController
     when "in" then scope.in_stock
     else scope
     end
+    # When it runs out at the rate it's used (ADR-078); "delivery" is Needs you's "will run out before more can arrive".
+    scope = case f[:runs_out]
+    when "delivery" then scope.where(id: forecast.running_out_before_delivery.map { |s| s.item.id })
+    when *RUNS_OUT.keys then Inventory::Forecast.runs_out_within(scope, f[:runs_out].to_i)
+    else scope
+    end
     # Count freshness (dashboard): least recently counted place, per item.
     if Counts::Freshness::BUCKETS.key?(f[:counted])
       scope = scope.where(id: Counts::Freshness.new(current_organization, membership: current_membership).item_ids(f[:counted]))
@@ -248,6 +262,16 @@ class ItemsController < ApplicationController
     @show_minimums = @minimums.any? || current_organization.locations.active.count > 1
     taken = @minimums.map(&:location_id)
     @minimum_locations = locations.reject { |l| taken.include?(l.id) || !can?("items.manage", location: l) }.sort_by(&:path_name)
+  end
+
+  # How fast it's used, how long it lasts, and the minimums its use suggests, for the item and each of its places with a
+  # minimum (ADR-078). A minimum someone set is only suggested over when it's far off.
+  def load_forecast
+    @outlook = forecast.outlook(@item)
+    @place_outlooks = forecast.place_outlooks(@item, @minimums)
+    return unless @item.active?
+    @suggestion = forecast.suggestion(@item, rate: @outlook.rate, place_minimums: @item.reorder_levels.exists?)
+    @place_suggestions = @minimums.filter_map { |level| (s = forecast.place_suggestion(level, @place_outlooks[level.id]&.rate)) && [ level.id, s ] }.to_h
   end
 
   # Where this person last added an item, so a run of items for Van 2 doesn't

@@ -359,7 +359,8 @@ module Inventory
       txn = result.stock_transaction
       payload = {
         organization_id: organization.id, stock_transaction_id: txn.id, kind:,
-        item_ids: lines.map { |l| l.item.id }.uniq, location_ids: lines.map { |l| l.location.id }.uniq
+        item_ids: lines.map { |l| l.item.id }.uniq, location_ids: lines.map { |l| l.location.id }.uniq,
+        reasons: lines.map { |l| l.reason.to_s }.uniq
       }
       ActiveRecord.after_all_transactions_commit do
         ActiveSupport::Notifications.instrument("stock_posted.inventory", payload)

@@ -1,0 +1,89 @@
+<% content_for :title, "Suggested minimums" %>
+<% suggestions = @list.suggestions %>
+<div class="max-w-5xl mx-auto">
+  <%= page_header("Suggested minimums", subtitle: "From how fast each item is used and how long its vendor takes. Nothing changes until you choose Set minimums.",
+                  back: { path: items_path, label: "Items" }) %>
+  <p class="hint -mt-3 mb-4">Each minimum is enough for the vendor's lead time plus <%= Inventory::Forecast::SAFETY_DAYS %> days to spare, at the rate it's used. Usually reorder is about <%= Inventory::Forecast::REORDER_DAYS / 7 %> weeks' use, unless the item already has one. Items need at least <%= Inventory::Forecast::MIN_USES %> uses over <%= Inventory::Forecast::MIN_HISTORY_DAYS / 7 %> weeks to get a suggestion. You can change any number before setting it. Rows that would lower a minimum start unticked: a lower minimum leaves less to spare.</p>
+
+  <% if params[:done].present? %><%= render "minimum_suggestions/put_back", batch: params[:done] %><% end %>
+
+  <%= form_with url: minimum_suggestions_path, method: :get, class: "mb-4 grid grid-cols-2 lg:grid-cols-4 gap-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+    <div class="field">
+      <%= label_tag :kind, "Show", class: "label" %>
+      <%= select_tag :kind, options_for_select([ [ "Every suggestion", "" ] ] + Items::SuggestedMinimums::KINDS.invert.to_a, @filters[:kind]), class: "input", data: { action: "autosubmit#submit" } %>
+    </div>
+    <div class="field">
+      <%= label_tag :category, "Category", class: "label" %>
+      <%= select_tag :category, options_for_select([ [ "Any", "" ] ] + category_options, @filters[:category]), class: "input", data: { action: "autosubmit#submit" } %>
+    </div>
+    <div class="field">
+      <%= label_tag :vendor, "Vendor", class: "label" %>
+      <%= select_tag :vendor, options_for_select([ [ "Any", "" ] ] + current_organization.vendors.active.ordered.pluck(:name, :id), @filters[:vendor]), class: "input", data: { action: "autosubmit#submit" } %>
+    </div>
+    <div class="field">
+      <%= label_tag :location, "Place", class: "label" %>
+      <%= select_tag :location, options_for_select([ [ "Anywhere", "" ] ] + location_options(current_membership.visible_locations.active.ordered), @filters[:location]), class: "input", data: { action: "autosubmit#submit" } %>
+    </div>
+  <% end %>
+
+  <% if suggestions.empty? %>
+    <% filtered = @filters.values.any?(&:present?) %>
+    <%= empty_state(title: filtered ? "No suggestions here" : "No suggestions", icon: "check-circle",
+                    body: filtered ? "Nothing that matches these choices needs a minimum, or has one far from how fast it's used." :
+                                     "Every item used often enough to tell has a minimum close to what its use suggests. Items need at least #{Inventory::Forecast::MIN_USES} uses over #{Inventory::Forecast::MIN_HISTORY_DAYS / 7} weeks.") do %>
+      <% if filtered %><%= link_to "Show every suggestion", minimum_suggestions_path, class: "btn-secondary", data: in_place_visit %><% end %>
+    <% end %>
+  <% else %>
+    <p class="mb-3 text-[14px] text-muted" id="suggestion-count">
+      <%= pluralize(number_with_delimiter(@list.total), "suggestion") %><%= ", the first #{Items::SuggestedMinimums::LIMIT} shown: narrow them down to see the rest" if @list.truncated? %>.
+    </p>
+    <%= form_with url: minimum_suggestions_path, class: "space-y-4", data: { controller: "bulk-select" } do %>
+      <% @filters.compact_blank.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
+      <%= scroll_table(label: "Suggested minimums") do %>
+        <table class="table">
+          <thead><tr>
+            <th class="pinned-lead"><input type="checkbox" class="checkbox" checked data-bulk-select-target="all" data-action="bulk-select#toggleAll" aria-label="Choose every row"></th>
+            <th class="pinned md:min-w-[16rem]">Item</th><th class="max-md:hidden">For</th><th class="num max-md:hidden">Now</th>
+            <th class="num">Minimum</th><th class="num">Usually reorder</th>
+          </tr></thead>
+          <tbody>
+            <% suggestions.each do |s| %>
+              <% item, key = s.item, s.key %>
+              <% where = s.location ? s.location.path_name : "All locations" %>
+              <% reorder = s.location ? (s.current_reorder || s.reorder_quantity) : (item.reorder_quantity || s.reorder_quantity) %>
+              <% step = item.decimal_places.zero? ? 1 : "any" %>
+              <tr>
+                <td class="pinned-lead"><%= check_box_tag "rows[#{key}][apply]", "1", !s.too_high?, id: "apply_#{key}", class: "checkbox", aria: { label: "Set #{item.name}'s minimum for #{where}" },
+                                                          data: { bulk_select_target: "checkbox", action: "bulk-select#update" } %></td>
+                <td class="pinned">
+                  <%= link_to item.name, item_path(item), class: "inline-block py-0.5 font-medium hover:underline" %>
+                  <span class="block text-[13px] text-muted">
+                    <% if s.new? %><span class="badge-neutral mr-1">No minimum</span><% elsif s.too_low? %><span class="badge-warning mr-1">Too low</span><% else %><span class="badge-neutral mr-1">Higher than needed</span><% end %>
+                    You use <%= usage_rate_words(s.daily_rate, item) %><%= " there" if s.location %>; <%= lead_words(s.lead) %>.
+                  </span>
+                  <span class="block text-[13px] text-muted md:hidden"><%= where %><%= " · now #{qty(s.current_minimum, item)}" unless s.new? %></span>
+                </td>
+                <td class="wide text-muted max-md:hidden"><%= where %></td>
+                <td class="num text-muted max-md:hidden"><%= s.new? ? "—" : qty(s.current_minimum, item, unit: false) %><% if s.current_reorder %><span class="block text-[13px]">reorder <%= qty(s.current_reorder, item, unit: false) %></span><% end %></td>
+                <td class="num">
+                  <%= number_field_tag "rows[#{key}][min_quantity]", Quantity.to_api(s.minimum), id: "min_#{key}", min: 0, step:, inputmode: "decimal", required: true,
+                                       class: "input h-10 w-24 text-right", aria: { label: "Minimum for #{item.name}, #{where}" } %>
+                </td>
+                <td class="num">
+                  <%= number_field_tag "rows[#{key}][reorder_quantity]", Quantity.to_api(reorder), id: "reorder_#{key}", min: 0, step:, inputmode: "decimal",
+                                       class: "input h-10 w-24 text-right", aria: { label: "Usually reorder for #{item.name}, #{where}" } %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+      <p class="text-[13px] text-muted">Only ticked rows are set. Each change goes in the audit log and the item's history with what it was, and you can put them all back straight after.</p>
+      <div class="flex justify-end sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 pointer-events-none">
+        <%= button_tag type: "submit", class: "btn-primary shadow-pop pointer-events-auto", data: { turbo_confirm: "Set the ticked minimums? You can put them back straight after.", turbo_submits_with: "Setting…" } do %>
+          Set minimums for <span data-bulk-select-target="count"><%= suggestions.count { |s| !s.too_high? } %></span> ticked
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

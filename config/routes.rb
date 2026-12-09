@@ -121,6 +121,11 @@ Rails.application.routes.draw do
     # Skipping a step of Home's setup checklist (Dashboard::SetupSteps).
     post "setup_steps/:step/skip" => "setup_steps#skip", as: :skip_setup_step, constraints: { step: /places|items|invite|labels/ }
 
+    # Minimums suggested by how fast things are used (ADR-078): checked, changed and set at once, and put back.
+    resources :minimum_suggestions, only: %i[index create], path: "suggested_minimums" do
+      post :put_back, on: :collection
+    end
+
     resources :items do
       member do
         post :duplicate
@@ -275,6 +280,7 @@ Rails.application.routes.draw do
       resources :tags, only: %i[index update destroy]
       resources :vendors do
         patch :restore, on: :member
+        patch :lead_time, on: :member # the learned lead time, in one tap (ADR-078)
       end
       resource :billing, only: :show, controller: "billing" do
         post :checkout

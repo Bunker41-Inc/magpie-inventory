@@ -48,7 +48,10 @@
       <% end %>
     <% end %>
     <p class="mt-2 text-[13px] text-muted" id="expected-note">
-      <% if expected && expected == lead %>
+      <% if expected && expected == lead && vendor.lead_time_days.nil? %>
+        <%# No lead time typed: how long its orders usually take stands in, and says so (ADR-078). %>
+        Today plus <%= pluralize(vendor.learned_lead_time.days, "day") %>, how long <%= vendor.name %>'s last <%= pluralize(vendor.learned_lead_time.orders, "order") %> usually took. No lead time is set for them.
+      <% elsif expected && expected == lead %>
         Today plus <%= vendor.name %>'s lead time of <%= pluralize(vendor.lead_time_days, "day") %>.
       <% elsif expected %>
         The date already on the order<%= ", later than today plus #{vendor.name}'s lead time" if lead %>.
