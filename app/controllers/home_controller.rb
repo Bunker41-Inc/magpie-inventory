@@ -57,6 +57,9 @@ class HomeController < ApplicationController
     end
     root = home_path_for(current_user)
     return redirect_to(root) unless root.start_with?("/o/")
-    redirect_to root.chomp("/") + DESTINATIONS.fetch(params[:destination])
+    path = root.chomp("/") + DESTINATIONS.fetch(params[:destination])
+    # A Scan button (the iPhone app's Scan tab, the home-screen shortcut) opens the Scan page's camera at once (ADR-081).
+    path += "?open=1" if params[:destination] == "scan" && params[:open].present?
+    redirect_to path
   end
 end

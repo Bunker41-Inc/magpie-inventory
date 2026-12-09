@@ -7,7 +7,8 @@ import { visitFromScript } from "lib/native_in_place"
 // Camera barcode scanner for web, PWA and (as a fallback) native webviews.
 //
 // Modes that need a server answer (lookup, adjust, move, capture…) POST to the
-// shared scan endpoint. Continuous modes (count, receive) emit a
+// shared scan endpoint. The tab bar's Scan button goes to the Scan page instead,
+// its camera opening (ADR-081), and on that page a lookup is shown there. Continuous modes (count, receive) emit a
 // `scanner:scanned` event and keep the camera running so people can walk a
 // warehouse scanning without reopening anything. "choose" emits one and
 // closes: a screen drawn offline picks the item on the device.
@@ -19,7 +20,7 @@ const DUPLICATE_WINDOW_MS = 1500
 
 export default class extends Controller {
   static targets = ["dialog", "preview", "video", "status", "manual", "manualInput", "torch", "cameraSelect", "unknown", "unknownCode", "createLink", "result", "fileInput"]
-  static values = { scanUrl: String }
+  static values = { scanUrl: String, pageUrl: String }
 
   connect() {
     this.mode = "lookup"
@@ -59,12 +60,22 @@ export default class extends Controller {
     event?.preventDefault?.()
     // No mode given (the tab bar's Scan button): the page's own, so scanning
     // on a count counts and on a delivery receives, as a keyboard scanner does.
-    this.mode = event?.params?.mode || document.querySelector("[data-scan-mode]")?.dataset.scanMode || "lookup"
+    const asked = event?.params?.mode
+    this.mode = asked || document.querySelector("[data-scan-mode]")?.dataset.scanMode || "lookup"
     this.fieldSelector = event?.params?.target
     this.scanContext = event?.params?.context
 
-    // Counting one at a time: the counter's own scanner head reads it (ADR-070), so the Scan button pulls its trigger.
-    if (this.mode === "count" && window.MagpieScanHeadPull?.()) return
+    // A scanner head on screen reads it, so the Scan button pulls its trigger: the counter's while counting one at a
+    // time (ADR-070), and the Scan page's for the tab bar's button (ADR-081).
+    if ((this.mode === "count" || (!asked && this.mode === "lookup")) && window.MagpieScanHeadPull?.()) return
+
+    // The tab bar's Scan button anywhere else: the Scan page, its camera opening. Not in an app build that can't show
+    // the camera in the page (no scan-head component): its full-screen scanner, as before.
+    if (!asked && this.mode === "lookup" && this.hasPageUrlValue && (!window.MagpieNative?.scan || window.MagpieNative.scanHead)) {
+      this.close()
+      window.Turbo.visit(this.pageUrlValue)
+      return
+    }
 
     // Prefer the native scanner when running inside the iOS/Android app.
     if (window.MagpieNative?.scan) {
@@ -360,6 +371,11 @@ export default class extends Controller {
   }
 
   async lookup(code, symbology) {
+    // On the Scan page (ADR-081) the code is shown there and the scanner stays ready, rather than going to it.
+    if (this.mode === "lookup" && !window.dispatchEvent(new CustomEvent("scanner:lookup", { cancelable: true, detail: { code, symbology } }))) {
+      this.close()
+      return
+    }
     if (this.busy) return
     this.busy = true
     this.setStatus(`Looking up ${code}…`)

@@ -170,14 +170,18 @@ SHOTS = [
   { name: "crew-role-settings", login: "cafe.owner@example.com", path: "/settings/roles/#{ID["cafe_crew"]}/edit", crop: "main" }, # the café's Crew role
 
   # Scanning and labels
+  # Home's Scan button opens the sheet; the tab bar's opens the Scan page (ADR-081).
   { name: "scanning-sheet-phone", camera: true, path: "KESTREL/", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
-    step: ->(s) { s.find("[aria-label='Scan a barcode']", match: :first).click; s.assert_selector("dialog[open]") } },
-  { name: "scanning-unknown-phone", path: "KESTREL/", crop: "dialog[data-scanner-target='dialog'] .sheet-panel",
+    step: ->(s) { s.find("main button[data-scanner-mode-param='lookup']", text: "Scan").click; s.assert_selector("dialog[open]") } },
+  # The Scan page's scanner after a code that's nothing, with the one before it (a known item) listed under it.
+  { name: "scanning-unknown-phone", path: "KESTREL/scan", crop: "main",
     step: lambda { |s|
-      s.find("[aria-label='Scan a barcode']", match: :first).click
-      s.find("dialog[open] input[placeholder='Or type a code']").send_keys("NOT-A-REAL-CODE")
-      s.find("dialog[open]").click_on("Go")
-      s.assert_text "We don't recognize"
+      [ ID["oil_filter_code"], "NOT-A-REAL-CODE" ].each do |code|
+        s.fill_in "Type a code", with: code
+        s.click_on "Look up"
+      end
+      s.assert_selector ".lookup-tape", text: "We don't recognize"
+      s.assert_selector ".lookup-earlier", visible: true
     } },
   { name: "scanning-upc-ean", path: "HARDWARE/scan?code=012345678905", crop: "section.card:has(#item_barcode_form)" },
   { name: "labels-location", path: "KESTREL/locations/#{ID["aisle_03"]}", crop: "main", step: ->(s) { s.click_on("Labels", match: :first) } },

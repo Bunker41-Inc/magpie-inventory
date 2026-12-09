@@ -7,6 +7,10 @@ import { scanFeedback } from "lib/feedback"
 // shelf never counts what drifts past it. The code goes out as any scan does (scanner:scanned, mode "count"), so
 // count-session counts it, offline too, and moves the counter to its item.
 //
+// The Scan page has one on its own (mode "lookup", ADR-081): lookup-scanner looks the code up and shows what it is on
+// the page, and the light waits for that answer. Opened from a Scan button, with the open-with parameter in the
+// address (?open=1), its camera opens at once. The page's answer comes back as "<mode>:scan-result".
+//
 // Where the camera comes from:
 //   - the iPhone app (the "scan-head" bridge component): a native camera view laid over the window, read with
 //     AVFoundation; the phone's side buttons pull the trigger. The page sends where the window is, in page pixels.
@@ -16,39 +20,52 @@ import { scanFeedback } from "lib/feedback"
 const READ_FOR_MS = 2500 // a pull that finds nothing gives up after this
 const FLASH_MS = 650 // how long a read stays green (or amber)
 const DECODE_EVERY_MS = 90
+const ANSWER_FOR_MS = 7000 // looking up: the light waits this long for the page's answer (it gives the server 5 s)
+
+// Whether the app lists a bridge component in its user agent, as the bridge itself decides.
+const appHas = (component) => (navigator.userAgent.match(/bridge-components: \[(.*?)\]/)?.[1] || "").split(" ").includes(component)
 
 export default class extends Controller {
   static targets = ["window", "video", "trigger"]
+  static values = { mode: { type: String, default: "count" }, openWith: String }
 
   connect() {
     this.set("closed")
     this.closeBound = () => this.close()
     this.hiddenBound = () => { if (document.hidden) this.close() }
     this.resultBound = (event) => this.result(event.detail || {})
+    this.resultEvent = `${this.modeValue}:scan-result`
     document.addEventListener("turbo:before-visit", this.closeBound)
     document.addEventListener("turbo:before-cache", this.closeBound)
     document.addEventListener("visibilitychange", this.hiddenBound)
-    window.addEventListener("count:scan-result", this.resultBound)
-    // The tab bar's Scan button (and the app's Scan tab) pulls this trigger while the counter is on screen.
+    window.addEventListener(this.resultEvent, this.resultBound)
+    // The tab bar's Scan button (and the app's Scan tab) pulls this trigger while it's on screen.
     window.MagpieScanHeadPull = () => {
       if (!this.element.offsetParent) return false
       this.pull()
       return true
     }
+    if (this.openWithValue && new URLSearchParams(window.location.search).has(this.openWithValue)) this.openWhenReady()
   }
 
   disconnect() {
     if (window.MagpieScanHeadPull) delete window.MagpieScanHeadPull
+    clearTimeout(this.openTimer)
     this.close()
     document.removeEventListener("turbo:before-visit", this.closeBound)
     document.removeEventListener("turbo:before-cache", this.closeBound)
     document.removeEventListener("visibilitychange", this.hiddenBound)
-    window.removeEventListener("count:scan-result", this.resultBound)
+    window.removeEventListener(this.resultEvent, this.resultBound)
   }
 
   get native() { return window.MagpieNative?.scanHead }
   // An app without the scanner head can still scan full screen.
   get oldApp() { return !this.native && !!window.MagpieNative?.scan }
+  get lookup() { return this.modeValue === "lookup" }
+  // What to do instead when the camera can't: count with +1, or type the code on the Scan page.
+  get otherwise() {
+    return this.lookup ? { or: "or type the code below", instead: "Type the code below instead" } : { or: "or tap +1 to count", instead: "Tap +1 to count instead" }
+  }
 
   set(state) {
     const was = this.state
@@ -63,9 +80,21 @@ export default class extends Controller {
 
   // ---- opening and closing ---------------------------------------------------------------------------------------
 
+  // Opened by a Scan button: at once, but in the app only once its half of the camera is there to ask. The bridge
+  // components connect on their own, sometimes after this one; one that never comes leaves the browser's camera.
+  openWhenReady(tries = 40) {
+    clearTimeout(this.openTimer)
+    const ready = !document.body.classList.contains("native") || (appHas("scan-head") ? this.native : window.MagpieNative?.scan)
+    if (!ready && tries > 0) {
+      this.openTimer = setTimeout(() => this.openWhenReady(tries - 1), 50)
+      return
+    }
+    this.open()
+  }
+
   open() {
     if (this.state !== "closed") return
-    if (this.oldApp) return window.MagpieNative.scan({ mode: "count", continuous: true })
+    if (this.oldApp) return window.MagpieNative.scan({ mode: this.modeValue, continuous: !this.lookup })
     this.set("opening")
     if (this.native) {
       this.element.dataset.scanNative = ""
@@ -127,15 +156,38 @@ export default class extends Controller {
   read(code, symbology) {
     if (this.state !== "reading" || !code) return
     clearTimeout(this.readTimer)
+    const scan = new CustomEvent("scanner:scanned", { detail: { code, symbology: normalizeFormat(symbology), mode: this.modeValue, via: "head" } })
+    if (this.lookup) {
+      // The answer comes from the server, or the device's copy: the light waits for it (result below).
+      this.set("looking")
+      this.code = code
+      this.readTimer = setTimeout(() => { if (this.state === "looking") this.set("open") }, ANSWER_FOR_MS)
+      window.dispatchEvent(scan)
+      return
+    }
     this.set("read")
-    window.dispatchEvent(new CustomEvent("scanner:scanned", { detail: { code, symbology: normalizeFormat(symbology), mode: "count", via: "head" } }))
+    window.dispatchEvent(scan)
     // count-session has answered by now when it knew the code here: amber (and its own buzz) if it didn't count it.
     if (this.state === "read") scanFeedback(true, null)
+    this.flash()
+  }
+
+  flash() {
     this.flashTimer = setTimeout(() => { if (["read", "unknown"].includes(this.state)) this.set("open") }, FLASH_MS)
   }
 
-  // count-session's answer: a code that isn't in this count turns the light amber (it's kept as a found code).
-  result({ known }) {
+  // The page's answer. count-session's: a code that isn't in this count turns the light amber (it's kept as a found
+  // code). lookup-scanner's, for the code read last: green when it's something, amber when it isn't, with the beep or
+  // buzz.
+  result({ known, code }) {
+    if (this.lookup) {
+      if (this.state !== "looking" || (code && code !== this.code)) return
+      clearTimeout(this.readTimer)
+      this.set(known === false ? "unknown" : "read")
+      scanFeedback(known !== false, null)
+      this.flash()
+      return
+    }
     if (known === false && this.state === "read") this.set("unknown")
   }
 
@@ -179,8 +231,8 @@ export default class extends Controller {
         delete this.element.dataset.scanNative
         this.close()
         this.say(error === "camera_denied"
-          ? "Magpie isn't allowed to use the camera. Turn it on in Settings › Magpie, or tap +1 to count."
-          : "The camera couldn't start. Tap +1 to count instead.")
+          ? `Magpie isn't allowed to use the camera. Turn it on in Settings › Magpie, ${this.otherwise.or}.`
+          : `The camera couldn't start. ${this.otherwise.instead}.`)
         break
     }
   }
@@ -190,7 +242,7 @@ export default class extends Controller {
   async startCamera() {
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       this.set("closed")
-      this.say("The camera needs a secure (https) connection here. Tap +1 to count instead.")
+      this.say(`The camera needs a secure (https) connection here. ${this.otherwise.instead}.`)
       return
     }
     const session = this.session = (this.session || 0) + 1
@@ -203,8 +255,8 @@ export default class extends Controller {
       if (session !== this.session) return
       this.set("closed")
       const denied = error?.name === "NotAllowedError" || error?.name === "SecurityError"
-      this.say(denied ? "Camera access is blocked. Allow it in the browser's settings, or tap +1 to count."
-        : "No camera was found. Tap +1 to count instead.")
+      this.say(denied ? `Camera access is blocked. Allow it in the browser's settings, ${this.otherwise.or}.`
+        : `No camera was found. ${this.otherwise.instead}.`)
       return
     }
     if (session !== this.session || this.state !== "opening") {

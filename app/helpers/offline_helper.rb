@@ -2,7 +2,7 @@ module OfflineHelper
   # The screens this person can use offline, kept ahead of time by the service worker (offline_sync_controller.js), so
   # they open with no connection even if they weren't opened online.
   def offline_screen_paths
-    paths = [ offline_changes_path ]
+    paths = [ offline_changes_path, scan_path ] # the Scan page looks codes up on the device's copy (ADR-081)
     paths += [ new_transfer_path, restock_path ] if can?("stock.move")
     paths += [ new_adjustment_path, waste_path, usage_path ] if can?("stock.adjust")
     paths << new_item_path if can?("items.manage")

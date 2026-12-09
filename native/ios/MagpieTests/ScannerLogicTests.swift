@@ -1,6 +1,7 @@
 import AVFoundation
 import Vision
 import XCTest
+@preconcurrency import HotwireNative
 @testable import Magpie
 
 final class ScanDebouncerTests: XCTestCase {
@@ -83,7 +84,7 @@ final class ScanSymbologyTests: XCTestCase {
     }
 }
 
-final class DeepLinkAndHandoffTests: XCTestCase {
+final class DeepLinkAndScanTabTests: XCTestCase {
     private let base = URL(string: "https://app.example.com")!
 
     func testUniversalLinks() {
@@ -106,11 +107,45 @@ final class DeepLinkAndHandoffTests: XCTestCase {
         XCTAssertNil(DeepLinkRouter.destination(for: URL(string: "ftp://s/x")!, baseURL: local))
     }
 
-    func testHandoffScriptEscapesAndTargetsScannerEvent() {
-        let script = ScanHandoff.script(code: "a\"b</script>", symbology: "qr_code")
-        XCTAssertTrue(script.contains("scanner:external"))
-        XCTAssertTrue(script.contains("[data-scanner-ready]"), "waits for the controller, not just its markup")
-        XCTAssertTrue(script.contains("\"mode\":\"lookup\""))
-        XCTAssertTrue(script.contains("a\\\"b"))
+    // The Scan tab with no scanner head on screen (ADR-081): the Scan page, its camera opening, in the organization on
+    // screen so the device's copy opens offline.
+    func testScanTabOpensTheScanPageInTheOrganizationOnScreen() {
+        let base = URL(string: "https://magpieinventory.com")!
+        XCTAssertEqual(ScanPage.url(from: URL(string: "https://magpieinventory.com/o/acme/items/5")!, baseURL: base).absoluteString,
+                       "https://magpieinventory.com/o/acme/scan?open=1")
+        XCTAssertEqual(ScanPage.url(from: URL(string: "https://magpieinventory.com/o/acme/")!, baseURL: base).absoluteString,
+                       "https://magpieinventory.com/o/acme/scan?open=1")
+        let local = URL(string: "http://localhost:3000")!
+        XCTAssertEqual(ScanPage.url(from: URL(string: "http://localhost:3000/o/kestrel-steel/counts/3")!, baseURL: local).absoluteString,
+                       "http://localhost:3000/o/kestrel-steel/scan?open=1")
+    }
+
+    func testScanTabOpensTheLastOrganizationsScanPageFromAnywhereElse() {
+        let base = URL(string: "https://magpieinventory.com")!
+        for current in [nil, URL(string: "https://magpieinventory.com/users/sign_in"), URL(string: "https://magpieinventory.com/account"),
+                        URL(string: "https://magpieinventory.com/o/"), URL(string: "https://other.example.com/o/acme/items")] {
+            XCTAssertEqual(ScanPage.url(from: current, baseURL: base).absoluteString, "https://magpieinventory.com/go/scan?open=1",
+                           String(describing: current))
+        }
+    }
+}
+
+/// How the bundled path configuration presents the Scan page (the server's, NativeConfigurationsController, matches it).
+final class ScanPagePresentationTests: XCTestCase {
+    private func properties(_ path: String) throws -> PathProperties {
+        let file = try XCTUnwrap(Bundle(for: AppDelegate.self).url(forResource: "path-configuration", withExtension: "json"))
+        return PathConfiguration(sources: [.file(file)]).properties(for: try XCTUnwrap(URL(string: "https://magpieinventory.com\(path)")))
+    }
+
+    func testTheScanTabsPageIsPushedOntoTheTabSoTheScanTabStaysInView() throws {
+        for path in ["/go/scan?open=1", "/o/acme/scan?open=1"] {
+            let scan = try properties(path)
+            XCTAssertEqual(scan["context"] as? String, "default", path)
+            XCTAssertEqual(scan["pull_to_refresh_enabled"] as? Bool, false, path)
+        }
+    }
+
+    func testOlderBuildsHandOffStaysAModal() throws {
+        XCTAssertEqual(try properties("/go/scan")["context"] as? String, "modal")
     }
 }

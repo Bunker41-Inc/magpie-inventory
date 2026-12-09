@@ -65,6 +65,7 @@ class CameraScanningTest < ApplicationSystemTestCase
   end
 
   def camera_on? = evaluate_script("!!document.querySelector('[data-scanner-target=video]').srcObject?.active")
+  def camera_on_in_the_window? = evaluate_script("!!document.querySelector('.head-video').srcObject?.active")
 
   def switch_apps(away:)
     execute_script(<<~JS)
@@ -107,10 +108,10 @@ class CameraScanningTest < ApplicationSystemTestCase
     assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
   end
 
-  # The native apps' Scan tab: their scanner hands the code to the web page
-  # (native/ios/Magpie/Scanner/ScanHandoff.swift) once the controller is ready.
+  # A native scanner's code on any other page (the Android app's Scan tab, a scan button in an older iPhone app): the
+  # web scanner looks it up and opens it. On the Scan page it's shown there instead (scan_page_test.rb).
   test "a code from the native scanner opens the item; an unknown one offers to scan again natively" do
-    visit in_org(@org, "/scan")
+    visit in_org(@org, "/search")
     assert_selector "body[data-scanner-ready]"
     execute_script("window.MagpieNative = { scan: (options) => { window.nativeScan = options } }")
     hand_off = ->(code) { execute_script("window.dispatchEvent(new CustomEvent('scanner:external', { detail: { code: '#{code}', symbology: 'code_128', mode: 'lookup' } }))") }
@@ -124,6 +125,33 @@ class CameraScanningTest < ApplicationSystemTestCase
 
     hand_off.("MAG-4417")
     assert_current_path in_org(@org, "/items/#{@item.id}"), wait: 10
+  end
+
+  # The Scan page (ADR-081) on a phone, in the browser: the tab bar's Scan button opens it with the camera playing in
+  # its window, and SCAN reads the label and says what it is, staying on the page for the next one.
+  test "the tab bar's Scan button opens the Scan page's camera; SCAN reads the label and shows what it is" do
+    viewport(390, 844)
+    visit in_org(@org, "/")
+    find("nav[aria-label='Primary'] button[aria-label='Scan a barcode']").click
+    assert_current_path in_org(@org, "/scan?open=1")
+    assert_selector "[data-scan='open']:not([data-scan-native])", wait: 10
+    assert camera_on_in_the_window?
+
+    find(".head-trigger").click
+    within(".lookup-tape") { assert_link "Gloves", href: in_org(@org, "/items/#{@item.id}"), wait: 10 }
+    assert_current_path in_org(@org, "/scan?open=1")
+
+    # The tab bar's button now pulls the trigger: the same label again.
+    find("nav[aria-label='Primary'] button[aria-label='Scan a barcode']").click
+    within(".lookup-earlier") { assert_text "Gloves", wait: 10 }
+    assert_no_selector "dialog[open]"
+
+    # Its × lets go of the camera.
+    find(".head-close").click
+    assert_selector "[data-scan='closed']"
+    assert_not camera_on_in_the_window?
+  ensure
+    reset_viewport
   end
 
   test "leaving the app releases the camera; coming back turns it on again" do

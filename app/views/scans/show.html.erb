@@ -1,6 +1,15 @@
 <% content_for :title, "Scan" %>
-<div class="max-w-md mx-auto">
-  <%= page_header("Scan", subtitle: "Point your camera at a barcode or QR code, use a handheld scanner, or type the code.") %>
+<%# The Scan page (ADR-081): the counter's scanner head (ADR-070) on its own, to see what a code is. A window onto the
+    camera behind a shutter, the tape under it, SCAN at the bottom (or the phone's side buttons in the iPhone app). One
+    press reads one code; what it is shows on the tape and the scanner stays ready for the next. Opened from a Scan
+    button (?open=1) the camera opens at once. lookup-scanner looks codes up, from SCAN, a hand scanner, the code box or
+    an older app's full-screen scanner, which hands its codes to this page. Kept on the device for offline use, so
+    nothing here depends on the address. %>
+<div class="max-w-md mx-auto" data-controller="lookup-scanner"
+     data-lookup-scanner-url-value="<%= scan_path(format: :json) %>" data-lookup-scanner-items-url-value="<%= items_path %>"
+     data-lookup-scanner-user-value="<%= current_user.id %>" data-lookup-scanner-org-value="<%= current_organization.slug %>"
+     data-action="scanner:scanned@window->lookup-scanner#scanned scanner:lookup@window->lookup-scanner#handedIn scan-head:say->lookup-scanner#said">
+  <%= page_header("Scan", subtitle: "Point at a barcode or QR code and press SCAN to see what it is. Nothing changes.") %>
   <% if @unknown %>
     <div class="card card-pad mb-4 bg-warning-soft" role="alert">
       <p class="font-medium text-warning">We don't recognize <span class="font-mono"><%= @unknown[:value] %></span></p>
@@ -8,12 +17,44 @@
       <% if @unknown[:next_url] %><%= link_to "Create an item with this barcode", @unknown[:next_url], class: "btn-primary btn-sm mt-3" %><% end %>
     </div>
   <% end %>
-  <div class="card card-pad space-y-4">
-    <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="<%= @mode %>"><%= icon("camera") %> Open camera</button>
-    <%= form_with url: scan_path, class: "flex gap-2" do %>
-      <%= hidden_field_tag :mode, @mode %>
-      <%= text_field_tag :code, nil, placeholder: "Type a code", required: true, autocomplete: "off", class: "input font-mono", autofocus: true, aria: { label: "Code" } %>
-      <%= submit_tag "Go", class: "btn-secondary" %>
-    <% end %>
+
+  <div class="device lookup-device mx-auto w-full max-w-[22rem] px-3.5 pt-3.5 pb-4 flex flex-col items-stretch gap-3"
+       data-controller="scan-head" data-scan-head-mode-value="lookup" data-scan-head-open-with-value="open" data-scan="closed">
+    <div class="head-window" data-scan-head-target="window">
+      <video class="head-video" data-scan-head-target="video" playsinline muted aria-hidden="true"></video>
+      <span class="head-corners" aria-hidden="true"></span>
+      <span class="head-laser" aria-hidden="true"></span>
+      <button type="button" class="head-close" data-action="scan-head#close" aria-label="Close the scanner"><span><%= icon("x", class: "size-3.5") %></span></button>
+      <button type="button" class="head-shutter" data-action="scan-head#open"><%= icon("scan", class: "size-5") %> Tap to open the scanner</button>
+    </div>
+    <%# What the last code is (lookup-scanner#draw): tap it to open it. %>
+    <ol class="head-tape lookup-tape" aria-label="Last scan" data-lookup-scanner-target="tape">
+      <li class="lookup-idle">What you scan shows here</li>
+    </ol>
+    <%# The trigger reads on the press, as the counter's does (stock_counts/_tally). %>
+    <button type="button" class="head-trigger" data-scan-head-target="trigger" data-action="pointerdown->scan-head#press click->scan-head#click">
+      <span class="head-led" aria-hidden="true"></span>
+      <%= icon("scan", class: "size-5") %><span class="font-mono font-bold text-[17px] tracking-[0.24em]">SCAN</span>
+    </button>
   </div>
+  <%# What the scanner says (nothing read, the camera blocked), and what each code is, read out. %>
+  <p class="mt-3 text-center text-[14px] text-muted empty:hidden" role="status" data-lookup-scanner-target="status"></p>
+  <p class="sr-only" aria-live="polite" data-lookup-scanner-target="announce"></p>
+
+  <%# For a label that won't scan, and hand scanners. A phone doesn't put the cursor here (its keyboard would cover the
+      scanner); a computer does (lookup-scanner#connect). Without JavaScript it posts and goes to what it finds. %>
+  <%= form_with url: scan_path, class: "mt-4 flex gap-2", data: { action: "submit->lookup-scanner#typed" } do %>
+    <%= text_field_tag :code, nil, placeholder: "Type a code", required: true, autocomplete: "off", autocapitalize: "off", spellcheck: false,
+                                   class: "input font-mono", aria: { label: "Type a code" }, data: { lookup_scanner_target: "input" } %>
+    <%= submit_tag "Look up", class: "btn-secondary" %>
+  <% end %>
+
+  <section class="lookup-earlier mt-6" aria-labelledby="earlier-scans" data-lookup-scanner-target="earlier" hidden>
+    <h2 id="earlier-scans" class="text-[13px] font-semibold text-muted uppercase tracking-wide">Before that</h2>
+    <ol class="mt-2 grid gap-2" data-lookup-scanner-target="earlierList"></ol>
+  </section>
+
+  <template data-lookup-scanner-target="icons">
+    <% %w[package map-pin help alert wifi-off scan chevron-right].each do |name| %><span data-icon="<%= name %>"><%= icon(name) %></span><% end %>
+  </template>
 </div>

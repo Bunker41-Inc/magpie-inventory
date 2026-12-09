@@ -36,7 +36,7 @@ On iPad (iOS 18 and later) the tabs are a sidebar when the window is at least 1,
 
 Signing in or out restarts every tab on Home (`SessionChange`): tabs load lazily, so one opened while signed out would otherwise stay on the sign-in page.
 
-Scan tab: selection is intercepted (`ScanTabInterceptor`) and the native scanner opens in `lookup` mode. On a code the app ensures the web scan page is showing (visit `/go/scan`, a modal per path config) and dispatches `scanner:external` `{code, symbology, mode:"lookup"}` into it once the page's `scanner` Stimulus controller exists (polls up to ~10 s). Reason: that listener only exists on the scan page, so a bare dispatch from an arbitrary screen would be dropped, and the web controller already owns lookup, rate limiting and navigation.
+Scan tab (ADR-081): selection is intercepted (`ScanTabInterceptor`). It pulls the trigger of the scanner head on screen (`window.MagpieScanHeadPull()`: the one-at-a-time counter's, or the Scan page's); with none on screen it routes to the web Scan page with its camera opening (`ScanPage.url`: `/o/<org>/scan?open=1` for the organization on screen, so the device's copy opens offline, else `/go/scan?open=1`). The path configuration pushes `?open=1` onto the current tab, so the Scan tab stays in view and pulls the page's trigger, as the side buttons do (`scan-head` component). The page looks codes up and shows what they are; no lookup logic lives in Swift. Builds before 33 presented the full-screen scanner here and handed the code to `/go/scan` as `scanner:external`; the web page still takes that from them.
 
 ## Deep links
 - Custom scheme (development): `magpie://s/<code>`, `magpie://o/<org>/...` map onto the configured base URL. Try: `xcrun simctl openurl booted magpie://s/ABC123`.
