@@ -73,7 +73,8 @@ module Offline
         categories: data[:categories].map { |category| { id: category.id, name: category.name, parent_id: category.parent_id } },
         # A place's own minimum for an item (ADR-025), for restocking it offline.
         minimums: data[:minimums].map { |m| { id: m.id, item_id: m.item_id, location_id: m.location_id, min_quantity: Quantity.to_api(m.min_quantity), reorder_quantity: Quantity.to_api(m.reorder_quantity) } },
-        tombstones: tombstones.filter_map { |t| { type: t.record_type, id: t.record_id } if %w[Item Location Category ReorderLevel].include?(t.record_type) }
+        tombstones: tombstones.filter_map { |t| { type: t.record_type, id: t.record_id } if %w[Item Location Category ReorderLevel].include?(t.record_type) },
+        person: person_json
       }
     end
 
@@ -128,7 +129,7 @@ module Offline
     def item_json(item)
       # search_text: the name, SKU, other part numbers and custom field text, so search finds a part by any of them offline too.
       { id: item.id, number: item.number, code: item.code, name: item.name, sku: item.sku, search_text: item.search_text, description: item.description, item_type: item.item_type,
-        unit: item.unit_label, decimal_places: item.decimal_places, serialized: item.serialized?, track_lots: item.track_lots?,
+        unit: item.unit_label, decimal_places: item.decimal_places, serialized: item.serialized?, track_lots: item.track_lots?, track_expiry: item.track_expiry?,
         category_id: item.category_id, min_quantity: Quantity.to_api(item.min_quantity), reorder_quantity: Quantity.to_api(item.reorder_quantity),
         barcodes: item.item_barcodes.map(&:value),
         packs: item.item_packs.map { |p| { id: p.id, name: p.name, quantity: Quantity.to_api(p.quantity), barcodes: item.item_barcodes.select { |b| b.item_pack_id == p.id }.map(&:value) } },
@@ -140,9 +141,18 @@ module Offline
         lot_expires_on: level.lot&.expires_on&.iso8601, quantity: Quantity.to_api(level.quantity) }
     end
 
+    # position: places are listed as a tree offline too (Location.ordered).
     def location_json(location)
       { id: location.id, name: location.name, parent_id: location.parent_id, ancestor_ids: location.ancestor_ids, kind: location.kind,
-        code: location.code }
+        code: location.code, position: location.position }
+    end
+
+    # What the stock screens start on offline, as online (StockHabits, ADR-075): today's job reference (until the end of
+    # the organization's day), this person's recent places and where they last moved something to.
+    def person_json
+      habits = StockHabits.new(@membership)
+      { job_reference: habits.job_reference_today, job_reference_until: habits.job_reference_until.iso8601,
+        recent_place_ids: habits.recent_place_ids, last_destination_id: habits.last_destination_id }
     end
   end
 end

@@ -64,6 +64,7 @@ export class OfflineStore {
   async #sync() {
     const db = await this.ready
     if (!db || !this.url) return false
+    this.syncStarted = Date.now()
     let cursor = await this.meta("cursor")
     for (let page = 0; page < 500; page++) {
       const url = new URL(this.url, window.location.href)
@@ -99,6 +100,15 @@ export class OfflineStore {
     }
     store("meta").put(data.cursor, "cursor")
     store("meta").put(Date.now(), "synced_at")
+    // Today's job reference, recent places and last destination (ADR-075), unless the device knows a newer reference.
+    if (data.person) {
+      const kept = await result(store("meta").get("person"))
+      const person = { ...data.person }
+      if (kept?.job_reference_set_at && kept.job_reference_set_at > (this.syncStarted || 0) && new Date(kept.job_reference_until) > new Date()) {
+        Object.assign(person, { job_reference: kept.job_reference, job_reference_until: kept.job_reference_until, job_reference_set_at: kept.job_reference_set_at })
+      }
+      store("meta").put(person, "person")
+    }
     await done(transaction)
   }
 
@@ -114,8 +124,9 @@ export class OfflineStore {
     if (!db) return null
     const transaction = db.transaction(STORES)
     const read = (name) => result(transaction.objectStore(name).getAll())
-    const [storedItems, storedLevels, locations, categories, minimums, syncedAt] = await Promise.all([
-      read("items"), read("levels"), read("locations"), read("categories"), read("minimums"), result(transaction.objectStore("meta").get("synced_at"))
+    const meta = (key) => result(transaction.objectStore("meta").get(key))
+    const [storedItems, storedLevels, locations, categories, minimums, syncedAt, person] = await Promise.all([
+      read("items"), read("levels"), read("locations"), read("categories"), read("minimums"), meta("synced_at"), meta("person")
     ])
     if (!syncedAt) return null // never synced: nothing to show
     const pending = this.user ? await changesOutbox(this.user, this.org).pending() : []
@@ -129,12 +140,50 @@ export class OfflineStore {
       items: items.sort((a, b) => a.name.localeCompare(b.name)),
       itemsById: new Map(items.map(i => [i.id, i])),
       levelsByItem, locationsById, paths,
+      treeOrder: treeOrder(locations, locationsById),
       categories: new Map(categories.map(c => [c.id, c])),
       minimums,
+      person: person || {},
       syncedAt
     }
     return this.cache
   }
+
+  // A job reference used on this device (ADR-075): offered for the rest of the day, as the server would, until the
+  // server says otherwise.
+  async rememberJobReference(reference) {
+    const db = await this.ready
+    if (!db) return
+    const transaction = db.transaction("meta", "readwrite")
+    const store = transaction.objectStore("meta")
+    const person = (await result(store.get("person"))) || {}
+    const until = person.job_reference_until && new Date(person.job_reference_until) > new Date() ? person.job_reference_until : endOfToday()
+    store.put({ ...person, job_reference: reference || null, job_reference_until: until, job_reference_set_at: Date.now() }, "person")
+    await done(transaction)
+    this.cache = null
+  }
+}
+
+const endOfToday = () => { const day = new Date(); day.setHours(23, 59, 59, 999); return day.toISOString() }
+
+// Today's job reference on this device, if there is one (ADR-075).
+export function todaysJobReference(data) {
+  const person = data?.person || {}
+  return person.job_reference && person.job_reference_until && new Date(person.job_reference_until) > new Date() ? person.job_reference : null
+}
+
+// Location.ordered on the device: each place by position, then its name with numbers counting up (Locations::Labels),
+// then the places inside it. Returns a Map of place id to its rank.
+function treeOrder(locations, byId) {
+  const natural = (name) => String(name || "").match(/\d+|\D+/g)?.map(part => /^\d/.test(part) ? `${String(part.replace(/^0+/, "").length).padStart(3, "0")}${part.replace(/^0+/, "")}` : part.toLowerCase()).join("") || ""
+  const key = (location) => [...(location.ancestor_ids || []), location.id].map(id => byId.get(id)).filter(Boolean)
+    .map(place => `${String(place.position || 0).padStart(10, "0")} ${natural(place.name)}`)
+  const compare = (a, b) => {
+    const [x, y] = [key(a), key(b)]
+    for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1
+    return x.length - y.length || a.id - b.id
+  }
+  return new Map([...locations].sort(compare).map((location, index) => [location.id, index]))
 }
 
 // On hand at the places this device knows (all of them for someone not limited to some).

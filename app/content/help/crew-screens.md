@@ -67,8 +67,8 @@ A button only shows for someone who can do that job:
 1. Tap **Log waste** (or **Damaged or missing**, or **Damaged or lost**).
 2. Find the item: tap **Scan it**, search by name, SKU or barcode, or tap one under **Thrown out often** (what's been written off most at your places in the last 30 days).
 3. Choose why. Cafés and restaurants have **Expired**, **Went bad**, **Spilled or dropped** and **Made wrong**. Salons and spas have **Expired**, **Went bad**, **Spilled or dropped** and **Damaged**. Shops have **Damaged** and **Lost**; other businesses **Damaged**, **Lost** and **Expired**.
-4. Set how many (type it, or use − and +). Under **Where?** (when you have more than one place), the place with the most of the item is chosen for you.
-5. For items with lots, **Which lot?** lists the lots there, first to expire first. Add a note under **Anything to add?** if it helps.
+4. Set how many (type it, or use − and +). Under **Where?** (when you have more than one place), the places that have the item come first, with how much is there, and where you last took it from is chosen for you (else where most of it is).
+5. For items with lots, **Which lot?** lists the lots there, first to expire first. A lot that's past its date, or thrown out as **Expired**, starts at all of it. Add a note under **Anything to add?** if it helps.
 6. Tap **Log waste** (or **Save**).
 
 Stock comes off with the reason you chose, and the screen comes back for the next item, with today's write-offs below. If stock changes need approval in your organization, it's sent for approval and stock changes once someone approves it ([Approving stock changes](/help/approving-stock-changes)). Items with serial numbers are written off on **Update stock**, where you choose which units.
@@ -79,7 +79,7 @@ Logged something by mistake? A manager can reverse it from [Activity](/help/acti
 
 ## Delivery arrived
 - **On the way**: purchase orders that have been ordered and haven't all arrived, soonest expected first, with the vendor, order number, destination and "partly here" when some has come, and "late" once it's past the day it was expected. **Receive** opens the receiving screen ([Purchase orders and receiving](/help/purchase-orders)). This shows when purchase orders are turned on and the person can receive. Someone kept to certain places sees only orders going there.
-- **Came without an order?** (or **Add what came in** when there's no list of orders): tap **Add an item**, choose the item and enter how many came, with lot numbers and expiry dates when the item has them. It's added as **Received**, and you come back here for the next one. This needs permission to add stock.
+- **Came without an order?** (or **Add what came in** when there's no list of orders): tap **Add an item** and choose the item. The form asks only where it went (when you have more than one place), how many came and, when the item has them, the lot number and expiry date. A new lot of an item that keeps track of expiry dates needs its date. It's added as **Received**, the message says what was added (*Added 6 ea of Oat milk, lot B15, to Fridge.*), and you come back here for the next one. This needs permission to add stock.
 - **Came in today**: everything received at their places today, by whom and when.
 
 ![The Delivery arrived screen on a phone, with one order on the way and the Add an item button](crew-deliveries-phone "Delivery arrived")

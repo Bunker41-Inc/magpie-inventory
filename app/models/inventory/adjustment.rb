@@ -19,6 +19,8 @@ module Inventory
     attribute :serial_numbers, :string
     # The work order or RO number it was used on (ADR-064).
     attribute :job_reference, :string
+    # The web forms ask for a new lot's expiry when the item tracks expiry dates, as they ask for its lot number.
+    attribute :require_expiry, :boolean, default: false
 
     attr_accessor :organization, :actor, :item, :location, :lot, :unit_ids, :idempotency_key
     # Where a request came from ("web", "api", "offline", "item_create").
@@ -33,6 +35,7 @@ module Inventory
     validate :quantity_is_valid
     validate :reason_is_valid
     validate :note_required_for_set
+    validate :expiry_required_for_new_lot
     validates :job_reference, length: { maximum: Ledger::JOB_REFERENCE_LENGTH }
 
     def self.reasons_for(change)
@@ -218,6 +221,11 @@ module Inventory
 
     def note_required_for_set
       errors.add(:note, "is required when correcting a quantity") if change == "set" && note.blank?
+    end
+
+    def expiry_required_for_new_lot
+      return unless require_expiry && change == "add" && item&.track_expiry? && lot.nil? && lot_number.present? && lot_expires_on.nil?
+      errors.add(:base, "Enter when lot #{lot_number.strip} expires") unless resolved_lot_for_lookup
     end
   end
 end

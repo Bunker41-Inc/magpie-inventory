@@ -194,7 +194,7 @@ class FindingThingsTest < ActionDispatch::IntegrationTest
     assert_match "Moved 2 ea of Oil filter, bypass spin-on (LF-11355) from Aisle 01 › Shelf A to Aisle 02 › Shelf A.", response.body
 
     get new_transfer_path(**org, item_id: @filter.id)
-    assert_select "select#from_location_id option", text: "Aisle 01 › Shelf A — 37 ea"
+    assert_select "select#from_location_id option", text: "Aisle 01 › Shelf A · 37 ea"
     assert_select "#from-location-path", text: "Stores › Aisle 01 › Shelf A"
   end
 

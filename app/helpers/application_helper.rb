@@ -169,6 +169,30 @@ module ApplicationHelper
 
   def location_labels = @location_labels ||= Locations::Labels.new(current_organization)
 
+  PLACE_GROUPS = { holding: "Where it is", recent: "Your recent places", other: "Other places" }.freeze
+
+  # The options of a place picker for an item (Locations::Choices, ADR-075): where it is, each with how much
+  # ("Stores › Aisle 01 › Shelf A · 36 ea"), then this person's recent places, then the rest, under headings when
+  # there's more than one group. Each option says how much is there (data-available), for the live "Only 4 ea here"
+  # (place_stock_controller.js). `holding_only` (Move's and Check out's From) is a short list, so a plain select, which
+  # cuts off the end of a long name: each place goes by the end of its path no other place shares ("Aisle 01 › Shelf A
+  # · 36 ea").
+  def place_options(choices, selected, except: nil, holding_only: false)
+    groups = choices.groups(except:, holding_only:).map do |key, places|
+      [ PLACE_GROUPS.fetch(key), places.map { |place| place_option(choices, place, short: holding_only) } ]
+    end
+    selected = selected.id if selected.is_a?(Location)
+    return options_for_select(groups.first&.last || [], selected) if groups.size <= 1
+    grouped_options_for_select(groups, selected)
+  end
+
+  def place_option(choices, place, short: false)
+    have = choices.quantity(place)
+    name = short ? location_short_label(place) : location_label(place)
+    text = choices.item && have.positive? ? "#{name} · #{qty(have, choices.item)}" : name
+    [ text, place.id, { data: { available: Quantity.to_api(have) } } ]
+  end
+
   # A quantity in a numeric (.num) table column: the number, then the unit in
   # a fixed-width slot, so the digits line up even when units differ
   # ("2 ea", "152.5 m", "26 box").

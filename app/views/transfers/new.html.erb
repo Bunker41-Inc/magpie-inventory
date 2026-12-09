@@ -19,31 +19,37 @@
       <% if can?("stock.adjust") %><%= link_to "Add stock", new_adjustment_path(item_id: @item.id), class: "btn-primary" %><% end %>
     <% end %>
   <% else %>
-    <%= form_with model: t, scope: :transfer, url: transfers_path(item_id: @item.id), class: "card card-pad space-y-5", data: { controller: "stepper" } do |f| %>
+    <%# place-stock: "Only 4 ea here" as the amount, place or lot changes. %>
+    <%= form_with model: t, scope: :transfer, url: transfers_path(item_id: @item.id), class: "card card-pad space-y-5",
+                  data: { controller: "stepper place-stock", place_stock_unit_value: @item.unit_label, place_stock_decimals_value: @item.decimal_places,
+                          place_stock_block_value: !current_organization.allow_negative_stock } do |f| %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
       <% if t.errors.any? %>
         <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><ul class="list-disc pl-5"><% t.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div>
       <% end %>
       <div class="field">
-        <%# Each place by the end of its path no other place shares ("Aisle 01 › Shelf B"); the full path under it when that says more. %>
+        <%# The places that have some, each with how much, by the end of its path no other place shares ("Aisle 01 › Shelf B · 36 ea"); the
+            full path under it when that says more (Locations::Choices). Changing it shows that place's lots and leaves it out of To. %>
         <% from_path = location_label(@from_location) if @from_location && location_label(@from_location) != location_short_label(@from_location) %>
         <%= label_tag :from_location_id, "From", class: "label" %>
-        <%= select_tag :from_location_id, options_for_select(@source_locations.map { |location, total| [ "#{location_short_label(location)} — #{qty(total, @item)}", location.id ] }, @from_location&.id), class: "input",
-              aria: { describedby: ("from-location-path" if from_path) },
-              data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_transfer_path(item_id: @item.id), navigate_param_value: "from_location_id" } %>
+        <%= select_tag :from_location_id, place_options(@choices, @from_location, holding_only: true), class: "input", aria: { describedby: ("from-location-path" if from_path) },
+              data: { place_stock_target: "place", controller: "navigate", action: "change->navigate#go", navigate_url_value: new_transfer_path(item_id: @item.id),
+                      navigate_param_value: "from_location_id", navigate_carry_value: "to_location_id:to_location_id,transfer[quantity]:quantity,transfer[note]:note" } %>
         <% if from_path %><p id="from-location-path" class="hint"><%= from_path %></p><% end %>
       </div>
       <% if @item.track_lots? && @lot_levels.any? %>
         <div class="field">
           <%= label_tag :lot_id, "Lot", class: "label" %>
-          <%= select_tag :lot_id, options_for_select(@lot_levels.map { |s| [ "#{s.lot.number}#{" · exp. #{s.lot.expires_on.strftime('%b %-d, %Y')}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot_id ] }, @lot&.id), class: "input",
-                data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_transfer_path(item_id: @item.id, from_location_id: @from_location.id), navigate_param_value: "lot_id" } %>
+          <%= select_tag :lot_id, options_for_select(@lot_levels.map { |s| [ "#{s.lot.number}#{" · exp. #{s.lot.expires_on.strftime('%b %-d, %Y')}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot_id, { data: { available: Quantity.to_api(s.quantity) } } ] }, @lot&.id), class: "input",
+                data: { place_stock_target: "lot", controller: "navigate", action: "change->navigate#go", navigate_url_value: new_transfer_path(item_id: @item.id, from_location_id: @from_location.id), navigate_param_value: "lot_id",
+                        navigate_carry_value: "to_location_id:to_location_id,transfer[quantity]:quantity,transfer[note]:note" } %>
         </div>
       <% end %>
       <div class="flex justify-center -my-2 text-faint"><%= icon("arrow-down") %></div>
       <div class="field">
+        <%# Where it is already first, then your recent places, then the rest; starts on where you last moved something to. %>
         <%= label_tag :to_location_id, "To", class: "label" %>
-        <%= select_tag :to_location_id, options_for_select(location_options(@locations.reject { |l| l == @from_location }), @to_location&.id), include_blank: "Choose a location", required: true, class: input_class(t, :to_location) %>
+        <%= select_tag :to_location_id, place_options(@choices, @to_location, except: @from_location), include_blank: "Choose a location", required: true, class: input_class(t, :to_location) %>
         <%= field_error(t, :to_location) %>
       </div>
       <% if @item.serialized? %>
@@ -55,9 +61,11 @@
           <%= f.label :quantity, class: "label" %>
           <div class="flex items-stretch gap-2">
             <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
-            <%= f.text_field :quantity, value: t.quantity || "1", inputmode: "decimal", required: true, autocomplete: "off", class: input_class(t, :quantity, "h-12 text-center text-xl font-semibold tabular-nums"), data: { stepper_target: "input", step: @item.quantity_step, max: t.available.to_s } %>
+            <%= f.text_field :quantity, value: t.quantity || "1", inputmode: "decimal", required: true, autocomplete: "off", class: input_class(t, :quantity, "h-12 text-center text-xl font-semibold tabular-nums"),
+                             aria: { describedby: "move-quantity-short" }, data: { stepper_target: "input", step: @item.quantity_step, max: t.available.to_s, place_stock_target: "quantity", action: "input->place-stock#typed" } %>
             <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
           </div>
+          <p id="move-quantity-short" class="field-error" role="status" data-place-stock-target="message" hidden></p>
           <p class="hint flex justify-between"><span><%= qty(t.available, @item) %> available</span><button type="button" class="link" data-action="stepper#max">Move all</button></p>
           <%= field_error(t, :quantity) %>
         </div>

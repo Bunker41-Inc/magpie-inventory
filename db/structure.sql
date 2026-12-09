@@ -4709,6 +4709,13 @@ CREATE INDEX index_stock_movements_on_organization_id_and_item_unit_id ON public
 
 
 --
+-- Name: index_stock_transactions_by_person; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_stock_transactions_by_person ON public.stock_transactions USING btree (organization_id, user_id, created_at);
+
+
+--
 -- Name: index_stock_transactions_idempotency; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6408,6 +6415,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261209130000'),
+('20261209110000'),
 ('20261209100000'),
 ('20261209090000'),
 ('20261208190000'),

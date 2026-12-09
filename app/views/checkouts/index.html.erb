@@ -4,11 +4,21 @@
   <% if can?("checkouts.manage") %><%= link_to new_checkout_path, class: "btn-primary" do %><%= icon("log-out", class: "size-4") %> Check out<% end %><% end %>
 <% end %>
 <div class="segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label="Show">
-  <%= link_to "Out (#{@counts[:out]})", checkouts_path(tab: "out"), data: in_place_visit, aria: { current: @tab == "out" } %>
-  <%= link_to "Overdue (#{@counts[:overdue]})", checkouts_path(tab: "overdue"), data: in_place_visit, aria: { current: @tab == "overdue" } %>
-  <%= link_to "Returned", checkouts_path(tab: "returned"), data: in_place_visit, aria: { current: @tab == "returned" } %>
+  <%= link_to "Out (#{@counts[:out]})", checkouts_path(tab: "out", q: @query), data: in_place_visit, aria: { current: @tab == "out" } %>
+  <%= link_to "Overdue (#{@counts[:overdue]})", checkouts_path(tab: "overdue", q: @query), data: in_place_visit, aria: { current: @tab == "overdue" } %>
+  <%= link_to "Returned", checkouts_path(tab: "returned", q: @query), data: in_place_visit, aria: { current: @tab == "returned" } %>
 </div>
-<% if @page.empty? %>
+<%# Finding one to check in without a camera: the item, who has it or its serial number (ADR-075). %>
+<% if @query || !@page.empty? %>
+  <%= form_with url: checkouts_path, method: :get, class: "mb-4", role: "search", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+    <%= hidden_field_tag :tab, @tab %>
+    <%= search_field_tag :q, @query, placeholder: "Item, person or serial number", class: "input", autocomplete: "off",
+                         data: { action: "input->autosubmit#debounced" }, aria: { label: "Search check-outs" } %>
+  <% end %>
+<% end %>
+<% if @page.empty? && @query %>
+  <p class="card card-pad text-[15px] text-muted" role="status">Nothing <%= { "out" => "checked out", "overdue" => "overdue", "returned" => "returned" }[@tab] %> matches “<%= @query %>”.</p>
+<% elsif @page.empty? %>
   <%= empty_state(title: @tab == "overdue" ? "Nothing overdue" : "Nothing checked out", body: "Check out a tool to a person and it shows up here until it's returned.", icon: "log-out") do %>
     <% if can?("checkouts.manage") && @tab == "out" %><%= link_to "Check something out", new_checkout_path, class: "btn-primary" %><% end %>
   <% end %>

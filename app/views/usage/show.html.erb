@@ -90,7 +90,11 @@
 
   <% else %>
     <% a = @adjustment %>
-    <%= form_with url: usage_path, method: :post, class: "card card-pad space-y-5", data: { controller: "stepper", turbo_action: "replace" } do %>
+    <%# place-stock: "Only 4 ea here" as the amount or place changes; returning: "Brought back unused" says what Save does. %>
+    <%= form_with url: usage_path, method: :post, class: "card card-pad space-y-5",
+                  data: { controller: "stepper place-stock returning", turbo_action: "replace", place_stock_unit_value: @item.unit_label,
+                          place_stock_decimals_value: @item.decimal_places, place_stock_block_value: !current_organization.allow_negative_stock,
+                          returning_unit_value: @item.unit_label } do %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
       <%= hidden_field_tag :item_id, @item.id %>
       <% if a&.errors&.any? %>
@@ -107,16 +111,24 @@
         <div class="flex items-stretch gap-2">
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
           <%= text_field_tag :quantity, params[:quantity].presence || "1", inputmode: "decimal", required: true, autocomplete: "off",
-                             class: "input h-12 text-center text-xl font-semibold tabular-nums", data: { stepper_target: "input", step: @item.quantity_step } %>
+                             class: "input h-12 text-center text-xl font-semibold tabular-nums", aria: { describedby: "use-quantity-short" },
+                             data: { stepper_target: "input", step: @item.quantity_step, place_stock_target: "quantity", returning_target: "quantity",
+                                     action: "input->place-stock#typed input->returning#update" } %>
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
         </div>
+        <p id="use-quantity-short" class="field-error" role="status" data-place-stock-target="message" hidden></p>
       </div>
 
       <% if @locations.size > 1 %>
         <div class="field">
-          <%= label_tag :location_id, "From where?", class: "label" %>
-          <%= select_tag :location_id, options_for_select(location_options(@locations), @location&.id), class: "input",
-                data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: usage_path(item_id: @item.id), navigate_param_value: "location_id" } %>
+          <%# Where it is first, with how much, then your recent places (Locations::Choices). Lots follow the place. %>
+          <% place_data = { place_stock_target: "place", action: "change->place-stock#check" } %>
+          <% if @item.track_lots? %>
+            <% place_data.merge!(controller: "navigate", action: "change->navigate#go", navigate_url_value: usage_path(item_id: @item.id), navigate_param_value: "location_id",
+                                 navigate_carry_value: "quantity:quantity,returned:returned,job_reference:job_reference,note:note") %>
+          <% end %>
+          <%= label_tag :location_id, "From where?", class: "label", data: { returning_target: "label", returning_text: "Back to where?" } %>
+          <%= select_tag :location_id, place_options(@choices, @location), class: "input", data: place_data %>
         </div>
       <% else %>
         <%= hidden_field_tag :location_id, @location&.id %>
@@ -126,7 +138,8 @@
         <div class="field">
           <% if @lots.present? %>
             <%= label_tag :lot_id, "Which lot?", class: "label" %>
-            <%= select_tag :lot_id, options_for_select(@lots.map { |lot| [ "#{lot.number}#{" · #{expiry_words(lot.expires_on)}" if lot.expires_on} — #{qty(@here[lot.id].to_d, @item)} here", lot.id ] }, @lot&.id), class: "input" %>
+            <%= select_tag :lot_id, options_for_select(@lots.map { |lot| [ "#{lot.number}#{" · #{expiry_words(lot.expires_on)}" if lot.expires_on} — #{qty(@here[lot.id].to_d, @item)} here", lot.id, { data: { available: Quantity.to_api(@here[lot.id].to_d) } } ] }, @lot&.id),
+                  class: "input", data: { place_stock_target: "lot", action: "change->place-stock#check" } %>
           <% else %>
             <p class="rounded-lg bg-warning-soft text-warning px-3.5 py-3 text-sm">This item has no lots yet: add it on Update stock first.</p>
           <% end %>
@@ -134,13 +147,14 @@
       <% end %>
 
       <label class="flex items-start gap-3 text-[14px]">
-        <%= check_box_tag :returned, "1", params[:returned] == "1", class: "checkbox mt-0.5" %>
+        <%= check_box_tag :returned, "1", params[:returned] == "1", class: "checkbox mt-0.5",
+                          data: { place_stock_target: "skip", returning_target: "toggle", action: "change->place-stock#check change->returning#update" } %>
         <span><span class="block font-medium">Brought back unused</span><span class="block text-[13px] text-muted">Puts it back into stock instead.</span></span>
       </label>
 
       <%= render "usage/job_reference" %>
       <div class="field"><%= label_tag :note, "Anything to add?", class: "label" %><%= text_field_tag :note, params[:note], maxlength: 500, placeholder: "Optional", class: "input" %></div>
-      <%= submit_tag "Save", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
+      <%= submit_tag "Save", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…", returning_target: "submit" } %>
     <% end %>
   <% end %>
 

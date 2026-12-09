@@ -1,3 +1,5 @@
+# Check-outs: who has what, and lending something out. The list can be searched by item, person or serial number, for
+# checking things in without a camera (ADR-075).
 class CheckoutsController < ApplicationController
   requires_feature :checkouts
 
@@ -10,6 +12,8 @@ class CheckoutsController < ApplicationController
     else scope.open.order(Arel.sql("due_at ASC NULLS LAST"))
     end
     scope = scope.where(item_id: params[:item_id]) if params[:item_id].present?
+    @query = params[:q].to_s.squish.presence
+    scope = matching(scope, @query) if @query
     @page = Paginator.new(scope, page: params[:page])
     @counts = { out: current_organization.checkouts.open.count, overdue: current_organization.checkouts.overdue.count }
     response.headers["X-Offline-Cacheable"] = "1" # with each open one and its check-in, kept for offline use (ADR-053)
@@ -29,7 +33,9 @@ class CheckoutsController < ApplicationController
       search_items_to_pick # the pick step's search box (it showed nothing before)
       return render(:pick_item)
     end
-    @form = Checkouts::CheckOut.new(due_at: current_organization.checkout_default_days.days.from_now.end_of_day)
+    # A changed place keeps what was typed (navigate_controller's carry).
+    @form = Checkouts::CheckOut.new(due_at: current_organization.checkout_default_days.days.from_now.end_of_day,
+                                    **{ quantity: params[:quantity].presence, notes: params[:notes].presence }.compact)
     load_form_context
   end
 
@@ -57,7 +63,9 @@ class CheckoutsController < ApplicationController
 
   def load_form_context
     @levels = @item.stock_levels.where.not(quantity: 0).where(location_id: current_membership.visible_locations.select(:id)).includes(:location, :lot)
-    @location = current_membership.visible_locations.find_by(id: params[:location_id]) || @levels.max_by(&:quantity)&.location
+    # The places that have some, each with how much; starting where this person last took it from, else where most is.
+    @choices = place_choices(current_membership.visible_locations.active.ordered, @item)
+    @location = current_membership.visible_locations.find_by(id: params[:location_id]) || @choices.default_from || @levels.max_by(&:quantity)&.location
     @people = current_organization.people.active.ordered
     @members = current_organization.memberships.active.includes(:user).map(&:user).sort_by(&:name)
     @units = @item.serialized? && @location ? @item.item_units.in_stock.where(location: @location) : []
@@ -73,6 +81,14 @@ class CheckoutsController < ApplicationController
     members = current_organization.memberships.active.includes(:user).map(&:user).sort_by(&:name).map { |u| [ "user:#{u.id}", "#{u.name} (team)" ] }
     { places: current_membership.visible_locations.active.ordered.select { |l| can?("checkouts.manage", location: l) }.map(&:id),
       holders: members + people, due_on: current_organization.checkout_default_days.days.from_now.to_date.iso8601 }
+  end
+
+  # Every word of the search in the item's name, SKU or code, who has it, or the serial number.
+  def matching(scope, query)
+    query.split.first(5).reduce(scope.left_joins(:item_unit).joins(:item, :person)) do |found, word|
+      like = "%#{ActiveRecord::Base.sanitize_sql_like(word)}%"
+      found.where("items.name ILIKE :like OR items.sku ILIKE :like OR items.code ILIKE :like OR people.name ILIKE :like OR item_units.serial_number ILIKE :like", like:)
+    end
   end
 
   # "person:12" (contact) or "user:5" (team member, gets a person row on first use).

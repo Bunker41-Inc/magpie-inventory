@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { OfflineStore } from "lib/offline_store"
 import { drawItems, drawItem } from "lib/offline_items"
-import { StockScreen, drawChanges } from "lib/offline_stock"
+import { StockScreen, drawChanges, carriedValues } from "lib/offline_stock"
 import { ItemForm } from "lib/offline_item_form"
 import { changesOutbox, itemKey } from "lib/offline_changes"
 import { Outbox } from "lib/outbox"
@@ -12,7 +12,8 @@ import { emptyState } from "lib/offline_count"
 // from what the device keeps: the items list for any search or filter, any item's page, and the stock screens (move,
 // update stock, waste, use, restock), whose changes queue on the device. "Waiting to send" is always drawn here.
 // Offline, a search or filter on the same screen is drawn here instead of fetched. While a kind's copy
-// (data-offline-shell) waits to be drawn, it's hidden (application.css).
+// (data-offline-shell) waits to be drawn, it's hidden (application.css). A stock form open when the connection goes is
+// drawn here with what was on it (ADR-075), and once what was saved here is sent, it says so.
 const STOCK = ["move", "adjust", "waste", "use", "restock", "checkout"]
 const FORMS = ["item-new", "item-edit"]
 
@@ -21,9 +22,20 @@ export default class extends Controller {
   static values = { kind: String, user: String, org: String, itemsUrl: String, mutationsUrl: String, changesUrl: String, config: Object }
 
   connect() {
-    this.wentOffline = () => { if (STOCK.includes(this.kindValue) || FORMS.includes(this.kindValue)) this.draw() }
-    this.changed = () => { if (this.kindValue === "changes") this.draw() }
+    this.wentOffline = () => {
+      if (!STOCK.includes(this.kindValue) && !FORMS.includes(this.kindValue)) return
+      if (!this.hasContentTarget || this.contentTarget.hasAttribute("data-offline-drawn")) return this.screen?.connectionChanged()
+      // The server's form, as it was: its item, places, amount and job reference carry over (ADR-075).
+      if (STOCK.includes(this.kindValue)) this.carried = carriedValues(this.contentTarget, new URL(window.location.href).searchParams)
+      this.draw()
+    }
+    this.cameBack = () => this.screen?.connectionChanged()
+    this.changed = () => {
+      if (this.kindValue === "changes") this.draw()
+      this.screen?.refreshSent()
+    }
     window.addEventListener("offline", this.wentOffline)
+    window.addEventListener("online", this.cameBack)
     window.addEventListener("offline:changes-updated", this.changed)
     window.addEventListener("offline:changes-sent", this.changed)
     this.draw()
@@ -31,6 +43,7 @@ export default class extends Controller {
 
   disconnect() {
     window.removeEventListener("offline", this.wentOffline)
+    window.removeEventListener("online", this.cameBack)
     window.removeEventListener("offline:changes-updated", this.changed)
     window.removeEventListener("offline:changes-sent", this.changed)
   }
@@ -72,9 +85,17 @@ export default class extends Controller {
   drawStock(data, params) {
     const previous = this.screen
     this.screen = new StockScreen(this.contentTarget, { kind: this.kindValue, data, config: this.configValue, user: this.userValue,
-                                                         org: this.orgValue, icon: this.icon, changesUrl: this.changesUrlValue })
-    if (previous) Object.assign(this.screen, { message: previous.message, placeId: previous.placeId })
-    else if (params.get("item_id")) this.screen.item = data.itemsById.get(itemKey(params.get("item_id"))) || null
+                                                         org: this.orgValue, icon: this.icon, changesUrl: this.changesUrlValue,
+                                                         delivery: params.get("return_to") === "deliveries" })
+    if (previous) {
+      Object.assign(this.screen, { message: previous.message, placeId: previous.placeId, lastSaved: previous.lastSaved, backOnline: previous.backOnline })
+    } else {
+      // What the server's form had on it when the connection went, else what the address asks for.
+      const initial = this.carried || carriedValues(null, params)
+      this.carried = null
+      if (initial.item_id) this.screen.item = data.itemsById.get(itemKey(initial.item_id)) || null
+      this.screen.initial = initial
+    }
     this.screen.onSaved = () => this.draw()
     this.screen.draw()
   }

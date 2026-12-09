@@ -38,7 +38,7 @@ class StockFlowTest < ActionDispatch::IntegrationTest
     stock!(item, @b, 10, actor: @owner)
 
     post transfers_path(org.merge(item_id: item.id)), params: { idempotency_key: "move-1", from_location_id: @a.id, to_location_id: @b.id, transfer: { quantity: "5", note: "restock van" } }
-    assert_redirected_to item_path(item, **org)
+    assert_redirected_to new_transfer_path(**org), "back to choosing the next item to move"
     assert_equal 20, level(item, @a)
     assert_equal 15, level(item, @b)
 

@@ -4,7 +4,7 @@ class PurchaseOrderReceiptsController < ApplicationController
 
   def new
     authorize!("purchasing.receive")
-    @locations = current_membership.visible_locations.active.ordered
+    load_places
     # Kept for offline use: saved with no connection, the receipt waits on the device (offline_form_controller.js, ADR-051).
     response.headers["X-Offline-Cacheable"] = "1" if @po.receivable?
   end
@@ -22,7 +22,7 @@ class PurchaseOrderReceiptsController < ApplicationController
     end
     redirect_to purchase_order_path(@po), notice:, status: :see_other
   rescue Purchasing::Error, Inventory::Ledger::Error, ActiveRecord::RecordInvalid => e
-    @locations = current_membership.visible_locations.active.ordered
+    load_places
     flash.now[:alert] = e.message
     render :new, status: :unprocessable_content
   end
@@ -30,4 +30,10 @@ class PurchaseOrderReceiptsController < ApplicationController
   private
 
   def set_po = @po = current_organization.purchase_orders.find(params[:purchase_order_id])
+
+  # Receive into: the order's ship-to place to start with; your recent places first, then the rest (Locations::Choices).
+  def load_places
+    @locations = current_membership.visible_locations.active.ordered
+    @choices = place_choices(@locations)
+  end
 end
