@@ -8,6 +8,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import ca.bunker41.magpie.bridge.BarcodeScannerComponent
 import ca.bunker41.magpie.bridge.HapticsComponent
 import ca.bunker41.magpie.bridge.OfflineQueueComponent
+import ca.bunker41.magpie.main.SessionChangeRouteDecisionHandler
 import ca.bunker41.magpie.offline.AtomicTextFile
 import ca.bunker41.magpie.offline.AttentionNotifier
 import ca.bunker41.magpie.offline.ConnectivityMonitor
@@ -28,7 +29,11 @@ import dev.hotwire.core.turbo.config.PathConfiguration
 import dev.hotwire.navigation.config.defaultFragmentDestination
 import dev.hotwire.navigation.config.registerBridgeComponents
 import dev.hotwire.navigation.config.registerFragmentDestinations
+import dev.hotwire.navigation.config.registerRouteDecisionHandlers
 import dev.hotwire.navigation.fragments.HotwireWebBottomSheetFragment
+import dev.hotwire.navigation.routing.AppNavigationRouteDecisionHandler
+import dev.hotwire.navigation.routing.BrowserTabRouteDecisionHandler
+import dev.hotwire.navigation.routing.SystemNavigationRouteDecisionHandler
 import java.io.File
 
 class MagpieApplication : Application() {
@@ -56,6 +61,13 @@ class MagpieApplication : Application() {
             BridgeComponentFactory("barcode-scanner", ::BarcodeScannerComponent),
             BridgeComponentFactory("haptics", ::HapticsComponent),
             BridgeComponentFactory("offline-queue", ::OfflineQueueComponent),
+        )
+        // Signing in or out starts every tab again (SessionChange); then Hotwire's own handlers, in their order.
+        Hotwire.registerRouteDecisionHandlers(
+            SessionChangeRouteDecisionHandler(),
+            AppNavigationRouteDecisionHandler(),
+            BrowserTabRouteDecisionHandler(),
+            SystemNavigationRouteDecisionHandler(),
         )
 
         // Bundled rules are available immediately (and offline); the server copy replaces them

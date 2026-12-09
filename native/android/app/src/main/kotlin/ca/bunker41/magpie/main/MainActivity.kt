@@ -25,7 +25,7 @@ import dev.hotwire.navigation.navigator.NavigatorConfiguration
 import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 import kotlinx.coroutines.launch
 
-class MainActivity : HotwireActivity() {
+class MainActivity : HotwireActivity(), TabRestarter {
     private lateinit var tabs: TabsController
     private lateinit var bottomNav: BottomNavigationView
     private var pendingDeepLink: String? = null
@@ -86,6 +86,17 @@ class MainActivity : HotwireActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_TAB, tabs.selected.name)
+    }
+
+    // ---- Signing in and out -------------------------------------------------------
+
+    /**
+     * Starts every tab again on Home, as at launch ([SessionChange]). Each started tab goes back
+     * to its first page; the web views share the cookie store, so they open signed in (or out).
+     */
+    override fun restartTabs() {
+        tabs.select(MagpieTab.HOME)
+        delegate.resetNavigators()
     }
 
     // ---- Scan tab -------------------------------------------------------------
