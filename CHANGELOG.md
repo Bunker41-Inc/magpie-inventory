@@ -3,6 +3,12 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.2.2 (2026-12-09)
+
+* A number typed straight after opening a count, before the count's list had finished loading, is asked about when
+  it's far off what was expected ("That's a lot more than the 10 ea expected — right?"). Until now the question didn't
+  come.
+
 ## 2.2.1 (2026-12-09)
 
 * The Android app, before its first release: pages it opens through the device's offline copy (the service worker) are
