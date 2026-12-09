@@ -111,6 +111,9 @@ export default class extends Controller {
     this.snapshot = snapshot
     this.lines = snapshot.lines || []
     this.index = indexLines(this.lines)
+    const farOff = this.farOffLater
+    this.farOffLater = null
+    farOff?.()
   }
 
   // A line counted here (from the server's answer: kept at once, as the page may be closed or reloaded any moment) or
@@ -241,8 +244,18 @@ export default class extends Controller {
     if (!/^\d+(\.\d+)?$/.test(value)) { this.say("Enter a number like 12 or 2.5", false); scanFeedback(false, row); return }
     input.dataset.committed = value
     this.enqueue({ line_id: row.dataset.lineId, quantity: value, mode: "set", source: "manual" }, { row })
-    const note = this.farOffNote(this.lines?.find(l => String(l.id) === String(row.dataset.lineId)), value)
-    note ? this.warn(note) : this.unwarn()
+    this.checkFarOff(row.dataset.lineId, value)
+  }
+
+  // The far-off question needs the count's lines (what's expected), which load just after the page opens. A number
+  // entered before they're here is checked once they are, so the question comes a moment late rather than not at all.
+  checkFarOff(lineId, value) {
+    const check = () => {
+      const note = this.farOffNote(this.lines.find(l => String(l.id) === String(lineId)), value)
+      note ? this.warn(note) : this.unwarn()
+    }
+    this.farOffLater = this.lines ? null : check
+    if (this.lines) check()
   }
 
   // Keyboard batch entry: type a number, press Enter, land on the next row.
