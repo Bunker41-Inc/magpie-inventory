@@ -19,6 +19,11 @@ put_away = kestrel.purchase_orders.where(id: Receipt.where(received_at: Purchasi
                   .order(number: :desc).find { |po| Purchasing::PutAway.new(po:, membership: demo).lines.any? }
 low_on_a_van = kestrel.reorder_levels.joins(:location, :item).merge(ReorderLevel.current.below_minimum)
                       .where(locations: { kind: "vehicle" }).where("items.name ILIKE ?", "%adapter%").order(:id)
+# One of the counter's fast movers (db/seeds/heavy_diesel_operations.rb) that runs out within a month at the rate
+# it's used (ADR-078), for the forecasting guide; without one, its shot is skipped.
+fast_movers = kestrel.count_templates.find_by(name: "Weekly count: counter fast movers")&.scope&.fetch("item_ids", nil) || []
+rates = UsageRate.where(organization_id: kestrel.id, location_id: nil, item_id: fast_movers).known.pluck(:item_id, :daily_rate).to_h
+running_out = items.where(id: rates.keys).where("quantity_on_hand > 0").find { |item| (8..30).cover?(item.quantity_on_hand / rates[item.id]) }
 
 ids = {
   "fluid" => one!(items.where("items.name ILIKE ?", "%transmission fluid%").where(id: ItemPack.select(:item_id)), "transmission fluid in packs"),
@@ -39,8 +44,10 @@ ids = {
   "po_waiting" => one!(kestrel.purchase_orders.where(status: "pending_approval").order(:number), "purchase order waiting for approval"),
   "po_ordered" => one!(kestrel.purchase_orders.where(status: "ordered").where(id: PurchaseOrderLine.select(:purchase_order_id)).order(number: :desc), "ordered purchase order"),
   "po_put_away" => put_away&.id,
+  "running_out" => running_out&.id,
   "vendor" => kestrel.vendors.find_by!(name: "Northern Filtration Supply"),
-  "chocks_out" => one!(kestrel.checkouts.joins(:item).where(status: "partially_returned").where("items.name ILIKE ?", "%chock%").order(:id), "wheel chocks partly returned"),
+  # Loaners come back partly by chance in the demo data; without wheel chocks partly returned, the check-in shot is skipped.
+  "chocks_out" => kestrel.checkouts.joins(:item).where(status: "partially_returned").where("items.name ILIKE ?", "%chock%").order(:id).first&.id,
   "borrower" => one!(kestrel.people.where(id: kestrel.checkouts.select(:person_id)).order(:id), "person with check-outs"),
   "cafe_crew" => cafe.roles.find_by!(key: "crew"),
   "classic_tee" => clothing.item_groups.find_by!(name: "Classic tee"),

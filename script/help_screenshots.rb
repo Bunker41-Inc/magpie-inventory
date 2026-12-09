@@ -121,6 +121,7 @@ SHOTS = [
   { name: "counts-review", path: "KESTREL/counts/#{ID["spot_check"]}/review?filter=variances", crop: "main" },
   { name: "counts-completed", path: "KESTREL/counts/#{ID["last_count"]}/review", crop: "main" }, # the last completed count
   { name: "count-schedules-list", path: "KESTREL/counts/schedules", crop: "main" },
+  { name: "counts-often-off", path: "KESTREL/counts", crop: "#often-off" }, # the fast movers the Friday count keeps finding short
   { name: "count-schedules-form", path: "KESTREL/counts/schedules/#{ID["weekly_counts"]}/edit", crop: "main" },
   { name: "counts-offline-page-phone", path: "/offline", tenant: false },
   { name: "counts-offline-toolbar-phone", path: "KESTREL/counts/#{ID["spot_check"]}", crop: "section[aria-label='How to count']",
@@ -130,6 +131,15 @@ SHOTS = [
   { name: "reorder-minimums", path: "KESTREL/items/#{ID["adapter"]}", crop: "#minimums" }, # an adapter low on one van
   { name: "reorder-stock-health", path: "KESTREL/", crop: "section[aria-labelledby='stock-health']" },
   { name: "reorder-suggestions", path: "KESTREL/purchase_orders/reorder", crop: "main" },
+  { name: "reorder-shopping-list-phone", path: "HARDWARE/shopping-list", crop: "main" }, # no purchase orders at Demo Hardware Co
+  { name: "forecast-usage", path: "KESTREL/items/#{ID["running_out"]}", crop: "#usage", needs: "running_out" }, # a fast mover running out this month
+  { name: "forecast-suggested-minimums", path: "KESTREL/suggested_minimums", crop: "main", max: 1100 },
+  { name: "forecast-runs-out", path: "KESTREL/items?runs_out=30&sort=runs_out", crop: "main", max: 900, # what runs out this month, soonest first
+    step: ->(s) { s.execute_script(<<~JS) } }, # Quantity and Runs out beside the pinned names
+      const box = document.querySelector("[role=region][aria-label=Items]"), name = box.querySelector("th.pinned")
+      const quantity = [ ...box.querySelectorAll("th") ].find((th) => th.textContent.trim() === "Quantity")
+      box.scrollLeft = quantity.getBoundingClientRect().left - name.getBoundingClientRect().right
+    JS
   { name: "reorder-from-count", path: "KESTREL/counts/#{ID["last_count"]}/order", crop: "main" }, # the last completed count
   { name: "po-list", path: "KESTREL/purchase_orders", crop: "main" },
   { name: "po-form", path: "KESTREL/purchase_orders/#{ID["po_draft"]}/edit", crop: "main" }, # the first draft
@@ -148,7 +158,7 @@ SHOTS = [
   # Check-outs
   { name: "checkouts-list", path: "KESTREL/checkouts", crop: "main" },
   { name: "checkouts-new", path: "KESTREL/checkouts/new?item_id=#{ID["multimeter"]}", crop: "main" }, # Digital multimeter
-  { name: "checkouts-check-in", path: "KESTREL/checkouts/#{ID["chocks_out"]}/returns/new", crop: "main" }, # wheel chocks, partly returned
+  { name: "checkouts-check-in", path: "KESTREL/checkouts/#{ID["chocks_out"]}/returns/new", crop: "main", needs: "chocks_out" }, # wheel chocks, partly returned
   { name: "checkouts-person", path: "KESTREL/people/#{ID["borrower"]}", crop: "main" },
 
   # Frontline staff

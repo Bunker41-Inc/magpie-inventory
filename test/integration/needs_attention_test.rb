@@ -123,8 +123,12 @@ class NeedsAttentionTest < ActionDispatch::IntegrationTest
     assert_select "#move-suggestions", text: /Gloves/
   end
 
-  test "notification settings say alerts come as one summary per kind" do
+  test "notification settings say alerts come as one summary per kind, and when they're held overnight" do
     get notification_settings_path(**org)
     assert_select "#how-alerts-are-sent", text: /one line for each kind/
+    assert_select "#how-alerts-are-sent", text: /every 10 minutes at most, day and night\./
+    @org.update!(alert_quiet_hours: true, alert_quiet_from: 22, alert_quiet_until: 0)
+    get notification_settings_path(**org)
+    assert_select "#how-alerts-are-sent", text: /every 10 minutes at most, and not between 10 pm and Midnight, when #{@org.name} holds them overnight\./
   end
 end

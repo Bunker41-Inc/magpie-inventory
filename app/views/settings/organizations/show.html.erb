@@ -50,7 +50,7 @@
 
   <%= settings_section "Notifications" do %>
     <%# Quiet hours (ADR-079): off unless chosen, so a site that works nights hears at once. %>
-    <% hours = (0..23).map { |h| [ { 0 => "Midnight", 12 => "Noon" }.fetch(h) { "#{h % 12} #{h < 12 ? 'am' : 'pm'}" }, h ] } %>
+    <% hours = (0..23).map { |h| [ hour_of_day(h), h ] } %>
     <div class="space-y-4">
       <label class="flex items-start gap-3"><%= f.check_box :alert_quiet_hours, class: "checkbox mt-0.5" %><span><span class="block font-medium text-[14px]">Hold alerts overnight</span><span class="block text-[13px] text-muted">Alerts that come up between these hours wait, and go out together when they end. Leave this off if someone works nights and needs to hear straight away.</span></span></label>
       <div class="flex flex-wrap gap-4">

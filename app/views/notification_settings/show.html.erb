@@ -2,7 +2,7 @@
 <div class="max-w-2xl mx-auto">
   <%= page_header("Notification settings", subtitle: "For #{current_organization.name}", back: { path: notifications_path, label: "Notifications" }) %>
   <%# How alerts are told (ADR-079), so nobody expects one message per item. %>
-  <p class="hint mb-4" id="how-alerts-are-sent">Alerts about stock, lots, tools and counts come together: one line for each kind, saying how many and what to do, such as "14 items went low or out of stock · Order these". They go out every 10 minutes at most, and not between 9 pm and 7 am. Nothing is sent for stock that's already on order. Who gets each one follows their role and the places they work.</p>
+  <p class="hint mb-4" id="how-alerts-are-sent">Alerts about stock, lots, tools and counts come together: one line for each kind, saying how many and what to do, such as "14 items went low or out of stock · Order these". They go out every 10 minutes at most, <%= (quiet = alert_quiet_hours(current_organization)) ? "and not #{quiet}, when #{current_organization.name} holds them overnight" : "day and night" %>. Nothing is sent for stock that's already on order. Who gets each one follows their role and the places they work.</p>
   <%= form_with url: notification_settings_path, method: :patch, class: "space-y-5" do %>
     <section class="card overflow-hidden">
       <div class="grid grid-cols-[1fr_4rem_4rem_4rem] gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-muted bg-fill/60"><span>Notify me about</span><span class="text-center">In app</span><span class="text-center">Email</span><span class="text-center">Push</span></div>
