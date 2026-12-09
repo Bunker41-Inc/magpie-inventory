@@ -80,6 +80,18 @@ class ApprovalsInMoneyTest < ActionDispatch::IntegrationTest
     assert_equal BigDecimal("250"), @org.reload.adjustment_approval_value_threshold
   end
 
+  test "quiet hours are chosen in settings, off to start with, and only hours of the day" do
+    sign_in @owner_user
+    get settings_organization_path(org)
+    assert_select "input[type=checkbox][name='organization[alert_quiet_hours]']:not([checked])"
+    assert_select "select[name='organization[alert_quiet_from]'] option[selected][value='21']", text: "9 pm"
+    assert_select "select[name='organization[alert_quiet_until]'] option[selected][value='7']", text: "7 am"
+    patch settings_organization_path(org), params: { organization: { alert_quiet_hours: "1", alert_quiet_from: "22", alert_quiet_until: "6" } }
+    assert_equal [ true, 22, 6 ], @org.reload.then { [ _1.alert_quiet_hours, _1.alert_quiet_from, _1.alert_quiet_until ] }
+    patch settings_organization_path(org), params: { organization: { alert_quiet_from: "24" } }
+    assert_equal 22, @org.reload.alert_quiet_from
+  end
+
   test "the approver sees who asked, what it's worth and why it waits, the last count, recent changes and the track record" do
     @org.update!(adjustment_approval_value_threshold: 50)
     count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything", start_now: "1").tap(&:save).count

@@ -42,7 +42,11 @@ class Organization < ApplicationRecord
     count_variance_tolerance: [ :decimal, 0 ],
     expiry_warning_days: [ :integer, 30 ],
     checkout_default_days: [ :integer, 7 ],
-    digest_hour: [ :integer, 8 ]
+    digest_hour: [ :integer, 8 ],
+    # Alert summaries held overnight (ADR-079): off, so a site that works nights hears at once.
+    alert_quiet_hours: [ :boolean, false ],
+    alert_quiet_from: [ :integer, 21 ],
+    alert_quiet_until: [ :integer, 7 ]
   }.freeze
 
   store_accessor :settings, *SETTINGS.keys
@@ -118,6 +122,7 @@ class Organization < ApplicationRecord
   # Any IANA zone the browser reports (e.g. America/Toronto), not just Rails' curated list.
   validate { errors.add(:time_zone, "isn't a known time zone") if ActiveSupport::TimeZone[time_zone.to_s].nil? }
   validates :use_case, inclusion: { in: USE_CASES.keys }, allow_nil: true
+  validates :alert_quiet_from, :alert_quiet_until, inclusion: { in: 0..23, message: "must be an hour of the day" }
   validates :logo, image: true
 
   before_validation :assign_slug, on: :create

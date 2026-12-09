@@ -4,12 +4,10 @@ module Alerts
   # minutes. Each run claims the open alerts no summary has covered yet, so nobody is told twice, and an alert that
   # cleared, was dismissed or was covered by an order (ADR-074) before then isn't told at all. Who hears follows the
   # alert (roles, and the places a location's minimum is at); how follows each person's notification settings
-  # (Alerts::Notifier). At night (9 pm to 7 am on the organization's clock) alerts wait for the morning.
+  # (Alerts::Notifier). An organization can hold them overnight (quiet hours, off unless chosen, on its own clock):
+  # they wait for the morning.
   module Summary
     module_function
-
-    QUIET_FROM = 21
-    QUIET_UNTIL = 7
 
     # Which notification setting each kind of alert follows. A count ready for review is told when it's submitted.
     NOTIFICATION_KINDS = {
@@ -17,9 +15,14 @@ module Alerts
       "maintenance_due" => "maintenance_due", "checkout_overdue" => "checkout_due", "count_overdue" => "count_assigned"
     }.freeze
 
+    # Within the organization's quiet hours, when it holds alerts overnight: from (inclusive) until (exclusive), across
+    # midnight when from is later. The same hour twice is never quiet.
     def quiet?(organization, now = Time.current)
+      return false unless organization.alert_quiet_hours
+      from, til = organization.alert_quiet_from, organization.alert_quiet_until
+      return false if from == til
       hour = now.in_time_zone(organization.zone).hour
-      hour >= QUIET_FROM || hour < QUIET_UNTIL
+      from < til ? hour >= from && hour < til : hour >= from || hour < til
     end
 
     # Returns the notifications made. `force` ignores the quiet hours.
