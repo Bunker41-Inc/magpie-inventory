@@ -23,7 +23,7 @@ Everyone can open Every site, and each person sees the places they have access t
 ![Every site at Kestrel Steel: cards for the stores, the shop, four field service trucks and a job site, then Move before you buy with two suggested moves](sites-overview "Locations › Every site")
 
 ## The site cards
-Above the cards, a line gives the same totals as **Stock health** on Home: how many items are low and out of stock across every site, counting each item's own minimum against its total as well as the minimums set at each place.
+Above the cards, a line gives the same totals as **Stock health** on Home: how many items are low and out of stock across every site, and how many more are already on order, counting each item's own minimum against its total as well as the minimums set at each place.
 
 Each site has a card with:
 

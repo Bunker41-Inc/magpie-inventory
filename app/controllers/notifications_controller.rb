@@ -11,8 +11,10 @@ class NotificationsController < ApplicationController
         (a.subject.is_a?(Location) && !current_membership.location_permitted?(a.subject)) || (a.data["location_id"] && !visible.include?(a.data["location_id"]))
       end
       @alert_count = alerts.size
+      @alert_kinds = alerts.map(&:kind).tally
     else
       @alert_count = alerts.count
+      @alert_kinds = alerts.reorder(nil).group(:kind).count
     end
     @alerts = Paginator.new(alerts, page: (params[:page] if @tab == "attention"), per: 50)
   end

@@ -28,16 +28,16 @@ Choose **Add vendor** and fill in what you know. Only the name is required.
 | Field | What it's for |
 |---|---|
 | **Name** | The vendor's name. Each vendor needs a different name. |
-| **Contact name**, **Email**, **Phone** | Who to talk to. These are printed on your purchase orders. |
+| **Contact name**, **Email**, **Phone** | Who to talk to. These are printed on your purchase orders. **Email to vendor** on an approved order sends it to this email address, and only this one. |
 | **Website** | Starts with http:// or https://. It's a link on the vendor's page. |
 | **Your account number** | Your account with them, for your reference. |
-| **Typical lead time (days)** | How long they usually take to deliver, for your reference. |
+| **Typical lead time (days)** | How long they usually take to deliver. New orders and orders marked as ordered expect delivery this many days later. |
 | **Address** | Printed on your purchase orders. |
 | **Notes** | Anything else your team should know. |
 
 Choose **Save**. To change a vendor later, open it and choose **Edit**.
 
-The account number, lead time and notes stay in Magpie. They aren't printed on purchase orders, and Magpie doesn't use the lead time to work out what to order.
+The account number, lead time and notes stay in Magpie. They aren't printed on purchase orders. Magpie uses the lead time for an order's expected date, so a late delivery shows as late, but not to work out how much to order.
 
 You can also add vendors as you go:
 

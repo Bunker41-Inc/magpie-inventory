@@ -192,6 +192,7 @@ Rails.application.routes.draw do
         post :approve
         post :reject
         post :mark_ordered
+        post :email
         patch :notes
         post :close
         post :cancel

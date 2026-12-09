@@ -14,8 +14,10 @@ module HomeHelper
   NUMBER_WORDS = %w[No One Two Three Four Five Six Seven Eight Nine Ten].freeze
 
   # The magpie on top of Needs you (ADR-060): how many things are waiting, in words.
-  def needs_you_line(count)
-    return "Nothing needs you right now. Nice." if count.zero?
+  # Before any item has a minimum, nothing can be low, so an empty list isn't all good news (ADR-074).
+  def needs_you_line(count, minimums: true)
+    return "Nothing needs you right now. Nice." if count.zero? && minimums
+    return "Nothing needs you right now, but nothing can show as low until items have minimums." if count.zero?
     "#{NUMBER_WORDS[count] || count} #{count == 1 ? 'thing needs' : 'things need'} you."
   end
 
@@ -25,8 +27,10 @@ module HomeHelper
   end
 
   # The ring's segments (Items::Health groups): stroke lengths on a circle of radius `r`, with a small gap between them.
-  RING_TONES = { "healthy" => "stroke-accent", "low" => "stroke-warning", "out" => "stroke-danger", "no_min" => "stroke-line-strong" }.freeze
-  RING_DOTS = { "healthy" => "bg-accent", "low" => "bg-warning", "out" => "bg-danger", "no_min" => "bg-line-strong" }.freeze
+  RING_TONES = { "healthy" => "stroke-accent", "low" => "stroke-warning", "out" => "stroke-danger", "on_order" => "stroke-info",
+                 "not_stocked" => "stroke-faint", "no_min" => "stroke-line-strong" }.freeze
+  RING_DOTS = { "healthy" => "bg-accent", "low" => "bg-warning", "out" => "bg-danger", "on_order" => "bg-info",
+                "not_stocked" => "bg-faint", "no_min" => "bg-line-strong" }.freeze
 
   def health_ring_segments(health, r: 44, gap: 3)
     circumference = 2 * Math::PI * r
@@ -42,6 +46,27 @@ module HomeHelper
   end
 
   def health_percent(health) = health.healthy_percent
+
+  # What Needs attention counts, in one line (ADR-074): "12 low or out of stock (one for each item, and for each place
+  # with its own minimum, not counting what's already on order) · 3 expiring soon".
+  def attention_breakdown(kinds)
+    stock = kinds.values_at("low_stock", "out_of_stock").compact.sum
+    which = "one for each item, and for each place with its own minimum"
+    which += ", not counting what's already on order" if current_organization.feature?("purchasing")
+    parts = [ ("#{number_with_delimiter(stock)} low or out of stock (#{which})" if stock.positive?) ]
+    kinds.except("low_stock", "out_of_stock").sort_by { |_, n| -n }.each { |kind, n| parts << "#{number_with_delimiter(n)} #{Alert::KINDS.fetch(kind, kind.humanize).downcase}" }
+    "#{parts.compact.join(' · ')}."
+  end
+
+  # What the ring adds up to, in one line (ADR-074): "1,495 of 30,000 low or out · 82 on order · 9,287 with no minimum".
+  # The rest are healthy.
+  def health_summary(health)
+    counts = health.counts
+    parts = [ "#{number_with_delimiter(health.at_risk)} of #{number_with_delimiter(health.total)} low or out" ]
+    parts << "#{number_with_delimiter(counts['on_order'])} on order" if counts["on_order"].positive?
+    parts << "#{number_with_delimiter(health.without_minimum_count)} with no minimum" if health.without_minimum_count.positive?
+    parts.join(" · ")
+  end
 
   private
 

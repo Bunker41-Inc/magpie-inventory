@@ -142,9 +142,11 @@ export function onHand(data, item) {
   return (data.levelsByItem.get(item.id) || []).reduce((sum, level) => sum + Number(level.quantity), 0)
 }
 
-// Item#stock_state: out at zero or less, low at or under its minimum.
+// Item#stock_state: out at zero or less (out, not stocked without a minimum: not at risk, ADR-074), low at or under
+// its minimum. What's on order isn't kept on the device, so offline an item on order still reads low or out.
 export function stockState(item, quantity) {
-  if (quantity <= 0) return "out"
-  if (item.min_quantity !== null && item.min_quantity !== undefined && quantity <= Number(item.min_quantity)) return "low"
+  const hasMinimum = item.min_quantity !== null && item.min_quantity !== undefined
+  if (quantity <= 0) return hasMinimum ? "out" : "not_stocked"
+  if (hasMinimum && quantity <= Number(item.min_quantity)) return "low"
   return null
 }

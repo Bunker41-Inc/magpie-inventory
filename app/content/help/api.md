@@ -63,7 +63,7 @@ The confirmation shows the webhook's signing secret, which starts with `whsec_`.
 | Event | When it's sent |
 |---|---|
 | `stock.changed` | Stock changed (any adjustment, move, receipt, count, check-out…) |
-| `item.low_stock` | Item fell to or below a minimum (for all locations or one) |
+| `item.low_stock` | Item fell to or below a minimum (for all locations or one), and open purchase orders don't cover it |
 | `stock_count.completed` | A count was completed |
 | `purchase_order.status_changed` | A purchase order changed status |
 | `adjustment_request.status_changed` | A stock change was requested, approved, rejected or withdrawn |

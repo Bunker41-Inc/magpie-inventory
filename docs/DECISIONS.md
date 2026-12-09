@@ -1297,6 +1297,31 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   any number too, without correction (the device store is version 4, fetched again once). Names wrap instead of being
   cut off; one-line buttons trim the middle, as the counter does.
 
+## ADR-074 One definition of low, and stock on order covers it
+* **Context.** "Low" meant different things on Home's ring, Needs you, the item badges, the alerts, the low stock
+  report and What to reorder: out of stock with no minimum counted as at risk, so a café with no minimums saw a red ring
+  next to "Nothing needs you". Only What to reorder counted open purchase orders, so an item already ordered stayed red
+  and kept alerting everywhere else, and nothing showed what was coming or when.
+* **Decision.** Low is at or below a minimum: the item's own (against its total) or a location's (ADR-025). Out of
+  stock with no minimum is *Out, not stocked*, not at risk. With purchase orders on, what's on order is each open
+  order's (draft to partly received) outstanding quantity in stock units, worked out in one place
+  (`Purchasing::OnOrder`); for a location's minimum only orders delivering there or inside it count. An item low
+  somewhere is *short* when on hand plus on order is still at or below the minimum, and *On order* when orders cover it
+  everywhere it's low. `Items::Health` puts every active item in one group: healthy, low, out (short), on order, out
+  not stocked, or no minimum; at risk is low plus out. Home, Needs you, the item list and page, Sites, the API summary,
+  the stock alerts and the report read it, and What to reorder lists exactly the low and out items. Covered stock shows
+  in the info tone: *On the way* once every order for it is sent, *On order* while one is a draft or waiting. Alerts
+  aren't raised or kept for covered stock or items with no minimum; a change to an order re-checks its items, and the
+  daily sweep re-checks open stock alerts. Expected dates follow the vendor's lead time from the day it's drafted or
+  placed (editable), so late deliveries show. With self-approval off, your own order or stock change isn't offered or
+  counted as waiting for you. An approved order can be emailed from Magpie: the PDF goes to the address on the vendor's
+  record only, with a copy to the sender, and the order is marked ordered.
+* **Consequences.** The numbers add up: Home's ring says what it counts, and the API's `health` gains `on_order` and
+  `not_stocked` (`out` and `no_minimum` no longer include out-of-stock items without a minimum). Drafts count as on
+  order, as What to reorder always did, so Needs you lists orders not sent yet to keep them from being forgotten. The
+  offline item list has no on-order figures, so it can still show a covered item as low until it's back online. The
+  `item.low_stock` webhook isn't sent for covered stock.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1304,6 +1329,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Adjustment approvals | Off | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units) |
 | PO approvals | Off; when on, threshold optional | Org settings |
 | Self-approval | Not allowed | `allow_self_approval` |
+| What counts as on order (ADR-074) | Open orders from draft to partly received | `Purchasing::OnOrder::OPEN_STATUSES` |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
 | Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
 | Example places at setup | On unless turned off, inside a place named after the business (ADR-072) | `organizations/new`, `Organizations::Presets.starting_places` |

@@ -25,6 +25,7 @@ const native = () => document.body.classList.contains("native")
 function badge(state) {
   if (state === "out") return el("span", { class: "badge-danger" }, "Out of stock")
   if (state === "low") return el("span", { class: "badge-warning" }, "Low stock")
+  if (state === "not_stocked") return el("span", { class: "badge-neutral" }, "Out, not stocked")
   return null
 }
 
@@ -76,7 +77,8 @@ export function drawItems(container, data, { params, itemsUrl, icon }) {
       case "low": return state === "low"
       case "at_risk": return state === "out" || state === "low"
       case "healthy": return quantity > 0 && state === null && item.min_quantity !== null
-      case "no_min": return item.min_quantity === null
+      case "not_stocked": return state === "not_stocked"
+      case "no_min": return item.min_quantity === null && quantity > 0
       default: return true
     }
   }) : rows

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+  <body style="margin:0;padding:24px 16px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#0e1116;">
+    <div style="max-width:560px;">
+      <p>Hello <%= @vendor.contact_name.presence || @vendor.name %>,</p>
+      <p>Please find purchase order <strong><%= @po.reference %></strong> from <%= @organization.name %> attached.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0;font-size:15px;">
+        <% if @po.ship_to_location %><tr><td style="padding:2px 16px 2px 0;color:#4a5361;">Deliver to</td><td><%= [ @po.ship_to_location.name, @po.ship_to_location.address ].compact_blank.join(", ") %></td></tr><% end %>
+        <% if @po.expected_on %><tr><td style="padding:2px 16px 2px 0;color:#4a5361;">Expected by</td><td><%= @po.expected_on.to_fs(:long) %></td></tr><% end %>
+        <tr><td style="padding:2px 16px 2px 0;color:#4a5361;">Lines</td><td><%= @po.lines.size %> · total <%= number_to_currency(@po.total, unit: Money.symbol(@po.currency)) %></td></tr>
+      </table>
+      <% if @po.vendor_notes.present? %><p style="white-space:pre-line;"><%= @po.vendor_notes %></p><% end %>
+      <p>Questions about this order? Reply to this email to reach <%= @sender.name %>.</p>
+      <p><%= @sender.name %><br><%= @organization.name %></p>
+    </div>
+  </body>
+</html>

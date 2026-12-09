@@ -22,7 +22,7 @@ A **notification** is a message for you: an alert you can act on, an approval wa
 Choose **Notifications** in the sidebar (on a phone, under **More**). The number next to it is how many you haven't read.
 
 - **For you** lists your notifications, newest first. Unread ones are bold with a dot. Choose one to open what it's about; that marks it read. **Mark all read** clears the lot.
-- **Needs attention** lists every open alert, with out-of-stock and expired lots first, then newest. Choose one to open the item, check-out or count it's about. If you're limited to certain locations, alerts about other locations' minimums are left out.
+- **Needs attention** lists every open alert, with out-of-stock and expired lots first, then newest. A line at the top says what the number counts, such as "12 low or out of stock · 3 expiring soon". There's one stock alert for each item low across all locations, and one for each place with its own minimum. Choose one to open the item, check-out or count it's about. If you're limited to certain locations, alerts about other locations' minimums are left out.
 
 Home's **Needs you** also says how many items are low or out, and **Stock health** shows every group. Those are worked out from your stock as it is right now, so they're always current, alert or not.
 
@@ -44,9 +44,11 @@ Each kind of notification has a line in **Notifications › Settings**. This is 
 | Imports and exports finished | An import or background export you started is done | You | In app |
 
 ### Low and out of stock
-Magpie checks after every stock change. It looks at each item's own minimum, which covers all your stock, and at each location's minimum, which covers that place and the places inside it. Only items with a minimum are checked. An item that runs out gets an out-of-stock alert in place of its low one, so people hear about it again.
+Magpie checks after every stock change, and when a purchase order for the item is made, changed, cancelled or closed. It looks at each item's own minimum, which covers all your stock, and at each location's minimum, which covers that place and the places inside it. Only items with a minimum are checked: something out of stock with no minimum is *Out, not stocked*, not an alert. An item that runs out gets an out-of-stock alert in place of its low one, so people hear about it again.
 
-The alert closes itself when stock is back above the minimum. Alerts for a location's minimum only go to people who can see that location. See [Minimums and reordering](/help/reordering) to set minimums.
+With purchase orders on, nothing is raised for stock that's already on order: when what's on hand plus what's on order is above the minimum, there's no alert, and an open one closes. For a location's minimum, only orders delivering there count. If the order is cancelled, the alert comes back.
+
+The alert closes itself when stock is back above the minimum, or when orders cover it. Once a day, Magpie also looks at every open stock alert again. Alerts for a location's minimum only go to people who can see that location. See [Minimums and reordering](/help/reordering) to set minimums.
 
 ### Expiring lots
 Once a day, Magpie looks for lots with stock that expire within the days set in **Settings › General › Warn about expiring lots (days ahead)** (30 unless you change it), and for lots that have already expired. Each lot gets an *Expiring soon* alert, then an *Expired* one, listing where its stock is. These stay open until someone dismisses them. See [Lots and serial numbers](/help/lots-and-serials).

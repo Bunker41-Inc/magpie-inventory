@@ -240,6 +240,16 @@ class AccessibilityTest < ApplicationSystemTestCase
     check "Select all"
     check.("approvals with selection bar")
 
+    # An approved order, ready to email to the vendor or mark ordered, with its expected date (ADR-074).
+    vendor = @org.vendors.find_by!(name: "Acme Supply")
+    vendor.update!(email: "orders@acme.example", lead_time_days: 4)
+    approved = @org.purchase_orders.create!(vendor:, ship_to_location: @shop)
+    approved.lines.create!(organization: @org, item: @item, quantity_ordered: 2, unit_cost: 3)
+    Purchasing::Workflow.submit!(po: approved, actor: @owner)
+    visit in_org(@org, "/purchase_orders/#{approved.id}")
+    assert_selector "#send-order", text: "Ready to send"
+    check.("approved order ready to send")
+
     viewport(390, 844)
     visit in_org(@org, "/")
     find("a.tab-item", text: "More").click

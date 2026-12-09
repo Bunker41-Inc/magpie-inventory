@@ -5,7 +5,7 @@
 <div class="card overflow-hidden">
   <div class="px-4 sm:px-5 pt-4 pb-3">
     <h2 id="needs-you" class="font-semibold mb-3">Needs you</h2>
-    <%= magpie_says(needs_you_line(rows.size)) %>
+    <%= magpie_says(needs_you_line(rows.size, minimums: needs.minimums?)) %>
   </div>
   <% if rows.any? %>
     <ul class="divide-line border-t border-line">

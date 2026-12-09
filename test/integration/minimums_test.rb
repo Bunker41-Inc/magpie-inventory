@@ -167,7 +167,7 @@ class MinimumsTest < ActionDispatch::IntegrationTest
       assert_select "h2", "Stock health"
       assert_select "a[href=?]", items_path(stock: "low", **org), text: /Low\s*1/
       assert_select "a[href=?]", items_path(stock: "no_min", **org), text: /No minimum set\s*1/
-      assert_select "span", text: "50% at risk"
+      assert_select "#stock-health-sum", text: "1 of 2 low or out · 1 with no minimum"
     end
 
     get items_path(stock: "no_min", **org)

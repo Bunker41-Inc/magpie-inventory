@@ -5,7 +5,8 @@
 <div data-controller="offline-view" data-offline-view-kind-value="items" data-offline-view-user-value="<%= current_user.id %>"
      data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>" data-offline-view-config-value="<%= { manage: can?("items.manage") }.to_json %>"
      data-action="turbo:before-visit@document->offline-view#beforeVisit turbo:render@document->offline-view#pageRendered">
-<% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => "Low or out of stock", "no_min" => "No minimum set" }[params[:stock]] %>
+<% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => (current_organization.feature?("purchasing") ? "Low or out of stock, not on order" : "Low or out of stock"),
+                   "on_order" => "On order", "not_stocked" => "Out, not stocked (no minimum)", "no_min" => "No minimum set" }[params[:stock]] %>
 <% stock_label = [ ("Your favorites" if params[:starred] == "1"), stock_label ].compact.join(", ").presence %>
 <%= page_header(@category ? @category.name : "Items",
                 subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "starred", "page")), class: "link") ])),
@@ -60,7 +61,9 @@
   <% if only_stock_filter && %w[low out at_risk].include?(@filters[:stock]) %>
     <%# Nothing low yet usually means no minimums yet: say what makes an item "low". %>
     <% no_min = current_organization.items.active.where(min_quantity: nil).count %>
-    <%= empty_state(title: "Nothing is low", body: "An item is low when its stock is at or below its minimum (its reorder point or par level).#{" #{pluralize(no_min, 'item')} #{no_min == 1 ? "doesn't" : "don't"} have a minimum yet." if no_min.positive?} Set one in an item's More details, or tick several items here and use Set minimum.", icon: "check", magpie: true) do %>
+    <% on_order = @filters[:stock] == "out" ? stock_health.scope("on_order").out_of_stock.count : stock_health.counts["on_order"] %>
+    <%= empty_state(title: on_order.positive? ? "Nothing needs ordering" : "Nothing is low", body: "#{"#{pluralize(number_with_delimiter(on_order), 'item')} #{on_order == 1 ? 'is' : 'are'} at or below a minimum, and already on order. " if on_order.positive?}An item is low when its stock is at or below its minimum (its reorder point or par level).#{" #{pluralize(no_min, 'item')} #{no_min == 1 ? "doesn't" : "don't"} have a minimum yet." if no_min.positive?} Set one in an item's More details, or tick several items here and use Set minimum.", icon: "check", magpie: true) do %>
+      <% if on_order.positive? %><%= link_to "See what's on order", items_path(stock: "on_order"), class: "btn-secondary", data: in_place_visit %><% end %>
       <%= link_to "See all items", items_path, class: "btn-secondary", data: in_place_visit %>
       <% if no_min.positive? %><%= link_to "Items with no minimum", items_path(stock: "no_min"), class: "btn-ghost", data: in_place_visit %><% end %>
     <% end %>
@@ -83,10 +86,11 @@
     <p class="mb-3 text-[14px] text-muted" role="status">No items match “<%= @search.query %>”. Showing <strong class="text-ink font-medium">“<%= @search.corrected_query %>”</strong> instead.</p>
   <% end %>
   <% if %w[low out at_risk].include?(@filters[:stock]) %><div class="mb-3"><%= render "shared/order_prompt" %></div><% end %>
+  <% if @filters[:stock] == "on_order" %><p class="hint mb-3">At or below a minimum, with enough on open purchase orders to take it back above. They aren't counted as low on Home or in What to reorder.</p><% end %>
   <%= form_with url: bulk_items_path, method: :patch, id: "bulk-form", data: { controller: "bulk-select" } do %>
     <% if @view == "grid" %>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-        <%= render partial: "items/card", collection: @page.records, as: :item %>
+        <%= render partial: "items/card", collection: @page.records, as: :item, locals: { stock_groups: @stock_groups, on_order: @on_order } %>
       </div>
     <% else %>
       <div class="card overflow-hidden">
@@ -98,7 +102,7 @@
             <button type="button" class="btn-ghost btn-sm ml-auto" data-action="bulk-select#toggleSelecting" data-bulk-select-target="selectButton" aria-pressed="false">Select</button>
           </div>
         <% end %>
-        <div class="md:hidden divide-line"><%= render partial: "items/row", collection: @page.records, as: :item, locals: { selectable: can?("items.manage") } %></div>
+        <div class="md:hidden divide-line"><%= render partial: "items/row", collection: @page.records, as: :item, locals: { selectable: can?("items.manage"), stock_groups: @stock_groups, on_order: @on_order } %></div>
         <%= scroll_table(label: "Items", card: false, inset: true, wrapper_class: "hidden md:block") do %>
           <table class="table">
             <thead>
@@ -109,7 +113,7 @@
                 <th>Updated</th>
               </tr>
             </thead>
-            <tbody><%= render partial: "items/table_row", collection: @page.records, as: :item %></tbody>
+            <tbody><%= render partial: "items/table_row", collection: @page.records, as: :item, locals: { stock_groups: @stock_groups, on_order: @on_order } %></tbody>
           </table>
         <% end %>
       </div>

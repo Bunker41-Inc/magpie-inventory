@@ -140,8 +140,12 @@ class AdjustmentRequestsTest < ActionDispatch::IntegrationTest
 
     sign_in @member_user
     get adjustment_requests_path(**org, tab: "pending")
-    assert_select "input[name='ids[]'][value='#{own.id}'][disabled]"
+    # Not offered or counted as waiting for them (ADR-074): said apart, with a link to their own.
+    assert_select "input[name='ids[]'][value='#{own.id}']", count: 0
     assert_select "input[name='ids[]'][value='#{theirs.id}']:not([disabled])"
+    assert_match "1 request of yours", response.body
+    get dashboard_path(org)
+    assert_match "1 stock change waiting for approval", response.body, "their own isn't counted as waiting for them"
     post approve_selected_adjustment_requests_path(org), params: { ids: [ own.id, theirs.id ] }
     assert_match "Someone else needs to approve", flash[:alert]
     assert own.reload.pending?

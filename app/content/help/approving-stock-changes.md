@@ -29,7 +29,7 @@ From then on, when someone without approval permission adds, removes or corrects
 **Only changes larger than (units)** lets small changes through. With 10, removing 8 applies immediately and removing 12 waits. The limit is in the item's own units and compares the size of the change, whether it's going up or down; for **Set to**, it's the difference between the old and new quantity. Leave it empty to review every change.
 
 ### Approving your own requests
-By default nobody can approve a request they made themselves. Ticking **Allow people to approve their own requests** in the same section allows it. That setting covers purchase orders too.
+By default nobody can approve a request they made themselves. Your own requests then aren't listed or counted as waiting for you, on **Approvals**, its menu number or Home's **Needs you**: the Waiting tab says how many of yours are waiting for someone else, with a link to them, and opening one says "Waiting for someone else to approve". Ticking **Allow people to approve their own requests** in the same section allows it. That setting covers purchase orders too.
 
 ## Who can approve
 Anyone whose role includes **Approve stock adjustment requests** can approve. The built-in Owner, Admin and Manager roles have it; Members and the frontline role on crew screens don't, so their changes are the ones that wait. If an approver's access is limited to certain locations, they only see and approve requests at those locations.
@@ -77,7 +77,7 @@ On the **Waiting** tab, each row shows the change, who asked, and the quantity n
 2. Add a **Note for all (optional)** if you like.
 3. Choose **Approve selected** and confirm.
 
-Each request is approved on its own, oldest first, so stock goes to the requests in the order people asked. If one can't be approved (not enough stock left, say), it stays waiting and the message says why; the others still go through. You can approve up to 100 at a time. Your own requests can't be ticked unless self-approval is allowed. Each person who asked gets one notification listing what was approved.
+Each request is approved on its own, oldest first, so stock goes to the requests in the order people asked. If one can't be approved (not enough stock left, say), it stays waiting and the message says why; the others still go through. You can approve up to 100 at a time. Your own requests aren't on the list unless self-approval is allowed. Each person who asked gets one notification listing what was approved.
 
 There's no bulk reject, because each rejection needs its own reason: open the request to reject it.
 

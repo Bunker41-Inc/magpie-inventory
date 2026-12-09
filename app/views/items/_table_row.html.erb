@@ -1,3 +1,5 @@
+<%# An item in the list on a computer. stock_groups, on_order: as items/_row. %>
+<% orders = local_assigns[:on_order]&.dig(item.id) %>
 <tr>
   <% if can?("items.manage") %><td class="pinned-lead"><input type="checkbox" name="item_ids[]" value="<%= item.id %>" class="checkbox" data-bulk-select-target="checkbox" data-action="bulk-select#update" aria-label="Select <%= item.name %>"></td><% end %>
   <td class="pinned">
@@ -7,7 +9,8 @@
   </td>
   <td class="text-muted font-mono text-[13px]"><%= item.sku %></td>
   <td class="text-muted"><%= item.category&.name %></td>
-  <td class="num font-semibold whitespace-nowrap"><%= stock_badge(item) %> <%= table_qty(item.quantity_on_hand, item) %></td>
+  <td class="num font-semibold whitespace-nowrap"><%= stock_badge(item, group: local_assigns[:stock_groups]&.dig(item.id), orders:) %> <%= table_qty(item.quantity_on_hand, item) %>
+    <% if orders.present? %><span class="block text-[13px] font-normal text-muted"><%= on_order_lines(item, orders.first(1)).first %><%= " + #{orders.size - 1} more" if orders.size > 1 %></span><% end %></td>
   <td class="num text-muted"><%= item.min_quantity ? qty(item.min_quantity, item, unit: false) : "—" %></td>
   <% if can?("stock.view_cost") %><td class="num text-muted"><%= money(item.value) %></td><% end %>
   <td class="text-muted text-[13px] whitespace-nowrap"><%= relative_time(item.updated_at) %></td>

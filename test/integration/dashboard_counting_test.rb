@@ -64,7 +64,10 @@ class DashboardCountingTest < ActionDispatch::IntegrationTest
     sign_in @user
     get dashboard_path(org)
     assert_select "#needs-you"
-    assert_match "Nothing needs you right now. Nice.", response.body
+    # No minimums yet, so nothing can be low: not "Nice", and the health card offers to set some instead of a 0% ring.
+    assert_match "Nothing needs you right now, but nothing can show as low until items have minimums.", response.body
+    assert_select "section[aria-labelledby=stock-health] a[href=?]", items_path(stock: "no_min", **org), text: /Set minimums/
+    assert_select "section[aria-labelledby=stock-health]", text: /healthy/, count: 0
 
     @org.items.find_by!(name: "Gloves").update!(min_quantity: 5)
     count = start("Shelf check")
@@ -72,7 +75,7 @@ class DashboardCountingTest < ActionDispatch::IntegrationTest
     @org.update!(features: @org.features | %w[purchasing checkouts])
     vendor = @org.vendors.create!(name: "Acme Supply")
     po = @org.purchase_orders.create!(vendor:, status: "ordered", expected_on: Date.current - 3)
-    po.lines.create!(item: @org.items.find_by!(name: "Gloves"), quantity_ordered: 5, unit_cost: 1)
+    po.lines.create!(item: @org.items.find_by!(name: "Gloves"), quantity_ordered: 1, unit_cost: 1) # 3 + 1 is still at or below 5
 
     get dashboard_path(org)
     assert_match "Three things need you.", response.body

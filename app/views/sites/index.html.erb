@@ -24,7 +24,8 @@
   <% if @health && (@health.counts["low"] + @health.counts["out"]).positive? %>
     <p class="mb-3 text-[14px] text-muted">
       Across every site, <%= link_to "#{number_with_delimiter(@health.counts['low'])} low", items_path(stock: "low"), class: "link" %> and
-      <%= link_to "#{number_with_delimiter(@health.counts['out'])} out of stock", items_path(stock: "out"), class: "link" %>,
+      <%= link_to "#{number_with_delimiter(@health.counts['out'])} out of stock", items_path(stock: "out"), class: "link" %><% if @health.counts["on_order"].positive? %>
+      (and <%= link_to "#{number_with_delimiter(@health.counts['on_order'])} more on order", items_path(stock: "on_order"), class: "link" %>)<% end %>,
       counting each item's own minimum against its total as well as the minimums set at each site.
     </p>
   <% end %>

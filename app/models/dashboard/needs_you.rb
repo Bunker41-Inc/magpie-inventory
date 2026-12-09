@@ -1,7 +1,8 @@
 module Dashboard
   # What needs this person on Home (ADR-060): counts waiting for review or left too long, stock changes and orders
-  # waiting for approval, late deliveries, overdue check-outs and what's low. Each row says how long
-  # it has waited, so nothing goes stale unnoticed. Only what their role can act on, most urgent first.
+  # waiting for their approval, orders not sent yet, late deliveries, overdue check-outs and what's low and not on
+  # order (ADR-074). Each row says how long it has waited, so nothing goes stale unnoticed. Only what this person can
+  # act on, most urgent first: not their own requests while self-approval is off.
   class NeedsYou
     Row = Data.define(:key, :icon, :tone, :title, :detail, :path)
 
@@ -13,9 +14,12 @@ module Dashboard
       @today = organization.zone.today
     end
 
-    def rows = @rows ||= [ *counts_to_review, *stale_counts, stock_approvals, order_approvals, late_deliveries, overdue_checkouts, low_stock ].compact
+    def rows = @rows ||= [ *counts_to_review, *stale_counts, stock_approvals, order_approvals, orders_to_send, late_deliveries, overdue_checkouts, low_stock ].compact
 
     def any? = rows.any?
+
+    # Whether anything could show as low: nothing can before an item has a minimum.
+    def minimums? = @health.minimums?
 
     private
 
@@ -51,7 +55,7 @@ module Dashboard
 
     def stock_approvals
       return unless can?(Inventory::AdjustmentApproval::PERMISSION)
-      waiting = @org.adjustment_requests.pending.visible_to(@membership)
+      waiting = @org.adjustment_requests.awaiting_approval_by(@membership)
       count = waiting.count
       return if count.zero?
       Row.new("stock_approvals", "shield", :accent, "#{count} stock #{count == 1 ? 'change' : 'changes'} waiting for approval",
@@ -60,11 +64,25 @@ module Dashboard
 
     def order_approvals
       return unless @org.feature?("purchasing") && can?("purchasing.approve")
-      waiting = @org.purchase_orders.where(status: "pending_approval")
+      waiting = @org.purchase_orders.awaiting_approval_by(@membership)
       count = waiting.count
       return if count.zero?
       Row.new("order_approvals", "cart", :accent, "#{count} purchase #{count == 1 ? 'order' : 'orders'} waiting for approval",
               "Oldest sent #{ago(waiting.minimum(:submitted_at) || waiting.minimum(:created_at))}", routes.purchase_orders_path(status: "pending_approval"))
+    end
+
+    # Drafts and approved orders: made (often from What to reorder, which then stops listing what's in them) but not
+    # sent to the vendor yet.
+    def orders_to_send
+      return unless @org.feature?("purchasing") && can?("purchasing.manage")
+      waiting = @org.purchase_orders.where(status: %w[draft approved])
+      by_status = waiting.group(:status).count
+      count = by_status.values.sum
+      return if count.zero?
+      parts = [ ("#{by_status['draft']} #{by_status['draft'] == 1 ? 'draft' : 'drafts'}" if by_status["draft"]), ("#{by_status['approved']} approved" if by_status["approved"]) ].compact
+      Row.new("orders_to_send", "cart", :accent, "#{count} purchase #{count == 1 ? 'order' : 'orders'} not sent yet",
+              "#{parts.to_sentence} · oldest made #{ago(waiting.minimum(:created_at))}",
+              routes.purchase_orders_path(status: (by_status.keys.one? ? by_status.keys.first : nil)))
     end
 
     def late_deliveries
@@ -85,12 +103,17 @@ module Dashboard
               "Oldest due #{date(@org.checkouts.overdue.minimum(:due_at).in_time_zone.to_date)}", routes.checkouts_path(tab: "overdue"))
     end
 
+    # Low or out and not on order: what What to reorder lists. What's on order already is said, not counted.
     def low_stock
-      low, out = @health.counts.values_at("low", "out")
+      low, out, on_order = @health.counts.values_at("low", "out", "on_order")
       return if (low + out).zero?
       parts = [ ("#{number(low)} low" if low.positive?), ("#{number(out)} out of stock" if out.positive?) ].compact
-      Row.new("low_stock", "package", (out.positive? ? :danger : :warning), "#{parts.join(' and ')}",
-              "At or below a minimum, for all locations or one", routes.items_path(stock: "at_risk"))
+      detail = if @org.feature?("purchasing")
+        [ "At or below a minimum, even with what's on order", ("#{number(on_order)} more already on order" if on_order.positive?) ].compact.join(" · ")
+      else
+        "At or below a minimum, for all locations or one"
+      end
+      Row.new("low_stock", "package", (out.positive? ? :danger : :warning), "#{parts.join(' and ')}", detail, routes.items_path(stock: "at_risk"))
     end
 
     def number(value) = ActiveSupport::NumberHelper.number_to_delimited(value)

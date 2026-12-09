@@ -44,7 +44,7 @@
             <span class="text-[40px] font-semibold tracking-tight tabular-nums leading-none"><%= qty(@item.quantity_on_hand, @item, unit: false) %></span>
             <%# The same unit as everywhere else on the page ("4 ea" under Where it is). %>
             <span class="text-muted"><%= @item.unit_label %></span>
-            <%= stock_badge(@item) %>
+            <%= stock_badge(@item, group: @stock_group, orders: @on_order) %>
           </p>
           <%# In its largest pack too: 24 ea is "4 cases" to whoever ordered them. %>
           <% if (pack = @item.item_packs.max_by(&:quantity)) && @item.quantity_on_hand >= pack.quantity %>
@@ -56,6 +56,12 @@
             <p class="mt-1 text-[14px] text-muted"><%= money(@item.cost) %> each<%= " · worth #{money(@item.value)}" if @item.value %></p>
           <% end %>
           <% if @item.min_quantity %><p class="mt-1 text-[14px] text-muted">Minimum <%= qty(@item.min_quantity, @item) %><%= " for all locations together" if @show_minimums %><%= " · reorder #{qty(@item.reorder_quantity, @item)}" if @item.reorder_quantity %></p><% end %>
+          <%# What's on order and when it's due, each linking to its order (ADR-074). %>
+          <% if @on_order.any? %>
+            <ul class="mt-1 text-[14px] text-muted" aria-label="On order">
+              <% on_order_lines(@item, @on_order).each do |line| %><li><%= line %></li><% end %>
+            </ul>
+          <% end %>
           <% if @item.active? %>
             <div class="mt-5 flex flex-wrap gap-2">
               <% if can?("stock.adjust") %><%= link_to new_adjustment_path(item_id: @item.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Update stock<% end %><% end %>
@@ -115,7 +121,7 @@
       <% end %>
     </section>
 
-    <% if @show_minimums %><%= render "items/minimums", item: @item, minimums: @minimums, locations: @minimum_locations %><% end %>
+    <% if @show_minimums %><%= render "items/minimums", item: @item, minimums: @minimums, locations: @minimum_locations, covered: @covered_minimums %><% end %>
 
     <% if @item.serialized? %>
       <section class="card overflow-hidden">

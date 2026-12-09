@@ -23,9 +23,7 @@ module Purchasing
       authorize!(actor, "purchasing.approve")
       po.with_lock do
         raise Error, "This order isn't waiting for approval" unless po.pending_approval?
-        if po.submitted_by_id == actor.user_id && !po.organization.allow_self_approval
-          raise Error, "Someone else needs to approve an order you submitted"
-        end
+        raise Error, "Someone else needs to approve an order you submitted" if po.own_submission?(actor)
         po.update!(status: "approved", approved_by: actor.user, approved_at: Time.current)
       end
       audit(po, actor, "approved")
@@ -45,14 +43,32 @@ module Purchasing
       po
     end
 
-    def mark_ordered!(po:, actor:)
+    # Placed with the vendor some other way (phone, their website, the PDF by hand). It's expected on `expected_on`,
+    # or else after the vendor's lead time from today (ADR-074), so a late delivery shows up as late.
+    def mark_ordered!(po:, actor:, expected_on: nil)
       authorize!(actor, "purchasing.manage")
-      po.with_lock do
-        raise Error, "The order must be approved before it's placed" unless po.approved?
-        po.update!(status: "ordered", ordered_at: Time.current)
-      end
+      place!(po, expected_on)
       audit(po, actor, "ordered")
       po
+    end
+
+    # "Email to vendor" (ADR-074): the PDF to the address on the vendor's record (never one typed in), a copy to the
+    # sender, and the order is marked ordered as above.
+    def email_to_vendor!(po:, actor:, expected_on: nil)
+      authorize!(actor, "purchasing.manage")
+      address = po.vendor.email
+      raise Error, "#{po.vendor.name} has no email address. Add one on the vendor's page to email orders from here." if address.blank?
+      place!(po, expected_on, emailed_at: Time.current, emailed_to: address)
+      PurchaseOrderMailer.with(purchase_order: po, sender: actor.user).to_vendor.deliver_later
+      audit(po, actor, "ordered", emailed_to: address)
+      po
+    end
+
+    def place!(po, expected_on, **attrs)
+      po.with_lock do
+        raise Error, "The order must be approved before it's placed" unless po.approved?
+        po.update!(status: "ordered", ordered_at: Time.current, expected_on: expected_on.presence || po.expected_when_placed(po.organization.zone.today), **attrs)
+      end
     end
 
     # Anything not received is no longer expected: it's recorded on each line
@@ -71,6 +87,7 @@ module Purchasing
       end
       po.lines.reset
       audit(po, actor, "closed", **(short.any? ? { short: } : {}))
+      OnOrder.changed!(po.organization, short.keys) # what didn't come is no longer on order
       po
     end
 
@@ -82,6 +99,7 @@ module Purchasing
       end
       audit(po, actor, "cancelled")
       settle_approval(po)
+      OnOrder.changed!(po.organization, po.lines.map(&:item_id))
       po
     end
 

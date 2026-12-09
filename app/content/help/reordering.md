@@ -5,10 +5,11 @@ chapter: ordering
 position: 1
 learn:
   - How to set a minimum for all locations, or a separate one for a single place.
-  - What Healthy, Low, Out of stock and No minimum set mean on Home.
+  - What Healthy, Low, Out of stock, On order, Out, not stocked and No minimum set mean on Home.
+  - How stock already on order shows, and why it isn't counted as low.
   - How What to reorder works out each amount, after what's on order and what another place can spare.
   - How to make draft purchase orders from the suggestions, or from a finished count.
-keywords: [minimum, min, min qty, reorder, reorder point, reorder level, par, par level, low stock, out of stock, restock, replenish, what to reorder, suggested order, stock health, at risk, safety stock, order what's low]
+keywords: [minimum, min, min qty, reorder, reorder point, reorder level, par, par level, low stock, out of stock, restock, replenish, what to reorder, suggested order, stock health, at risk, safety stock, order what's low, on order, on the way, incoming, not stocked]
 audience: managers
 ---
 A minimum is the stock level where it's time to order more. Magpie uses minimums to show what's running low, to warn you about it, and to suggest what to buy.
@@ -38,24 +39,35 @@ Stock in places inside a location counts toward its minimum, so a minimum on a v
 > Tip: Moving from a spreadsheet? The import matches columns for the minimum, the reorder quantity, and a minimum and reorder quantity at the row's location. See [Importing items](/help/importing).
 
 ## Check your stock health
-The **Stock health** card on **Home** puts every item in one group, and shows how many are at risk (low or out) as a percentage of all items.
+Low means one thing everywhere in Magpie: at or below a minimum, either the item's all-locations minimum or the minimum at one of its places. The **Stock health** card on **Home** puts every item in one group. The ring shows the share that's healthy, and the line under it says what the groups add up to, such as "1,495 of 30,000 low or out · 82 on order · 9,287 with no minimum".
 
 | Group | What it means |
 |---|---|
-| **Healthy** | In stock, with a minimum somewhere, and not low anywhere. |
-| **Low** | Some stock, but at or below its all-locations minimum, or at or below the minimum at one of its places. |
-| **Out of stock** | Nothing on hand at any location. |
+| **Healthy** | In stock, with a minimum somewhere, and not at or below it anywhere. |
+| **Low** | Some stock, but at or below a minimum, even counting what's on order. |
+| **Out of stock** | Nothing on hand, with a minimum, and not covered by what's on order. |
+| **On order** | At or below a minimum, but open purchase orders will bring it back above. Only with purchase orders on. |
+| **Out, not stocked** | Nothing on hand and no minimum: something you don't keep in stock. It isn't counted as at risk. |
 | **No minimum set** | In stock, with no minimum for all locations or any place. |
 
-An item is **Low** when a single place is at or below its own minimum, even if the total looks fine. If you're kept to certain places, only minimums at your places count.
+Low and out of stock together are what's at risk: what Needs you counts and What to reorder lists. An item is **Low** when a single place is at or below its own minimum, even if the total looks fine. If you're kept to certain places, only minimums at your places count.
+
+Until any item has a minimum, nothing can be low, so the card offers **Set minimums** instead of a ring. It opens the items with no minimum.
 
 Choose a group to open the item list filtered to it. The same choices are in **Items › Filter › Stock**, along with **In stock** and **Low or out of stock**.
 
+### Stock that's already on order
+With purchase orders on, an item's page lists each open order for it, such as "12 ea on order · PO-000040 · due Dec 14", with a link to the order. The item list shows the first one under the item.
+
+When what's on hand plus what's on order is above the minimum everywhere the item is low, the item is covered: its badge is blue instead of red, and it's in the **On order** group rather than Low or Out of stock. The badge says **On the way** once every order for it has been sent to the vendor, and **On order** while one is still a draft or waiting for approval. Covered items don't raise low or out-of-stock alerts, and don't count toward the low row under Needs you. If an order only covers part of the shortfall, the item stays Low.
+
+For a place's minimum, only orders delivering to that place, or a place inside it, count.
+
 ![The Stock health card on Home, with Healthy, Low, Out of stock and No minimum set counts](reorder-stock-health "Home › Stock health")
 
-**Needs you** on Home says how many items are low or out and opens the list. When purchase orders are on, **Order what's low** takes you to **What to reorder**. When they're off, owners and admins see a link to turn them on.
+**Needs you** on Home says how many items are low or out and opens the list. With purchase orders on, it also says how many more are already on order, lists orders that haven't been sent yet, and **Order what's low** takes you to **What to reorder**. When they're off, owners and admins see a link to turn them on.
 
-Low and out-of-stock items also raise alerts; see [Notifications and alerts](/help/notifications). For a printable list, use the **Low and out of stock** report in [Reports](/help/reports).
+Low and out-of-stock items also raise alerts, unless open orders cover them; see [Notifications and alerts](/help/notifications). For a printable list, use the **Low and out of stock** report in [Reports](/help/reports).
 
 ## See what to reorder
 **What to reorder** needs **Purchase orders** turned on in **Settings › General** under **Features**. Open it from **Purchase orders › What to reorder**, or from **Order what's low** on Home, on a low-stock item list or on the **Low and out of stock** report. People who can create purchase orders can use it; by default that's owners, admins and managers.
@@ -89,21 +101,30 @@ The orders under **Then buy** cover only what moving can't, and a row says "afte
 ![What to reorder, with Move before you buy above the list of suggested purchases](reorder-suggestions "Purchase orders › What to reorder")
 
 ### Read the list
-Each row shows **Suggested**, **On hand**, **On order**, **For** (the place, or **All locations** for the item-wide minimum) and **Vendor**. With more than one vendor, a **Vendor** menu narrows the list to one. Long lists come 100 rows a page.
+The line at the top says how many rows there are, and how many low items aren't listed because they're already on order. The most urgent come first: out of stock, then the furthest below the minimum for its size (2 of 10 before 4 of 6).
+
+Under each item, a line says why it's there, such as "min 9 · have 4 · 12 on order", with anything a move brings in or other rows already plan for its places. Each row shows **Suggested**, **Minimum**, **On hand**, **On order**, **Cost** (the item's cost for the suggested amount), **For** (the place, or **All locations** for the item-wide minimum) and **Vendor**. On a phone, the vendor and place sit under the item too, so nothing needs a sideways swipe. With more than one vendor, a **Vendor** menu narrows the list to one. Long lists come 100 rows a page.
+
+Above the list, **Order total** adds up every row on every page at each item's cost, with a subtotal for each vendor. Rows for items without a cost aren't in the total, and it says how many.
 
 Items need a vendor before they can be ordered, so a row without one can't be ticked. **Set a vendor** opens the item to add one. See [Vendors](/help/vendors).
 
 If you're kept to certain places, you see the minimums for those places, and moves only from places you can see.
 
 ## Create orders from the list
-Every row with a vendor starts ticked. Untick what you don't want and choose **Create draft orders**. Magpie makes one draft for each vendor and delivery place:
+To order everything, choose **Draft orders for all, one per vendor** under the order total. It drafts every row with a vendor on every page, however many lines that is. With the list narrowed to one vendor, it drafts that vendor's rows.
+
+To pick, untick the rows you don't want and choose **Create draft orders** at the bottom. Only ticked rows on the page you're looking at are used.
+
+Either way, Magpie makes one draft for each vendor and delivery place:
 
 - Rows for a place's minimum are delivered to that place.
 - Rows for an all-locations minimum are delivered to your first location (the first top-level place you set up). You can change it on the draft.
 - Items with a pack for orders are ordered in whole packs, with the pack size as **Per package** and a unit cost of the item's cost times the pack size.
 - The item's vendor part number is copied onto the line, for the PDF.
+- If the vendor has a lead time, the draft expects delivery that many days from today.
 
-Only ticked rows on the page you're looking at are used. One draft opens straight away; several take you to the purchase orders list. Nothing is ordered yet: check each draft, change amounts if you need to, and submit it. See [Purchase orders and receiving](/help/purchase-orders).
+One draft opens straight away; several take you to the purchase orders list. Nothing is ordered yet: check each draft, change amounts if you need to, and submit it. See [Purchase orders and receiving](/help/purchase-orders).
 
 ## Order after a count
 A count is often when you find out what's short. When a count is completed, its review page shows **Order what's low**. Choose **What to order** to see what the count covered that's at or below a minimum, grouped by vendor, with **To order**, **Counted**, **Minimum** and **On order** for each item.

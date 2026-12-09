@@ -85,11 +85,13 @@ module ApplicationHelper
   def crew_job_in_use?(key) = Crew::Jobs.keys_for(current_organization).include?(key)
 
   # "Approvals" (with the waiting count) for people who can approve stock
-  # changes; "My requests" for people whose changes wait for approval.
+  # changes; "My requests" for people whose changes wait for approval. The
+  # count is only what this person can approve: not their own requests while
+  # self-approval is off (ADR-074).
   def approvals_navigation
     requests = current_organization.adjustment_requests.pending
     if can?(Inventory::AdjustmentApproval::PERMISSION)
-      waiting = @approvals_badge ||= requests.visible_to(current_membership).count
+      waiting = @approvals_badge ||= current_organization.adjustment_requests.awaiting_approval_by(current_membership).count
       return unless current_organization.require_adjustment_approval || waiting.positive?
       { label: "Approvals", path: adjustment_requests_path, icon: "shield", match: %r{/adjustment_requests}, badge: waiting }
     elsif can?("stock.adjust")
@@ -192,12 +194,21 @@ module ApplicationHelper
     number_to_currency(value, unit: Money.symbol(organization&.currency || "USD"), precision: 2)
   end
 
-  def stock_badge(item) = state_badge(item.stock_state)
+  # An item's stock badge, by its Items::Health group (ADR-074) when the page looked it up (`group`), otherwise by its
+  # own minimum. On order is calm, not red: "On the way" once every order for it has been sent (`orders`, its
+  # Purchasing::OnOrder entries), "On order" while one is still a draft or waiting.
+  def stock_badge(item, group: nil, orders: nil)
+    state = group ? group.to_sym : item.stock_state
+    return state_badge(state) unless state == :on_order
+    orders.present? && orders.all?(&:placed?) ? tag.span("On the way", class: "badge-info") : tag.span("On order", class: "badge-info")
+  end
 
   def state_badge(state)
     case state
     when :out then tag.span("Out of stock", class: "badge-danger")
     when :low then tag.span("Low stock", class: "badge-warning")
+    when :on_order then tag.span("On order", class: "badge-info")
+    when :not_stocked then tag.span("Out, not stocked", class: "badge-neutral", title: "None on hand and no minimum, so it isn't counted as at risk")
     end
   end
 

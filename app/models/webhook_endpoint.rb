@@ -4,7 +4,7 @@ class WebhookEndpoint < ApplicationRecord
 
   EVENTS = {
     "stock.changed" => "Stock changed (any adjustment, move, receipt, count, check-out…)",
-    "item.low_stock" => "Item fell to or below a minimum (for all locations or one)",
+    "item.low_stock" => "Item fell to or below a minimum (for all locations or one), not covered by open orders",
     "stock_count.completed" => "A count was completed",
     "purchase_order.status_changed" => "A purchase order changed status",
     "adjustment_request.status_changed" => "A stock change was requested, approved, rejected or withdrawn",

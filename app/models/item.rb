@@ -107,8 +107,10 @@ class Item < ApplicationRecord
   # The pack purchase orders default to (ADR-026).
   def order_pack = item_packs.find(&:for_ordering?)
 
+  # By its own minimum only (Items::Health also counts minimums at places and what's on order, ADR-074). Out of stock
+  # with no minimum isn't at risk: it's out, not stocked.
   def stock_state
-    if out_of_stock? then :out
+    if out_of_stock? then min_quantity ? :out : :not_stocked
     elsif low_stock? then :low
     else :ok
     end
