@@ -27,7 +27,8 @@ class AccessibilityTest < ApplicationSystemTestCase
                                                        "/invitations/#{@invitation_token}", "/support", in_org(@org, "/more"),
                                                        in_org(@org, "/use"), in_org(@org, "/use?kit_id=#{@kit.id}"), in_org(@org, "/restock"), in_org(@org, "/kits"),
                                                        in_org(@org, "/products/#{@group.id}"), in_org(@org, "/products/#{@group.id}?stock=1"),
-                                                       in_org(@org, "/imports/#{@sales.id}"), in_org(@org, "/waste") ])
+                                                       in_org(@org, "/imports/#{@sales.id}"), in_org(@org, "/waste"),
+                                                       in_org(@org, "/imports/#{@stock_import.id}"), "/join/#{@invite_link.token}" ])
     report("crawl", findings, visited)
     assert_operator visited.size, :>=, 90, "the crawl should reach most screens (reached #{visited.size})"
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
@@ -176,7 +177,8 @@ class AccessibilityTest < ApplicationSystemTestCase
     [ "/", "/features", "/compare", "/open-source", *Marketing::INDUSTRIES.map { |i| "/for/#{i.slug}" },
       "/users/sign_in", "/users/sign_up", "/users/password/new", "/users/confirmation/new", "/users/unlock/new",
       "/users/password/edit?reset_password_token=#{reset_token}", "/legal/terms", "/legal/privacy", "/help", "/help?q=count", *HelpArticle.all.map { |g| "/help/#{g.slug}" },
-      "/invitations/#{@invitation_token}", "/invitations/not-a-token", "/o/#{@org.slug}/items/999999", "/no-such-page" ].each do |path|
+      "/invitations/#{@invitation_token}", "/invitations/not-a-token", "/join/#{@invite_link.token}", "/join/not-a-token",
+      "/o/#{@org.slug}/items/999999", "/no-such-page" ].each do |path|
       visit path
       check.(path)
     end
@@ -390,6 +392,12 @@ class AccessibilityTest < ApplicationSystemTestCase
     @sales = Imports::Ingest.call(organization: @org, user: @user, file: sold, kind: "sales")
     @sales.update!(options: @sales.options.merge("default_location_id" => @shop.id))
     Imports::Validate.call(@sales)
+    # ADR-077 and the import preview's place, unit and pack lines.
+    @invite_link = @org.invite_links.create!(role: @org.role_for(:crew), created_by: @user, location_ids: [ @shop.id ])
+    cafe = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/cafe_stock.csv"), "text/csv")
+    @stock_import = Imports::Ingest.call(organization: @org, user: @user, file: cafe)
+    @stock_import.update!(options: @stock_import.options.merge("default_location_id" => @shop.id))
+    Imports::Validate.call(@stock_import)
 
     vendor = @org.vendors.create!(name: "Acme Supply")
     po = @org.purchase_orders.create!(vendor:, ship_to_location: @shop)

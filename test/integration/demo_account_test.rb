@@ -122,6 +122,7 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
       -> { post "/account/two_factor" },
       -> { delete others_devices_path },
       -> { post settings_invitations_path(org), params: { invitation: { email: "someone@real.example", role_id: @org.role_for(:member).id } } },
+      -> { post settings_invite_links_path(org), params: { invitation: { role_id: @org.role_for(:member).id } } },
       -> { post settings_developer_tokens_path(org), params: { name: "Mine" } },
       -> { post settings_schedule_deletion_path(org) },
       -> { post checkout_settings_billing_path(org) },
@@ -140,6 +141,7 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     assert_equal [ "Demo User", "demo@example.com" ], [ @user.name, @user.email ]
     assert_not @user.otp_enabled?
     assert_empty @org.invitations
+    assert_empty @org.invite_links
     assert_nil @org.reload.deletion_scheduled_at
     assert_equal [ @org.id ], @user.organizations.pluck(:id)
     assert_not item.reload.photos.attached?

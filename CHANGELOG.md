@@ -68,6 +68,33 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * Needs attention and the Low and out of stock report say in one line what their numbers count.
 * API: the summary's `health` adds `on_order` and `not_stocked`; `out` and `no_minimum` no longer include out-of-stock
   items with no minimum.
+* Imports guess columns from what's in them as well as their headers: a column of your places' names is the Location
+  whatever it's called ("Where"), UPC and EAN numbers are the Barcode, a maker's part number ("Mfr Part #") goes in your
+  own custom field for it (like OEM part number) or other part numbers, and a Max column sets **Usually reorder** to Max
+  less Min. Several columns can be other part numbers.
+* Imports match units instead of making one per word: pc, pcs and ea are Each, gal is Gallon, and so on, against your
+  own units. A sleeve, case or box with a count in the file ("12oz hot cups (sleeve of 50)") is counted one by one with
+  the sleeve as a pack, so 14 sleeves is 700 at the cost per cup; this can be turned off. Any other word becomes a new
+  unit counted in whole numbers (not 2 decimals), and the preview lists **New units** and **Packs** before anything is
+  added. A quantity with more decimal places than its unit allows is a problem for the row instead of being rounded.
+* The import preview says what will happen: **New items**, **Items updated**, **Rows skipped** and **Stock to add**
+  (only the stock that goes in, with the change for existing items set to the file's count), and **Where it goes** in a
+  line above the table ("12 rows → Bean There Café › Fridge (2), Back room (6)"), so a phone shows it without swiping.
+  Rows of existing items say **Kept** or what they're set to with what's there now, and a Unit column shows what each
+  row is counted in. A later row for an item that's skipped is skipped too, instead of adding a second item. The
+  finished import compares its stock with the preview.
+* Places an import makes go inside your site (the one you put quantities in, or your only one), not beside the
+  business, unless the name says it's a place of its own, like a van or a store. When a name is in more than one place,
+  the rest of the path decides ("Aisle 07 / Shelf A"), then the site.
+* An import nobody has picked up says after two minutes that it's waiting to start, and on a copy you run yourself, to
+  check that background jobs are running.
+* Invite links (ADR-077): **Create invite link** on Invite people makes a link to share in a group chat, for one role
+  and any places. It expires after 1, 7 or 30 days, takes as many people as chosen (1 to 50), can be copied again or
+  turned off under People, counts against the plan's seats, and can't make an owner. Someone suspended or removed
+  can't use one to come back. Only people who can invite see links; they're off in the demo.
+* Limiting someone to places starts with your sites, each including everything inside it, with every place inside them
+  under **Choose places** and a search box, on Invite people and when editing someone. A parts room with 160 shelves
+  shows its few sites first.
 
 ## 2.0.0 (2026-12-08)
 

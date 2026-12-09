@@ -1,0 +1,27 @@
+<% org = @link.organization %>
+<% content_for :title, "Join #{org.name}" %>
+<div class="w-full max-w-sm">
+  <h1 class="text-[28px] font-bold tracking-tight text-center">Join <%= org.name %></h1>
+  <p class="mt-2 text-center text-muted"><%= @link.created_by.name %> shared this link to join as <strong><%= @link.role.name %></strong><%= " at #{@link.locations.ordered.map(&:name).to_sentence}" if @link.location_ids.any? %>.</p>
+  <% if @membership&.active? %>
+    <div class="card card-pad mt-6 space-y-4 text-center">
+      <p class="text-[14px]">You're already in <%= org.name %>.</p>
+      <%= link_to "Open #{org.name}", organization_root_path(org), class: "btn-primary w-full h-11" %>
+    </div>
+  <% else %>
+    <%= form_with url: join_path(params[:token]), method: :post, scope: :user, model: (user_signed_in? ? false : @user), class: "card card-pad mt-6 space-y-4" do |f| %>
+      <% if user_signed_in? %>
+        <p class="text-[14px]">Signed in as <strong><%= current_user.email %></strong>. You'll join with this account.</p>
+      <% else %>
+        <% if @user&.errors&.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= error_sentences(@user) %></div><% end %>
+        <div class="field"><%= f.label :name, "Your name", class: "label" %><%= f.text_field :name, required: true, autocomplete: "name", class: "input" %></div>
+        <div class="field"><%= f.label :email, "Email", class: "label" %><%= f.email_field :email, required: true, autocomplete: "email", class: "input" %><p class="hint">We'll send a link to confirm it.</p></div>
+        <div class="field"><%= f.label :password, "Choose a password", class: "label" %><%= f.password_field :password, required: true, autocomplete: "new-password", minlength: 12, class: "input" %></div>
+        <div class="field"><%= f.label :password_confirmation, "Confirm password", class: "label" %><%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input" %></div>
+        <p class="text-[13px] text-muted">Already have an account? <%= link_to "Sign in", new_user_session_path, class: "link" %>, and you'll come back here.</p>
+      <% end %>
+      <% if Legal.pages? %><p class="text-[13px] text-muted text-center">By joining, you confirm you're at least 16, agree to the <%= link_to "Terms of Service", legal_path("terms"), class: "underline" %> and confirm you've read the <%= link_to "Privacy Policy", legal_path("privacy"), class: "underline" %>.</p><% end %>
+      <%= f.submit "Join #{org.name}", class: "btn-primary w-full h-11" %>
+    <% end %>
+  <% end %>
+</div>

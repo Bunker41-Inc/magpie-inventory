@@ -62,6 +62,7 @@ class Organization < ApplicationRecord
   has_many :users, through: :memberships
   has_many :roles, dependent: :destroy
   has_many :invitations, dependent: :destroy
+  has_many :invite_links, dependent: :delete_all
   has_many :api_tokens, dependent: :destroy
   has_many :reorder_levels, dependent: :delete_all # before locations and items: levels reference both
   has_many :locations, dependent: :destroy

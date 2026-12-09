@@ -48,6 +48,7 @@ class DemoSiteTest < ActionDispatch::IntegrationTest
     member = add_member(@cafe, create_user, "member")
     refused = [
       -> { post settings_invitations_path(org), params: { invitation: { email: "someone@real.example", role_id: @cafe.role_for(:member).id } } },
+      -> { post settings_invite_links_path(org), params: { invitation: { role_id: @cafe.role_for(:member).id } } },
       -> { patch password_account_path, params: { user: { current_password: "correct horse battery", password: "new password 456", password_confirmation: "new password 456" } } },
       -> { patch account_path, params: { user: { name: "Someone else" } } },
       -> { patch settings_member_path(member, **org), params: { membership: { role_id: @cafe.role_for(:owner).id } } },
@@ -62,6 +63,7 @@ class DemoSiteTest < ActionDispatch::IntegrationTest
       assert_match "turned off on the demo site", response.body
     end
     assert_empty @cafe.invitations
+    assert_empty @cafe.invite_links
     assert @owner.reload.valid_password?("correct horse battery")
     assert_equal "Café Owner", @owner.name
     assert_equal "member", member.reload.role.key

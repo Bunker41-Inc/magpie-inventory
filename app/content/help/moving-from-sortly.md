@@ -47,7 +47,7 @@ Sortly doesn't publish its export format, so its column names can differ from th
 Sortly's **Price** is matched to **Selling price**. If you used it for what you paid, change it to **Cost**. Cost is what the preview's **Total value in file** and Magpie's inventory value are worked out from, so leaving it as a selling price shows a value of zero.
 
 ### Units
-Sortly's unit names are matched to your units of measure by name or abbreviation. A unit that doesn't match, such as *units*, is added as a new one. If your Sortly units don't mean anything beyond "one of these", choose **Ignore** for that column; items without a unit are counted in whole numbers.
+Sortly's unit names are matched to your units of measure by name or abbreviation, and common ways of writing one are understood: Sortly's *units* is **Each**, and so are *pcs* and *ea*. A unit that's still unknown is added as a new one, listed under **New units** in the preview before anything is added. If your Sortly units don't mean anything beyond "one of these", choose **Ignore** for that column; items without a unit are counted in whole numbers. See [Units and packs in the file](/help/importing#units-and-packs-in-the-file).
 
 ### Minimums
 **Min Level** becomes each item's minimum for every place. If the minimum really belongs to one place, match it to **Minimum at this location** instead, and it's set for the place on that row. See [Reordering](/help/reordering).
@@ -63,9 +63,9 @@ Rows that share a Sortly ID (or a name, when there's no ID) become one item, wit
 If your export gives the same item a different ID in each folder, match **Sortly ID (SID)** to **Ignore** so rows are matched by name instead.
 
 ## Check the totals and import
-Tap **Check the file**. Compare **Ready** and **Total quantity in file** with what Sortly shows, and look at any rows under **Problems**. When it matches, tap **Import**. The finished import shows **Quantity: file → imported** side by side, and says why if they differ.
+Tap **Check the file**. Compare **New items** and **Stock to add** with what Sortly shows, and look at any rows under **Problems** or **Rows skipped**. When it matches, tap **Import**. The finished import shows **Stock: preview → added** side by side, and says why if they differ.
 
-> Tip: Rows with problems are left out. **Download rows with problems**, fix them in the spreadsheet and import that file afterwards.
+> Tip: Rows with problems are left out. **Download rows left out**, fix them in the spreadsheet and import that file afterwards.
 
 ## After you move
 - **Count to confirm.** A count shows whether the shelves match what came across. See [Your first count](/help/getting-started).

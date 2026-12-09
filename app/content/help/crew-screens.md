@@ -103,7 +103,7 @@ Businesses with frontline staff (shops, cafés, restaurants, salons and spas, wa
 
 Any other role except Owner can use crew screens too. Owners always get the full app.
 
-To keep someone to one store or van, open them in **Settings › People** and choose places under **Limit to locations** (or **Limit to certain locations** when you invite them). Their Home, write-offs and deliveries then cover only those places.
+To keep someone to one store or van, open them in **Settings › People** and choose the store, van or places under **Limit to certain places** (the same when you invite them). Their Home, write-offs and deliveries then cover only those places.
 
 ### Turn crew screens on for a role
 Owners and admins, or anyone whose role lets them manage roles, do this in **Settings › Roles**.

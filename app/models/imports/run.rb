@@ -11,7 +11,7 @@ module Imports
       @org = import.organization
       @membership = import.user.membership_for(@org)
       @cache = Hash.new { |h, k| h[k] = {} }
-      @locations = LocationResolver.new(@org)
+      @locations = LocationResolver.new(@org, site: LocationResolver.site_for(@org, import.option(:default_location_id)))
     end
 
     def call
@@ -87,7 +87,7 @@ module Imports
       attrs[:item_type] = p["item_type"] if p["item_type"]
       attrs[:vendor] = vendor_for(p["vendor"]) if p["vendor"]
       attrs[:category] = category_for(p["category_path"]) if p["category_path"].present?
-      attrs[:unit] = unit_for(p["unit"]) if p["unit"] && !item.has_movements?
+      attrs[:unit] = unit_for(p) if p["unit"] && !item.has_movements?
       attrs[:tag_names] = (item.persisted? ? item.tag_names : []) + p["tags"] if p["tags"]
       attrs[:custom_fields] = item.custom_fields.merge(p["custom_fields"]) if p["custom_fields"]
       attrs
@@ -171,10 +171,14 @@ module Imports
       @cache[:vendors][name.downcase] ||= @org.vendors.find_by("lower(name) = ?", name.downcase) || @org.vendors.create!(name: name.first(120))
     end
 
-    def unit_for(name)
-      key = name.downcase
-      @cache[:units][key] ||= @org.units.find_by("lower(name) = :k OR lower(abbreviation) = :k", k: key) ||
-                              @org.units.create!(name: name.capitalize.first(40), abbreviation: name.first(10), decimal_places: 2)
+    # The unit the preview matched (Validate#check_unit): the organization's, or one it listed under New units.
+    def unit_for(parsed)
+      name = parsed["unit_name"] || Units.new(@org).match(parsed["unit"])&.name or return nil
+      @cache[:units][name.downcase] ||= @org.units.find_by("lower(name) = ?", name.downcase) || begin
+        spec = Array(@import.totals["new_units"]).find { |u| u["name"].casecmp?(name) } ||
+               Units.new(@org).match(parsed["unit"]).then { |m| { "abbreviation" => m.abbreviation, "decimal_places" => m.decimal_places } }
+        @org.units.create!(name:, abbreviation: spec["abbreviation"], decimal_places: spec["decimal_places"])
+      end
     end
   end
 end

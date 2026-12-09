@@ -2,7 +2,7 @@ module Imports
   # Converts one raw row into item attributes using the mapping, collecting
   # every problem instead of stopping at the first.
   class RowParser
-    NUMERIC = %w[quantity min_quantity reorder_quantity location_min_quantity location_reorder_quantity pack_quantity cost price].freeze
+    NUMERIC = %w[quantity min_quantity max_quantity reorder_quantity location_min_quantity location_reorder_quantity pack_quantity cost price].freeze
     TRUTHY = /\A(?:y|yes|true|1|x|✓)\z/i
 
     # A number as typed in a spreadsheet, ready for Quantity.parse: commas
@@ -33,6 +33,7 @@ module Imports
         raw = data[index.to_i].to_s.strip
         next if raw.empty?
         if field.start_with?("location_level_") then levels[field.delete_prefix("location_level_").to_i] = raw
+        elsif Fields::REPEATABLE.include?(field) && values[field] then values[field] += ", #{raw}"
         else values[field] = raw
         end
       end

@@ -7,6 +7,7 @@ module Settings
     def index
       @memberships = current_organization.memberships.includes({ user: { avatar_attachment: :blob } }, :role, membership_locations: :location).order("users.name").references(:users)
       @invitations = current_organization.invitations.pending.includes(:role, :invited_by).order(created_at: :desc)
+      @invite_links = current_organization.invite_links.active.includes(:role, :created_by).order(created_at: :desc)
     end
 
     def edit
@@ -43,6 +44,7 @@ module Settings
       @membership.destroy!
       revoke_access!(user)
       AuditEvent.record("membership.removed", data: { user_id: user.id, email: user.email })
+      # An invite link can't bring them back (ADR-077): only an emailed invitation.
       redirect_to settings_members_path, notice: "#{user.name} was removed.", status: :see_other
     end
 

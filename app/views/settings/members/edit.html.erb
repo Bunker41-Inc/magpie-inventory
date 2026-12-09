@@ -12,15 +12,8 @@
       <% end %>
     </div>
   </fieldset>
-  <fieldset><legend class="label mb-1">Limit to locations</legend>
-    <p class="hint mb-2">Leave empty for access to every location. Includes everything inside the chosen locations.</p>
-    <%= hidden_field_tag "membership[location_ids][]", "" %>
-    <div class="grid sm:grid-cols-2 gap-1.5 max-h-60 overflow-y-auto">
-      <% current_organization.locations.active.ordered.sort_by(&:path_name).each do |loc| %>
-        <label class="flex items-center gap-2 text-[14px]"><%= check_box_tag "membership[location_ids][]", loc.id, @membership.allowed_location_ids.include?(loc.id), class: "checkbox", id: "loc_#{loc.id}" %><%= loc.path_name %></label>
-      <% end %>
-    </div>
-  </fieldset>
+  <%= hidden_field_tag "membership[location_ids][]", "", id: nil %>
+  <%= render "settings/place_limit", name: "membership[location_ids][]", selected_ids: @membership.allowed_location_ids, id_prefix: "loc_", summary: "Limit to certain places" %>
   <div class="field sm:w-60"><%= f.label :status, class: "label" %><%= f.select :status, [["Active", "active"], ["Suspended", "suspended"]], {}, class: "input" %></div>
   <div class="flex flex-wrap justify-between gap-2">
     <%= link_to "Remove from organization", settings_member_path(@membership), class: "btn-danger-ghost", data: { turbo_method: :delete, turbo_confirm: "Remove #{@membership.name}? They'll lose access immediately." } %>
