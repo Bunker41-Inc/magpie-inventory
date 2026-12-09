@@ -155,6 +155,22 @@ class ScanPageSystemTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
   end
 
+  test "Search's and the item list's scan buttons open the Scan page too; a scan that fills in a screen keeps the sheet" do
+    viewport(1280, 900) # the item list's scan button sits with its filters on a wide screen
+    visit in_org(@org, "/search")
+    find("main button[aria-label='Scan']").click
+    assert_current_path in_org(@org, "/scan?open=1")
+
+    visit in_org(@org, "/items")
+    find("main button[aria-label='Scan a barcode']").click
+    assert_current_path in_org(@org, "/scan?open=1")
+
+    visit in_org(@org, "/adjustments/new")
+    click_on "Scan an item"
+    assert_selector "dialog[open]"
+    assert_current_path in_org(@org, "/adjustments/new")
+  end
+
   test "in the iPhone app, ?open=1 opens the app's camera once its bridge is there; side buttons and the Scan tab pull the trigger" do
     script = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: APP_BRIDGE)
     as_the_app do

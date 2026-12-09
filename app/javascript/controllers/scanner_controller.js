@@ -7,7 +7,8 @@ import { visitFromScript } from "lib/native_in_place"
 // Camera barcode scanner for web, PWA and (as a fallback) native webviews.
 //
 // Modes that need a server answer (lookup, adjust, move, capture…) POST to the
-// shared scan endpoint. The tab bar's Scan button, and Home's, go to the Scan page instead,
+// shared scan endpoint. The scan buttons that only look a code up (the tab bar's, Home's, Search's and the item
+// list's) go to the Scan page instead,
 // its camera opening (ADR-081), and on that page a lookup is shown there. Continuous modes (count, receive) emit a
 // `scanner:scanned` event and keep the camera running so people can walk a
 // warehouse scanning without reopening anything. "choose" emits one and
@@ -69,7 +70,8 @@ export default class extends Controller {
     // time (ADR-070), and the Scan page's for the tab bar's button (ADR-081).
     if ((this.mode === "count" || (!asked && this.mode === "lookup")) && window.MagpieScanHeadPull?.()) return
 
-    // The tab bar's Scan button (and Home's) anywhere else: the Scan page, its camera opening. Not in an app build that can't show
+    // A Scan button with no mode (the tab bar's, Home's, Search's, the item list's) anywhere else: the Scan page, its
+    // camera opening. Not in an app build that can't show
     // the camera in the page (no scan-head component): its full-screen scanner, as before.
     if (!asked && this.mode === "lookup" && this.hasPageUrlValue && (!window.MagpieNative?.scan || window.MagpieNative.scanHead)) {
       this.close()

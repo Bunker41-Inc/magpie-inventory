@@ -6,7 +6,8 @@
       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-5") %></span>
       <%= search_field_tag :q, @query, autofocus: true, placeholder: "Names, part numbers, barcodes, serial numbers, locations…", class: "input h-12 pl-10 text-base", autocomplete: "off", data: { action: "input->autosubmit#debounced" } %>
     </label>
-    <button type="button" class="btn-outline h-12 w-12 px-0" data-action="scanner#open" data-scanner-mode-param="lookup" aria-label="Scan"><%= icon("scan") %></button>
+    <%# No mode, like the tab bar's Scan button: the Scan page, its camera opening (ADR-081). %>
+    <button type="button" class="btn-outline h-12 w-12 px-0" data-action="scanner#open" aria-label="Scan"><%= icon("scan") %></button>
   </div>
 <% end %>
 
