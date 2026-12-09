@@ -46,6 +46,28 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
   adds Shelf A to Shelf F, and the form shows what it will add before you save (up to 200 at a time).
 * Offline, search finds items by their other part numbers and custom fields too. Devices fetch their copy again once
   after updating.
+* One meaning of low everywhere (ADR-074): at or below a minimum, for all locations or one. Out of stock with no
+  minimum is **Out, not stocked**, its own group in Stock health and the item filters, and isn't counted as at risk.
+  Home's ring says what it adds up to ("1,495 of 30,000 low or out · 82 on order · 9,287 with no minimum"), and before
+  any item has a minimum it offers **Set minimums** instead of a 0% ring.
+* What's on order shows where stock does: on the item page ("12 ea on order · PO-000040 · due Dec 14", linking to the
+  order), in the item list, on the Low and out of stock report (with an On order column) and in the reasons on What to
+  reorder. An item whose shortfall open orders cover is **On the way** (or **On order** while the order is a draft or
+  waiting), in blue rather than red, has its own **On order** filter, and doesn't raise or keep low or out-of-stock
+  alerts or a Needs you row. Needs you says how many are already on order, and lists orders not sent yet.
+* What to reorder puts the most urgent first (out of stock, then furthest below the minimum), shows each row's minimum
+  and why it's there ("min 9 · have 4 · 12 on order"), and sums the order up at the top by vendor. **Draft orders for
+  all, one per vendor** drafts every row on every page at once, however many lines. On a phone, on hand, on order and
+  the vendor sit under each item, so nothing needs a sideways swipe.
+* Expected dates follow the vendor's lead time: drafts, new orders left without a date and **Mark as ordered** expect
+  delivery that many days later (the date can be changed), so a late delivery shows as late.
+* **Email to vendor** on an approved order sends the PDF to the address on the vendor's record, with a copy to you, and
+  marks it ordered. Without an address, the order says where to add one.
+* With self-approval off, your own purchase order or stock change isn't offered to you to approve or counted as waiting
+  for you, on the order, the lists, Approvals or Home; it says it's waiting for someone else.
+* Needs attention and the Low and out of stock report say in one line what their numbers count.
+* API: the summary's `health` adds `on_order` and `not_stocked`; `out` and `no_minimum` no longer include out-of-stock
+  items with no minimum.
 
 ## 2.0.0 (2026-12-08)
 

@@ -26,7 +26,7 @@ class StockHealthTest < ActiveSupport::TestCase
     item_with("Archived", 1).update!(archived_at: Time.current)
 
     health = Items::Health.new(@org, membership: @owner)
-    assert_equal({ "healthy" => 1, "low" => 2, "out" => 1, "no_min" => 1 }, health.counts)
+    assert_equal({ "healthy" => 1, "low" => 2, "out" => 1, "on_order" => 0, "not_stocked" => 0, "no_min" => 1 }, health.counts)
     assert_equal 60, health.at_risk_percent, "3 of 5 are low or out"
     assert_equal [ "Low", "Low in the van" ], health.scope("low").order(:name).pluck(:name)
 

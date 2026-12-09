@@ -105,7 +105,8 @@ class ReorderLevelsTest < ActiveSupport::TestCase
     suggestions = Purchasing::ReorderSuggestions.new(@org).call
     assert_equal [ [ "Van 3", 10 ] ], suggestions.select(&:location).map { |s| [ s.location.name, s.suggested ] }, "the warehouse (14 ≥ 12) isn't short"
     org_line = suggestions.find { |s| s.location.nil? }
-    assert_equal 10, org_line.on_order, "the van's planned 10 counts as incoming"
+    assert_equal 0, org_line.on_order, "nothing is on an order yet"
+    assert_equal 10, org_line.planned, "the van's planned 10 counts as incoming"
     assert_equal 5, org_line.suggested, "30 − (15 on hand + 10 planned for the van)"
 
     pos = Purchasing::ReorderSuggestions.new(@org).create_drafts!(actor: @owner, keys: suggestions.map(&:key))

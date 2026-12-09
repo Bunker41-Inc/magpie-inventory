@@ -8,6 +8,11 @@
   <%= link_to "Needs attention (#{number_with_delimiter(@alert_count)})", notifications_path(tab: "attention"), data: in_place_visit, aria: { current: @tab == "attention" } %>
 </div>
 <% if @tab == "attention" %>
+  <%# What the number counts, in one line (ADR-074): stock alerts are one per item low for all locations, and one per
+      item and place with its own minimum; what's already on order isn't raised. %>
+  <% if @alert_count.positive? %>
+    <p class="hint mb-4" id="attention-breakdown"><%= attention_breakdown(@alert_kinds) %></p>
+  <% end %>
   <% if @alerts.empty? %>
     <%= empty_state(title: "All clear", body: "Low stock, expiring lots, overdue tools and counts waiting for review show up here.", icon: "check-circle") %>
   <% else %>

@@ -23,7 +23,7 @@
         </label>
         <div class="field">
           <%= label_tag :stock, "Stock", class: "label" %>
-          <%= select_tag :stock, options_for_select([["Any", ""], ["In stock", "in"], ["Healthy", "healthy"], ["Low stock", "low"], ["Out of stock", "out"], ["Low or out of stock", "at_risk"], ["No minimum set", "no_min"]], filters[:stock]), class: "input", data: { action: "autosubmit#submit" } %>
+          <%= select_tag :stock, options_for_select([["Any", ""], ["In stock", "in"], ["Healthy", "healthy"], ["Low stock", "low"], ["Out of stock", "out"], ["Low or out of stock", "at_risk"], *([["On order", "on_order"]] if current_organization.feature?("purchasing")), ["Out, not stocked", "not_stocked"], ["No minimum set", "no_min"]], filters[:stock]), class: "input", data: { action: "autosubmit#submit" } %>
         </div>
         <div class="field">
           <%= label_tag :counted, "Last counted", class: "label" %>

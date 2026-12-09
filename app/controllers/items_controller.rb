@@ -23,6 +23,10 @@ class ItemsController < ApplicationController
       @subcategories = @category ? @category.children.active.ordered : Category.none
     end
     @page = Paginator.new(scope.includes(:unit, :category, photos_attachments: :blob).order(SORTS.fetch(@filters[:sort], SORTS["name"])), page: params[:page])
+    # Each row's stock badge and what's on order (ADR-074), for this page only.
+    ids = @page.records.map(&:id)
+    @stock_groups = stock_health.groups_for(ids)
+    @on_order = Purchasing::OnOrder.new(current_organization).entries(ids)
     @view = %w[grid list].include?(params[:view]) ? params[:view] : (current_user.preferences["items_view"] || "list")
     current_user.update_column(:preferences, current_user.preferences.merge("items_view" => @view)) if params[:view].present?
     # Kept for offline use: drawn there from what the device keeps, for any search or category (ADR-048).
@@ -43,6 +47,9 @@ class ItemsController < ApplicationController
     @movements = @item.stock_movements.includes(:location, :lot, :item_unit, stock_transaction: :user).recent.limit(10)
     @custom_fields = current_organization.custom_field_definitions.active.ordered
     @pending_requests = @item.adjustment_requests.pending.visible_to(current_membership).includes(:location, :requested_by).order(:created_at)
+    # What's on order and whether it covers the shortfall (ADR-074): "On the way", not a red "Out of stock".
+    @on_order = Purchasing::OnOrder.new(current_organization).entries([ @item.id ])[@item.id] || []
+    @stock_group = Items::Health.new(current_organization, membership: current_membership).group_of(@item) if @item.active?
     load_minimums
   end
 
@@ -186,6 +193,9 @@ class ItemsController < ApplicationController
 
   def browsing_categories? = @filters.except(:category, :sort).values.all?(&:blank?)
 
+  def stock_health = @stock_health ||= Items::Health.new(current_organization, membership: current_membership)
+  helper_method :stock_health
+
   # What the offline item forms need that the device doesn't keep (ADR-050): units, the places starting stock can go.
   def offline_item_form
     units = current_organization.units.ordered.to_a
@@ -215,11 +225,8 @@ class ItemsController < ApplicationController
     scope = scope.where(item_type: f[:type]) if Item::TYPES.key?(f[:type])
     scope = scope.where(id: current_organization.favorites.where(user: current_user).select(:item_id)) if f[:starred] == "1"
     scope = case f[:stock]
-    when *Items::Health::GROUPS.keys then Items::Health.new(current_organization, membership: current_membership).scope(f[:stock], scope)
+    when *Items::Health::GROUPS.keys, "at_risk" then stock_health.scope(f[:stock], scope) # at risk: low or out and not on order, as Needs you counts
     when "in" then scope.in_stock
-    when "at_risk" # low or out: what the dashboard's "Needs attention" lists
-      health = Items::Health.new(current_organization, membership: current_membership)
-      scope.where(id: health.scope("low").select(:id)).or(scope.where(id: health.scope("out").select(:id)))
     else scope
     end
     # Count freshness (dashboard): least recently counted place, per item.
@@ -233,6 +240,10 @@ class ItemsController < ApplicationController
   # still add one for. Single-location organizations don't need the section.
   def load_minimums
     @minimums = @item.reorder_levels.current.visible_to(current_membership).with_on_hand.includes(:location).sort_by { |l| l.location.path_name }
+    # A place whose shortfall open orders delivering there cover says so, as the item's badge does (ADR-074).
+    low = @minimums.select(&:low?)
+    incoming = Purchasing::OnOrder.new(current_organization).at_locations(low.map { |l| [ l.item_id, l.location_id ] })
+    @covered_minimums = low.select { |l| l.on_hand + incoming[[ l.item_id, l.location_id ]] > l.min_quantity }.map(&:id)
     locations = current_membership.visible_locations.active.to_a
     @show_minimums = @minimums.any? || current_organization.locations.active.count > 1
     taken = @minimums.map(&:location_id)

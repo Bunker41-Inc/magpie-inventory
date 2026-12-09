@@ -32,6 +32,12 @@ class AdjustmentRequest < ApplicationRecord
   # Requests at locations this member can see (location-restricted members
   # only see their own locations' requests).
   scope :visible_to, ->(membership) { where(location_id: membership.visible_locations.select(:id)) }
+  # Waiting for this member to decide: at places they can see, and not their own while self-approval is off, since
+  # they can't approve those (ADR-074).
+  scope :awaiting_approval_by, ->(membership) {
+    waiting = pending.visible_to(membership)
+    membership.organization.allow_self_approval ? waiting : waiting.where("adjustment_requests.requested_by_id IS DISTINCT FROM ?", membership.user_id)
+  }
 
   STATUSES.each_key { |s| define_method(:"#{s}?") { status == s } }
 

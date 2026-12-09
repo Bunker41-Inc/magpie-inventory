@@ -16,11 +16,16 @@ module Alerts
       Alert.open.where(organization:, dedupe_key: key).update_all(status: "resolved", resolved_at: Time.current, updated_at: Time.current)
     end
 
-    # Called after every stock change (StockAlertsJob).
+    STOCK_KINDS = %w[low_stock out_of_stock].freeze
+
+    # Called after every stock change, and when what's on order changes (StockAlertsJob). Nothing is raised or kept for
+    # stock whose shortfall open purchase orders cover (ADR-074): on hand plus on order above the minimum.
     def check_stock(organization, item_ids)
-      organization.items.where(id: item_ids).where.not(min_quantity: nil).find_each do |item|
+      on_order = Purchasing::OnOrder.new(organization).totals(item_ids)
+      organization.items.where(id: item_ids).find_each do |item|
         low_key, out_key = "low_stock:#{item.id}", "out_of_stock:#{item.id}"
-        if item.archived?
+        covered = item.low_stock? && item.quantity_on_hand + (on_order[item.id] || 0) > item.min_quantity
+        if item.archived? || item.min_quantity.nil? || covered
           resolve!(organization, low_key)
           resolve!(organization, out_key)
         elsif item.out_of_stock?
@@ -45,12 +50,16 @@ module Alerts
     # people who manage stock and can see that location.
     def check_reorder_levels(organization, item_ids)
       recipients = Hash.new { |h, location| h[location] = Notifier.members_with(organization, "purchasing.manage", "items.manage", location:).first(25) }
-      organization.reorder_levels.where(item_id: item_ids).with_on_hand.includes(:item, :location).find_each do |level|
+      levels = organization.reorder_levels.where(item_id: item_ids).with_on_hand.includes(:item, :location).to_a
+      # What's on order for each place (delivering there or inside it), as What to reorder counts it.
+      on_order = Purchasing::OnOrder.new(organization).at_locations(levels.select(&:low?).map { |level| [ level.item_id, level.location_id ] })
+      levels.each do |level|
         item, location = level.item, level.location
         low_key, out_key = ReorderLevel.alert_keys(item.id, location.id)
         attrs = { subject: item, url_path: "/items/#{item.id}", data: { "location_id" => location.id } }
         users = -> { recipients[location] } # only looked up when an alert is new
-        if item.archived? || location.archived?
+        covered = level.low? && level.on_hand + on_order[[ item.id, location.id ]].to_d > level.min_quantity
+        if item.archived? || location.archived? || covered
           resolve!(organization, low_key)
           resolve!(organization, out_key)
         elsif level.out?
@@ -72,8 +81,11 @@ module Alerts
       end
     end
 
-    # Daily sweep: dates that have come due.
+    # Daily sweep: dates that have come due, and low and out-of-stock alerts looked at again (a minimum removed, or an
+    # order placed without a stock change, settles them).
     def daily(organization)
+      stock_alerts = Alert.open.where(organization:, kind: STOCK_KINDS, subject_type: "Item").distinct.pluck(:subject_id)
+      check_stock(organization, stock_alerts) if stock_alerts.any?
       today = Date.current
       warn_until = today + organization.expiry_warning_days
 

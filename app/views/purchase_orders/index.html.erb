@@ -8,6 +8,10 @@
 <% if @waiting.to_i.positive? %>
   <%= link_to purchase_orders_path(status: "pending_approval"), data: in_place_visit, class: "mb-4 flex items-center gap-2 rounded-xl bg-warning-soft text-warning px-4 py-3 text-sm font-medium" do %><%= icon("alert", class: "size-4") %> <%= pluralize(@waiting, "order") %> waiting for your approval<% end %>
 <% end %>
+<%# Your own can't be approved by you while self-approval is off (ADR-074): said, not counted as waiting for you. %>
+<% if @own_waiting.to_i.positive? %>
+  <p class="hint mb-4"><%= pluralize(@own_waiting, "order") %> you submitted <%= @own_waiting == 1 ? "is" : "are" %> waiting for someone else to approve.</p>
+<% end %>
 <div class="segmented mb-4 max-w-full overflow-x-auto" role="group" aria-label="Status">
   <%= link_to "Open", purchase_orders_path, data: in_place_visit, aria: { current: @status.nil? } %>
   <% { "draft" => "Draft", "pending_approval" => "Waiting for approval", "approved" => "Approved", "to_receive" => "To receive", "late" => "Late", "received" => "Received", "closed" => "Closed", "cancelled" => "Cancelled" }.each do |s, label| %>

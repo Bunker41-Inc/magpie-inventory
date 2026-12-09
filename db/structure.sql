@@ -1557,6 +1557,8 @@ CREATE TABLE public.purchase_orders (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     stock_count_id bigint,
+    emailed_at timestamp(6) without time zone,
+    emailed_to character varying,
     CONSTRAINT purchase_orders_status_check CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'pending_approval'::character varying, 'approved'::character varying, 'ordered'::character varying, 'partially_received'::character varying, 'received'::character varying, 'closed'::character varying, 'cancelled'::character varying])::text[])))
 );
 
@@ -6303,6 +6305,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209100000'),
 ('20261209090000'),
 ('20261208190000'),
 ('20261208161907'),

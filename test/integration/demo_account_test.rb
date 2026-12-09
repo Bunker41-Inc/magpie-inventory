@@ -146,6 +146,19 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     assert_empty @org.imports
   end
 
+  test "an order can't be emailed from it, so nobody can send mail to a stranger by changing a vendor's address" do
+    @org.update!(features: @org.features | %w[purchasing])
+    vendor = @org.vendors.create!(name: "Stranger Supply", email: "stranger@real.example")
+    po = @org.purchase_orders.create!(vendor:, status: "approved", ship_to_location: @org.locations.first, created_by: @user)
+    po.lines.create!(organization: @org, item: @org.items.first, quantity_ordered: 1, unit_cost: 2)
+    sign_in @user
+    assert_no_enqueued_emails do
+      post email_purchase_order_path(po, **org)
+    end
+    assert_equal DemoSite::ACCOUNT_MESSAGE, flash[:alert]
+    assert_equal "approved", po.reload.status
+  end
+
   test "roles can be looked at but not changed, so nobody can name one something rude for everyone to see" do
     sign_in @user
     member = @org.role_for(:member)

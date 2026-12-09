@@ -6,18 +6,18 @@
   <% if @po.draft? && can?("purchasing.manage") %>
     <%= link_to "Edit", edit_purchase_order_path(@po), class: "btn-outline" %>
     <%= button_to "Submit", submit_purchase_order_path(@po), class: "btn-primary" %>
-  <% elsif @po.pending_approval? && can?("purchasing.approve") %>
+  <% elsif @po.approvable_by?(current_membership) %>
     <%= button_to "Approve", approve_purchase_order_path(@po), class: "btn-primary" %>
-  <% elsif @po.approved? && can?("purchasing.manage") %>
-    <%= button_to "Mark as ordered", mark_ordered_purchase_order_path(@po), class: "btn-primary" %>
   <% elsif @po.receivable? && can?("purchasing.receive") %>
     <%= link_to new_purchase_order_receipt_path(@po), class: "btn-primary" do %><%= icon("truck", class: "size-4") %> Receive<% end %>
   <% end %>
 <% end %>
 
 <% if @po.pending_approval? %>
+  <% own = @po.own_submission?(current_membership) %>
   <div class="mb-5 rounded-xl bg-warning-soft text-warning px-4 py-3 text-sm flex flex-wrap items-center gap-3">
-    <span class="flex-1">Waiting for approval<%= " · submitted by #{@po.submitted_by.name}" if @po.submitted_by %>.</span>
+    <%# Approve isn't offered on an order you submitted while self-approval is off: say who it's waiting for instead. %>
+    <span class="flex-1"><%= own ? "Waiting for someone else to approve. You submitted it, so you can't approve it yourself." : "Waiting for approval#{" · submitted by #{@po.submitted_by.name}" if @po.submitted_by}." %></span>
     <% if can?("purchasing.approve") %>
       <%= form_with url: reject_purchase_order_path(@po), class: "flex gap-2" do %>
         <%= text_field_tag :reason, nil, placeholder: "Reason to send back", required: true, class: "input h-9 w-56 bg-surface", aria: { label: "Reason" } %>
@@ -25,6 +25,43 @@
       <% end %>
     <% end %>
   </div>
+<% end %>
+
+<% if @po.approved? && can?("purchasing.manage") %>
+  <%# Approved: send it. Email to vendor sends the PDF to the vendor's address and marks it ordered; Mark as ordered is for
+      orders placed some other way. Either way it's expected after the vendor's lead time, which can be changed (ADR-074). %>
+  <% vendor = @po.vendor %>
+  <% lead = vendor.expected_on(current_organization.zone.today) %>
+  <% expected = @po.expected_when_placed(current_organization.zone.today) %>
+  <section class="card card-pad mb-5" aria-labelledby="send-order">
+    <h2 id="send-order" class="font-semibold">Ready to send</h2>
+    <%= form_with url: mark_ordered_purchase_order_path(@po), class: "mt-3 flex flex-wrap items-end gap-3" do %>
+      <div class="field">
+        <%= label_tag :expected_on, "Expected", class: "label" %>
+        <%= date_field_tag :expected_on, expected, class: "input h-11 w-44", aria: { describedby: "expected-note" } %>
+      </div>
+      <% if vendor.email.present? %>
+        <%= button_tag type: "submit", formaction: email_purchase_order_path(@po), class: "btn-primary h-11", data: { turbo_submits_with: "Sending…" } do %><%= icon("mail", class: "size-4") %> Email to vendor<% end %>
+        <%= submit_tag "Mark as ordered", class: "btn-secondary h-11" %>
+      <% else %>
+        <%= submit_tag "Mark as ordered", class: "btn-primary h-11" %>
+      <% end %>
+    <% end %>
+    <p class="mt-2 text-[13px] text-muted" id="expected-note">
+      <% if expected && expected == lead %>
+        Today plus <%= vendor.name %>'s lead time of <%= pluralize(vendor.lead_time_days, "day") %>.
+      <% elsif expected %>
+        The date already on the order<%= ", later than today plus #{vendor.name}'s lead time" if lead %>.
+      <% else %>
+        <%= vendor.name %> has no lead time set, so there's no date to work out.
+      <% end %>
+      <% if vendor.email.present? %>
+        Email to vendor sends the PDF to <span class="font-medium text-ink"><%= vendor.email %></span> with a copy to you, and marks it ordered today.
+      <% else %>
+        To email orders from here, <%= link_to "add an email address for #{vendor.name}", edit_settings_vendor_path(vendor), class: "link" %>. Until then, send the PDF yourself, then mark it ordered.
+      <% end %>
+    </p>
+  </section>
 <% end %>
 
 <% lines = @po.lines.includes(:item).to_a %>
@@ -70,6 +107,7 @@
       <p><span class="text-muted">Deliver to:</span> <%= @po.ship_to_location&.path_name || "—" %></p>
       <% if @po.stock_count %><p><span class="text-muted">From count:</span> <%= link_to "#{@po.stock_count.reference} #{@po.stock_count.name}", review_stock_count_path(@po.stock_count), class: "link" %></p><% end %>
       <% if @po.approved_by %><p><span class="text-muted">Approved by:</span> <%= @po.approved_by.name %></p><% end %>
+      <% if @po.emailed_at %><p><span class="text-muted">Emailed to:</span> <%= @po.emailed_to %> · <%= l(@po.emailed_at.in_time_zone(current_organization.zone), format: :short) %></p><% end %>
       <% if @po.notes.present? %><p class="whitespace-pre-line pt-2"><%= @po.notes %></p><% end %>
       <%# A sent order's internal notes stay open; a draft changes them with everything else on Edit. %>
       <% if !@po.editable? && can?("purchasing.manage") %>

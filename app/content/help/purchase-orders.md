@@ -6,9 +6,10 @@ position: 2
 learn:
   - How to create a purchase order and what each status means.
   - How approvals work, with a limit and without approving your own orders.
+  - How to email an approved order to the vendor, and when it's expected.
   - How to receive a delivery, including partial deliveries, lot numbers and serial numbers.
   - What happens to stock and costs when an order arrives, comes up short or is closed.
-keywords: [purchase order, po, order, vendor, supplier, receive, receiving, delivery, check in, approval, approve, partial delivery, backorder, short, close, cancel, pdf, packing slip]
+keywords: [purchase order, po, order, vendor, supplier, receive, receiving, delivery, check in, approval, approve, partial delivery, backorder, short, close, cancel, pdf, packing slip, email, send to vendor, lead time, expected date, late]
 features: [purchasing]
 audience: managers
 ---
@@ -32,7 +33,7 @@ Go to **Purchase orders › New order**. You need at least one vendor; **Add a v
 
 1. Choose the **Vendor**.
 2. Choose where it's going in **Deliver to**. It starts as your first location.
-3. Add an **Expected** date if you know it. It shows on the list and on staff's **Delivery arrived** screen.
+3. Check the **Expected** date. When the vendor has a lead time, it starts as today plus that many days, and an order saved with it empty gets the same date. It shows on the list and on staff's **Delivery arrived** screen.
 4. For each line, choose the **Item**, then the **Quantity** and **Unit cost**. **Add line** adds another; empty lines are ignored.
 5. Fill in **Tax**, **Shipping** and **Discount** if they apply.
 6. Add **Notes for the vendor (printed on the PDF)** and **Internal notes** if you need them. Internal notes can still be changed once the order is sent, with **Add a note** or **Edit notes** beside its details.
@@ -78,12 +79,19 @@ Approval settings are in **Settings › General** under **Approvals**:
 > Note: Approval applies to everyone who submits, owners included. With self-approval off, someone else has to approve an order you submitted.
 
 ### Approve or send back
-People who can approve get a notification when an order needs approval, and the purchase orders list shows how many are waiting for them. Open the order and choose **Approve**, or type a reason in **Reason to send back** and choose **Send back**. A sent-back order returns to **Draft**, with the reason added to its internal notes, so it can be fixed and submitted again.
+People who can approve get a notification when an order needs approval, and the purchase orders list and **Needs you** on Home show how many are waiting for them. With self-approval off, an order you submitted isn't counted as waiting for you and has no **Approve** button: it says "Waiting for someone else to approve", and the list says how many of yours are waiting. Open the order and choose **Approve**, or type a reason in **Reason to send back** and choose **Send back**. A sent-back order returns to **Draft**, with the reason added to its internal notes, so it can be fixed and submitted again.
 
 ![An order waiting for approval, with the Approve button and a box for a reason to send it back](po-approval "Purchase order › Waiting for approval")
 
 ## Place the order
-Magpie doesn't send the order to your vendor for you. Choose **PDF** to open a printable copy, send it to the vendor (or order by phone or on their website), then choose **Mark as ordered**. The order is now on its way and ready to receive.
+An approved order shows **Ready to send**, with an **Expected** date. It starts as today plus the vendor's lead time, or a later date already on the order; change it if the vendor tells you otherwise. Late deliveries are worked out from this date.
+
+- **Email to vendor** sends the order as a PDF to the email address on the vendor's record, with a copy to you, and marks the order ordered today. Replies go to you. The order shows who it was emailed to and when, and the audit log records it. Magpie only ever sends it to the address saved on the vendor; to send it somewhere else, change the vendor's email first.
+- **Mark as ordered** is for orders placed another way: choose **PDF** to open a printable copy, send it yourself (or order by phone or on their website), then mark it ordered.
+
+**Email to vendor** only shows when the vendor has an email address. Without one, the order links to the vendor's page to add it. See [Vendors](/help/vendors).
+
+Either way, the order is now on its way and ready to receive.
 
 The PDF shows your organization's name and, if you've uploaded one in **Settings › General**, your logo. It includes:
 

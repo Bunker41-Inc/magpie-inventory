@@ -12,4 +12,7 @@ class Vendor < ApplicationRecord
   validates :lead_time_days, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   scope :ordered, -> { order(:name) }
+
+  # When an order placed on `day` should arrive: after the vendor's lead time, if it has one (ADR-074).
+  def expected_on(day) = lead_time_days && day + lead_time_days
 end
