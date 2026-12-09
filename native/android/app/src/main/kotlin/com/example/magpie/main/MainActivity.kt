@@ -87,20 +87,20 @@ class MainActivity : HotwireActivity() {
     // ---- Scan tab -------------------------------------------------------------
 
     /**
-     * Opens the native scanner in `lookup` mode *through the web bridge*: the current page's
-     * `barcode-scanner` controller sends "scan" to [com.example.magpie.bridge.BarcodeScannerComponent],
-     * and the reply becomes the web's `scanner:external` event, which the page's scanner
-     * controller looks up on the server and navigates from. The native side never decides what
-     * a code means. Pages without the bridge (signed out, outside an organization, still
-     * loading) fall back to visiting `/go/scan`.
+     * Presses SCAN on the page's scanner head on screen (`window.MagpieScanHeadPull`, ADR-083):
+     * the counter's, the Scan page's, a stock screen's, a count list's or a barcode box's. Their
+     * camera runs in the web view ([com.example.magpie.web.MagpieWebChromeClient]); a page that
+     * can't have it opens the full-screen scanner from the head, through the `barcode-scanner`
+     * bridge. With no head on screen, the Scan page opens with its camera on (`/go/scan?open=1`).
+     * The native side never decides what a code means.
      */
     private fun startLookupScan() {
         val navigator = tabs.navigatorFor(tabs.selected) ?: run {
-            delegate.currentNavigator?.route(AppConfig.url("/go/scan"))
+            delegate.currentNavigator?.route(AppConfig.url(SCAN_PAGE))
             return
         }
-        navigator.session.webView.evaluateJavascript(SCAN_LOOKUP_JS) { result ->
-            if (result != "true") navigator.route(AppConfig.url("/go/scan"))
+        navigator.session.webView.evaluateJavascript(PULL_SCAN_HEAD_JS) { result ->
+            if (result != "true") navigator.route(AppConfig.url(SCAN_PAGE))
         }
     }
 
@@ -199,11 +199,13 @@ class MainActivity : HotwireActivity() {
     private companion object {
         const val STATE_TAB = "selected_tab"
 
-        /** Returns true when the page's bridge scanner was asked to scan. */
-        const val SCAN_LOOKUP_JS = """(function () {
+        /** The Scan page, its camera opening at once, in the last organization used. */
+        const val SCAN_PAGE = "/go/scan?open=1"
+
+        /** Returns true when a scanner head on the page took the press. */
+        const val PULL_SCAN_HEAD_JS = """(function () {
   try {
-    var n = window.MagpieNative;
-    if (n && typeof n.scan === "function") { n.scan({ mode: "lookup", continuous: false }); return true; }
+    if (typeof window.MagpieScanHeadPull === "function" && window.MagpieScanHeadPull()) return true;
   } catch (e) {}
   return false;
 })()"""

@@ -23,6 +23,10 @@
     {
       "patterns": ["/scan$"],
       "properties": { "context": "modal" }
+    },
+    {
+      "patterns": ["/scan\\?open=1$"],
+      "properties": { "context": "default", "pull_to_refresh_enabled": false }
     }
   ],
   "platform": "android"
