@@ -53,6 +53,7 @@ class CheckoutsController < ApplicationController
     @form.person = resolve_person
     @form.idempotency_key = idempotency_key_param("checkout")
     if @form.save
+      offer_undo(@form)
       redirect_to checkout_path(@form.checkout), notice: "#{@item.name} checked out to #{@form.checkout.holder_name}."
     else
       render :new, status: :unprocessable_content

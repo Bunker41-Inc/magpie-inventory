@@ -20,9 +20,10 @@
     <div class="receipt-rule my-3" aria-hidden="true"></div>
     <dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
       <dt>You counted</dt><dd class="font-bold text-right"><%= pluralize(number_with_delimiter(@counted_by_me), "item") %></dd>
-      <dt>Time</dt><dd class="font-bold text-right"><%= @minutes ? pluralize(number_with_delimiter(@minutes), "minute") : "—" %></dd>
+      <dt>Time</dt><dd class="font-bold text-right"><%= @minutes ? duration_words(@minutes) : "—" %></dd>
       <% if @show_expected %>
-        <dt>Differences</dt><dd class="font-bold text-right <%= 'fewer' if @differences.any? %>"><%= number_with_delimiter(@differences.size) %></dd>
+        <%# Of the items this person counted, so the numbers agree; others' differences are below the list. %>
+        <dt><%= @counted_by_me.positive? ? "Didn't match" : "Differences" %></dt><dd class="font-bold text-right <%= 'fewer' if @differences.any? %>"><%= number_with_delimiter(@differences.size) %></dd>
       <% end %>
     </dl>
 
@@ -31,7 +32,7 @@
       <section aria-labelledby="differences-heading">
         <h3 id="differences-heading" class="muted text-[12px] font-bold uppercase tracking-[0.1em]">What's different</h3>
         <% if @differences.empty? %>
-          <p class="mt-2">Everything counted matches what was expected.</p>
+          <p class="mt-2"><%= @counted_by_me.positive? ? "Everything you counted matches what was expected." : "Nothing you counted is different." %></p>
         <% else %>
           <ul class="mt-2 space-y-2.5">
             <% @differences.first(shown).each do |row| %>
@@ -53,6 +54,9 @@
             <p class="muted mt-2.5"><%= pluralize(@differences.size - shown, "more difference") %> on the full list.</p>
           <% end %>
         <% end %>
+        <% if @others_differences.positive? %>
+          <p class="muted mt-2.5"><%= @others_differences == 1 ? "1 more difference" : "#{number_with_delimiter(@others_differences)} more differences" %> in what others counted, on the full list.</p>
+        <% end %>
       </section>
     <% end %>
 
@@ -65,7 +69,7 @@
 
   <%
     did = if @counted_by_me.positive?
-      "You counted #{pluralize(@counted_by_me, 'item')}#{" in #{pluralize(@minutes, 'minute')}" if @minutes}."
+      "You counted #{pluralize(@counted_by_me, 'item')}#{" in #{duration_words(@minutes)}" if @minutes}."
     else
       "Counting is closed on this one."
     end

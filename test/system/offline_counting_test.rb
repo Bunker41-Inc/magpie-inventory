@@ -23,9 +23,20 @@ class OfflineCountingTest < ApplicationSystemTestCase
 
     assert_text "No signal. I'm keeping what you record on this device"
     input = find("input[aria-label^='Counted quantity of Gloves']")
+    input.fill_in with: "5"
+    input.send_keys(:enter)
+    assert_selector "[data-count-session-target='sync']", text: "1 item waiting to send"
+    # Typed again: two entries on the device, but still one item waiting.
     input.fill_in with: "4"
     input.send_keys(:enter)
-    assert_selector "[data-count-session-target='sync']", text: "1 saved offline — will sync"
+    stored = <<~JS
+      const done = arguments[arguments.length - 1]
+      const open = indexedDB.open("magpie-outbox:#{@user.id}:#{@org.slug}")
+      open.onsuccess = () => { const all = open.result.transaction("operations").objectStore("operations").count(); all.onsuccess = () => done(all.result) }
+      open.onerror = () => done(-1)
+    JS
+    Timeout.timeout(5) { sleep 0.05 until page.evaluate_async_script(stored) == 2 }
+    assert_selector "[data-count-session-target='sync']", text: "1 item waiting to send"
     assert_nil @count.lines.sole.reload.counted_quantity
 
     # The phone says it's back a moment before the connection works, so the send on reconnecting fails. It's tried
@@ -86,7 +97,7 @@ class OfflineCountingTest < ApplicationSystemTestCase
     input = find("input[aria-label='Counted quantity of Washer 104 at Back room']")
     input.fill_in with: "3"
     input.send_keys(:enter)
-    assert_selector "[data-count-session-target='sync']", text: "1 saved offline — will sync"
+    assert_selector "[data-count-session-target='sync']", text: "1 item waiting to send"
 
     # Opening it again offline: what's waiting on the device shows, and the last view asked for.
     page.execute_script("location.reload()")
@@ -150,7 +161,7 @@ class OfflineCountingTest < ApplicationSystemTestCase
     input = find("input[aria-label^='Counted quantity of Gloves']")
     input.fill_in with: "4"
     input.send_keys(:enter)
-    assert_selector "[data-count-session-target='sync']", text: "1 saved offline — will sync"
+    assert_selector "[data-count-session-target='sync']", text: "1 item waiting to send"
 
     message = accept_confirm(wait: 10) { click_on "Done counting" }
     assert_equal "Finish counting? Next you'll check any differences before stock changes.", message

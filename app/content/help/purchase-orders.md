@@ -114,7 +114,7 @@ On a phone, receiving opens **One at a time**: one line, with a tally clicker un
 
 ![Receiving on a phone, one line at a time: a fuel water separator, and the tally clicker under it showing Still expected 12 ea](po-receive-phone "Purchase order › Receive on a phone")
 
-The stock goes up at that place straight away. Receiving doesn't wait for stock change approval, even when stock changes need approval.
+The stock goes up at that place straight away, and the message says how much of the order is in, such as *Received into Receiving: 4 of 14 lines in.* Receiving doesn't wait for stock change approval, even when stock changes need approval.
 
 ![Receiving an order, with arrived quantities and lot number and expiry date fields](po-receive "Purchase order › Receive")
 
@@ -124,6 +124,14 @@ The stock goes up at that place straight away. Receiving doesn't wait for stock 
 - If a line has a unit cost, the item's cost is updated to the latest price paid per unit.
 
 You can't receive more than is still expected on a line. Two people receiving the same order at once can't take it past what was ordered, and pressing **Add to stock** twice only receives once.
+
+### Put it away
+When a delivery goes into a place like Receiving, the order offers **Put it away** for two weeks, to people who can move stock. Each line still there shows how much, and **To**: where it usually goes. That's the place that already has the most of it, or where it went last time. Change **To** if it's going somewhere else.
+
+- **Move** beside a line moves that one.
+- **Put all away** moves every line that has a place to go. A line with no usual place (an item you've never stocked) stays until you choose one under **To**.
+
+Each put-away is an ordinary move, noted *Put away* and the order number, and the message after it offers **Undo** for 30 seconds; an undone line is offered again. Lines received straight onto their shelves aren't offered, and the panel goes once everything is put away.
 
 ### Partial deliveries
 Enter only what came. The order stays **Partly received** and the rest stays on order, so it still counts in **What to reorder**. Choose **Receive** again when the next delivery arrives.

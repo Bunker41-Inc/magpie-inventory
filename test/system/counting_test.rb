@@ -49,6 +49,34 @@ class CountingSystemTest < ApplicationSystemTestCase
     assert_equal 7, level(@item, @shelf)
   end
 
+  test "a number far off what was expected is asked about, and saved all the same; a blind count never asks" do
+    count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+    visit in_org(@org, "/counts/#{count.id}")
+    assert_selector "[data-count-session-target='sync']", text: "Saved"
+    input = find("input[aria-label^='Counted quantity of Gloves']")
+    input.fill_in with: "40"
+    input.send_keys(:enter)
+    assert_selector "[data-count-session-target='last'].text-warning", text: "That's a lot more than the 10 ea expected — right?"
+    Timeout.timeout(5) { sleep 0.05 until count.lines.sole.reload.counted_quantity == 40 }
+    input.fill_in with: "11"
+    input.send_keys(:enter)
+    Timeout.timeout(5) { sleep 0.05 until count.lines.sole.reload.counted_quantity == 11 }
+    assert_no_text "expected — right?"
+
+    blind = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything", blind: true).tap(&:save).count
+    member = create_user
+    add_member(@org, member, "member")
+    sign_in_as member
+    visit in_org(@org, "/counts/#{blind.id}")
+    assert_selector "[data-count-session-target='sync']", text: "Saved"
+    input = find("input[aria-label^='Counted quantity of Gloves']")
+    input.fill_in with: "40"
+    input.send_keys(:enter)
+    Timeout.timeout(5) { sleep 0.05 until blind.lines.sole.reload.counted_quantity == 40 }
+    assert_no_text "expected"
+    assert_no_selector ".text-warning", text: "right?"
+  end
+
   test "an entry refused because counting finished is listed with its reason until it's cleared" do
     count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
     visit in_org(@org, "/counts/#{count.id}")
@@ -229,6 +257,11 @@ class CountingSystemTest < ApplicationSystemTestCase
     assert_no_selector "input#tally-typed"
     find("button[aria-label='Type a number']").click
     assert_selector "button[aria-label='Type a number'][aria-expanded='true']"
+    fill_in "How many in all (ea)?", with: "90"
+    click_on "Set"
+    assert_selector "[data-role='message'].text-warning", text: "That's a lot more than the 10 ea expected — right?"
+    Timeout.timeout(5) { sleep 0.05 until gloves.reload.counted_quantity == 90 }
+    find("button[aria-label='Type a number']").click
     fill_in "How many in all (ea)?", with: "9"
     click_on "Set"
     Timeout.timeout(5) { sleep 0.05 until gloves.reload.counted_quantity == 9 }

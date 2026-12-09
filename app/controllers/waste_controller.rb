@@ -31,6 +31,7 @@ class WasteController < ApplicationController
     @adjustment.errors.add(:base, "There's none of #{@item.name} at #{@location&.name} to throw out") if @item.track_lots? && @lot.nil?
     return render(:show, status: :unprocessable_content) if @adjustment.errors.any?
     if @adjustment.save
+      offer_undo(@adjustment)
       redirect_to waste_path, notice: saved_message, status: :see_other
     else
       render :show, status: :unprocessable_content

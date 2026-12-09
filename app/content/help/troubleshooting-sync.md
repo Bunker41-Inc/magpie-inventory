@@ -8,7 +8,7 @@ learn:
   - What happens to what you count when the connection drops.
   - Why an entry couldn't be saved, and how to get it counted.
   - How to avoid losing entries that are still waiting on your device.
-keywords: [sync, syncing, offline, waiting, saving, saved offline, couldn't be saved, conflict, not saved, lost counts, connection, no signal, wifi, sign out, done counting]
+keywords: [sync, syncing, offline, waiting, waiting to send, saving, saved offline, couldn't be saved, conflict, not saved, lost counts, connection, no signal, wifi, sign out, done counting]
 ---
 On a count, everything you count is stored on your device first and then sent to Magpie. Usually that takes a moment and you never notice. This guide explains the status you see when it takes longer, and what to do when something can't be sent.
 
@@ -25,8 +25,8 @@ The status sits at the top of the counting screen, beside the instructions:
 | Status | What it means | What to do |
 |---|---|---|
 | **Saved** | Everything you counted on this device has reached Magpie. | Nothing. |
-| **Saving…** (or **Saving 3…**) | Entries are being sent now. | Wait a moment. |
-| **3 saved offline — will sync** | Entries are stored on this device, waiting for a connection. | Keep counting. They're sent when you reconnect. Don't sign out. |
+| **Saving…** (or **Saving 3 items…**) | Entries are being sent now. | Wait a moment. |
+| **3 items waiting to send** | What you counted of that many items is stored on this device, waiting for a connection. | Keep counting. They're sent when you reconnect. Don't sign out. |
 | **2 couldn't be saved** | Magpie refused those entries. **See why** lists them, with the reason for each. | See [When entries are refused](/help/troubleshooting-sync#when-entries-are-refused). |
 
 On each line, a pulsing dot means that line is being saved, and a tick means it's counted. When your device loses its connection, a blue bar across the top says **No signal. I'm keeping what you record on this device and I'll send it when you're back online.**

@@ -107,13 +107,18 @@ class StockCountsController < ApplicationController
     @approver = can?("counts.approve")
     @show_expected = !@count.blind? || @approver
     mine = @count.entries.where(user: current_user)
-    @counted_by_me = mine.distinct.count(:stock_count_line_id)
+    my_lines = mine.distinct.pluck(:stock_count_line_id).to_set
+    @counted_by_me = my_lines.size
     first, last = mine.pick(Arel.sql("MIN(recorded_at)"), Arel.sql("MAX(recorded_at)"))
     @minutes = first && last ? [ ((last - first) / 60.0).ceil, 1 ].max : nil
     return unless @show_expected
     rows = Counts::Analysis.for(@count).with_variance
     rows = rows.select { |r| current_membership.location_permitted?(r.line.location) } if current_membership.restricted_to_locations?
-    @differences = rows.sort_by { |r| -r.variance.abs }
+    # The receipt is this person's: the differences in what they counted, so its numbers add up. Others' are counted
+    # underneath, and all of them are on review.
+    mine_rows, others = rows.partition { |r| my_lines.include?(r.line.id) }
+    @differences = mine_rows.sort_by { |r| -r.variance.abs }
+    @others_differences = others.size
   end
 
   def void

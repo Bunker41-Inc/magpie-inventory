@@ -4,8 +4,9 @@ module Inventory
   class Reversal
     def self.call(**) = new(**).call
 
-    def initialize(transaction:, actor:, note:)
-      @transaction, @actor, @note = transaction, actor, note.to_s.strip
+    # `permission:` is Undo's (ADR-076): the permission the change itself needed, checked at every place it touched.
+    def initialize(transaction:, actor:, note:, permission: nil)
+      @transaction, @actor, @note, @permission = transaction, actor, note.to_s.strip, permission
     end
 
     def call
@@ -18,7 +19,8 @@ module Inventory
                          quantity: -m.quantity_delta, reason: "reversal", unit_cost: m.unit_cost)
       end
       Ledger.post!(organization: @transaction.organization, actor: @actor, kind: "reversal",
-                   idempotency_key: "reversal:#{@transaction.id}", lines:, note: @note, reversal_of: @transaction)
+                   idempotency_key: "reversal:#{@transaction.id}", lines:, note: @note, reversal_of: @transaction,
+                   permission: @permission)
     end
   end
 end

@@ -15,7 +15,7 @@ class PurchaseOrderReceiptsController < ApplicationController
                                       lots: params.fetch(:lots, {}).to_unsafe_h, lot_expiries: params.fetch(:lot_expiries, {}).to_unsafe_h,
                                       serials: params.fetch(:serials, {}).to_unsafe_h, notes: params[:notes],
                                       idempotency_key: idempotency_key_param("receive"))
-    notice = result.replayed ? "That receipt was already recorded." : "Received into #{location.name}."
+    notice = result.replayed ? "That receipt was already recorded." : "Received into #{helpers.location_short_label(location)}: #{lines_in}."
     if params[:close_short] == "1" && can?("purchasing.manage") && @po.reload.partially_received?
       Purchasing::Workflow.close!(po: @po, actor: current_membership)
       notice += " Order closed; what didn't arrive is recorded as short."
@@ -35,5 +35,13 @@ class PurchaseOrderReceiptsController < ApplicationController
   def load_places
     @locations = current_membership.visible_locations.active.ordered
     @choices = place_choices(@locations)
+  end
+
+  # How much of the order is in: "4 of 14 lines in", "all 14 lines in".
+  def lines_in
+    lines = @po.lines.reload
+    done = lines.count { |line| line.quantity_received >= line.quantity_ordered }
+    return (done == 1 ? "the order's all in" : "part of the order is in") if lines.size == 1
+    done == lines.size ? "all #{lines.size} lines in" : "#{done} of #{lines.size} lines in"
   end
 end
