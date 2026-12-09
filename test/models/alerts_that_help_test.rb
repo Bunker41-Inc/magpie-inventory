@@ -236,6 +236,25 @@ class AlertsThatHelpTest < ActiveSupport::TestCase
     assert_not Notification.exists?(user: viewer.user), "viewers don't look after stock"
   end
 
+  test "alerts are told at night unless the organization holds them overnight, on its own clock" do
+    add_member(@org, nil, "manager")
+    night = Time.zone.parse("2026-12-09 04:00 UTC") # 11 pm in Toronto
+    low_item("Filter")
+    assert_not_empty Alerts::Summary.deliver(@org, now: night), "off unless chosen: a night shift hears at once"
+
+    @org.update!(alert_quiet_hours: true) # 9 pm to 7 am to start with
+    low_item("Belt")
+    assert_empty Alerts::Summary.deliver(@org, now: night), "held overnight"
+    assert_empty Alerts::Summary.deliver(@org, now: Time.zone.parse("2026-12-09 11:59 UTC")), "6:59 am in Toronto"
+    assert_not_empty Alerts::Summary.deliver(@org, now: Time.zone.parse("2026-12-09 12:00 UTC")), "7 am: told together"
+
+    @org.update!(alert_quiet_from: 13, alert_quiet_until: 14) # hours that don't cross midnight
+    assert Alerts::Summary.quiet?(@org, Time.zone.parse("2026-12-08 18:30 UTC"))
+    assert_not Alerts::Summary.quiet?(@org, Time.zone.parse("2026-12-08 19:00 UTC"))
+    @org.update!(alert_quiet_from: 9, alert_quiet_until: 9)
+    assert_not Alerts::Summary.quiet?(@org, Time.zone.parse("2026-12-08 14:30 UTC")), "the same hour twice is never quiet"
+  end
+
   test "without purchase orders, the low stock line leads to the shopping list" do
     @org.update!(features: @org.features - %w[purchasing])
     vendor = @org.vendors.create!(name: "Northern")
@@ -267,7 +286,8 @@ class AlertsThatHelpTest < ActiveSupport::TestCase
     assert_equal 0, Notification.count
   end
 
-  test "at night alerts wait for the morning, on the organization's clock" do
+  test "with quiet hours on, alerts at night wait for the morning, on the organization's clock" do
+    @org.update!(alert_quiet_hours: true)
     low_item
     travel_to Time.zone.parse("2026-12-09 03:00 UTC") do # 10 pm in Toronto
       assert Alerts::Summary.quiet?(@org)

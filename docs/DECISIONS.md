@@ -1443,8 +1443,9 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   *Told once, one line per kind.* Nothing is sent as alerts open. Every 10 minutes (`AlertSummaryJob`) the open alerts
   nobody has been told about are claimed under a row lock and sent as one notification per kind per person, with the
   count and what to do ("14 items went low or out of stock · 1 out of stock · Order these"); one alert keeps its own
-  words. Alerts that cleared, were dismissed or were covered by an order (ADR-074) before then are never told. Not
-  between 9 pm and 7 am on the organization's clock. Who hears is as before (roles, a location minimum's places, a
+  words. Alerts that cleared, were dismissed or were covered by an order (ADR-074) before then are never told. An
+  organization can hold them overnight (quiet hours on its own clock, 9 pm to 7 am unless it chooses others); they're
+  off unless turned on, because a site that works nights needs to hear at once. Who hears is as before (roles, a location minimum's places, a
   check-out's holder, a count's counters, else anyone who counts); how follows each person's settings. The emailed
   summary is one line per kind with an action link.
   *Approvals in money.* `adjustment_approval_value_threshold` (quantity × the item's cost) sits beside the units limit.
@@ -1535,7 +1536,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Seasonality (ADR-078) | Said with a year of history, when the coming 4 weeks last year used 2× the recent rate or more | `Inventory::Forecast::SEASON_DAYS`, `SEASON_RATIO` |
 | When usage rates are worked out (ADR-078) | Every night at 5am UTC, and for the items a use or reversal touches | `config/recurring.yml` (`usage_rates`), `config/initializers/ledger_subscribers.rb` |
 | Dismissed alerts (ADR-079) | Stay dismissed while the condition lasts; back when worse or when it happens again; carried over when it gets better | `Alerts::Evaluator::Batch#open` (`carry_from`) |
-| Alert summaries (ADR-079) | Every 10 minutes, one line per kind; none 9 pm to 7 am on the organization's clock | `config/recurring.yml` (`alert_summary`), `Alerts::Summary::QUIET_FROM`, `QUIET_UNTIL` |
+| Alert summaries (ADR-079) | Every 10 minutes, one line per kind; held overnight only if the organization turns quiet hours on (9 pm to 7 am to start with) | `config/recurring.yml` (`alert_summary`); `Organization::SETTINGS` (`alert_quiet_hours`, `alert_quiet_from`, `alert_quiet_until`) |
 | Who hears about an alert (ADR-079) | Up to 25 people who manage stock or orders (or who count, for a count nobody was assigned); a check-out's holder, who checked it out and up to 10 who manage check-outs | `Alerts::Summary::Recipients` |
 | Counts often off (ADR-079) | Items: 3 of the last 4 counts, or 2 worth 250 or more; places: a third of lines, 3 at least; counts in the last year | `Counts::OftenOff` constants |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |

@@ -18,7 +18,7 @@ An **alert** is a problem for the whole organization, like "Hex bolts is low". I
 
 A **notification** is a message for you: alerts you can act on, an approval waiting for you, or a count you're assigned to. Alerts aren't sent one by one. Every 10 minutes at most, Magpie sends each person one line for each kind of alert that's new, saying how many and what to do, such as "14 items went low or out of stock · 1 out of stock · Order these". A single new alert keeps its own words ("Hex bolts is low"). Nobody is told twice about the same alert.
 
-Between 9 pm and 7 am (your organization's time), alerts wait and go out in the morning. Anything that's fixed, dismissed or covered by a purchase order before then isn't sent at all.
+Alerts go out around the clock unless your organization holds them overnight: in **Settings › General**, under **Notifications**, turn on **Hold alerts overnight** and choose the hours (9 pm to 7 am to start with, on your organization's clock). Alerts that come up then wait and go out together when the hours end, and anything fixed, dismissed or covered by a purchase order before then isn't sent at all. Leave it off if someone works nights.
 
 ## Where to look
 Choose **Notifications** in the sidebar (on a phone, under **More**). The number next to it is how many you haven't read.
