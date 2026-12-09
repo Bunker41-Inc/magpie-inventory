@@ -128,6 +128,8 @@ You can't receive more than is still expected on a line. Two people receiving th
 ### Put it away
 When a delivery goes into a place like Receiving, the order offers **Put it away** for two weeks, to people who can move stock. Each line still there shows how much, and **To**: where it usually goes. That's the place that already has the most of it, or where it went last time. Change **To** if it's going somewhere else.
 
+![Put it away on a received order: brake parts still in Receiving, most with Shelf A or Shelf B chosen under To and a Move button beside each, and three waiting for a place to be chosen](po-put-away "Purchase order › Put it away")
+
 - **Move** beside a line moves that one.
 - **Put all away** moves every line that has a place to go. A line with no usual place (an item you've never stocked) stays until you choose one under **To**.
 

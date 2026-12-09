@@ -12,6 +12,11 @@ def one!(scope, what) = scope.first || abort("help screenshots: no #{what} in th
 stores = kestrel.locations.find_by!(name: "Heavy Diesel Stores")
 aisle = kestrel.locations.find_by!(parent: stores, name: "Aisle 03")
 # A van with a minimum it's below: the adapter the reorder guide shows.
+# A delivery still in Receiving, waiting to be put away (Purchasing::PutAway, ADR-075). The demo data has one only once
+# an ordered purchase order has been received into Receiving; without one, the put-away shot is skipped.
+demo = kestrel.memberships.joins(:user).find_by!(users: { email: "demo@example.com" })
+put_away = kestrel.purchase_orders.where(id: Receipt.where(received_at: Purchasing::PutAway::RECENT.ago..).select(:purchase_order_id))
+                  .order(number: :desc).find { |po| Purchasing::PutAway.new(po:, membership: demo).lines.any? }
 low_on_a_van = kestrel.reorder_levels.joins(:location, :item).merge(ReorderLevel.current.below_minimum)
                       .where(locations: { kind: "vehicle" }).where("items.name ILIKE ?", "%adapter%").order(:id)
 
@@ -33,6 +38,7 @@ ids = {
   "po_draft" => one!(kestrel.purchase_orders.where(status: "draft").order(:number), "draft purchase order"),
   "po_waiting" => one!(kestrel.purchase_orders.where(status: "pending_approval").order(:number), "purchase order waiting for approval"),
   "po_ordered" => one!(kestrel.purchase_orders.where(status: "ordered").where(id: PurchaseOrderLine.select(:purchase_order_id)).order(number: :desc), "ordered purchase order"),
+  "po_put_away" => put_away&.id,
   "vendor" => kestrel.vendors.find_by!(name: "Northern Filtration Supply"),
   "chocks_out" => one!(kestrel.checkouts.joins(:item).where(status: "partially_returned").where("items.name ILIKE ?", "%chock%").order(:id), "wheel chocks partly returned"),
   "borrower" => one!(kestrel.people.where(id: kestrel.checkouts.select(:person_id)).order(:id), "person with check-outs"),

@@ -32,6 +32,8 @@ Invitations still waiting are listed under **Pending invitations** on **Settings
 ### Share an invite link
 For a team that's easier to reach in a group chat than one address at a time, make a link instead. On **Invite people**, choose the **Role** (and any places) as above, then under **Or share an invite link** choose when it **Expires after** (1, 7 or 30 days) and how many **People who can join** (1 to 50), and choose **Create invite link**. **Settings › People** opens with the link under **Invite links**: choose **Copy link** and paste it wherever your team will see it.
 
+![Or share an invite link, under the Invite people form: Expires after 7 days, People who can join up to 10, and Create invite link](team-invite-link "Settings › People › Invite people › Or share an invite link")
+
 Anyone who opens the link joins with that role and those places: someone new types their name, email and a password, and confirms their email afterwards, as with any new account; someone signed in joins with one tap. Because anyone with it can join:
 
 - only people who can invite see or make links, and a link can't make an owner (invite owners by email),
@@ -41,7 +43,7 @@ Anyone who opens the link joins with that role and those places: someone new typ
 
 **Invite links** on **Settings › People** shows each link that still works, with how many have joined and when it expires. Links are turned off in the demo, where everyone shares the logins.
 
-![The Invite people form, with the email addresses box, a list of roles each with a summary of what it can and can't do, the optional place limit and personal note, and Or share an invite link](team-invite "Settings › People › Invite people")
+![The Invite people form, with the email addresses box, a list of roles each with a summary of what it can and can't do, the optional place limit and personal note](team-invite "Settings › People › Invite people")
 
 ## Built-in roles
 | Role | What it's for |

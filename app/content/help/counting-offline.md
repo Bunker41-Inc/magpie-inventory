@@ -36,7 +36,7 @@ Naming new codes needs a connection, so wait until you're back online for that. 
 
 > Note: If the app opens without a connection on a page that isn't kept on your device, you see a *You're offline* page. It lists the counts saved on this device, and your items: tap a count to carry on. A count is listed once you've opened it on this device with a connection, until its counting finishes. Items, moves, waste and more work offline too: see [Working without a connection](/help/working-offline).
 
-![The You're offline page on a phone, where the magpie explains that counts saved on the device sync when the connection is back](counts-offline-page-phone "You're offline")
+![The You're offline page on a phone, where the magpie explains that what's saved on the device syncs when the connection is back, listing a count and the items kept there](counts-offline-page-phone "You're offline")
 
 ![The counting toolbar on a phone, with the place being counted and the save status](counts-offline-toolbar-phone "Counts › The save status")
 
