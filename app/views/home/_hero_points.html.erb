@@ -1,0 +1,6 @@
+<%# What's included, under the hero's buttons on a computer and under the app on a phone. Locals: class_name %>
+<ul class="flex-wrap gap-x-5 gap-y-2 text-[14px] text-muted <%= class_name %>">
+  <% [ "No credit card", "Any phone, tablet or computer", "Counts work offline" ].each do |point| %>
+    <li class="inline-flex items-center gap-1.5"><%= icon("check", class: "size-4 text-accent-ink") %><%= point %></li>
+  <% end %>
+</ul>
