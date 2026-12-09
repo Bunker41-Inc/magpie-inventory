@@ -4,11 +4,15 @@ require "test_helper"
 # Capybara 3.40 (the latest) sends when resetting between tests; every system
 # test then errors with "* is not a valid URL". Clear the test server's own
 # origin instead. Remove once Capybara stops sending "*".
+#
+# Capybara clears cookies and local storage between tests but not IndexedDB, where the offline outboxes live, so a
+# change one test left unsent reached the next test's Sign out ("1 change made on this device hasn't been sent yet",
+# release 2.0.0's CI). Each test starts with an empty device. Keep this when the "*" part goes.
 module ChromeStorageResetFix
   def execute_cdp(cmd, **params)
     if cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
       origin = Capybara.current_session.server&.base_url or return
-      return super(cmd, **params, origin:)
+      return super(cmd, **params, origin:, storageTypes: [ params[:storageTypes], "indexeddb" ].compact.join(","))
     end
     super
   end
