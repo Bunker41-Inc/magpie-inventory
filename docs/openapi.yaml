@@ -76,7 +76,7 @@ paths:
       tags: [ Items ]
       operationId: listItems
       summary: List items
-      description: "Scope: `read`. Active items, oldest first, unless `include_archived=true`."
+      description: "Scope: `read`. Active items, oldest first, unless `include_archived=true`. Each has its `forecast`: how fast it's used and how long it lasts."
       parameters:
         - name: q
           in: query
@@ -651,7 +651,7 @@ webhooks:
   item.low_stock:
     post:
       summary: An item fell to or below a minimum
-      description: "`location_id` and `location` are there when a location's own minimum was reached."
+      description: "`location_id` and `location` are there when a location's own minimum was reached. Not sent while open purchase orders cover the shortfall (on hand plus on order above the minimum)."
       parameters:
         - $ref: "#/components/parameters/WebhookId"
         - $ref: "#/components/parameters/WebhookSignature"
@@ -946,13 +946,18 @@ components:
             name: { type: string }
         health:
           type: object
-          description: Every active item in exactly one group.
-          required: [ healthy, low, out, no_minimum, total, healthy_percent, at_risk_percent ]
+          description: >-
+            Every active item in exactly one group, as Home counts them. Low means at or below a minimum: the item's own,
+            or one at a place this person can see. With purchase orders on, an item whose shortfall open orders cover
+            (on hand plus on order above the minimum) is on_order, not low or out.
+          required: [ healthy, low, out, on_order, not_stocked, no_minimum, total, healthy_percent, at_risk_percent ]
           properties:
-            healthy: { type: integer, description: Has a minimum and isn't low. }
-            low: { type: integer, description: "At or below a minimum: the item's own, or one at a place this person can see." }
-            out: { type: integer, description: Nothing on hand. }
-            no_minimum: { type: integer }
+            healthy: { type: integer, description: Has a minimum and isn't at or below it. }
+            low: { type: integer, description: "In stock, at or below a minimum, and not covered by open orders." }
+            out: { type: integer, description: Nothing on hand, has a minimum, and not covered by open orders. }
+            on_order: { type: integer, description: At or below a minimum, but open purchase orders cover the shortfall. Always 0 with purchase orders off. }
+            not_stocked: { type: integer, description: Nothing on hand and no minimum, so not counted as at risk. }
+            no_minimum: { type: integer, description: In stock with no minimum. }
             total: { type: integer }
             healthy_percent: { type: integer, description: Healthy as a share of all items, rounded. }
             at_risk_percent: { type: integer, description: Low or out as a share of all items, rounded. }
@@ -1044,6 +1049,45 @@ components:
         packs: { type: array, items: { $ref: "#/components/schemas/Pack" } }
         archived: { type: boolean }
         updated_at: { $ref: "#/components/schemas/Timestamp" }
+        forecast:
+          $ref: "#/components/schemas/Forecast"
+          description: On the item list and a single item; not in what creating or updating one returns.
+    Forecast:
+      type: object
+      description: >-
+        How fast the item is used and how long what's on hand lasts, worked out from its stock history: what was used,
+        sold, thrown out or lost over the last 90 days (or since its first record), recent weeks counting more. Counts,
+        corrections, moves between places and deliveries aren't usage. With fewer than 3 uses or under 14 days of
+        history there's no rate (`enough_history` false), and the rate, days and suggestions are null.
+      required: [ enough_history, daily_usage, days_left, runs_out_on, used, uses, history_days, suggested_minimum,
+                  suggested_reorder_quantity, lead_time_days, lead_time_source, minimum_suggestion ]
+      properties:
+        enough_history: { type: boolean }
+        daily_usage:
+          $ref: "#/components/schemas/NullableQuantity"
+          description: How much a day, in the item's unit.
+        days_left: { type: [ integer, "null" ], description: Whole days what's on hand lasts at that rate; 0 when none is on hand. }
+        runs_out_on: { type: [ string, "null" ], format: date, description: "The day it runs out at that rate, in the organization's calendar." }
+        used:
+          $ref: "#/components/schemas/Quantity"
+          description: How much was used in the window the rate is from.
+        uses: { type: integer, description: How many times it was used in that window. }
+        history_days: { type: [ integer, "null" ], description: "How many days the rate is from (up to 90); null when nothing was used." }
+        suggested_minimum:
+          $ref: "#/components/schemas/NullableQuantity"
+          description: Enough for the vendor's lead time plus 7 days, at that rate.
+        suggested_reorder_quantity:
+          $ref: "#/components/schemas/NullableQuantity"
+          description: About four weeks' use, in whole packs when the item is ordered by the pack.
+        lead_time_days: { type: [ integer, "null" ], description: The lead time the suggestion uses. }
+        lead_time_source:
+          type: [ string, "null" ]
+          enum: [ typed, learned, assumed, null ]
+          description: "The vendor's lead time as typed, learned from how long its orders took (when none is typed), or assumed (7 days: no vendor, or nothing to go on)."
+        minimum_suggestion:
+          type: [ string, "null" ]
+          enum: [ new, low, high, null ]
+          description: "Whether Magpie suggests changing the item's own minimum: it has none (new), or it's far under (low) or over (high) the suggestion. Null when it fits, there isn't enough history, or the item's minimums are set per place."
     ItemDetail:
       allOf:
         - $ref: "#/components/schemas/Item"
@@ -1117,14 +1161,17 @@ components:
     Transaction:
       type: object
       description: One stock change, made of a movement per item and location.
-      required: [ id, kind, note, job_reference, occurred_at, user_id, movements ]
+      required: [ id, kind, note, job_reference, occurred_at, user_id, reversal_of_id, movements ]
       properties:
         id: { type: integer }
-        kind: { type: string, description: "What made it, such as adjustment, transfer, receipt or count." }
-        note: { type: [ string, "null" ] }
+        kind: { type: string, description: "What made it, such as adjustment, transfer, receipt, count or reversal." }
+        note: { type: [ string, "null" ], description: "A change undone from its toast (Undo) is reversed with the note \"Undone by\" and the person's name." }
         job_reference: { type: [ string, "null" ], description: "The work order or RO number the stock went to, if one was given." }
         occurred_at: { $ref: "#/components/schemas/Timestamp" }
         user_id: { $ref: "#/components/schemas/NullableId" }
+        reversal_of_id:
+          $ref: "#/components/schemas/NullableId"
+          description: "For a reversal (kind reversal): the transaction it takes back, whose movements it negates. A change is reversed at most once."
         movements:
           type: array
           items:

@@ -6,9 +6,21 @@
   <% end %>
 <% end %>
 
+<% if !can?("counts.manage") && @active.none? { |count| count.counter?(current_membership) } %>
+  <%# Someone who counts but can't start one (crew): say who does, and what else they can get on with. %>
+  <div class="<%= 'mb-8' unless @active.empty? && @finished.empty? %>">
+  <%= empty_state(title: "Nothing to count right now", body: "A manager starts counts. When one starts, it shows up here and on Home, ready to count.", icon: "clipboard-check", magpie: @finished.empty?) do %>
+    <% others = crew_screens? ? crew_jobs.reject { |job| job.key == "count" }.first(3) : [] %>
+    <% others.each do |job| %><%= link_to job.path, class: "btn-outline" do %><%= icon(job.icon, class: "size-4") %> <%= job.label %><% end %><% end %>
+    <%= link_to "Back to Home", dashboard_path, class: others.any? ? "btn-ghost" : "btn-primary" %>
+  <% end %>
+  </div>
+<% end %>
 <% if @active.empty? && @finished.empty? %>
-  <%= empty_state(title: "No counts yet", body: "A count compares what's really on the shelves with what the system thinks is there. Start with one shelf or count everything.", icon: "clipboard-check", magpie: true) do %>
-    <% if can?("counts.manage") %><%= link_to "Start a count", new_stock_count_path, class: "btn-primary" %><% end %>
+  <% if can?("counts.manage") %>
+    <%= empty_state(title: "No counts yet", body: "A count compares what's really on the shelves with what the system thinks is there. Start with one shelf or count everything.", icon: "clipboard-check", magpie: true) do %>
+      <%= link_to "Start a count", new_stock_count_path, class: "btn-primary" %>
+    <% end %>
   <% end %>
 <% else %>
   <% if @active.any? %>
@@ -40,6 +52,7 @@
   <% end %>
 
   <% if @overview %><div class="mb-8"><%= render "stock_counts/overview", counting: @overview %></div><% end %>
+  <% if @often_off && (@often_off[:items].any? || @often_off[:places].any?) %><div class="mb-8"><%= render "stock_counts/often_off", often_off: @often_off %></div><% end %>
 
   <% if @finished.records.any? %>
     <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">History</h2>

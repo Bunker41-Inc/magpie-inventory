@@ -85,11 +85,13 @@ module ApplicationHelper
   def crew_job_in_use?(key) = Crew::Jobs.keys_for(current_organization).include?(key)
 
   # "Approvals" (with the waiting count) for people who can approve stock
-  # changes; "My requests" for people whose changes wait for approval.
+  # changes; "My requests" for people whose changes wait for approval. The
+  # count is only what this person can approve: not their own requests while
+  # self-approval is off (ADR-074).
   def approvals_navigation
     requests = current_organization.adjustment_requests.pending
     if can?(Inventory::AdjustmentApproval::PERMISSION)
-      waiting = @approvals_badge ||= requests.visible_to(current_membership).count
+      waiting = @approvals_badge ||= current_organization.adjustment_requests.awaiting_approval_by(current_membership).count
       return unless current_organization.require_adjustment_approval || waiting.positive?
       { label: "Approvals", path: adjustment_requests_path, icon: "shield", match: %r{/adjustment_requests}, badge: waiting }
     elsif can?("stock.adjust")
@@ -134,6 +136,18 @@ module ApplicationHelper
 
   def qty(value, item = nil, unit: true) = Quantity.format(value, item, unit:)
 
+  # A long name shortened in the middle, for a one-line button: similar parts differ at the end (the size, the length,
+  # the part number), so the end stays, and a bracketed part number stays whole ("Hydraulic hose assembly, -10…
+  # (HY-1234)"). The counter's middleTrim (count_session_controller.js) does the same.
+  def middle_trim(text, max = 40)
+    text = text.to_s
+    return text if text.length <= max
+    code = text[/\s(\([^()]{1,14}\))\z/, 1]
+    return "#{text[0, max - code.length - 2].rstrip}… #{code}" if code && code.length < max - 4
+    tail = (max - 1) / 2
+    "#{text[0, max - 1 - tail].rstrip}…#{text[-tail..].lstrip}"
+  end
+
   # Rails lists only its own zone names. A zone saved from the browser at
   # sign-up ("America/Toronto") goes first, so it shows and stays selected
   # instead of the select falling back to the first zone in the list.
@@ -144,10 +158,39 @@ module ApplicationHelper
 
   # A location's full path ("Heavy Diesel Stores › Aisle 14 › Shelf C"):
   # shelf and bin names repeat across aisles. One query per request.
-  def location_label(location)
-    return "" unless location
-    @location_names ||= current_organization.locations.pluck(:id, :name).to_h
-    [ *location.ancestor_ids, location.id ].filter_map { |id| @location_names[id] }.join(" › ")
+  def location_label(location) = location ? location_labels.full(location) : ""
+
+  # The shortest end of its path that no other place shares: "Aisle 14 › Shelf C", or "Receiving" when there's one.
+  # For messages and lists; where a place is chosen, the full path (location_options).
+  def location_short_label(location) = location ? location_labels.short(location) : ""
+
+  # [[full path, id], …] for a select of places, in the order given (Location.ordered: each place, then what's inside it).
+  def location_options(locations) = locations.map { |location| [ location_label(location), location.id ] }
+
+  def location_labels = @location_labels ||= Locations::Labels.new(current_organization)
+
+  PLACE_GROUPS = { holding: "Where it is", recent: "Your recent places", other: "Other places" }.freeze
+
+  # The options of a place picker for an item (Locations::Choices, ADR-075): where it is, each with how much
+  # ("Stores › Aisle 01 › Shelf A · 36 ea"), then this person's recent places, then the rest, under headings when
+  # there's more than one group. Each option says how much is there (data-available), for the live "Only 4 ea here"
+  # (place_stock_controller.js). `holding_only` (Move's and Check out's From) is a short list, so a plain select, which
+  # cuts off the end of a long name: each place goes by the end of its path no other place shares ("Aisle 01 › Shelf A
+  # · 36 ea").
+  def place_options(choices, selected, except: nil, holding_only: false)
+    groups = choices.groups(except:, holding_only:).map do |key, places|
+      [ PLACE_GROUPS.fetch(key), places.map { |place| place_option(choices, place, short: holding_only) } ]
+    end
+    selected = selected.id if selected.is_a?(Location)
+    return options_for_select(groups.first&.last || [], selected) if groups.size <= 1
+    grouped_options_for_select(groups, selected)
+  end
+
+  def place_option(choices, place, short: false)
+    have = choices.quantity(place)
+    name = short ? location_short_label(place) : location_label(place)
+    text = choices.item && have.positive? ? "#{name} · #{qty(have, choices.item)}" : name
+    [ text, place.id, { data: { available: Quantity.to_api(have) } } ]
   end
 
   # A quantity in a numeric (.num) table column: the number, then the unit in
@@ -175,12 +218,21 @@ module ApplicationHelper
     number_to_currency(value, unit: Money.symbol(organization&.currency || "USD"), precision: 2)
   end
 
-  def stock_badge(item) = state_badge(item.stock_state)
+  # An item's stock badge, by its Items::Health group (ADR-074) when the page looked it up (`group`), otherwise by its
+  # own minimum. On order is calm, not red: "On the way" once every order for it has been sent (`orders`, its
+  # Purchasing::OnOrder entries), "On order" while one is still a draft or waiting.
+  def stock_badge(item, group: nil, orders: nil)
+    state = group ? group.to_sym : item.stock_state
+    return state_badge(state) unless state == :on_order
+    orders.present? && orders.all?(&:placed?) ? tag.span("On the way", class: "badge-info") : tag.span("On order", class: "badge-info")
+  end
 
   def state_badge(state)
     case state
     when :out then tag.span("Out of stock", class: "badge-danger")
     when :low then tag.span("Low stock", class: "badge-warning")
+    when :on_order then tag.span("On order", class: "badge-info")
+    when :not_stocked then tag.span("Out, not stocked", class: "badge-neutral", title: "None on hand and no minimum, so it isn't counted as at risk")
     end
   end
 
@@ -204,6 +256,11 @@ module ApplicationHelper
     safe_join([ (tag.span("Can #{can.map(&:last).to_sentence}.", class: "block") if can.any?),
                 (tag.span("Can't #{cannot.map(&:last).to_sentence(two_words_connector: ' or ', last_word_connector: ', or ')}.", class: "block") if cannot.any?),
                 (tag.span("Uses the simple crew screens.", class: "block") if role.crew_screens?) ].compact)
+  end
+
+  # A record's errors as sentences: "Enter your name. The passwords don't match." (config/locales/en.yml).
+  def error_sentences(record)
+    record.errors.full_messages.map { |message| message.end_with?(".", "?", "!") ? message : "#{message}." }.join(" ")
   end
 
   # magpie: the magpie in place of the icon, for the key empty states (direction D, ADR-056).

@@ -122,6 +122,7 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
       -> { post "/account/two_factor" },
       -> { delete others_devices_path },
       -> { post settings_invitations_path(org), params: { invitation: { email: "someone@real.example", role_id: @org.role_for(:member).id } } },
+      -> { post settings_invite_links_path(org), params: { invitation: { role_id: @org.role_for(:member).id } } },
       -> { post settings_developer_tokens_path(org), params: { name: "Mine" } },
       -> { post settings_schedule_deletion_path(org) },
       -> { post checkout_settings_billing_path(org) },
@@ -140,10 +141,24 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     assert_equal [ "Demo User", "demo@example.com" ], [ @user.name, @user.email ]
     assert_not @user.otp_enabled?
     assert_empty @org.invitations
+    assert_empty @org.invite_links
     assert_nil @org.reload.deletion_scheduled_at
     assert_equal [ @org.id ], @user.organizations.pluck(:id)
     assert_not item.reload.photos.attached?
     assert_empty @org.imports
+  end
+
+  test "an order can't be emailed from it, so nobody can send mail to a stranger by changing a vendor's address" do
+    @org.update!(features: @org.features | %w[purchasing])
+    vendor = @org.vendors.create!(name: "Stranger Supply", email: "stranger@real.example")
+    po = @org.purchase_orders.create!(vendor:, status: "approved", ship_to_location: @org.locations.first, created_by: @user)
+    po.lines.create!(organization: @org, item: @org.items.first, quantity_ordered: 1, unit_cost: 2)
+    sign_in @user
+    assert_no_enqueued_emails do
+      post email_purchase_order_path(po, **org)
+    end
+    assert_equal DemoSite::ACCOUNT_MESSAGE, flash[:alert]
+    assert_equal "approved", po.reload.status
   end
 
   test "roles can be looked at but not changed, so nobody can name one something rude for everyone to see" do

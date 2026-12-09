@@ -7,8 +7,9 @@ learn:
   - How to set up a count that starts on its own every so many days, weeks or months.
   - How cycle counts pick which items to count, least recently counted first.
   - When a scheduled count starts, and who it's assigned to.
+  - How to count items that are often off every week.
   - How to pause, change or delete a schedule.
-keywords: [schedule, scheduled count, recurring count, cycle count, cycle counting, rolling count, perpetual inventory, daily count, weekly count, monthly count, automatic count, abc, stock take schedule, least recently counted]
+keywords: [schedule, scheduled count, recurring count, cycle count, cycle counting, rolling count, perpetual inventory, daily count, weekly count, monthly count, automatic count, abc, stock take schedule, least recently counted, often off]
 audience: managers
 ---
 A schedule starts a count for you on a regular rhythm, with the same places, people and settings each time. A **cycle count** is a schedule that counts a handful of items each time, the ones that have gone longest without a count, so over a few weeks everything gets counted without closing for a big stocktake.
@@ -68,6 +69,9 @@ When a schedule has a number in **Cycle count: items each time**, Magpie chooses
 The count then includes each chosen item everywhere it's kept in the schedule's locations, so a count can have more lines than items. Finishing a count marks every counted line's place as counted today, which moves those items to the bottom of the list for next time.
 
 > Tip: Size a cycle count so everything comes round as often as you want. For example, with 3,000 stocked items and 150 a week, each item is counted about every 20 weeks; at 30 a day, about every 100 days.
+
+## Count items that are often off every week
+On **Counts**, the **Often off** list has **Count them every week**. The first time, it makes a weekly schedule named *Often off* of just those items, starting tomorrow, blind if anyone uses crew screens. After that, it adds any new ones to the same schedule. The schedule's page says how many items it counts; ticking places there counts them only in those places. Remove an item by deleting the schedule and making it again.
 
 ## Pause, change or delete a schedule
 Open a schedule from **Count schedules** to change it.

@@ -83,18 +83,18 @@ Home is where the day starts. It greets you, with **Add item** at the top for pe
 
 Below them:
 
-- **Needs you**: what's waiting on you, each with how long it has waited. Counts ready for you to review, counts left open a week or more or past their due date, stock changes and purchase orders waiting for approval, late deliveries and overdue check-outs, and how many items are low or out. The magpie says how many there are. Choose one to open it; **Order what's low** starts ordering when purchase orders are on.
-- **Stock health**: every item in one of four groups, **Healthy**, **Low**, **Out of stock** or **No minimum set**, with the share that's at risk (low or out). Tap a group to see its items.
+- **Needs you**: what's waiting on you, each with how long it has waited. Counts ready for you to review, counts left open a week or more or past their due date, stock changes and purchase orders waiting for your approval (not your own, unless self-approval is on), purchase orders not sent yet, late deliveries and overdue check-outs, and how many items are low or out and not already on order. The magpie says how many there are. Choose one to open it; **Order what's low** starts ordering when purchase orders are on.
+- **Stock health**: every item in one group, **Healthy**, **Low**, **Out of stock**, **On order** (with purchase orders on), **Out, not stocked** or **No minimum set**, with a line saying what they add up to. Before any item has a minimum, it offers **Set minimums** instead. Tap a group to see its items. See [Minimums and reordering](/help/reordering).
 - **Items**, and **Inventory value** if you can see costs (or **Locations** if you can't).
 
 How counting is going (the last count and its accuracy, **Count freshness** and the next scheduled count) is on **Counts**. The latest stock changes are on **Activity**. Your starred items are under **Filter › Only my favorites** on **Items**, and **Search** lists them, with the items you opened lately, before you type.
 
-Until your first count is done, Home leads with starting one, and a **Getting started** checklist follows you until you've counted, reviewed, scheduled counts and invited someone. See [Your first count](/help/getting-started).
+Until your first count is done, Home leads with starting one. A short **Getting set up** list (add your places, add your items or import a list, invite someone, print labels) stays until each step is done or skipped. See [Your first count](/help/getting-started).
 
 ![Home on a computer: the big job buttons, Needs you, and Stock health](overview-home "Home")
 
 ### Notifications and alerts
-**Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals and alerts you follow. **Needs attention** lists every open alert in the organization, most serious first: low and out of stock, lots expiring or expired, overdue check-outs, counts overdue or ready for review, and approvals waiting. See [Notifications and alerts](/help/notifications).
+**Notifications** has two tabs. **For you** holds what's addressed to you: assignments, approvals and alerts you follow. **Needs attention** lists every open alert in the organization, grouped by kind and, for low and out of stock, by vendor, most serious first: lots expiring or expired, low and out of stock, overdue check-outs, maintenance due, and counts overdue or ready for review. Each group can be ordered, moved or dismissed at once. See [Notifications and alerts](/help/notifications).
 
 ### Search
 **Search** finds items by name, SKU, barcode, serial number, the vendor's part number or other part numbers, and also finds places and categories by name. On a computer, press **/** to jump to it from anywhere. When what you type is exactly one item's barcode or serial number, an **Exact match** banner links straight to it. If nothing matches and you can add items, **Add “…” as a new item** starts one with that name. See [Finding items](/help/finding-items).

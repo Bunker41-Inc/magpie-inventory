@@ -309,6 +309,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   and "Facilities & maintenance" are business types of their own.
 * **Rejected.** A separate one-tap "count and apply" for owners: the differences are worth one look, and the top panel
   already makes it one more tap. Box/case units by default: a case is a pack (ADR-026), and the add form now says so.
+* Superseded by ADR-072 for example places: they're on unless turned off, inside a place named after the business.
 
 ## ADR-033 Crew screens for store staff
 * Superseded in part by ADR-069: the Waste report is now the Waste and write-offs view of Stock movements.
@@ -1254,19 +1255,311 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   shortages. Warehouse crew have four buttons. The Kestrel demo moves its PM and site kits to the bay and the site and
   uses them there, and takes rebuilt components out by serial number.
 
+## ADR-072 The first ten minutes: one place to start, one clock
+* **Context.** A walk through sign-up to the first count. A new organization had no places unless example places were
+  ticked (off since ADR-032), so the first scan in a count was refused: there was nowhere to put it. And the
+  organization's time zone never reached the screen: `use_time_zone` ran before the organization was known, so anyone
+  who hadn't picked their own zone saw UTC, while mailers, jobs and the API each read a zone of their own, or none.
+* **Decision.** Every new organization starts with one place named after the business (`Organizations::Setup`,
+  `main_place:`). With the example places (now on unless turned off), the business type's own premises become that
+  place (the café, the shop, the warehouse) and keep what's inside them; rooms without a building go inside it, and vans,
+  trucks and job sites sit beside it (`Organizations::Presets.starting_places`). Sample data and the demo keep their
+  "Shop"; seeds that build every place pass `main_place: false`. One rule for the clock everywhere (`DisplayZone`): the
+  person's zone if they chose one, else the organization's, else UTC, for screens (after the organization is known),
+  the API, mailers (from their params), exports and imports, and jobs (per organization). Business days stay on
+  `organization.zone`. Recurring counts are checked hourly, each made on its organization's own today.
+* **Consequences.** Supersedes ADR-032 on example places being opt-in. Scanning works from the first minute. A count
+  with **All locations** chosen keeps a new code without a place, and naming it asks where it was. Places named
+  "Shop" or "Café" in tests and guides are now the business's name.
+
+## ADR-073 Finding things: every number, misspellings, places in order
+* **Context.** Search stopped at 30 without saying so, found a part only by its name, SKU or barcode (not an OEM
+  number kept as another part number or a custom field), and a typo found nothing. Places were listed by name alone,
+  so twenty "Shelf B"s couldn't be told apart and "Aisle 10" came before "Aisle 2". No AI services (owner decision):
+  only Magpie's own data.
+* **Decision.** Items keep two stored, generated columns: `search_vector` (name and SKU, then the vendor's and other
+  part numbers and custom field text, then description and notes; punctuation is a space and letter–digit runs are
+  split, so lf11355 and LF-11355 find each other) and `search_text` (name, SKU and those numbers, trigram-indexed for
+  "part of a number"). Every condition of a search has an index and the barcode and serial lookups run once, so the
+  database ORs index scans (30,000 items: 1–17 ms, from 77–115). When nothing matches, each misspelt word is corrected
+  to the nearest word the business's own items use (`Items::Vocabulary`: words from `ts_stat`, Ruby's DidYouMean,
+  cached), never a number, and the page says what it searched instead; when that finds nothing either, the nearest
+  names by pg_trgm word similarity (0.5) are offered before "Add as a new item". `Items::Search` serves the Search page,
+  the Items list, the JSON item picker and the Use, Waste, Move, Update stock and Check out pickers; `Item.search`
+  (the API) stays exact. Results say how many matched and where most of each is among the places the person can see
+  (`Items::MainPlaces`). Places are ordered as a tree (`Location.ordered`: each place by position, then its name with
+  numbers counting up, then the places inside it) and named by their full path where they're chosen and by the shortest
+  end of the path no other place shares in messages and lists (`Locations::Labels`). Add item warns, without blocking,
+  when the name (punctuation aside), SKU, a barcode or a part number is already on an item. "Bin 1-12" under Adding
+  several is twelve places, previewed before saving, up to 200 at once (`Locations::NameList`).
+* **Consequences.** Typo correction is word by word against the business's own vocabulary; a misspelt code isn't
+  corrected (the nearest names may still show it). The offline copy carries `search_text`, so a device finds a part by
+  any number too, without correction (the device store is version 4, fetched again once). Names wrap instead of being
+  cut off; one-line buttons trim the middle, as the counter does.
+
+## ADR-074 One definition of low, and stock on order covers it
+* **Context.** "Low" meant different things on Home's ring, Needs you, the item badges, the alerts, the low stock
+  report and What to reorder: out of stock with no minimum counted as at risk, so a café with no minimums saw a red ring
+  next to "Nothing needs you". Only What to reorder counted open purchase orders, so an item already ordered stayed red
+  and kept alerting everywhere else, and nothing showed what was coming or when.
+* **Decision.** Low is at or below a minimum: the item's own (against its total) or a location's (ADR-025). Out of
+  stock with no minimum is *Out, not stocked*, not at risk. With purchase orders on, what's on order is each open
+  order's (draft to partly received) outstanding quantity in stock units, worked out in one place
+  (`Purchasing::OnOrder`); for a location's minimum only orders delivering there or inside it count. An item low
+  somewhere is *short* when on hand plus on order is still at or below the minimum, and *On order* when orders cover it
+  everywhere it's low. `Items::Health` puts every active item in one group: healthy, low, out (short), on order, out
+  not stocked, or no minimum; at risk is low plus out. Home, Needs you, the item list and page, Sites, the API summary,
+  the stock alerts and the report read it, and What to reorder lists exactly the low and out items. Covered stock shows
+  in the info tone: *On the way* once every order for it is sent, *On order* while one is a draft or waiting. Alerts
+  aren't raised or kept for covered stock or items with no minimum; a change to an order re-checks its items, and the
+  daily sweep re-checks open stock alerts. Expected dates follow the vendor's lead time from the day it's drafted or
+  placed (editable), so late deliveries show. With self-approval off, your own order or stock change isn't offered or
+  counted as waiting for you. An approved order can be emailed from Magpie: the PDF goes to the address on the vendor's
+  record only, with a copy to the sender, and the order is marked ordered.
+* **Consequences.** The numbers add up: Home's ring says what it counts, and the API's `health` gains `on_order` and
+  `not_stocked` (`out` and `no_minimum` no longer include out-of-stock items without a minimum). Drafts count as on
+  order, as What to reorder always did, so Needs you lists orders not sent yet to keep them from being forgotten. The
+  offline item list has no on-order figures, so it can still show a covered item as low until it's back online. The
+  `item.low_stock` webhook isn't sent for covered stock.
+
+## ADR-075 Stock screens remember from the ledger, per person
+* **Context.** The stock screens started on the first place in the list, often one with none of the item, so Save
+  failed with "Only 0 ea there". Use kept the job reference and place in the browser session: it was lost on signing
+  in again or switching phone, and the offline screens knew neither. Offline, a form open when the connection went was
+  redrawn empty.
+* **Decision.** What a person did lately is read back from the ledger, not kept anywhere new (`StockHabits`): the job
+  reference on their last use or return today (the organization's day; blank if they cleared it; requests waiting for
+  approval count), the five places they changed stock at in the last 30 days, where they last took an item from, and
+  where they last moved something to. Changes an approver applied are the requester's habit, not the approver's. A new
+  index on `stock_transactions (organization_id, user_id, created_at)` keeps it quick. `Locations::Choices` orders every
+  place picker for an item the same way: where it is (with how much), your recent places, then the rest as a tree.
+  Taking stock starts where you last took it from if there's still some, else your latest place that has some, else
+  where most is. Move's To starts where you last moved something. The device's copy carries the same facts (`person` in
+  the catalog), so offline screens start the same way, and a job reference used offline is kept on the device until
+  the day ends. A form open when the connection goes is redrawn with what was on it. Updating stock or adding a
+  delivery asks for the expiry date of a new lot when the item keeps track of expiry (the web forms only; the API and
+  offline changes are checked as before).
+* **Consequences.** Nothing to clear or migrate: the habits follow the ledger, including changes that arrive from a
+  device later. A job reference carries over for a day even after signing out, on any device; clearing the field on
+  the next use stops it. Move always goes back to choosing the next item, even when opened from an item page.
+
+## ADR-076 Undo in the toast
+* **Context.** A wrong tap on Use, Damaged or lost, Move, Update stock, a kit or Check out could only be put right with
+  a second change (Update stock), or by a manager reversing it in Activity, which needs the right to approve
+  adjustments. People made the wrong change and left it, or made a second wrong one. The ledgers are append-only
+  (ADR-002), so a change can't simply be taken back out.
+* **Decision.** After those changes the toast offers **Undo** for 30 seconds, and only to the person who made the
+  change. The toast carries a signed token (`Inventory::Undo.token`, valid a little longer than the toast, for a slow
+  connection) naming the transactions, any adjustment request it raised and any check-out; it never names anyone
+  else's. Undoing posts a reversal of each transaction through the ledger (`Inventory::Reversal`), noted "Undone by
+  <name>", withdraws a request still waiting for approval, marks a check-out *Undone*, and records a `stock.undone`
+  audit entry saying what it put back. It needs the permission the change itself needed at each place, not the right
+  to approve adjustments (`Inventory::Ledger`'s `permission:`). It's refused, with what to do instead, when: the time
+  is up; someone else asks; anything newer has moved that item at that place (undoing would undo the wrong stock); the
+  undo would now need approval (an organization that turned approval on since, or a change over the threshold); the
+  request was already approved (the approver reverses it in Activity); or the check-out has been returned. A put-away
+  after receiving is undone the same way, and its lines are offered again. Undo needs a connection: offline the toast
+  says so, and while a change to the same item is still waiting to send from this device it says to remove that under
+  Waiting to send instead (`undo_controller.js` reads the outbox; it never writes to it). One partial
+  (`shared/_flash`) draws it for every controller (`UndoOffer#offer_undo`), so each needs one line.
+* **Consequences.** Activity shows the change and its reversal, and the API's transactions gain `reversal_of_id`. A
+  check-out's status can be `undone`, which is neither out nor returned. Undo isn't offered after an offline change
+  (it reaches the server later, with no toast), after a replay of the same form, or for a change that changed nothing.
+  The 30 seconds are counted on the server; a toast left open in a background tab may offer Undo a little after it
+  would be refused, and says why when tapped.
+
+## ADR-077 Invite links: one role, an expiry, a number of uses, and a way to turn it off
+* **Context.** A café owner's crew is in a group chat, not a list of addresses; typing each one, even several at once,
+  is the slow part of bringing a team in. A link anyone can use is also a way in for anyone it's forwarded to.
+* **Decision.** An invite link (`InviteLink`) is made on Invite people with that form's role and places, and lasts 1,
+  7 (default) or 30 days for 1 to 50 people (default 10). Only people who can invite (`members.manage`) make, see,
+  copy or turn off links, on Settings › People; the token is stored as a SHA-256 digest to find it by and encrypted
+  (Active Record encryption) so it can be copied again. A link can't be for Owner, nor for a role with more than its
+  maker's permissions. Joining (`/join/<token>`) makes the membership with the role and places and counts one use under
+  a row lock; it refuses when the link has expired, is used up or was turned off, when the plan has no seat left (seats
+  are checked at joining, not reserved by the link), and for someone suspended there or removed from it (the
+  `membership.removed` audit event: a link in a group chat may still reach them, so they come back only by an emailed
+  invitation). A new account confirms its
+  email as any sign-up does, since the link doesn't prove the address. Turned off on the demo site and in the demo
+  account (`not_in_demo`). Audit events record each link made, turned off and joined through.
+* **Consequences.** A forwarded link can let in someone unexpected until it's turned off or runs out; the People page
+  shows who joined, and the uses and expiry bound it. Owners are still invited by email. On a copy without open
+  sign-up, a link is a way to make an account, as an emailed invitation is.
+
+## ADR-078 Forecasting from usage: Magpie's own arithmetic, kept in a table
+* **Context.** Minimums were guesses typed once and rarely revisited, so items ran out before an order could arrive
+  and others sat at minimums worth a year of use. Magpie had the history to say how fast things go, but nothing read
+  it. Smart features are worked out from Magpie's own records only: no AI services, models or outside predictions.
+* **Decision.** An item's daily rate (`Inventory::Forecast`) is what left and isn't coming back over the last 90 days,
+  or since its first record if that's later: used or sold, picked (before pick lists went), thrown out, damaged or
+  lost, and check-outs marked lost (dated when they went out). Stock brought back counts against it. Counts,
+  corrections, moves between your own places, deliveries, imports, found stock, check-ins and anything undone or
+  reversed aren't usage. Each use counts half as much every 28 days, divided by the same weights over the history, so
+  a steady rate comes out as itself. Under 14 days of history or fewer than 3 uses there's no rate ("not enough history
+  yet"). A place with its own minimum (ADR-025) gets its own rate, from use there and inside it. Rates are worked out
+  in one SQL statement per organization and kept in `usage_rates` (`UsageRate`, public to the rest of the app): every
+  night at 5am UTC, and for the items a use, write-off, brought-back stock, reversal or lost check-out touched. Days left
+  are on hand ÷ rate, worked out when read. The suggested minimum is rate × (lead time + 7 days to spare), rounded up
+  to a whole number once it's 1 or more; the suggested reorder amount is 4 weeks' use, in whole order packs. A minimum is
+  suggested again only when it's under half or over twice the suggestion and 2 or more off. The lead time is the
+  vendor's as typed, else learned (`Purchasing::LeadTimes`: the middle of the last 10 orders' days from placing to first
+  delivery, in the organization's days, once 3 have arrived), else 7 days assumed; whichever it is, the words say so.
+  Learned lead times stand in for expected dates when none is typed and are offered on the vendor's page with one tap
+  (audited); they never replace what someone typed. Seasonality is said only with a year of history and when the
+  coming 4 weeks last year used at least twice the recent rate. The item page, the items list (Runs out column, sort
+  and filter), Home's Needs you (one row: items that run out before more can arrive), What to reorder (4 weeks' use
+  instead of just reaching the minimum, where there's no Usually reorder) and the items API (`forecast`) read it. Set
+  suggested minimums previews every suggestion, editable and filterable; nothing is saved until confirmed, each
+  change is audited under one batch, and the batch can be put back for a day where nobody has changed it since.
+  Suggestions that lower a minimum start unticked. ADR-074's definition of low is unchanged.
+* **Consequences.** Sorting 30,000 items by when they run out is a join, not a calculation, and a stock change works
+  out only the items it touched (one organization's refresh takes milliseconds, the demo's 30,000 items about 60 ms).
+  Rates can be a day behind for changes that don't go through the ledger (a check-out returned as lost refreshes at
+  once; an edit to a place's dates doesn't). Usage rates aren't in Export everything: they're worked out again from the
+  stock history. Items used in bursts (a big job every quarter) get a rate that's honest about the average and wrong
+  about the next week; the words always say what the number is based on.
+
+## ADR-079 Alerts that help: grouped, self-clearing, told once; approvals in money; counts often off
+* **Context.** Needs attention was a flat list: a vendor's 193 low items were 193 rows, each dismissed one at a time,
+  and a dismissed alert came back the next morning or at the next stock change. Several kinds never cleared themselves
+  (a lot used up, maintenance done, a check-out lost or given more time, a count's date moved). Every alert was its own
+  notification, email and push. Approval limits were in units only, so 2 pumps and 2 washers were judged alike, and an
+  approver saw the change but not who usually asks or what the last count found. Nothing pointed at items whose counts
+  keep disagreeing with the record.
+* **Decision.** Smart parts come from Magpie's own records only.
+  *Grouped.* Needs attention groups open alerts by kind, and low and out of stock by the item's vendor, counted in one
+  grouped query (`Alerts::Groups`), only what the person may see (`Alert.visible_to`). A stock group offers **Order
+  these** (with purchase orders, drafts through What to reorder's drafting for those items and that vendor only; without
+  them, that vendor's Low stock report), **Move before you buy** when another place can spare it (the rebalance), and
+  **Dismiss all** (confirmed; who and when are kept, with an `alerts.dismissed` audit entry).
+  *Dismissed stays dismissed.* An alert is open, dismissed or resolved. A dismissed alert counts as current: it isn't
+  raised again while its condition lasts. It comes back only when it gets worse (low becomes out, expiring becomes
+  expired) or clears and happens again; getting better carries the dismissal over (out back to low).
+  *Self-clearing.* Every kind clears when its condition does and keeps why (`resolution`): back above the minimum,
+  covered by an order, minimum removed, archived, lot used up, maintenance done, unit gone, returned, lost, undone, date
+  changed, count finished or reviewed. The records' own changes clear them at once (items, check-outs, serial numbers,
+  counts); the daily sweep catches the rest. Needs attention says **Cleared today: N**, by why; a low alert replaced by
+  out of stock isn't counted.
+  *Told once, one line per kind.* Nothing is sent as alerts open. Every 10 minutes (`AlertSummaryJob`) the open alerts
+  nobody has been told about are claimed under a row lock and sent as one notification per kind per person, with the
+  count and what to do ("14 items went low or out of stock · 1 out of stock · Order these"); one alert keeps its own
+  words. Alerts that cleared, were dismissed or were covered by an order (ADR-074) before then are never told. An
+  organization can hold them overnight (quiet hours on its own clock, 9 pm to 7 am unless it chooses others); they're
+  off unless turned on, because a site that works nights needs to hear at once. Who hears is as before (roles, a location minimum's places, a
+  check-out's holder, a count's counters, else anyone who counts); how follows each person's settings. The emailed
+  summary is one line per kind with an action link.
+  *Approvals in money.* `adjustment_approval_value_threshold` (quantity × the item's cost) sits beside the units limit.
+  With neither, every change waits; with one or both, a change waits when it's over either. An item with no cost can't
+  be judged in money: under a money limit alone it waits; with a units limit too, units decide. Undo uses the same rule,
+  so it still refuses when putting a change back would need approval. The approver sees who asked and their role, the
+  value and the limit it's over (costs only to people who see costs), stock before and after, the last count there,
+  the last 5 changes there and the requester's last 10 decided requests (`Inventory::ApprovalContext`).
+  `po_approval_threshold` is labelled as the order's total.
+  *Counts often off.* Each counted line keeps its difference at completion (`stock_count_lines.variance`, backfilled).
+  An item is often off when its record was wrong (as accuracy counts it) in 3 of its last 4 counts within a year, or in
+  2 whose differences come to 250 or more at its cost; a place when a third of its lines (3 at least) were wrong in its
+  last 4 counts (`Counts::OftenOff`). The item page, Counts and the review flag them; Counts offers a spot check now or
+  **Count them every week** (one weekly schedule, "Often off", added to each time). The flag never shows what was
+  expected; on a blind count's review only approvers see it.
+* **Consequences.** Alert rows gain `dismissed_at`, `resolution` and `notified_at`; the open-only unique index becomes
+  one on open or dismissed. Existing dismissed alerts stay dismissed; existing alerts count as told. People get fewer,
+  later notifications (up to 10 minutes, or the morning). Maintenance alerts are only for units in stock or checked out.
+  An overdue count with nobody assigned is told to anyone who counts. The API is unchanged.
+
+## ADR-080 Fewer taps: usual amounts, suggestions and the shopping list, from Magpie's own records
+* **Context.** The same people take the same amounts of the same things, lend the same tools to the same people, and
+  use the same parts together on a job, and still typed each one every time. Use started at 1, Check out started on
+  the person checking out (so a slip lent the tool to yourself), a kit had to be thought of and built by hand, and
+  search ranked a part you use daily under ones nobody touches. A café without purchase orders had a low stock list
+  but no way from it to the shop and back. Smart features may only use the organization's own data: no AI service or
+  third party (owner decision).
+* **Decision.** Everything is read back from the ledger and the check-outs, as ADR-075 does; nothing new is stored but
+  the kits people turn down.
+  * *Usual amount* (`StockHabits#usual_quantity`): the amount this person entered most often in their last 10 uses (for
+    Use) or write-offs (for Damaged or lost, any write-off reason) of the item in the last 90 days; a tie goes to the
+    latest. Their own changes and their requests waiting for or given approval count; changes an approver applied are
+    the requester's (ADR-075). Kit lines (`use-kit:` keys) and undone changes don't count. Use and Damaged or lost
+    start there and say "Your usual: …" when it isn't 1; a typed quantity or a whole lot still wins. The device's copy
+    carries the usual amounts that aren't 1 (`person.usual_use`, `usual_waste`), so offline starts the same. Kits keep
+    their own amounts.
+  * *Who usually takes it* (`Checkouts::UsualHolders`): the people and team members a tool was checked out to most in
+    the last 180 days, most check-outs first and then the latest, up to three, leaving out the person checking out,
+    archived people, members no longer active and undone check-outs. They're one-tap choices above **Who's taking
+    it?**, which starts empty; choosing yourself shows a warning, not an error, because lending to yourself is allowed.
+    Offline, the device gets the same for the 500 tools checked out most recently.
+  * *Make a kit?* (`Kits::Suggestions`): a job is a job reference (ignoring case) on one day in the organization's time
+    zone. Items used on the same jobs at least 3 times in the last 90 days, not undone, active and not serialized, are
+    grown into sets of up to 8, most jobs first, then larger sets. A set is left out when an active kit already has all
+    of it, when it's inside a set someone turned down (`kit_suggestion_dismissals`: the organization, the sorted item
+    ids, who; one row per set, for the whole organization), or when it's part of a larger suggestion. Kits shows three;
+    after a Use on a job, the one with that item is offered once. **Make a kit** prefills the form (name from the items,
+    usual amounts per job) to review and save. Only for people who can manage items. Businesses that don't use job
+    references get no suggestions.
+  * *Search* (`Items::Search#ranked`): within each tier (exact, starts with, contains, the rest) items this person
+    changed lately come first, latest first, then the name and id as before (no collation ties). "Lately" is the last
+    30 days (`StockHabits::RECENT_DAYS`); counts and reversals don't count. One `LEFT JOIN` on a grouped subquery that
+    the person index serves; still two queries for a page of results.
+  * *Shopping list* (`ShoppingList`): with purchase orders off, what's low or out by ADR-074's definition, at a place's
+    own minimum or across all places, where the person can change stock. How much: **Usually reorder**, else about 4
+    weeks' use where there's enough history (ADR-078, as What to reorder), or the whole units that bring it back above
+    the minimum if that's more (at the minimum is still low). Where it goes: the place
+    of a place's own minimum, else where most of it is among the person's places, else their latest place (ADR-075),
+    else the first. Grouped by the
+    item's vendor ("No store set" last). Ticks are kept on the device (`localStorage`, cleared with the device's other
+    data and once added). **Add what I bought** records each ticked line as a receipt (note "Shopping list") through
+    the ledger in one database transaction, all or nothing, with one Undo for them all (ADR-076); approval rules apply
+    as to Update stock. With purchase orders on, the list points to What to reorder instead.
+* **Consequences.** No settings and nothing to migrate but one table; the suggestions follow the records, including
+  changes sent from a device later, and a person's usual shifts as they change. A usual amount is a starting point, so
+  a mistyped "40" repeated a few times becomes the start until it stops being the most common. Suggestions need some
+  history: a new organization sees none for a while. The shopping list doesn't track partly bought lines or prices;
+  buying through vendors is what purchase orders are for.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
 | Negative stock | Not allowed | Org setting `allow_negative_stock` |
-| Adjustment approvals | Off | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units) |
-| PO approvals | Off; when on, threshold optional | Org settings |
+| Adjustment approvals | Off; when on, every change waits unless a limit is set | Org settings `require_adjustment_approval`, `adjustment_approval_threshold` (units), `adjustment_approval_value_threshold` (money) |
+| Approval limits (ADR-079) | Over either limit waits; an item with no cost waits under a money limit alone (units decide when both are set) | `Inventory::AdjustmentApproval.over_limit?` |
+| PO approvals | Off; when on, threshold optional, compared with the order's total (tax and shipping in, discount out) | Org settings `po_approval_threshold` |
 | Self-approval | Not allowed | `allow_self_approval` |
+| How long Undo is offered (ADR-076) | 30 seconds, to the person who made the change | `Inventory::Undo::WINDOW` (and the toast's `data-undo-seconds-value`) |
+| When a typed count is asked about | 5 or more off what was expected, and 3 times as many or a third as many; flagged on review for blind counts | `Counts::FarOff`, `count_session_controller.js` (`FAR_GAP`, `FAR_RATIO`) |
+| Put-away after receiving | Offered on the order for 14 days, when a line has a usual place (where most of it is, else where it went last) | `Purchasing::PutAway::RECENT` |
+| What counts as on order (ADR-074) | Open orders from draft to partly received | `Purchasing::OnOrder::OPEN_STATUSES` |
+| How far back usage counts, and how fast it fades (ADR-078) | The last 90 days; each use counts half as much every 28 days | `Inventory::Forecast::WINDOW_DAYS`, `HALF_LIFE_DAYS` |
+| Enough history for a rate (ADR-078) | 14 days and 3 uses | `Inventory::Forecast::MIN_HISTORY_DAYS`, `MIN_USES` |
+| Suggested minimum and reorder amount (ADR-078) | Use over the lead time plus 7 days to spare; 4 weeks' use to reorder, in whole packs | `Inventory::Forecast::SAFETY_DAYS`, `REORDER_DAYS` |
+| Lead time with none typed or learned (ADR-078) | 7 days | `Inventory::Forecast::DEFAULT_LEAD_DAYS` |
+| When a minimum is suggested again (ADR-078) | Under half or over twice the suggestion, and 2 or more off; lowering ones start unticked | `Inventory::Forecast::STALE_RATIO`, `STALE_GAP`; `minimum_suggestions/index` |
+| Learned lead times (ADR-078) | The middle of the last 10 orders, once 3 have arrived | `Purchasing::LeadTimes::RECENT`, `MIN_ORDERS` |
+| Seasonality (ADR-078) | Said with a year of history, when the coming 4 weeks last year used 2× the recent rate or more | `Inventory::Forecast::SEASON_DAYS`, `SEASON_RATIO` |
+| When usage rates are worked out (ADR-078) | Every night at 5am UTC, and for the items a use or reversal touches | `config/recurring.yml` (`usage_rates`), `config/initializers/ledger_subscribers.rb` |
+| Dismissed alerts (ADR-079) | Stay dismissed while the condition lasts; back when worse or when it happens again; carried over when it gets better | `Alerts::Evaluator::Batch#open` (`carry_from`) |
+| Alert summaries (ADR-079) | Every 10 minutes, one line per kind; held overnight only if the organization turns quiet hours on (9 pm to 7 am to start with) | `config/recurring.yml` (`alert_summary`); `Organization::SETTINGS` (`alert_quiet_hours`, `alert_quiet_from`, `alert_quiet_until`) |
+| Who hears about an alert (ADR-079) | Up to 25 people who manage stock or orders (or who count, for a count nobody was assigned); a check-out's holder, who checked it out and up to 10 who manage check-outs | `Alerts::Summary::Recipients` |
+| Counts often off (ADR-079) | Items: 3 of the last 4 counts, or 2 worth 250 or more; places: a third of lines, 3 at least; counts in the last year | `Counts::OftenOff` constants |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
 | Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
-| Example places at setup | Off unless ticked | `organizations/new`, `Organizations::Presets` |
+| Recent places and today's job reference (ADR-075) | 5 places from the last 30 days; the job reference until the organization's day ends | `StockHabits::RECENT_PLACES`, `RECENT_DAYS` |
+| Example places at setup | On unless turned off, inside a place named after the business (ADR-072) | `organizations/new`, `Organizations::Presets.starting_places` |
+| A new organization's currency | From the device's time zone, else its language (America/Toronto: CAD), else USD | `Money.currency_for`, `currency_guess_controller.js` |
+| A person's usual amount on Use and Damaged or lost (ADR-080) | Most common of their last 10 in 90 days; shown when not 1 | `StockHabits::USUAL_LAST`, `USUAL_DAYS` |
+| Who's offered on Check out (ADR-080) | Up to 3 who borrowed the tool most in 180 days, never yourself; 500 tools on the device | `Checkouts::UsualHolders::LIMIT`, `DAYS`, `OFFLINE_ITEMS` |
+| Kit suggestions (ADR-080) | Items on the same job reference and day, 3 or more jobs in 90 days, up to 8 items; 3 on Kits; turned down for everyone | `Kits::Suggestions::MIN_JOBS`, `DAYS`, `MAX_ITEMS`; `KitsController::SUGGESTIONS` |
+| Search ranks what you used (ADR-080) | Your changes in the last 30 days, within each kind of match | `StockHabits::RECENT_DAYS`, `Items::Search#ranked` |
+| How much the shopping list buys (ADR-080) | Usually reorder, else 4 weeks' use where there's enough history (ADR-078), or back above the minimum in whole units if that's more | `ShoppingList#amount` |
+| Invite links (ADR-077) | 7 days, 10 people; 1, 7 or 30 days and 1 to 50 people to choose from | `InviteLink::EXPIRY_CHOICES`, `USES_CHOICES` |
+| Waiting notice on a queued import | After 2 minutes without starting | `Import::WAITING_NOTICE_AFTER` |
+| Import: sleeves, cases and boxes with a count | Counted one by one, with the container as a pack (a checkbox turns it off) | `Imports::Units`, import option `packs_from_units` |
+| Import: places the file names that don't exist | Inside the site of **Put quantities in**, or the only site; vans, stores, warehouses, buildings and job sites beside it | `Imports::LocationResolver` (`OWN_PLACE_KINDS`) |
+| Home's setup checklist | Places, items or import, invite, labels, until each is done or skipped (for the whole organization) | `Dashboard::SetupSteps` |
+| Where a count opens | The place this person last counted at, in this count or the five before it | `StockCountsController#last_counted_place` |
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
 | Crew Home buttons | The business type's set, less the jobs someone can't do (ADR-067) | `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
+| Places added at once (Adding several, ranges spelled out) | Up to 200 | `Locations::NameList::MAX` |
+| How alike a name must be to be offered under "Did you mean" | pg_trgm word similarity 0.5 | `Items::Search::NEAREST` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
 | How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |
 | The tally clicker's click sound | Off until turned on; each device remembers it (the haptic is always on) | `count_session_controller.js` (`soundOn`) |

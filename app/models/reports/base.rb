@@ -78,6 +78,8 @@ module Reports
     def summary = nil
     # Said under the filters when the report uses a period nobody picked.
     def period_note = nil
+    # What the rows count, in one line, when that isn't obvious (Low and out of stock, ADR-074).
+    def explanation = nil
 
     private
 

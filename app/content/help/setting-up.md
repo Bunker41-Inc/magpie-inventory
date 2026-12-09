@@ -14,7 +14,7 @@ audience: managers
 Setting up takes two steps: create your account, then your organization. Everything you choose here can be changed later in settings, except the kind of business.
 
 ## Create your account
-On the sign-up page, enter **Your name**, **Work email** and a **Password** of at least 12 characters (a short phrase works well), confirm it, and tap **Create account**.
+On the sign-up page, enter **Your name**, **Work email** and a **Password** of at least 12 characters (a short phrase works well), confirm it, and tap **Create account**. If something needs fixing, like passwords that don't match, the page says so in a sentence above the form.
 
 You can start straight away. Magpie emails you a link to confirm your address; confirm it within three days to keep signing in. Until you do, a banner reminds you, with **Resend** if the email didn't arrive.
 
@@ -23,13 +23,13 @@ Next comes **Set up your organization**:
 
 1. Type the **Organization name**, usually your business's name.
 2. Under **What will you track?**, choose the kind of business closest to yours. If you came from one of Magpie's pages for a kind of business, it's already chosen.
-3. Choose your **Currency**.
-4. Tick **Add example places to rename** if you'd like a starting set of places and categories to rename. Leave it off to add your own.
+3. Check the **Currency**. Magpie picks it from your device's time zone or language (Canadian dollars in Toronto, for example), so change it if it's wrong.
+4. **Add example places to rename** is ticked to start with. The line under it says what it adds for your kind of business, like *Rivera Plumbing › Shelves, plus Van 1 and Van 2*. Untick it to start with just one place, named after your business, and add your own.
 5. Tap **Create organization**.
 
 The organization starts on your device's time zone (change it in **Settings › General**). You become its owner, and Home opens with your next step: your first count. See [Your first count](/help/getting-started).
 
-![Set up your organization: the organization name, What will you track? with a tile for each kind of business, Currency, and Add example places to rename](setup-organization "Set up your organization")
+![Set up your organization: the organization name, What will you track? with a tile for each kind of business, Currency, and Add example places to rename, ticked, with what it adds](setup-organization "Set up your organization")
 
 ### Why the kind of business matters
 The kind of business decides which features start switched on, what your frontline staff are called and which buttons they see, the words used for writing stock off and using it, and the role new people are invited with. Choose the closest match, or **General inventory** if none fits. It can't be changed in settings afterwards, but everything it sets up can: places and categories can be renamed or archived, and features turned on or off.
@@ -37,24 +37,24 @@ The kind of business decides which features start switched on, what your frontli
 Every organization starts with six units of measure: Each, Kilogram, Pound, Liter, Meter and Foot. No business type ever adds stock or items.
 
 ### What each business type sets up
-The example places and categories are only added when you tick **Add example places to rename**. The features are switched on either way. In the table, › means the places after it are inside the one before, and a semicolon separates places of their own.
+Every organization starts with one place named after the business (*Your business* in the table), so a scan always has somewhere to go. The example places and categories are only added when **Add example places to rename** is ticked: the business's own premises, like the café or the shop, are the place named after it. The features are switched on either way. In the table, › means the places after it are inside the one before, and a semicolon separates places of their own.
 
 | Business type | Example places | Example categories | Features on |
 |---|---|---|---|
-| Small business | Main location | Products, Supplies | None |
-| Retail | Store › Sales floor, Back room | Products | None |
-| Clothing & shoes | Store › Sales floor, Stockroom | Tops, Bottoms, Dresses, Outerwear, Shoes, Accessories | None |
-| Café or coffee shop | Café › Back room, Fridge, Freezer, Front counter | Milk & dairy, Coffee & tea, Syrups & sauces, Food, Cups & lids, Cleaning | Lots & expiry dates |
-| Restaurant or kitchen | Kitchen › Walk-in cooler, Freezer, Dry storage; Bar | Food, Drinks, Supplies | Lots & expiry dates |
-| Salon & spa | Salon › Back bar, Retail shelf, Storage | Retail products, Colour, Back bar, Treatment supplies, Disposables, Linens | Lots & expiry dates |
-| Warehouse | Warehouse › Receiving, Aisle 1 (› Shelf A, Shelf B), Shipping | None | Lots & expiry dates |
-| Plumbing, HVAC & electrical | Shop › Shelves; Van 1; Van 2 | Fittings, Pipe & wire, Valves & controls, Consumables, Tools | Check-in & check-out |
-| Construction | Yard; Truck 1; Job site | Lumber, Fasteners, Concrete & masonry, Electrical, Tools, Safety gear | Check-in & check-out |
-| Auto repair & body | Shop › Parts room, Bays, Paint booth | Brakes, Filters, Fluids, Body & paint, Electrical, Tires | None |
-| Tools & equipment | Shop; Truck 1 | Power tools, Hand tools, Safety gear | Serial numbers |
-| Facilities & maintenance | Maintenance shop; Truck 1 | Filters, Electrical, Plumbing, Cleaning | None |
-| Office supplies | Office › Supply closet | Paper, Printer supplies, Kitchen | None |
-| General inventory | Main location | None | None |
+| Small business | *Your business* | Products, Supplies | None |
+| Retail | *Your business* › Sales floor, Back room | Products | None |
+| Clothing & shoes | *Your business* › Sales floor, Stockroom | Tops, Bottoms, Dresses, Outerwear, Shoes, Accessories | None |
+| Café or coffee shop | *Your business* › Back room, Fridge, Freezer, Front counter | Milk & dairy, Coffee & tea, Syrups & sauces, Food, Cups & lids, Cleaning | Lots & expiry dates |
+| Restaurant or kitchen | *Your business* › Kitchen (› Walk-in cooler, Freezer, Dry storage), Bar | Food, Drinks, Supplies | Lots & expiry dates |
+| Salon & spa | *Your business* › Back bar, Retail shelf, Storage | Retail products, Colour, Back bar, Treatment supplies, Disposables, Linens | Lots & expiry dates |
+| Warehouse | *Your business* › Receiving, Aisle 1 (› Shelf A, Shelf B), Shipping | None | Lots & expiry dates |
+| Plumbing, HVAC & electrical | *Your business* › Shelves; Van 1; Van 2 | Fittings, Pipe & wire, Valves & controls, Consumables, Tools | Check-in & check-out |
+| Construction | *Your business*; Truck 1; Job site | Lumber, Fasteners, Concrete & masonry, Electrical, Tools, Safety gear | Check-in & check-out |
+| Auto repair & body | *Your business* › Parts room, Bays, Paint booth | Brakes, Filters, Fluids, Body & paint, Electrical, Tires | None |
+| Tools & equipment | *Your business*; Truck 1 | Power tools, Hand tools, Safety gear | Serial numbers |
+| Facilities & maintenance | *Your business*; Truck 1 | Filters, Electrical, Plumbing, Cleaning | None |
+| Office supplies | *Your business* › Supply closet | Paper, Printer supplies, Kitchen | None |
+| General inventory | *Your business* | None | None |
 
 In trades, construction, auto repair and facilities, using stock can carry a job reference, such as a work order or RO number. Any other business that has recorded one gets the field too.
 
@@ -96,7 +96,7 @@ Owners and admins change the organization's settings in **Settings › General**
 ### Name, currency and time zone
 - **Name**: shown in the organization menu, on Home and on documents.
 - **Currency**: the symbol used for costs, prices and values. Changing it doesn't convert any amounts.
-- **Time zone**: the organization's clock. Dates in reports and exports, "today" on the crew screens, and the days in summary emails all use it. Times on screen use it too, except for anyone who has picked their own time zone in **Your account**.
+- **Time zone**: the organization's clock. Dates in reports and exports, "today" on the crew screens, the day a scheduled count starts, and the days in summary emails all use it. Times on screen, in emails and in exports use it too, except for anyone who has picked their own time zone in **Your account**: they see their own.
 
 ### Features
 Turn on only what you need: **Check-in & check-out**, **Purchase orders**, **Lots & expiry dates** and **Serial numbers**. Each one adds its own screens and menu entries. Turning one off hides them but deletes nothing, so you can turn it back on later.
@@ -108,9 +108,9 @@ Turn on only what you need: **Check-in & check-out**, **Purchase orders**, **Lot
 
 ### Approvals
 - **Stock changes need approval**: adding, removing or correcting stock by people who can't approve waits until someone approves it. This applies in the app, through the API and from offline devices. Counts, receiving, check-outs and moves have their own controls. See [Approving stock changes](/help/approving-stock-changes).
-- **Only changes larger than (units)**: leave it empty to need approval for any size; smaller changes apply straight away.
+- **Only changes of more than (units)** and **Or worth more than** (an amount of money: the change's quantity times the item's cost): leave both empty to need approval for any change. Fill in one or both and a change waits when it's over either; smaller ones apply straight away. An item with no cost always waits under a money limit alone.
 - **Purchase orders need approval**: someone with approval permission approves each order before it's ordered. See [Purchase orders](/help/purchase-orders).
-- **Only at or above this total**: leave it empty to need approval for any amount.
+- **Only orders totalling at least**: an amount compared with the order's total (its lines, tax and shipping, less any discount). Leave it empty to need approval for any order.
 - **Allow people to approve their own requests**: applies to purchase orders and stock change requests. It's off unless you turn it on.
 
 ### Ownership and deletion
@@ -133,11 +133,13 @@ Start with your sites (each store, warehouse, van or job site), then add the roo
 See [Locations, categories and tags](/help/locations-and-categories) for moving, archiving and organizing places.
 
 ## Invite your team
-Owners and admins invite people from **Settings › People › Invite people**. Enter their **Email**, choose a **Role** (each one lists what it can and can't do), optionally open **Limit to certain locations** to keep them to the places they work, add a **Personal note (optional)** and tap **Send invitation**. The invitation expires in 7 days, and pending ones can be cancelled from **Settings › People**.
+Owners and admins invite people from **Settings › People › Invite people**. Enter their **Email addresses** (one, or several separated by commas or new lines; they all get the same role), choose a **Role** (each one lists what it can and can't do; on a phone, only the chosen one does), optionally open **Limit to certain places** to keep them to the sites or places they work, add a **Personal note (optional)** and tap **Send invitation**. The invitation expires in 7 days, and pending ones can be cancelled from **Settings › People**.
+
+To reach everyone at once in a group chat, choose **Create invite link** under **Or share an invite link** instead, and copy the link from **Settings › People**. It expires, takes as many people as you choose and can be turned off. See [Share an invite link](/help/team-roles#share-an-invite-link).
 
 Nobody can invite someone with more access than they have, and only owners can make other owners. See [Team and roles](/help/team-roles).
 
-![Invite people: Email, a Role list where each role says what it can and can't do, Limit to certain locations, and Personal note](setup-invite "Settings › People › Invite people")
+![Invite people: Email addresses, a Role list where each role says what it can and can't do, Limit to certain places, Personal note, and Or share an invite link](setup-invite "Settings › People › Invite people")
 
 ## Other settings
 The rest of **Settings** is covered in its own guides:

@@ -1,14 +1,23 @@
 # Solid Queue recurring tasks. Times are UTC.
 shared: &shared
+  # Each organization's templates run on its own calendar (RecurringCountsJob), so this checks every hour.
   recurring_counts:
     class: RecurringCountsJob
-    schedule: every day at 5am
+    schedule: every hour at minute 5
   daily_alerts:
     class: DailyAlertsJob
     schedule: every day at 6am
+  # New alerts, told one line per kind (ADR-079); quiet at night on each organization's clock.
+  alert_summary:
+    class: AlertSummaryJob
+    schedule: every 10 minutes
   organization_purge:
     class: OrganizationPurgeJob
     schedule: every day at 3am
+  # How fast each item is used, from the ledger (ADR-078): late evening in the Americas, after the day's work.
+  usage_rates:
+    class: UsageRatesJob
+    schedule: every day at 5am
   notification_digest:
     class: NotificationDigestJob
     schedule: every day at 1pm

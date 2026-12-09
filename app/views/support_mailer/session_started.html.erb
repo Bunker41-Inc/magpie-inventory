@@ -1,6 +1,6 @@
 <h1 style="font-size:20px;margin:0 0 8px"><%= Brand.name %> support opened <%= @organization.name %></h1>
-<p><strong><%= @session.user.name %></strong> from <%= Brand.name %> support opened <%= @organization.name %> at <%= l(@session.started_at.in_time_zone(@organization.zone), format: :long) %>, using the access <%= @grant.granted_by.name %> granted.</p>
+<p><strong><%= @session.user.name %></strong> from <%= Brand.name %> support opened <%= @organization.name %> at <%= l(@session.started_at.in_time_zone, format: :long) %>, using the access <%= @grant.granted_by.name %> granted.</p>
 <p><strong>Why:</strong> <%= @session.reason %></p>
-<p><strong>Access:</strong> <%= @grant.access_label %>, until <%= l(@grant.expires_at.in_time_zone(@organization.zone), format: :long) %>. Anything they change is recorded under their name in the activity and audit log.</p>
+<p><strong>Access:</strong> <%= @grant.access_label %>, until <%= l(@grant.expires_at.in_time_zone, format: :long) %>. Anything they change is recorded under their name in the activity and audit log.</p>
 <p style="margin:20px 0"><a href="<%= @url %>" style="background:<%= Brand.theme_color %>;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Review or end access</a></p>
 <p style="color:#666;font-size:13px">You're getting this because you're an owner of <%= @organization.name %>. Support can only open it while an owner allows it.</p>

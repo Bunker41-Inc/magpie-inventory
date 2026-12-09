@@ -58,6 +58,9 @@ Rails.application.routes.draw do
   resource :feedback, only: %i[new create]
   get "invitations/:token" => "invitation_acceptances#show", as: :invitation_acceptance
   post "invitations/:token" => "invitation_acceptances#create"
+  # Joining with an invite link someone shared (ADR-077).
+  get "join/:token" => "invite_link_joins#show", as: :join
+  post "join/:token" => "invite_link_joins#create"
 
   # Short scan URLs printed in QR labels: /s/<code>. Resolved only within orgs
   # the signed-in user belongs to.
@@ -115,6 +118,13 @@ Rails.application.routes.draw do
   constraints TenantPath::Required do
     get "search" => "searches#show", as: :search
     get "more" => "more#show", as: :more
+    # Skipping a step of Home's setup checklist (Dashboard::SetupSteps).
+    post "setup_steps/:step/skip" => "setup_steps#skip", as: :skip_setup_step, constraints: { step: /places|items|invite|labels/ }
+
+    # Minimums suggested by how fast things are used (ADR-078): checked, changed and set at once, and put back.
+    resources :minimum_suggestions, only: %i[index create], path: "suggested_minimums" do
+      post :put_back, on: :collection
+    end
 
     resources :items do
       member do
@@ -127,6 +137,7 @@ Rails.application.routes.draw do
       end
       collection do
         get :archived
+        get :duplicates
         patch :bulk
       end
       resources :barcodes, only: %i[create destroy], controller: "item_barcodes"
@@ -161,6 +172,8 @@ Rails.application.routes.draw do
     # ADR-034: stock used on a job (with a job reference, ADR-064) or for a service (one item or a kit), and topping up a van.
     resource :usage, only: %i[show create], controller: "usage", path: "use"
     resources :kits, except: :show
+    # "Make a kit?" said no to (ADR-080).
+    resources :kit_suggestion_dismissals, only: :create, path: "kits/suggestions/dismissed"
     resources :item_groups, only: %i[new create show edit update], path: "products" do
       member do
         patch :stock
@@ -168,11 +181,15 @@ Rails.application.routes.draw do
       end
     end
     resource :restock, only: %i[show create], controller: "restock"
+    # What's low, to buy at the shop, for businesses without purchase orders (ADR-080).
+    resource :shopping_list, only: %i[show create], path: "shopping-list"
     post "transfers/suggested" => "suggested_transfers#create", as: :suggested_transfers
     get "sites" => "sites#index", as: :sites
     resources :stock_transactions, only: %i[index show], path: "activity" do
       post :reverse, on: :member
     end
+    # Undo in the toast after a stock change (ADR-076).
+    resource :undo, only: :create
 
     resource :scan, only: %i[show create]
     resource :labels, only: %i[new create]
@@ -189,12 +206,15 @@ Rails.application.routes.draw do
         post :approve
         post :reject
         post :mark_ordered
+        post :email
         patch :notes
         post :close
         post :cancel
         get :pdf
       end
       resources :receipts, only: %i[new create], controller: "purchase_order_receipts"
+      # Moving what came in to its usual places (Purchasing::PutAway).
+      resource :put_away, only: :create
     end
     resources :reports, only: %i[index show]
     resources :saved_reports, only: %i[create destroy]
@@ -212,9 +232,13 @@ Rails.application.routes.draw do
     end
     resources :alerts, only: [] do
       patch :dismiss, on: :member
+      patch :dismiss_all, on: :collection
+      post :order, on: :collection
     end
 
-    resources :count_templates, path: "counts/schedules", except: :show
+    resources :count_templates, path: "counts/schedules", except: :show do
+      post :often_off, on: :collection
+    end
     resources :stock_counts, path: "counts" do
       member do
         post :start
@@ -255,6 +279,7 @@ Rails.application.routes.draw do
       resource :logo, only: %i[update destroy]
       resources :members, only: %i[index edit update destroy]
       resources :invitations, only: %i[new create destroy]
+      resources :invite_links, only: %i[create destroy] # ADR-077
       resources :roles
       resources :custom_fields, except: :show do
         patch :restore, on: :member
@@ -263,6 +288,7 @@ Rails.application.routes.draw do
       resources :tags, only: %i[index update destroy]
       resources :vendors do
         patch :restore, on: :member
+        patch :lead_time, on: :member # the learned lead time, in one tap (ADR-078)
       end
       resource :billing, only: :show, controller: "billing" do
         post :checkout

@@ -1,0 +1,58 @@
+<%# For the approver (Inventory::ApprovalContext, ADR-079): who asked, what it's worth and which limit it's over, the
+    last count here, recent changes here, and how this person's recent requests went (stock before and after is in the
+    request's own tiles above). Locals: request, context %>
+<% r = request %>
+<section class="card card-pad text-[14px]" aria-labelledby="approval-context" id="approval-context-card">
+  <h2 id="approval-context" class="font-semibold mb-3">Before you decide</h2>
+  <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+    <div>
+      <dt class="text-[13px] text-muted">Asked by</dt>
+      <dd><%= r.requested_by.name %><%= " · #{context.role_name}" if context.role_name %></dd>
+    </div>
+    <% if can?("stock.view_cost") %>
+      <div>
+        <dt class="text-[13px] text-muted">Worth</dt>
+        <dd id="approval-value"><% if context.value %><span class="font-semibold tabular-nums"><%= money(context.value) %></span> <span class="text-muted">at <%= money(context.unit_cost) %> each</span><% else %><span class="text-muted">No cost on this item</span><% end %></dd>
+      </div>
+    <% end %>
+    <% if (limits = context.limits(costs: can?("stock.view_cost"))) %>
+      <div class="sm:col-span-2">
+        <dt class="text-[13px] text-muted">Why it needs approval</dt>
+        <dd><%= limits.first.start_with?("has") ? "The item" : "It's" %> <%= limits.to_sentence %>.</dd>
+      </div>
+    <% end %>
+    <div>
+      <dt class="text-[13px] text-muted">Last counted here</dt>
+      <dd id="approval-last-count">
+        <% if (last = context.last_count) %>
+          <%= l(last.completed_at.to_date, format: :long) %>: <%= qty(last.counted, r.item) %> counted<% if last.variance %>, <%= last.variance.zero? ? "as expected" : "#{last.variance.positive? ? '+' : '−'}#{qty(last.variance.abs, r.item)} off" %><% end %>
+          · <%= link_to last.count.reference, review_stock_count_path(last.count), class: "link" %>
+        <% else %>
+          <span class="text-muted">Not counted here yet</span>
+        <% end %>
+      </dd>
+    </div>
+    <div class="sm:col-span-2">
+      <dt class="text-[13px] text-muted"><%= r.requested_by.first_name %>'s recent requests</dt>
+      <dd id="approval-track-record">
+        <% record = context.track_record %>
+        <% if record.empty? %>
+          <span class="text-muted">This is the first.</span>
+        <% else %>
+          Of the last <%= pluralize(record.values.sum, "request") %>: <%= { "approved" => "approved", "rejected" => "rejected", "cancelled" => "withdrawn" }.filter_map { |status, word| "#{record[status]} #{word}" if record[status] }.to_sentence %>.
+        <% end %>
+      </dd>
+    </div>
+  </dl>
+  <% if (changes = context.recent_changes).any? %>
+    <h3 class="font-medium mt-4 mb-1">Recent changes here</h3>
+    <ul class="divide-line" id="approval-recent-changes">
+      <% changes.each do |m| %>
+        <li class="flex items-baseline gap-3 py-1.5">
+          <span class="w-20 shrink-0 text-right tabular-nums font-medium <%= m.increase? ? 'text-success' : 'text-danger' %>"><%= m.increase? ? "+" : "−" %><%= qty(m.quantity_delta.abs, r.item, unit: false) %></span>
+          <span class="flex-1 min-w-0 text-muted"><%= m.reason_label %><%= " · #{m.stock_transaction.user.name}" if m.stock_transaction&.user %> · <%= relative_time(m.created_at) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

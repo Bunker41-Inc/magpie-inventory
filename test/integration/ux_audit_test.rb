@@ -120,6 +120,9 @@ class UxAuditTest < ActionDispatch::IntegrationTest
     60.times { |i| Alerts::Evaluator.open!(@org, kind: "low_stock", key: "test:#{i}", title: "Alert #{i}") }
     get notifications_path(**org, tab: "attention")
     assert_match "Needs attention (60)", response.body
+    assert_select "#alert-group-stock-none", text: /60/ # one group, its real count
+    get notifications_path(**org, tab: "attention", group: "stock-none")
+    assert_select "#group-alerts > div", 50
     assert_select "nav[aria-label=Pagination] a[rel=next]"
   end
 end

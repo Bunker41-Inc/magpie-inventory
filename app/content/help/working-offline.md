@@ -15,9 +15,9 @@ Walk-in freezers, back rooms, basements and vans often have no signal. Magpie ke
 While you have a connection, Magpie keeps a copy of the items, places and stock you work with: every item if your business has up to 5,000, otherwise the items stocked at the places you work. It keeps that copy up to date on its own while you're online. Open Magpie with a connection now and then, at the start of a shift for example, and the copy is current when the signal goes.
 
 ## What works offline
-- **Items**: the list, searching it by name, SKU or barcode, its filters, and any item's page, with what's on hand and where. Photos, history and anything waiting for approval come back with the connection.
+- **Items**: the list, searching it by name, SKU, part number, custom field or barcode (misspellings aren't corrected offline), its filters, and any item's page, with what's on hand and where. Photos, history and anything waiting for approval come back with the connection.
 - **Add item** and **Edit**: name, SKU, barcodes (typed or scanned), category, description, minimum and reorder quantity, and for a new item its unit and starting stock. A new item shows straight away, marked *Waiting to send*, and you can move or use it before there's signal.
-- **Move stock**, **Update stock**, logging waste or damage, **Use stock** (with a job reference too) and **Restock**: choose the item by searching or scanning, fill in the form, and save.
+- **Move stock**, **Update stock**, logging waste or damage, **Use stock** (with a job reference too), **Add what came in** and **Restock**: choose the item by searching or scanning, fill in the form, and save. The places are listed as online, where the item is first with how much, and the form starts on the same place and today's job reference. If the signal goes while a form is open, what you'd filled in stays.
 - **Delivery arrived**: check an order in on its receiving screen, as usual. The orders on their way are kept on your device whenever you open *Delivery arrived* with a connection.
 - **Check-outs**: check something out to a team member, a contact or someone new, and check things back in. Open check-outs are kept on your device whenever you open *Check-outs* with a connection. Serial-numbered items need a connection.
 - **Counts** you opened on this device. See [Counting without a connection](/help/counting-offline).
@@ -31,7 +31,7 @@ Magpie still checks what it can before saving: that there's enough at the place 
 These need a connection: serial-numbered items (choosing which ones), kits, photos and files, custom fields, packs, archiving, reports, settings, and anything not listed above. Those pages show *You're offline*, with links to the counts and items on your device.
 
 ## Sending your changes
-Your changes are sent on their own within a few seconds of the connection coming back. You don't need to press anything. While some are waiting, a line under the banner says how many. **See them** opens **Waiting to send**, which lists each one with when you made it.
+Your changes are sent on their own within a few seconds of the connection coming back. You don't need to press anything. A form still open says **Sent ✓** once what you saved there has reached Magpie. While some are waiting, a line under the banner says how many. **See them** opens **Waiting to send**, which lists each one with when you made it.
 
 - **Nothing is applied twice.** Each change carries its own code, and Magpie applies it once, however many times your device sends it.
 - **Magpie checks each change when it arrives**, as it would online: approvals, lots, and whether there's enough stock. A change that needs approval is sent for approval, as usual.

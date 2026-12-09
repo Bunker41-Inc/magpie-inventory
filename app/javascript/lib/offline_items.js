@@ -25,6 +25,7 @@ const native = () => document.body.classList.contains("native")
 function badge(state) {
   if (state === "out") return el("span", { class: "badge-danger" }, "Out of stock")
   if (state === "low") return el("span", { class: "badge-warning" }, "Low stock")
+  if (state === "not_stocked") return el("span", { class: "badge-neutral" }, "Out, not stocked")
   return null
 }
 
@@ -32,10 +33,13 @@ function note(text) {
   return el("p", { class: "mb-3 text-[14px] text-muted", role: "status" }, text)
 }
 
+// As Items::Search matches: every word in the name, SKU, code, or the other numbers and custom field text the server
+// sends (search_text), or a barcode.
 function matches(item, q) {
-  const text = [item.name, item.sku, item.code, item.number && `#${item.number}`].filter(Boolean).join(" ").toLowerCase()
+  const text = [item.name, item.sku, item.code, item.number && `#${item.number}`, item.search_text].filter(Boolean).join(" ").toLowerCase()
+  const squashed = text.replace(/[^\p{L}\p{N}]+/gu, "") // "lf11355" finds LF-11355
   const words = q.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
-  if (words.length && words.every(word => text.includes(word))) return true
+  if (words.length && words.every(word => text.includes(word) || squashed.includes(word))) return true
   const candidates = new Set(lookupCandidates(q))
   return (item.barcodes || []).some(barcode => lookupCandidates(barcode).some(c => candidates.has(c)))
 }
@@ -73,7 +77,8 @@ export function drawItems(container, data, { params, itemsUrl, icon }) {
       case "low": return state === "low"
       case "at_risk": return state === "out" || state === "low"
       case "healthy": return quantity > 0 && state === null && item.min_quantity !== null
-      case "no_min": return item.min_quantity === null
+      case "not_stocked": return state === "not_stocked"
+      case "no_min": return item.min_quantity === null && quantity > 0
       default: return true
     }
   }) : rows

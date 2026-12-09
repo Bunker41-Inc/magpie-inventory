@@ -9,22 +9,10 @@
       <%= hidden_field_tag :from_location_id, params[:from_location_id] if params[:from_location_id] %>
       <%= hidden_field_tag :change, params[:change] if params[:change] %>
       <%= hidden_field_tag :return_to, params[:return_to] if params[:return_to] == "deliveries" %>
-      <%= search_field_tag :q, params[:q], placeholder: "Item name, SKU or barcode", autofocus: true, class: "input", autocomplete: "off", data: { action: "input->autosubmit#debounced" }, aria: { label: "Search items" } %>
+      <%= search_field_tag :q, params[:q], placeholder: "Name, part number or barcode", autofocus: true, class: "input", autocomplete: "off", data: { action: "input->autosubmit#debounced" }, aria: { label: "Search items" } %>
     <% end %>
     <% if @query_results %>
-      <% if @query_results.any? %>
-        <div class="-mx-4 sm:-mx-5 divide-line border-t border-line">
-          <% @query_results.each do |item| %>
-            <%= link_to url_for(request.query_parameters.except("q").merge(item_id: item.id)), class: "row-link" do %>
-              <%= render "items/thumb", item: item %>
-              <span class="flex-1 min-w-0 line-clamp-2 break-words font-medium"><%= item.name %></span>
-              <span class="tabular-nums text-muted"><%= qty(item.quantity_on_hand, item) %></span>
-            <% end %>
-          <% end %>
-        </div>
-      <% else %>
-        <p class="text-[14px] text-muted">No items match "<%= params[:q] %>".</p>
-      <% end %>
+      <%= render "items/picker_results", link: ->(item) { url_for(request.query_parameters.except("q").merge(item_id: item.id)) } %>
     <% end %>
   </div>
 </div>

@@ -44,7 +44,8 @@ class ApiTest < ActionDispatch::IntegrationTest
   test "the summary for the iPhone app's widgets: Home's stock health, and what's out or low, out first" do
     low = create_item(@org, name: "Gloves", min_quantity: 10)
     stock!(low, @loc, 3, actor: @owner)
-    create_item(@org, name: "Tape") # nothing on hand
+    create_item(@org, name: "Tape") # nothing on hand and no minimum: out, not stocked, not at risk
+    create_item(@org, name: "Rivets", min_quantity: 2) # out
     healthy = create_item(@org, name: "Bolts", min_quantity: 1)
     stock!(healthy, @loc, 50, actor: @owner)
     device = ApiToken.issue!(organization: @org, user: @user, name: "Phone", kind: "device", scopes: NativeDevicesController::DEVICE_SCOPES)
@@ -53,9 +54,9 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = response.parsed_body
     assert_equal({ "slug" => @org.slug, "name" => @org.name }, body["organization"])
-    assert_equal({ "healthy" => 1, "low" => 1, "out" => 1, "no_minimum" => 1, "total" => 4, "healthy_percent" => 25, "at_risk_percent" => 50 },
-                 body["health"])
-    assert_equal [ %w[Tape out 0], %w[Gloves low 3] ], body["running_low"].map { |i| i.values_at("name", "status", "quantity_on_hand") }
+    assert_equal({ "healthy" => 1, "low" => 1, "out" => 1, "on_order" => 0, "not_stocked" => 1, "no_minimum" => 1, "total" => 5,
+                   "healthy_percent" => 20, "at_risk_percent" => 40 }, body["health"])
+    assert_equal [ %w[Rivets out 0], %w[Gloves low 3] ], body["running_low"].map { |i| i.values_at("name", "status", "quantity_on_hand") }
     assert body["generated_at"].present?
 
     sync_only = ApiToken.issue!(organization: @org, user: @user, name: "Sync", scopes: %w[sync])

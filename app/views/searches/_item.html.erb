@@ -1,0 +1,20 @@
+<%# A search result: the whole name (similar parts differ at the end: size, length, part number), its SKU and category,
+    how much there is and where most of it is among the places this person can see (Items::MainPlaces, ADR-073). %>
+<% place = @places[item.id] %>
+<%= link_to item_path(item), class: "row-link" do %>
+  <%= render "items/thumb", item: item, size: "size-12" %>
+  <span class="flex-1 min-w-0">
+    <span class="block font-medium break-words"><%= item.name %></span>
+    <span class="block text-[13px] text-muted truncate"><%= [item.sku, item.category&.name].compact.join(" · ").presence || "Item ##{item.number}" %></span>
+    <% if place %>
+      <span class="flex items-start gap-1 text-[13px] text-muted">
+        <%= icon("map-pin", class: "size-3.5 mt-[3px] shrink-0") %>
+        <span class="min-w-0 break-words"><%= qty(place.quantity, item, unit: false) %> in <%= location_short_label(place.location) %><%= " · #{pluralize(place.others, 'more place')}" if place.others.positive? %></span>
+      </span>
+    <% end %>
+  </span>
+  <span class="text-right shrink-0">
+    <span class="block font-semibold tabular-nums"><%= qty(item.quantity_on_hand, item) %></span>
+    <%= stock_badge(item) %>
+  </span>
+<% end %>

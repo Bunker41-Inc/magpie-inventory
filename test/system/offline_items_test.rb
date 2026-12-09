@@ -52,6 +52,25 @@ class OfflineItemsTest < ApplicationSystemTestCase
     assert_link "Oat milk"
   end
 
+  test "after someone else used this device, opening the app with no connection still shows the offline page" do
+    visit in_org(@org, "/items")
+    Timeout.timeout(5) { sleep 0.1 until page.evaluate_script("!!navigator.serviceWorker?.controller") }
+    # Whoever signed in here before: what the device kept for them goes when this person's page loads (lib/pwa.js).
+    page.execute_script("localStorage.setItem('magpie.offline-user', 'someone-else')")
+    visit in_org(@org, "/items")
+    Timeout.timeout(5) { sleep 0.1 until page.evaluate_script("localStorage.getItem('magpie.offline-user')") != "someone-else" }
+    Timeout.timeout(5) do
+      sleep 0.1 until page.evaluate_async_script(<<~JS)
+        caches.match("/offline", { cacheName: "pages-v1" }).then(page => arguments[0](!!page), () => arguments[0](false))
+      JS
+    end
+    sleep 1 # anything the worker was asked to do in the meantime has finished: the offline page must still be there
+
+    go_offline
+    page.execute_script("location.assign('/?source=pwa')")
+    assert_selector "h1", text: "You're offline"
+  end
+
   test "an item renamed online shows its new name offline after the next sync" do
     visit in_org(@org, "/items")
     wait_for_device_copy(items: [ "Gloves", "Oat milk" ])

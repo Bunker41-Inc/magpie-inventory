@@ -29,7 +29,7 @@ Each organization has its own web address, so a bookmark always opens the right 
 ![The organization menu at the top of the sidebar, listing two organizations with a tick next to the current one, and New organization below](organizations-switcher "Switching organizations")
 
 ## Create another organization
-Choose **New organization** in the organization menu or on **Your organizations**. Give it an **Organization name**, choose **What will you track?** and its **Currency**, and tick **Add example places to rename** if you'd like a starting layout. Choose **Create organization**.
+Choose **New organization** in the organization menu or on **Your organizations**. Give it an **Organization name**, choose **What will you track?** and check its **Currency**. It starts with one place named after it, and **Add example places to rename** (ticked unless you untick it) adds a starting layout for the kind of business. Choose **Create organization**.
 
 You're its owner. It starts with its own empty item list and only you in it, and its time zone is the one you picked in **Your account**, or your device's if you haven't picked one (change it in **Settings › General**). See [Setting up your organization](/help/setting-up).
 

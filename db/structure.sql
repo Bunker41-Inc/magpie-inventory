@@ -25,6 +25,24 @@ COMMENT ON EXTENSION pg_trgm IS 'text similarity measurement and index searching
 
 
 --
+-- Name: magpie_item_codes(character varying, character varying[], jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.magpie_item_codes(vendor_sku character varying, part_numbers character varying[], custom_fields jsonb) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN concat_ws(' '::text, vendor_sku, array_to_string(part_numbers, ' '::text), (SELECT string_agg((value.value #>> '{}'::text[]), ' '::text) AS string_agg FROM jsonb_path_query(magpie_item_codes.custom_fields, '$.*?(@.type() == "string")'::jsonpath) value(value)));
+
+
+--
+-- Name: magpie_natural_key(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.magpie_natural_key(name text) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN COALESCE((SELECT string_agg(CASE WHEN (r.part[1] ~ '^[0-9]'::text) THEN (lpad((length(ltrim(r.part[1], '0'::text)))::text, 3, '0'::text) || ltrim(r.part[1], '0'::text)) ELSE lower(r.part[1]) END, ''::text ORDER BY r.n) AS string_agg FROM regexp_matches(magpie_natural_key.name, '[0-9]+|[^0-9]+'::text, 'g'::text) WITH ORDINALITY r(part, n)), ''::text);
+
+
+--
 -- Name: magpie_reject_ledger_mutation(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -39,6 +57,15 @@ BEGIN
     USING ERRCODE = 'integrity_constraint_violation';
 END;
 $$;
+
+
+--
+-- Name: magpie_search_words(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.magpie_search_words(words text) RETURNS tsvector
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN (SELECT to_tsvector('simple'::regconfig, ((w.w || ' '::text) || regexp_replace(w.w, '([[:alpha:]])(?=[[:digit:]])|([[:digit:]])(?=[[:alpha:]])'::text, '\1\2 '::text, 'g'::text))) AS to_tsvector FROM regexp_replace(COALESCE(magpie_search_words.words, ''::text), '[[:punct:]]+'::text, ' '::text, 'g'::text) w(w));
 
 
 SET default_tablespace = '';
@@ -226,6 +253,9 @@ CREATE TABLE public.alerts (
     dismissed_by_id bigint,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
+    dismissed_at timestamp(6) without time zone,
+    resolution character varying,
+    notified_at timestamp(6) without time zone,
     CONSTRAINT alerts_severity_check CHECK (((severity)::text = ANY ((ARRAY['info'::character varying, 'warning'::character varying, 'critical'::character varying])::text[]))),
     CONSTRAINT alerts_status_check CHECK (((status)::text = ANY ((ARRAY['open'::character varying, 'resolved'::character varying, 'dismissed'::character varying])::text[])))
 );
@@ -450,7 +480,7 @@ CREATE TABLE public.checkouts (
     lot_id bigint,
     CONSTRAINT checkouts_quantity_check CHECK ((quantity > (0)::numeric)),
     CONSTRAINT checkouts_returned_check CHECK (((returned_quantity + lost_quantity) <= quantity)),
-    CONSTRAINT checkouts_status_check CHECK (((status)::text = ANY ((ARRAY['out'::character varying, 'partially_returned'::character varying, 'returned'::character varying, 'lost'::character varying])::text[])))
+    CONSTRAINT checkouts_status_check CHECK (((status)::text = ANY ((ARRAY['out'::character varying, 'partially_returned'::character varying, 'returned'::character varying, 'lost'::character varying, 'undone'::character varying])::text[])))
 );
 
 
@@ -765,6 +795,48 @@ ALTER SEQUENCE public.invitations_id_seq OWNED BY public.invitations.id;
 
 
 --
+-- Name: invite_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.invite_links (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    role_id bigint NOT NULL,
+    created_by_id bigint NOT NULL,
+    token_digest character varying NOT NULL,
+    token text NOT NULL,
+    location_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    max_uses integer NOT NULL,
+    uses_count integer DEFAULT 0 NOT NULL,
+    expires_at timestamp(6) without time zone NOT NULL,
+    revoked_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT invite_links_max_uses_check CHECK (((max_uses >= 1) AND (max_uses <= 100))),
+    CONSTRAINT invite_links_uses_count_check CHECK (((uses_count >= 0) AND (uses_count <= max_uses)))
+);
+
+
+--
+-- Name: invite_links_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.invite_links_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: invite_links_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.invite_links_id_seq OWNED BY public.invite_links.id;
+
+
+--
 -- Name: item_barcodes; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -977,10 +1049,11 @@ CREATE TABLE public.items (
     created_by_id bigint,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    search_vector tsvector GENERATED ALWAYS AS ((((setweight(to_tsvector('simple'::regconfig, (COALESCE(name, ''::character varying))::text), 'A'::"char") || setweight(to_tsvector('simple'::regconfig, (COALESCE(sku, ''::character varying))::text), 'A'::"char")) || setweight(to_tsvector('simple'::regconfig, COALESCE(description, ''::text)), 'C'::"char")) || setweight(to_tsvector('simple'::regconfig, COALESCE(notes, ''::text)), 'D'::"char"))) STORED,
     item_group_id bigint,
     variant_options jsonb DEFAULT '{}'::jsonb NOT NULL,
     part_numbers character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    search_vector tsvector GENERATED ALWAYS AS ((((setweight(public.magpie_search_words((((COALESCE(name, ''::character varying))::text || ' '::text) || (COALESCE(sku, ''::character varying))::text)), 'A'::"char") || setweight(public.magpie_search_words(public.magpie_item_codes(vendor_sku, part_numbers, custom_fields)), 'B'::"char")) || setweight(public.magpie_search_words(description), 'C'::"char")) || setweight(public.magpie_search_words(notes), 'D'::"char"))) STORED,
+    search_text text GENERATED ALWAYS AS ((((((COALESCE(name, ''::character varying))::text || ' '::text) || (COALESCE(sku, ''::character varying))::text) || ' '::text) || public.magpie_item_codes(vendor_sku, part_numbers, custom_fields))) STORED,
     CONSTRAINT items_cost_check CHECK (((cost IS NULL) OR (cost >= (0)::numeric))),
     CONSTRAINT items_item_type_check CHECK (((item_type)::text = ANY ((ARRAY['consumable'::character varying, 'equipment'::character varying])::text[]))),
     CONSTRAINT items_min_quantity_check CHECK (((min_quantity IS NULL) OR (min_quantity >= (0)::numeric))),
@@ -1043,6 +1116,40 @@ CREATE SEQUENCE public.kit_lines_id_seq
 --
 
 ALTER SEQUENCE public.kit_lines_id_seq OWNED BY public.kit_lines.id;
+
+
+--
+-- Name: kit_suggestion_dismissals; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.kit_suggestion_dismissals (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    item_ids bigint[] NOT NULL,
+    user_id bigint,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT kit_suggestion_dismissals_items_check CHECK ((cardinality(item_ids) >= 2))
+);
+
+
+--
+-- Name: kit_suggestion_dismissals_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.kit_suggestion_dismissals_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: kit_suggestion_dismissals_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.kit_suggestion_dismissals_id_seq OWNED BY public.kit_suggestion_dismissals.id;
 
 
 --
@@ -1242,7 +1349,8 @@ CREATE TABLE public.notifications (
     read_at timestamp(6) without time zone,
     emailed_at timestamp(6) without time zone,
     pushed_at timestamp(6) without time zone,
-    created_at timestamp(6) without time zone NOT NULL
+    created_at timestamp(6) without time zone NOT NULL,
+    alerts_count integer
 );
 
 
@@ -1529,6 +1637,8 @@ CREATE TABLE public.purchase_orders (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     stock_count_id bigint,
+    emailed_at timestamp(6) without time zone,
+    emailed_to character varying,
     CONSTRAINT purchase_orders_status_check CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'pending_approval'::character varying, 'approved'::character varying, 'ordered'::character varying, 'partially_received'::character varying, 'received'::character varying, 'closed'::character varying, 'cancelled'::character varying])::text[])))
 );
 
@@ -1987,6 +2097,7 @@ CREATE TABLE public.stock_count_lines (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     matched boolean,
+    variance numeric(18,4),
     CONSTRAINT stock_count_lines_counted_check CHECK (((counted_quantity IS NULL) OR (counted_quantity >= (0)::numeric))),
     CONSTRAINT stock_count_lines_resolution_check CHECK (((resolution IS NULL) OR ((resolution)::text = ANY ((ARRAY['adjust'::character varying, 'keep'::character varying])::text[])))),
     CONSTRAINT stock_count_lines_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'counted'::character varying, 'recount'::character varying])::text[])))
@@ -2408,6 +2519,46 @@ ALTER SEQUENCE public.units_id_seq OWNED BY public.units.id;
 
 
 --
+-- Name: usage_rates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.usage_rates (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    item_id bigint NOT NULL,
+    location_id bigint,
+    daily_rate numeric(18,6),
+    used numeric(18,4) DEFAULT 0.0 NOT NULL,
+    uses integer DEFAULT 0 NOT NULL,
+    history_days integer DEFAULT 0 NOT NULL,
+    last_used_at timestamp(6) without time zone,
+    last_year_used numeric(18,4),
+    last_year_uses integer,
+    computed_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT usage_rates_daily_rate_check CHECK (((daily_rate IS NULL) OR (daily_rate >= (0)::numeric)))
+);
+
+
+--
+-- Name: usage_rates_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.usage_rates_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: usage_rates_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.usage_rates_id_seq OWNED BY public.usage_rates.id;
+
+
+--
 -- Name: user_sessions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2743,6 +2894,13 @@ ALTER TABLE ONLY public.invitations ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: invite_links id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links ALTER COLUMN id SET DEFAULT nextval('public.invite_links_id_seq'::regclass);
+
+
+--
 -- Name: item_barcodes id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -2789,6 +2947,13 @@ ALTER TABLE ONLY public.items ALTER COLUMN id SET DEFAULT nextval('public.items_
 --
 
 ALTER TABLE ONLY public.kit_lines ALTER COLUMN id SET DEFAULT nextval('public.kit_lines_id_seq'::regclass);
+
+
+--
+-- Name: kit_suggestion_dismissals id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kit_suggestion_dismissals ALTER COLUMN id SET DEFAULT nextval('public.kit_suggestion_dismissals_id_seq'::regclass);
 
 
 --
@@ -3037,6 +3202,13 @@ ALTER TABLE ONLY public.units ALTER COLUMN id SET DEFAULT nextval('public.units_
 
 
 --
+-- Name: usage_rates id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates ALTER COLUMN id SET DEFAULT nextval('public.usage_rates_id_seq'::regclass);
+
+
+--
 -- Name: user_sessions id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3216,6 +3388,14 @@ ALTER TABLE ONLY public.invitations
 
 
 --
+-- Name: invite_links invite_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links
+    ADD CONSTRAINT invite_links_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: item_barcodes item_barcodes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3269,6 +3449,14 @@ ALTER TABLE ONLY public.items
 
 ALTER TABLE ONLY public.kit_lines
     ADD CONSTRAINT kit_lines_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: kit_suggestion_dismissals kit_suggestion_dismissals_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kit_suggestion_dismissals
+    ADD CONSTRAINT kit_suggestion_dismissals_pkey PRIMARY KEY (id);
 
 
 --
@@ -3560,6 +3748,14 @@ ALTER TABLE ONLY public.units
 
 
 --
+-- Name: usage_rates usage_rates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates
+    ADD CONSTRAINT usage_rates_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: user_sessions user_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3604,6 +3800,13 @@ ALTER TABLE ONLY public.webhook_endpoints
 --
 
 CREATE INDEX idx_on_organization_id_item_id_created_at_639f6ca50e ON public.stock_movements USING btree (organization_id, item_id, created_at);
+
+
+--
+-- Name: idx_on_organization_id_item_ids_a1eacde861; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_on_organization_id_item_ids_a1eacde861 ON public.kit_suggestion_dismissals USING btree (organization_id, item_ids);
 
 
 --
@@ -3719,6 +3922,20 @@ CREATE INDEX index_adjustment_requests_pending_by_item ON public.adjustment_requ
 
 
 --
+-- Name: index_alerts_cleared; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_alerts_cleared ON public.alerts USING btree (organization_id, resolved_at) WHERE ((status)::text = 'resolved'::text);
+
+
+--
+-- Name: index_alerts_current_dedupe; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_alerts_current_dedupe ON public.alerts USING btree (organization_id, dedupe_key) WHERE ((status)::text = ANY ((ARRAY['open'::character varying, 'dismissed'::character varying])::text[]));
+
+
+--
 -- Name: index_alerts_on_organization_id_and_status_and_triggered_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3726,10 +3943,10 @@ CREATE INDEX index_alerts_on_organization_id_and_status_and_triggered_at ON publ
 
 
 --
--- Name: index_alerts_open_dedupe; Type: INDEX; Schema: public; Owner: -
+-- Name: index_alerts_to_notify; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX index_alerts_open_dedupe ON public.alerts USING btree (organization_id, dedupe_key) WHERE ((status)::text = 'open'::text);
+CREATE INDEX index_alerts_to_notify ON public.alerts USING btree (organization_id) WHERE (((status)::text = 'open'::text) AND (notified_at IS NULL));
 
 
 --
@@ -3936,6 +4153,27 @@ CREATE UNIQUE INDEX index_invitations_on_token_digest ON public.invitations USIN
 
 
 --
+-- Name: index_invite_links_on_created_by_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_invite_links_on_created_by_id ON public.invite_links USING btree (created_by_id);
+
+
+--
+-- Name: index_invite_links_on_organization_id_and_expires_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_invite_links_on_organization_id_and_expires_at ON public.invite_links USING btree (organization_id, expires_at);
+
+
+--
+-- Name: index_invite_links_on_token_digest; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_invite_links_on_token_digest ON public.invite_links USING btree (token_digest);
+
+
+--
 -- Name: index_item_barcodes_on_organization_id_and_item_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4111,6 +4349,13 @@ CREATE INDEX index_items_on_part_numbers ON public.items USING gin (part_numbers
 
 
 --
+-- Name: index_items_on_search_text_trgm; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_items_on_search_text_trgm ON public.items USING gin (search_text public.gin_trgm_ops);
+
+
+--
 -- Name: index_items_on_search_vector; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4129,6 +4374,13 @@ CREATE UNIQUE INDEX index_kit_lines_on_kit_id_and_item_id ON public.kit_lines US
 --
 
 CREATE INDEX index_kit_lines_on_organization_id_and_item_id ON public.kit_lines USING btree (organization_id, item_id);
+
+
+--
+-- Name: index_kit_suggestion_dismissals_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_kit_suggestion_dismissals_on_user_id ON public.kit_suggestion_dismissals USING btree (user_id);
 
 
 --
@@ -4524,6 +4776,13 @@ CREATE INDEX index_stock_count_lines_on_stock_count_id_and_status ON public.stoc
 
 
 --
+-- Name: index_stock_count_lines_results_by_item; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_stock_count_lines_results_by_item ON public.stock_count_lines USING btree (organization_id, item_id) WHERE (matched IS NOT NULL);
+
+
+--
 -- Name: index_stock_count_lines_uniqueness; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4591,6 +4850,13 @@ CREATE INDEX index_stock_movements_on_organization_id_and_created_at ON public.s
 --
 
 CREATE INDEX index_stock_movements_on_organization_id_and_item_unit_id ON public.stock_movements USING btree (organization_id, item_unit_id) WHERE (item_unit_id IS NOT NULL);
+
+
+--
+-- Name: index_stock_transactions_by_person; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_stock_transactions_by_person ON public.stock_transactions USING btree (organization_id, user_id, created_at);
 
 
 --
@@ -4731,6 +4997,13 @@ CREATE UNIQUE INDEX index_units_on_organization_id_and_id ON public.units USING 
 --
 
 CREATE UNIQUE INDEX index_unknown_scans_idempotency ON public.stock_count_unknown_scans USING btree (organization_id, client_uuid);
+
+
+--
+-- Name: index_usage_rates_uniqueness; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_usage_rates_uniqueness ON public.usage_rates USING btree (organization_id, item_id, location_id) NULLS NOT DISTINCT;
 
 
 --
@@ -4955,6 +5228,22 @@ ALTER TABLE ONLY public.import_rows
 
 ALTER TABLE ONLY public.support_sessions
     ADD CONSTRAINT fk_rails_14cd9ea1fd FOREIGN KEY (organization_id, support_grant_id) REFERENCES public.support_grants(organization_id, id);
+
+
+--
+-- Name: usage_rates fk_rails_171d9433ad; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates
+    ADD CONSTRAINT fk_rails_171d9433ad FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: invite_links fk_rails_17b455caa3; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links
+    ADD CONSTRAINT fk_rails_17b455caa3 FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
 --
@@ -5262,6 +5551,14 @@ ALTER TABLE ONLY public.offline_mutations
 
 
 --
+-- Name: usage_rates fk_rails_4ef4fd6ddc; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates
+    ADD CONSTRAINT fk_rails_4ef4fd6ddc FOREIGN KEY (organization_id, item_id) REFERENCES public.items(organization_id, id) ON DELETE CASCADE;
+
+
+--
 -- Name: item_tags fk_rails_51f58fc3f2; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5355,6 +5652,14 @@ ALTER TABLE ONLY public.kit_lines
 
 ALTER TABLE ONLY public.stock_movements
     ADD CONSTRAINT fk_rails_607dc97c0b FOREIGN KEY (organization_id, item_unit_id) REFERENCES public.item_units(organization_id, id);
+
+
+--
+-- Name: kit_suggestion_dismissals fk_rails_61577decde; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kit_suggestion_dismissals
+    ADD CONSTRAINT fk_rails_61577decde FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
 
 
 --
@@ -5686,6 +5991,14 @@ ALTER TABLE ONLY public.kits
 
 
 --
+-- Name: invite_links fk_rails_9e6df29505; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links
+    ADD CONSTRAINT fk_rails_9e6df29505 FOREIGN KEY (organization_id, role_id) REFERENCES public.roles(organization_id, id);
+
+
+--
 -- Name: saved_reports fk_rails_9f4ebdc617; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5942,6 +6255,14 @@ ALTER TABLE ONLY public.stock_levels
 
 
 --
+-- Name: usage_rates fk_rails_c8f7d51ac7; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_rates
+    ADD CONSTRAINT fk_rails_c8f7d51ac7 FOREIGN KEY (organization_id, location_id) REFERENCES public.locations(organization_id, id) ON DELETE CASCADE;
+
+
+--
 -- Name: checkout_returns fk_rails_cae5c8294a; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6083,6 +6404,14 @@ ALTER TABLE ONLY public.membership_locations
 
 ALTER TABLE ONLY public.stock_count_lines
     ADD CONSTRAINT fk_rails_df39262ea7 FOREIGN KEY (organization_id, lot_id) REFERENCES public.lots(organization_id, id);
+
+
+--
+-- Name: kit_suggestion_dismissals fk_rails_e01be737c2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.kit_suggestion_dismissals
+    ADD CONSTRAINT fk_rails_e01be737c2 FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -6230,6 +6559,14 @@ ALTER TABLE ONLY public.recent_views
 
 
 --
+-- Name: invite_links fk_rails_f7b847651f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.invite_links
+    ADD CONSTRAINT fk_rails_f7b847651f FOREIGN KEY (created_by_id) REFERENCES public.users(id);
+
+
+--
 -- Name: item_barcodes fk_rails_f8205c37a7; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6268,6 +6605,14 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209160000'),
+('20261209150000'),
+('20261209140000'),
+('20261209130000'),
+('20261209124500'),
+('20261209110000'),
+('20261209100000'),
+('20261209090000'),
 ('20261208190000'),
 ('20261208161907'),
 ('20261208161742'),

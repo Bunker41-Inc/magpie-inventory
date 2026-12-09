@@ -259,7 +259,8 @@ class CrewScreensTest < ActionDispatch::IntegrationTest
     sign_in user
     post organizations_path, params: { organization: { name: "Bean There", use_case: "cafe", starter: "1", currency: "CAD" } }
     created = Organization.find_by!(name: "Bean There")
-    assert_equal [ "Café", "Back room", "Fridge", "Freezer", "Front counter" ], created.locations.order(:id).map(&:name)
+    assert_equal [ "Bean There", "Back room", "Fridge", "Freezer", "Front counter" ], created.locations.order(:id).map(&:name)
+    assert_equal [ "Bean There" ] * 4, created.locations.where.not(parent_id: nil).map { |place| place.parent.name }, "the café's own rooms are inside it"
     assert_includes created.categories.map(&:name), "Cups & lids"
     assert_equal %w[lots], created.features
   end

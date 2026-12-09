@@ -101,7 +101,7 @@ module Counts
         return Result.new(status: :ok, line: entry.line, entry:, unknown_scan: nil, location: entry.line.location, message: entry.line.item.name, replayed: true)
       end
       if (scan = StockCountUnknownScan.find_by(organization_id: @count.organization_id, client_uuid: @client_uuid))
-        return Result.new(status: :unknown, line: nil, entry: nil, unknown_scan: scan, location: scan.location, message: unknown_message(scan.value), replayed: true)
+        return Result.new(status: :unknown, line: nil, entry: nil, unknown_scan: scan, location: scan.location, message: unknown_message(scan.value, scan.location), replayed: true)
       end
       nil
     end
@@ -129,12 +129,15 @@ module Counts
         organization: @count.organization, stock_count: @count, location: @location, user: @actor.user,
         value: Barcodes::Normalizer.clean(@code), quantity: (Quantity.parse(@quantity_input.to_s) || 1).abs, client_uuid: @client_uuid
       )
-      @unknown_result = Result.new(status: :unknown, line: nil, entry: nil, unknown_scan: scan, location: @location, message: unknown_message(scan.value), replayed: false)
+      @unknown_result = Result.new(status: :unknown, line: nil, entry: nil, unknown_scan: scan, location: @location, message: unknown_message(scan.value, @location), replayed: false)
     rescue ActiveRecord::RecordNotUnique
       @unknown_result = replay
     end
 
-    def unknown_message(value) = "New code #{value}: saved with its quantity. It's counted once it's named."
+    def unknown_message(value, location)
+      return "New code #{value}: saved with its quantity. It's counted once it's named." if location
+      "New code #{value}: saved with its quantity. Say where it was when it's named." # All locations: no place yet
+    end
 
     def location_result
       authorize_location!(@location)
@@ -147,7 +150,7 @@ module Counts
         return @line
       end
       raise ArgumentError, "Choose an item" unless @item
-      raise ArgumentError, "Choose where you're counting" unless @location
+      raise ArgumentError, "Choose where you're counting (Counting at…), then scan #{@item.name} again" unless @location
       raise Conflict, "Item not found" unless @item.organization_id == @count.organization_id && @location.organization_id == @count.organization_id
 
       @lot ||= named_lot if @lot_number && @item.track_lots?

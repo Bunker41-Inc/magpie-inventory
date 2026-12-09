@@ -47,7 +47,7 @@ Click **Add unit** and fill in:
 
 Click **Save**. **Edit** changes any of the three. **Delete** appears only for units no item uses.
 
-If an import names a unit you don't have yet, Magpie adds it with 2 decimals allowed. See [Importing your items](/help/importing).
+An import matches the file's units to yours, including common ways of writing them (*pcs* and *ea* are **Each**, *gal* is **Gallon**). A unit you don't have yet is listed under **New units** in the preview, and added counted in whole numbers unless the file has fractions of it. See [Importing from a spreadsheet](/help/importing#units-and-packs-in-the-file).
 
 ### Decimal places
 **Decimals allowed** decides how precise quantities can be. A unit with 0 takes whole numbers only, so nobody records 2.5 hammers. A unit with 3 takes amounts like 1.255 kg.
@@ -100,4 +100,4 @@ With an ordering pack:
 You can change **Per package** on any purchase order line, with or without a pack set up.
 
 ### Packs in imports
-An import can set an item's pack with a **Pack name (e.g. Case)** column and a **Units per pack** column. A pack named *Each*, or with 1 in it, is skipped. See [Importing your items](/help/importing).
+An import can set an item's pack with a **Pack name (e.g. Case)** column and a **Units per pack** column. A pack named *Each*, or with 1 in it, is skipped. A unit like *sleeve* or *case* on a row that says how many are in it (*12oz hot cups (sleeve of 50)*) becomes a pack too, and the item is counted one by one. See [Importing from a spreadsheet](/help/importing#units-and-packs-in-the-file).

@@ -22,6 +22,7 @@ module Demo
       wipe
       load Rails.root.join("db/seeds.rb")
       kestrel
+      Organization.find_each { |organization| Inventory::Forecast.refresh!(organization) } # usage rates (ADR-078), not waiting for the night
       @out.puts "Demo site rebuilt."
     end
 

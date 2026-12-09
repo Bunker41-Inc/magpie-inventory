@@ -1,9 +1,17 @@
 <%# From "what's low" to ordering. With purchase orders on: the way to order. Off (new organizations
-    start without them, counting-first, ADR-023): where to turn them on, for people who can. %>
+    start without them, counting-first, ADR-023): the shopping list, to buy it at the shop (ADR-080), and where to turn
+    purchase orders on, for people who can. %>
 <% if current_organization.feature?("purchasing") %>
   <% if can?("purchasing.manage") %>
     <%= link_to reorder_suggestions_path, class: local_assigns[:css] || "btn-secondary btn-sm" do %><%= icon("cart", class: "size-4") %> Order what's low<% end %>
   <% end %>
-<% elsif can?("settings.manage") %>
-  <p class="text-[13px] text-muted">Want to order from vendors here? <%= link_to "Turn on purchase orders", settings_organization_path(anchor: "features"), class: "link" %></p>
+<% elsif can?("stock.adjust") || can?("settings.manage") %>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <% if can?("stock.adjust") %>
+      <%= link_to shopping_list_path, class: local_assigns[:css] || "btn-secondary btn-sm" do %><%= icon("list-checks", class: "size-4") %> Shopping list<% end %>
+    <% end %>
+    <% if can?("settings.manage") %>
+      <p class="text-[13px] text-muted">Want to order from vendors here? <%= link_to "Turn on purchase orders", settings_organization_path(anchor: "features"), class: "link" %></p>
+    <% end %>
+  </div>
 <% end %>

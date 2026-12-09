@@ -71,6 +71,21 @@ class HeavyDieselSeed
   Family = Struct.new(:category, :weight, :names, :unit, :cost, :stock, :vendor, :kind, :pack, :place,
                       :critical, :line_stock, :tracking, keyword_init: true)
 
+  # Kits the stores staff set up for the services they gather most (ADR-034): parts by name and how many, oil by the
+  # litre. When one's used, each line comes from its own shelf or the oil room (Kits::Plan).
+  KITS = {
+    "PM 250 h service · haul truck" => [
+      "Every 250 hours on the 100-tonne haul trucks: engine oil and filter, fuel filters.",
+      [ [ "Oil filter, spin-on", 2 ], [ "Fuel filter, primary, 30 micron", 1 ], [ "Fuel filter, secondary, 10 micron", 1 ],
+        [ "Fuel water separator, spin-on", 1 ], [ "Engine oil, 15W-40", 38 ] ]
+    ],
+    "Hydraulic service · wheel loader" => [
+      "Every 1,000 hours on the wheel loaders: hydraulic filters, tank breather, and oil to top up.",
+      [ [ "Hydraulic filter element, return line, 10 micron", 2 ], [ "Hydraulic filter element, pressure line, 6 micron", 1 ],
+        [ "Breather, hydraulic tank, desiccant", 1 ], [ "Hydraulic oil, ISO 46", 20 ] ]
+    ]
+  }.freeze
+
   # Tools checked on a schedule: name pattern => days between checks.
   CALIBRATED = { /detector/i => 180, /harness|lifeline|tripod|respirator/i => 180,
                  /torque|multimeter|thermometer|tester|test kit|gauge|borescope|hoist|jack/i => 365 }.freeze
@@ -106,8 +121,10 @@ class HeavyDieselSeed
       build_catalog_structure
       insert_items
       import_stock
+      build_kits
     end
     play_history
+    Inventory::Forecast.refresh!(@org) # how fast each part is used, from the history just played (ADR-078)
     open_alerts
 
     # The demo login still lands in the small demo; Kestrel Steel is in the organization switcher.
@@ -149,12 +166,15 @@ class HeavyDieselSeed
   # ---- organization, people, places -------------------------------------------
 
   def build_organization
-    org = Organizations::Setup.call(user: @user, name: NAME, use_case: "warehouse", starter: false, currency: "CAD", time_zone: ZONE)
+    # Its places are built below (build_locations), the stores and the shop first.
+    org = Organizations::Setup.call(user: @user, name: NAME, use_case: "warehouse", starter: false, currency: "CAD", time_zone: ZONE, main_place: false)
     # Big-ticket orders need a second person's approval; members' adjustments
     # of more than 10 units wait for a manager.
     org.update!(features: %w[purchasing checkouts lots serials],
                 po_approval_required: true, po_approval_threshold: 5_000, allow_self_approval: false,
                 require_adjustment_approval: true, adjustment_approval_threshold: 10, expiry_warning_days: 60)
+    # Two months in, it's long set up: no setup list on Home (Dashboard::SetupSteps).
+    org.update!(settings: org.settings.merge("setup_done" => Dashboard::SetupSteps::KEYS))
     org
   end
 
@@ -387,6 +407,19 @@ class HeavyDieselSeed
     end
   end
 
+  # The kits, each part the first of its name (ignoring the part number) with plenty in stock. A smaller account
+  # (ITEMS=…) may not have every part; a kit is made from what there is.
+  def build_kits
+    KITS.each do |name, (notes, parts)|
+      lines = parts.each_with_index.filter_map do |(base, quantity), position|
+        item = @org.items.where("name = ? OR name LIKE ?", base, "#{Item.sanitize_sql_like(base)} (%")
+                    .where("quantity_on_hand >= ?", quantity * 2).order(:name).first
+        { item_id: item.id, quantity:, position: } if item
+      end
+      @org.kits.create!(name:, notes:, lines_attributes: lines) if lines.size >= 2
+    end
+  end
+
   # Serial numbers for the opening stock of serialized items, waiting to be
   # brought into stock by the import (the ledger moves them in).
   def insert_units(quantities, items)
@@ -480,6 +513,8 @@ class HeavyDieselSeed
       ids.each_slice(2_000) { |slice| Alerts::Evaluator.check_stock(@org, slice) }
       Alerts::Evaluator.daily(@org)
     end
+    # Already there before anyone signed in: no summary goes out about them (Alerts::Summary, ADR-079).
+    @org.alerts.open.where(notified_at: nil).update_all(notified_at: Time.current)
     # People have read what's more than a couple of days old.
     @org.notifications.where(created_at: ...2.days.ago).update_all("read_at = created_at + interval '3 hours'")
     say "Opened #{@org.alerts.open.count} alerts"

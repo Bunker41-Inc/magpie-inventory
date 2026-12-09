@@ -58,7 +58,15 @@ class Location < ApplicationRecord
   validate :cannot_archive_with_stock, if: -> { archived_at_changed? && archived_at.present? }
   validate(on: :create) { errors.add(:base, "Your plan allows #{organization.entitlement(:locations)} locations. Upgrade to add more.") if organization && !organization.within_limit?(:locations) }
 
-  scope :ordered, -> { order(:position, :name) }
+  # Each place, then the places inside it, each level by position and then name, with numbers in names counting up
+  # ("Aisle 2" before "Aisle 10", magpie_natural_key): the order of every list of places to choose from (ADR-073).
+  scope :ordered, -> {
+    reorder(Arel.sql(<<~SQL.squish))
+      ARRAY(SELECT (lpad(p.position::text, 10, '0') || ' ' || magpie_natural_key(p.name)) COLLATE "C"
+            FROM unnest(locations.ancestor_ids || locations.id) WITH ORDINALITY AS a(id, n)
+            JOIN locations p ON p.id = a.id ORDER BY a.n), locations.id
+    SQL
+  }
 
   def kind_label = KINDS.dig(kind, :label)
   def icon = KINDS.dig(kind, :icon)

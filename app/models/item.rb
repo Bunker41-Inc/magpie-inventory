@@ -29,6 +29,8 @@ class Item < ApplicationRecord
   has_many :item_units, -> { order(:serial_number) }, dependent: :restrict_with_error
   has_many :stock_levels, dependent: :restrict_with_error
   has_many :reorder_levels, dependent: :delete_all
+  # How fast it's used (ADR-078): the whole item's rate, worked out by Inventory::Forecast.
+  has_one :usage_rate, -> { where(location_id: nil) }, inverse_of: :item
   has_many :kit_lines, dependent: :delete_all
   has_many :stock_movements, dependent: :restrict_with_error
   has_many :favorites, dependent: :delete_all
@@ -67,6 +69,9 @@ class Item < ApplicationRecord
   before_validation :assign_identifiers, on: :create
   before_validation :apply_pending_tags
   before_validation { self.track_lots = true if track_expiry? }
+  # A new minimum, archiving or restoring raises or clears its stock alerts straight away, not at the next stock
+  # change or the daily sweep (ADR-079).
+  after_update_commit -> { StockAlertsJob.perform_later(organization_id, [ id ]) }, if: -> { saved_change_to_min_quantity? || saved_change_to_archived_at? }
 
   scope :ordered, -> { order(:name, :id) }
   scope :low_stock, -> { where.not(min_quantity: nil).where("items.quantity_on_hand <= items.min_quantity") }
@@ -80,23 +85,9 @@ class Item < ApplicationRecord
     where(id: StockLevel.where(location_id: Location.subtree_of(location).select(:id)).where.not(quantity: 0).select(:item_id))
   }
 
-  # Full-text + fuzzy + exact-code search. Barcode, label code and serial
-  # number matches are exact (after normalization) so scans never fuzzy-match.
-  scope :search, ->(query) {
-    query = query.to_s.strip.first(200)
-    next all if query.blank?
-    words = query.downcase.scan(/[[:alnum:]]+/).first(8)
-    tsquery = words.map { |w| "#{w}:*" }.join(" & ")
-    candidates = Barcodes::Normalizer.lookup_candidates(query)
-    like = "%#{sanitize_sql_like(query)}%"
-    where(<<~SQL.squish, tsquery:, like:, code: PublicCode.normalize(query), candidates:, serial: query.downcase)
-      (:tsquery <> '' AND items.search_vector @@ to_tsquery('simple', :tsquery))
-      OR items.name ILIKE :like OR items.sku ILIKE :like OR items.code = :code OR items.vendor_sku ILIKE :like
-      OR EXISTS (SELECT 1 FROM unnest(items.part_numbers) part WHERE part ILIKE :like)
-      OR items.id IN (SELECT item_id FROM item_barcodes b WHERE b.organization_id = items.organization_id AND b.lookup_value IN (:candidates))
-      OR items.id IN (SELECT item_id FROM item_units u WHERE u.organization_id = items.organization_id AND lower(u.serial_number) = :serial)
-    SQL
-  }
+  # Items matching what was typed, exactly: by any word of the name, SKU, part numbers or custom fields, part of a
+  # code, or a barcode, label code or serial number. Items::Search adds close matches and the best-first order.
+  scope :search, ->(query) { Items::Search.exact(all, query) }
 
   def to_s = name
   # Other numbers the part goes by (OEM, aftermarket, superseded), as typed: "A, B; C".
@@ -121,8 +112,10 @@ class Item < ApplicationRecord
   # The pack purchase orders default to (ADR-026).
   def order_pack = item_packs.find(&:for_ordering?)
 
+  # By its own minimum only (Items::Health also counts minimums at places and what's on order, ADR-074). Out of stock
+  # with no minimum isn't at risk: it's out, not stocked.
   def stock_state
-    if out_of_stock? then :out
+    if out_of_stock? then min_quantity ? :out : :not_stocked
     elsif low_stock? then :low
     else :ok
     end

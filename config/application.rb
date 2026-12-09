@@ -37,6 +37,8 @@ module MagpieInventory
 
     # Times are stored in UTC; each request switches to the organization's zone.
     config.time_zone = "UTC"
+    # Lets a message be a whole sentence of its own ("The passwords don't match…", config/locales/en.yml).
+    config.active_model.i18n_customize_full_message = true
 
     config.generators do |g|
       g.helper false

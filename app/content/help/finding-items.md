@@ -4,28 +4,30 @@ summary: "Search, browse, filter and sort your item list, then change or archive
 chapter: items
 position: 2
 learn:
-  - What the item list's search looks at, from names to barcodes, serial numbers and part numbers.
+  - What search looks at, from names to part numbers, custom fields, barcodes and serial numbers, and how it handles a misspelling.
   - How to browse by category and narrow the list with each filter and sort.
   - How to change the category, tags or minimum of many items at once, or archive them.
   - How to find archived items, your favourites and the search across everything.
-keywords: [find, search, look up, lookup, filter, sort, browse, category, folder, list view, grid view, low stock, out of stock, last counted, bulk edit, bulk update, bulk action, mass edit, select all, archive, archived, restore, saved view, bookmark, favourite, favorite]
+keywords: [find, search, look up, lookup, misspelling, typo, did you mean, part number, oem, filter, sort, browse, category, folder, list view, grid view, low stock, out of stock, last counted, bulk edit, bulk update, bulk action, mass edit, select all, archive, archived, restore, saved view, bookmark, favourite, favorite]
 ---
 The item list under **Items** is where you look things up and tidy your catalogue. Everyone who can sign in can search and filter it. Changing many items at once is for people who can edit items.
 
 ![The item list with category tiles across the top, the search box and filters, and a table of items](item-list "Items")
 
 ## Search the list
-Type in **Search name, SKU, barcode or serial**; on a computer, pressing **/** jumps to it. The list updates as you type. Search looks at:
+Type in **Search name, part number, barcode or serial**; on a computer, pressing **/** jumps to it. The list updates as you type. Search looks at:
 
-- the name, SKU, description and private notes, matching the start of each word you type
-- the vendor's part number and **Other part numbers**, anywhere in the number
+- the name, SKU, vendor's part number, **Other part numbers**, custom field values, description and private notes, matching the start of each word you type
+- the name, SKU and part numbers for what you typed anywhere in them, so *1355* finds *LF-11355*
 - the item's label code, any of its barcodes and any of its serial numbers, which must match exactly
 
-Typing *bolt 24* finds items with words starting *bolt* and *24*. Barcodes, serial numbers and label codes have to be complete: part of a barcode won't find it.
+Typing *bolt 24* finds items with words starting *bolt* and *24*. Dashes and spaces in a part number don't matter: *lf11355*, *LF 11355* and *LF-11355* all find it. Barcodes, serial numbers and label codes have to be complete: part of a barcode won't find it.
+
+If nothing matches what you typed, Magpie corrects a misspelt word to the nearest word your own items use and says so: *oil filtr* shows **Showing "oil filter" instead** with the oil filters. Numbers and codes are never changed.
 
 On a computer, the scan button next to the search box opens the camera to look up a barcode. On a phone or tablet, use the round scan button in the middle of the tab bar. See [Scanning](/help/scanning).
 
-Archived items aren't searched. Custom field values aren't either; use a tag or category for anything you need to filter by.
+Archived items aren't searched.
 
 ## Browse by category
 Categories sit as tiles above the list, each with how many items it holds, the categories inside it included. At the top level, the first tile, **All items**, shows everything.
@@ -47,7 +49,7 @@ Click **Filter** to open the filters. Each one applies as soon as you choose it,
 
 With a **Stock** filter on, the heading says what's showing, with **Show everything** to drop it. When you're looking at low or out-of-stock items, purchase orders are on and you can manage purchasing, **Order what's low** takes you to what to reorder (see [Reordering](/help/reordering)).
 
-![The Filter panel open over the item list, with Stock, Last counted, Location, Tag and Type](item-list-filters "Items › Filter")
+![The Filter panel open over the item list, with Only my favorites, Stock, Runs out, Last counted, Location, Tag and Type](item-list-filters "Items › Filter")
 
 Home opens this list already filtered from each group under **Stock health** and the low-stock line under **Needs you**, and **Counts** does from each age under **Count freshness**.
 
@@ -88,4 +90,10 @@ A change applies to every selected item or to none. If one item can't be saved, 
 Star an item on its page to keep it handy: **Filter › Only my favorites** lists your starred items, and **Search** shows them, with the last six items you opened, before you type. Each person has their own.
 
 ## Search everything
-**Search** (in the sidebar on a computer, or under **More** on a phone) looks through items, places and categories at once. A complete barcode, label code, SKU or serial number shows **Exact match** at the top, with the item's name. If nothing matches, people who can edit items get a link to add what they typed as a new item.
+**Search** (in the sidebar on a computer, or under **More** on a phone) looks through items, places and categories at once, the same way as the item list. A complete barcode, label code, SKU or serial number shows **Exact match** at the top, with the item's name.
+
+It says how many items match and lists the best 30: the name, SKU or code exactly as typed first, then names starting with it. Among matches that are equally good, the items you changed stock of in the last 30 days come first, the latest first. Each shows how much there is, and where most of it is among the places you can see, such as *39 in Aisle 01 › Shelf A · 1 more place*. When more match, **See all** opens them all in the item list with the same search.
+
+If nothing matches, even with a misspelling corrected, **Did you mean** lists the items with the nearest names. People who can edit items also get a link to add what they typed as a new item.
+
+The item search on **Use stock**, **Damaged or lost**, **Move stock**, **Update stock** and **Check out** works the same way.

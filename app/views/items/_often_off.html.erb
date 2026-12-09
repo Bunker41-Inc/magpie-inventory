@@ -1,0 +1,9 @@
+<%# Counts of this item are often off what was expected (Counts::OftenOff, ADR-079): say so, and offer to count it
+    again. Never what was expected, so blind counters learn nothing from it. Locals: item, flag %>
+<p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]" id="often-off">
+  <span class="badge-warning"><%= flag.label %></span>
+  <% if flag.drift&.positive? && can?("stock.view_cost") %><span class="text-muted"><%= money(flag.drift) %> off in all</span><% end %>
+  <% if can?("counts.manage") && item.active? %>
+    <%= link_to "Count it again", new_stock_count_path(scope_kind: "items", item_ids: [ item.id ]), class: "link" %>
+  <% end %>
+</p>

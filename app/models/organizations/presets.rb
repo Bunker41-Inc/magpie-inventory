@@ -87,10 +87,44 @@ module Organizations
       build("office_supplies", label: "Office supplies", icon: "file",
             places: [ [ "Office", "building", [ [ "Supply closet", "room" ] ] ] ], categories: [ "Paper", "Printer supplies", "Kitchen" ],
             legacy: %w[checkouts purchasing], crew_jobs: %w[count use deliveries find]),
-      build("general", label: "General inventory", icon: "package", places: [ [ "Main location", "area" ] ])
+      build("general", label: "General inventory", icon: "package", places: [ [ "Main location", "building" ] ])
     ].index_by(&:key).freeze
 
     def self.fetch(key) = ALL.fetch(key.to_s) { ALL.fetch("general") }
     def self.keys = ALL.keys
+
+    # Kinds of place that are the business's own premises, and ones that sit apart from them.
+    PREMISES = %w[building store warehouse].freeze
+    APART = %w[vehicle job_site].freeze
+
+    # The places a new organization starts with (ADR-072), as [name, kind, children]: one named after the business, so
+    # stock always has a home. With the examples, the business type's places go inside it (its premises, like Café or
+    # Shop, become it), and vans, trucks and job sites beside it.
+    def self.starting_places(key, name:, examples:)
+      preset = fetch(key)
+      first = preset.places.first
+      main, inside, apart =
+        if PREMISES.include?(first&.second)
+          [ [ name, first.second ], Array(first.third), preset.places.drop(1) ]
+        else
+          [ [ name, "building" ], *preset.places.partition { |(_, kind)| !APART.include?(kind) } ]
+        end
+      return [ [ *main, [] ] ] unless examples
+      # A business called "Van 1" keeps one Van 1.
+      [ [ *main, inside ], *apart.reject { |(other)| other.casecmp?(name.to_s) } ]
+    end
+
+    # What ticking "Add example places" adds, in words, for the setup screen: "Bean There Café › Back room, Fridge,
+    # Freezer and Front counter, with categories to match. Without them, you start with one place: Bean There Café."
+    def self.starting_places_hint(key, name:)
+      (_, _, inside), *apart = starting_places(key, name:, examples: true)
+      words = ->(places) { places.map(&:first).to_sentence(last_word_connector: " and ") }
+      places = [ ("#{name} › #{words.(inside)}" if inside.any?), ("plus #{words.(apart)}" if apart.any?) ].compact.join(", ")
+      places = "#{name}, #{places}" if inside.empty? && apart.any?
+      categories = fetch(key).categories.any?
+      alone = "start with one place: #{name}."
+      return "#{categories ? 'Categories to match. Either way, you' : 'You'} #{alone}" if places.empty?
+      "#{places}#{', with categories to match' if categories}. Without them, you #{alone}"
+    end
   end
 end

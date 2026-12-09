@@ -4,44 +4,10 @@
   <%= page_header(u[:label], back: { path: dashboard_path, label: "Home" }) %>
 
   <% if @kit %>
-    <%= form_with url: usage_path, method: :post, class: "card card-pad space-y-5", data: { turbo_action: "replace" } do %>
-      <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
-      <%= hidden_field_tag :kit_id, @kit.id %>
-      <% if @kit_error %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @kit_error %></div><% end %>
-      <div class="flex items-center gap-3">
-        <span class="size-12 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("box") %></span>
-        <p class="flex-1 min-w-0 font-semibold line-clamp-2 break-words"><%= @kit.name %></p>
-        <%= link_to "Change", usage_path, class: "btn-ghost btn-sm", data: in_place_visit %>
-      </div>
-      <fieldset>
-        <legend class="label mb-1">How much of each</legend>
-        <p class="hint mb-2">Change a number if this time was different; 0 leaves it out.</p>
-        <div class="divide-line">
-          <% @kit.lines.each do |line| %>
-            <div class="flex items-center gap-3 py-2">
-              <label for="kit_line_<%= line.id %>" class="flex-1 min-w-0 text-[15px] line-clamp-2 break-words"><%= line.item.name %></label>
-              <%= text_field_tag "lines[#{line.id}]", params.dig(:lines, line.id.to_s) || Quantity.to_api(line.quantity), id: "kit_line_#{line.id}", inputmode: "decimal",
-                                 class: "input w-24 text-right tabular-nums" %>
-              <span class="w-10 text-[13px] text-muted"><%= line.item.unit_label %></span>
-            </div>
-          <% end %>
-        </div>
-      </fieldset>
-      <% if @locations.size > 1 %>
-        <div class="field">
-          <%= label_tag :location_id, "From where?", class: "label" %>
-          <%= select_tag :location_id, options_for_select(@locations.map { |l| [ l.path_name, l.id ] }, @location&.id), class: "input",
-                data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: usage_path(kit_id: @kit.id), navigate_param_value: "location_id" } %>
-        </div>
-      <% else %>
-        <%= hidden_field_tag :location_id, @location&.id %>
-      <% end %>
-      <%= render "usage/job_reference" %>
-      <div class="field"><%= label_tag :note, "Anything to add?", class: "label" %><%= text_field_tag :note, params[:note], maxlength: 400, placeholder: "Optional", class: "input" %></div>
-      <%= submit_tag "Use kit", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
-    <% end %>
+    <%= render "usage/kit" %>
 
   <% elsif @item.nil? %>
+    <% if @kit_suggestion %><div class="mb-4"><%= render "kits/suggestion", suggestion: @kit_suggestion, return_to: "use" %></div><% end %>
     <div class="card card-pad space-y-4" data-scan-mode="use">
       <h2 class="text-[17px] font-semibold">What did you use?</h2>
       <button type="button" class="btn-primary btn-lg w-full" data-action="scanner#open" data-scanner-mode-param="use"><%= icon("scan") %> Scan it</button>
@@ -51,19 +17,7 @@
                              data: { action: "input->autosubmit#debounced" }, aria: { label: "Search items" } %>
       <% end %>
       <% if @query_results %>
-        <% if @query_results.any? %>
-          <div class="-mx-4 sm:-mx-5 divide-line border-t border-line">
-            <% @query_results.each do |item| %>
-              <%= link_to usage_path(item_id: item.id), class: "row-link min-h-14", data: in_place_visit do %>
-                <%= render "items/thumb", item: item %>
-                <span class="flex-1 min-w-0 line-clamp-2 break-words font-medium"><%= item.name %></span>
-                <span class="tabular-nums text-muted"><%= qty(item.quantity_on_hand, item) %></span>
-              <% end %>
-            <% end %>
-          </div>
-        <% else %>
-          <p class="text-[14px] text-muted">No items match "<%= params[:q] %>".</p>
-        <% end %>
+        <%= render "items/picker_results", link: ->(item) { usage_path(item_id: item.id) }, data: in_place_visit %>
       <% else %>
         <% if @kits.any? || can?("items.manage") %>
           <div>
@@ -84,7 +38,7 @@
           <div>
             <h3 class="text-[14px] font-medium text-muted mb-2">Used often</h3>
             <div class="flex flex-wrap gap-2">
-              <% @usual.each do |item| %><%= link_to usage_path(item_id: item.id), class: "btn-secondary min-h-11 max-w-full justify-start", title: item.name, data: in_place_visit do %><span class="truncate"><%= item.name %></span><% end %><% end %>
+              <% @usual.each do |item| %><%= link_to usage_path(item_id: item.id), class: "btn-secondary min-h-11 max-w-full justify-start", title: item.name, data: in_place_visit do %><span class="truncate"><%= middle_trim(item.name) %></span><% end %><% end %>
             </div>
           </div>
         <% end %>
@@ -102,7 +56,11 @@
 
   <% else %>
     <% a = @adjustment %>
-    <%= form_with url: usage_path, method: :post, class: "card card-pad space-y-5", data: { controller: "stepper", turbo_action: "replace" } do %>
+    <%# place-stock: "Only 4 ea here" as the amount or place changes; returning: "Brought back unused" says what Save does. %>
+    <%= form_with url: usage_path, method: :post, class: "card card-pad space-y-5",
+                  data: { controller: "stepper place-stock returning", turbo_action: "replace", place_stock_unit_value: @item.unit_label,
+                          place_stock_decimals_value: @item.decimal_places, place_stock_block_value: !current_organization.allow_negative_stock,
+                          returning_unit_value: @item.unit_label } do %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
       <%= hidden_field_tag :item_id, @item.id %>
       <% if a&.errors&.any? %>
@@ -110,7 +68,7 @@
       <% end %>
       <div class="flex items-center gap-3">
         <%= render "items/thumb", item: @item, size: "size-12" %>
-        <div class="flex-1 min-w-0"><p class="font-semibold line-clamp-2 break-words"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
+        <div class="flex-1 min-w-0"><p class="font-semibold break-words"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
         <%= link_to "Change", usage_path, class: "btn-ghost btn-sm", data: in_place_visit %>
       </div>
 
@@ -118,17 +76,28 @@
         <%= label_tag :quantity, "How much? (#{@item.unit_label})", class: "label" %>
         <div class="flex items-stretch gap-2">
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
-          <%= text_field_tag :quantity, params[:quantity].presence || "1", inputmode: "decimal", required: true, autocomplete: "off",
-                             class: "input h-12 text-center text-xl font-semibold tabular-nums", data: { stepper_target: "input", step: @item.quantity_step } %>
+          <%# Starts at this person's usual amount for the item (StockHabits, ADR-080), saying so quietly. %>
+          <% usual = params[:quantity].blank? && @usual_quantity && @usual_quantity != 1 %>
+          <%= text_field_tag :quantity, params[:quantity].presence || (Quantity.to_api(@usual_quantity) if @usual_quantity) || "1", inputmode: "decimal", required: true, autocomplete: "off",
+                             class: "input h-12 text-center text-xl font-semibold tabular-nums", aria: { describedby: [ "use-quantity-short", ("use-quantity-usual" if usual) ].compact.join(" ") },
+                             data: { stepper_target: "input", step: @item.quantity_step, place_stock_target: "quantity", returning_target: "quantity",
+                                     action: "input->place-stock#typed input->returning#update" } %>
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
         </div>
+        <p id="use-quantity-short" class="field-error" role="status" data-place-stock-target="message" hidden></p>
+        <% if usual %><p id="use-quantity-usual" class="hint">Your usual: <%= qty(@usual_quantity, @item) %></p><% end %>
       </div>
 
       <% if @locations.size > 1 %>
         <div class="field">
-          <%= label_tag :location_id, "From where?", class: "label" %>
-          <%= select_tag :location_id, options_for_select(@locations.map { |l| [ l.path_name, l.id ] }, @location&.id), class: "input",
-                data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: usage_path(item_id: @item.id), navigate_param_value: "location_id" } %>
+          <%# Where it is first, with how much, then your recent places (Locations::Choices). Lots follow the place. %>
+          <% place_data = { place_stock_target: "place", action: "change->place-stock#check" } %>
+          <% if @item.track_lots? %>
+            <% place_data.merge!(controller: "navigate", action: "change->navigate#go", navigate_url_value: usage_path(item_id: @item.id), navigate_param_value: "location_id",
+                                 navigate_carry_value: "quantity:quantity,returned:returned,job_reference:job_reference,note:note") %>
+          <% end %>
+          <%= label_tag :location_id, "From where?", class: "label", data: { returning_target: "label", returning_text: "Back to where?" } %>
+          <%= select_tag :location_id, place_options(@choices, @location), class: "input", data: place_data %>
         </div>
       <% else %>
         <%= hidden_field_tag :location_id, @location&.id %>
@@ -138,7 +107,8 @@
         <div class="field">
           <% if @lots.present? %>
             <%= label_tag :lot_id, "Which lot?", class: "label" %>
-            <%= select_tag :lot_id, options_for_select(@lots.map { |lot| [ "#{lot.number}#{" · #{expiry_words(lot.expires_on)}" if lot.expires_on} — #{qty(@here[lot.id].to_d, @item)} here", lot.id ] }, @lot&.id), class: "input" %>
+            <%= select_tag :lot_id, options_for_select(@lots.map { |lot| [ "#{lot.number}#{" · #{expiry_words(lot.expires_on)}" if lot.expires_on} — #{qty(@here[lot.id].to_d, @item)} here", lot.id, { data: { available: Quantity.to_api(@here[lot.id].to_d) } } ] }, @lot&.id),
+                  class: "input", data: { place_stock_target: "lot", action: "change->place-stock#check" } %>
           <% else %>
             <p class="rounded-lg bg-warning-soft text-warning px-3.5 py-3 text-sm">This item has no lots yet: add it on Update stock first.</p>
           <% end %>
@@ -146,13 +116,14 @@
       <% end %>
 
       <label class="flex items-start gap-3 text-[14px]">
-        <%= check_box_tag :returned, "1", params[:returned] == "1", class: "checkbox mt-0.5" %>
+        <%= check_box_tag :returned, "1", params[:returned] == "1", class: "checkbox mt-0.5",
+                          data: { place_stock_target: "skip", returning_target: "toggle", action: "change->place-stock#check change->returning#update" } %>
         <span><span class="block font-medium">Brought back unused</span><span class="block text-[13px] text-muted">Puts it back into stock instead.</span></span>
       </label>
 
       <%= render "usage/job_reference" %>
       <div class="field"><%= label_tag :note, "Anything to add?", class: "label" %><%= text_field_tag :note, params[:note], maxlength: 500, placeholder: "Optional", class: "input" %></div>
-      <%= submit_tag "Save", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…" } %>
+      <%= submit_tag "Save", class: "btn-primary btn-lg w-full", data: { turbo_submits_with: "Saving…", returning_target: "submit" } %>
     <% end %>
   <% end %>
 

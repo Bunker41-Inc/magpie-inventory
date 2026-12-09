@@ -17,13 +17,13 @@ If stock arrived or left your business, use **Update stock** instead (see [Addin
 
 ## Move stock from an item
 1. Open the item and choose **Move** under the quantity.
-2. **From**: the place it's leaving. Only places that have some of this item, and that you can move stock from, are listed, each with how many are there. It starts at the first of them; the full path shows under it when the place is inside another, such as an aisle's shelf.
-3. **To**: where it's going. Any place you can move stock to, apart from the one it's leaving.
-4. **Quantity**: how many. Type it or use − and +. The line under it shows how many are available at **From**; **Move all** fills in all of them.
+2. **From**: the place it's leaving. Only places that have some of this item, and that you can move stock from, are listed, each with how many are there ("Shelf A · 36 ea"). It starts where you last took this item from if there's still some there, otherwise where most of it is. The full path shows under it when the place is inside another, such as an aisle's shelf.
+3. **To**: where it's going. Any place you can move stock to, apart from the one it's leaving: the places that already have some first, then the places you used lately, then the rest. It starts where you last moved something to, such as the van you're restocking.
+4. **Quantity**: how many. Type it or use − and +. The line under it shows how many are available at **From**; **Move all** fills in all of them. Ask for more than there is and *Only 4 ea here* shows before you save.
 5. **Note**: optional, such as *Put away PO-000037*.
 6. Choose **Move**.
 
-You go back to the item with a message such as *Moved 2 ea of Gloves from Shop to Van 2.* **Change** at the top picks a different item.
+You go on to choose the next item to move, with a message such as *Moved 2 ea of Gloves from Shop to Van 2.* **Change** at the top picks a different item before you move.
 
 If the item has no stock anywhere you can move from, the screen says **Nothing to move**, with **Add stock** for people who can update stock.
 
@@ -34,7 +34,7 @@ The built-in Owner, Admin, Manager and Member roles can move stock, and so can t
 
 ## Start from a place or a scan
 - **A location's page**: **Move stock** above **What's here** asks which item, with that place already chosen as **From**.
-- **Home**: the **Move stock** tile asks which item. Choose **Scan an item**, or search by name, SKU or barcode.
+- **Home**: the **Move stock** tile asks which item. Choose **Scan an item**, or search by name, SKU, part number or barcode.
 - **Scanning**: on that screen, scanning an item opens its move; scanning a location's label chooses that place as **From**, then asks for the item.
 - **Crew screens**: the **Move stock** button opens the same screen (see [Crew screens for frontline staff](/help/crew-screens)).
 
@@ -51,6 +51,8 @@ A move is one entry in **Activity** with the type **Moved**. Open it to see both
 Because nothing left the business, a move doesn't change the item's total, its value or what the usage report counts. It does change what's at each place, so minimums at either end update straight away.
 
 Stock moved to a place that held none of it, and had never counted it, keeps the date it was last counted where it came from. Moving freshly counted stock to a new shelf doesn't make it look never counted on Home.
+
+Moved the wrong thing, or to the wrong place? The message after the move offers **Undo** for 30 seconds, which moves it back (see [Undo a change](/help/updating-stock#undo-a-change)).
 
 ## Moves during a count
 You can keep moving stock while a count is going on. If the item is being counted at the place it's leaving, the move screen says so and links to the count. When the count is finished, Magpie takes the move into account, so the count doesn't undo it. See [Counting your inventory](/help/counting).

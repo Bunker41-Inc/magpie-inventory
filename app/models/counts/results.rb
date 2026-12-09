@@ -27,17 +27,22 @@ module Counts
       }
     end
 
-    # Stores each counted line's result.
+    # Stores each counted line's result, and its difference (counted less what was expected when it was counted), so
+    # items that are often off can be found later (Counts::OftenOff, ADR-079).
     def record_lines!(analysis)
-      right, wrong = analysis.rows.select(&:counted?).partition { |row| matched?(row) }
+      counted = analysis.rows.select(&:counted?)
+      right, wrong = counted.partition { |row| matched?(row) }
       StockCountLine.where(id: right.map { |row| row.line.id }).update_all(matched: true) if right.any?
       StockCountLine.where(id: wrong.map { |row| row.line.id }).update_all(matched: false) if wrong.any?
+      counted.group_by(&:variance).each do |variance, rows|
+        rows.each_slice(1_000) { |slice| StockCountLine.where(id: slice.map { |row| row.line.id }).update_all(variance:) }
+      end
     end
 
     # For counts completed before results (or line results) were recorded.
     def backfill!(count)
       return unless count.completed?
-      lines_missing = count.lines.where(matched: nil, status: "counted").exists?
+      lines_missing = count.lines.where(status: "counted").where("matched IS NULL OR variance IS NULL").exists?
       return unless count.matched_lines_count.nil? || lines_missing
       analysis = Analysis.for(count)
       count.update_columns(attributes(analysis, count.uncounted_policy || "keep")) if count.matched_lines_count.nil?

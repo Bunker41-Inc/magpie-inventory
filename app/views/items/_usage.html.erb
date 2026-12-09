@@ -1,0 +1,36 @@
+<%# How fast it's used (ADR-078): the rate and what it's worked out from, the same weeks last year when they were
+    clearly busier, and the minimum its use suggests when it has none or its own is far off. Locals: item, outlook
+    (Inventory::Forecast::Outlook), suggestion (Inventory::Forecast::Suggestion or nil). %>
+<% rate = outlook.rate %>
+<section class="card card-pad" id="usage" aria-labelledby="usage-heading">
+  <h2 id="usage-heading" class="font-semibold">How fast it's used</h2>
+  <% if outlook.known? %>
+    <p class="mt-1 text-[14px]">You use <%= usage_rate_words(rate.daily_rate, item) %>.</p>
+    <p class="mt-0.5 text-[13px] text-muted"><%= usage_basis_words(rate, item) %></p>
+  <% else %>
+    <p class="mt-1 text-[14px] text-muted"><%= no_rate_words(rate, item) %></p>
+  <% end %>
+  <% if (season = seasonal_words(rate, item)) %>
+    <p class="mt-2 text-[14px] flex gap-2"><%= icon("calendar", class: "size-4 mt-0.5 shrink-0 text-muted") %><span><%= season %></span></p>
+  <% end %>
+  <% if suggestion %>
+    <% key = suggestion.key %>
+    <div class="mt-3 rounded-lg bg-fill p-3" id="suggested-minimum">
+      <p class="text-[14px] font-medium"><%= suggestion_words(suggestion) %></p>
+      <p class="mt-0.5 text-[13px] text-muted">
+        <%= current_minimum_words(suggestion) %>
+        <% unless item.reorder_quantity %>Usually reorder <%= qty(suggestion.reorder_quantity, item) %>: about <%= Inventory::Forecast::REORDER_DAYS / 7 %> weeks' use.<% end %>
+      </p>
+      <% if can?("items.manage") %>
+        <%= form_with url: minimum_suggestions_path, class: "mt-2 flex flex-wrap items-center gap-2" do %>
+          <%= hidden_field_tag "rows[#{key}][apply]", "1", id: nil %>
+          <%= hidden_field_tag "rows[#{key}][min_quantity]", Quantity.to_api(suggestion.minimum), id: nil %>
+          <%= hidden_field_tag "rows[#{key}][reorder_quantity]", Quantity.to_api(item.reorder_quantity || suggestion.reorder_quantity), id: nil %>
+          <%= hidden_field_tag :return_to, "item", id: nil %>
+          <%= button_tag type: "submit", class: "btn-outline btn-sm" do %>Set minimum to <%= qty(suggestion.minimum, item) %><% end %>
+          <%= link_to "Every suggestion", minimum_suggestions_path, class: "link text-[13px] inline-flex items-center min-h-11" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

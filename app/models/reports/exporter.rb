@@ -43,7 +43,7 @@ module Reports
         pdf.font_size 8
         PdfDocument.header(pdf, organization: @report.organization, brand_width: 76, logo_box: [ 130, 46 ]) do
           pdf.text @report.title, size: 14, style: :bold
-          pdf.text "#{@report.organization.name} · generated #{Time.current.in_time_zone(@report.organization.zone).strftime('%b %-d, %Y %-l:%M %p')}", color: "666666"
+          pdf.text "#{@report.organization.name} · generated #{Time.current.strftime('%b %-d, %Y %-l:%M %p')}", color: "666666"
         end
         pdf.move_down 10
         if rows.empty?
@@ -69,7 +69,7 @@ module Reports
       when :quantity then Quantity.format(value)
       when :delta then value.negative? ? "−#{Quantity.format(value.abs)}" : "#{'+' if value.positive?}#{Quantity.format(value)}"
       when :integer then ActiveSupport::NumberHelper.number_to_delimited(value)
-      when :datetime then value.in_time_zone(@report.organization.zone).strftime("%b %-d, %Y %H:%M")
+      when :datetime then value.in_time_zone.strftime("%b %-d, %Y %H:%M")
       when :date then value.to_date.strftime("%b %-d, %Y")
       when :percent then "#{ActiveSupport::NumberHelper.number_to_rounded(value, precision: 1, strip_insignificant_zeros: true)}%"
       else value.to_s
@@ -82,7 +82,7 @@ module Reports
       case column.type
       when :quantity, :delta, :money then value.nil? ? nil : Quantity.to_api(value)
       when :percent then value&.to_s
-      when :datetime then value&.in_time_zone(@report.organization.zone)&.iso8601
+      when :datetime then value&.in_time_zone&.iso8601
       else Counts::Report.sanitize(value.is_a?(String) ? value : value&.to_s)
       end
     end
@@ -90,7 +90,7 @@ module Reports
     def xlsx_value(value, column)
       case column.type
       when :quantity, :delta, :money, :integer, :percent then value&.to_f
-      when :datetime then value&.in_time_zone(@report.organization.zone)&.strftime("%Y-%m-%d %H:%M")
+      when :datetime then value&.in_time_zone&.strftime("%Y-%m-%d %H:%M")
       else Counts::Report.sanitize(value.to_s)
       end
     end

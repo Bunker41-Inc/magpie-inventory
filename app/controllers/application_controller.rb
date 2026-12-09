@@ -9,12 +9,17 @@ class ApplicationController < ActionController::Base
   include FeatureGate
   include DemoSite
   include OfflineScreen
+  include ItemPicking
+  include PlaceChoosing
+  include UndoOffer
 
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :set_current_user
   # After authentication so a signed-out visit to /o/<slug>/… redirects to
   # sign-in instead of 404ing. Devise screens never resolve a tenant.
   before_action :set_current_organization, if: -> { tenant_path? && user_signed_in? && !devise_controller? }
+  # Only once the organization is known: before it, a business whose people haven't picked their own zone saw UTC.
+  around_action :use_time_zone
   # Error reports name who and where by id, never by name or email (ADR-037).
   before_action :set_error_context
 

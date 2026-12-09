@@ -59,7 +59,7 @@ class OneAtATimeTest < ApplicationSystemTestCase
       assert_text "Add notes below if you like."
       click_on "Add to stock"
     end
-    assert_text "Received into Shop."
+    assert_text "Received into Shop: 1 of 2 lines in."
     assert_equal [ 3, 4 ], [ tape_line, gloves_line ].map { |line| line.reload.quantity_received.to_i }
   end
 

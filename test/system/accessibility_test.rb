@@ -12,7 +12,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     %r{/users/sign_out}, %r{/files/}, %r{/go/}, %r{/s/[^/]+\z}, %r{\.(pdf|csv|xlsx|zip|json|png|svg|webp)\z},
     %r{/pdf\z}, %r{/sheet\z}, %r{/snapshot\z}, %r{/imports/template\z}, %r{/exports/\d+\z}, %r{/rails/}, %r{/api/}
   ].freeze
-  QUERY_STATES = %w[tab view filter stock kit_id].freeze
+  QUERY_STATES = %w[tab view filter stock kit_id group cleared].freeze
   MAX_PAGES = 400
 
   setup do
@@ -27,7 +27,10 @@ class AccessibilityTest < ApplicationSystemTestCase
                                                        "/invitations/#{@invitation_token}", "/support", in_org(@org, "/more"),
                                                        in_org(@org, "/use"), in_org(@org, "/use?kit_id=#{@kit.id}"), in_org(@org, "/restock"), in_org(@org, "/kits"),
                                                        in_org(@org, "/products/#{@group.id}"), in_org(@org, "/products/#{@group.id}?stock=1"),
-                                                       in_org(@org, "/imports/#{@sales.id}"), in_org(@org, "/waste") ])
+                                                       in_org(@org, "/imports/#{@sales.id}"), in_org(@org, "/waste"),
+                                                       in_org(@org, "/imports/#{@stock_import.id}"), "/join/#{@invite_link.token}",
+                                                       in_org(@org, "/notifications?tab=attention&group=#{@alert_group.key}"),
+                                                       in_org(@org, "/notifications?tab=attention&cleared=today") ])
     report("crawl", findings, visited)
     assert_operator visited.size, :>=, 90, "the crawl should reach most screens (reached #{visited.size})"
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
@@ -37,7 +40,8 @@ class AccessibilityTest < ApplicationSystemTestCase
     @user.update!(preferences: @user.preferences.merge("theme" => "dark"))
     viewport(320, 800)
     overflowing = []
-    findings, visited = crawl(in_org(@org, "/"), extra: [ "/account", in_org(@org, "/counts/#{@review_count.id}/review?filter=all") ]) do |key|
+    findings, visited = crawl(in_org(@org, "/"), extra: [ "/account", in_org(@org, "/counts/#{@review_count.id}/review?filter=all"),
+                                                       in_org(@org, "/notifications?tab=attention&group=#{@alert_group.key}") ]) do |key|
       overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
       overflowing << "#{key} (#{overflow}px)" if overflow.positive?
     end
@@ -176,7 +180,8 @@ class AccessibilityTest < ApplicationSystemTestCase
     [ "/", "/features", "/compare", "/open-source", *Marketing::INDUSTRIES.map { |i| "/for/#{i.slug}" },
       "/users/sign_in", "/users/sign_up", "/users/password/new", "/users/confirmation/new", "/users/unlock/new",
       "/users/password/edit?reset_password_token=#{reset_token}", "/legal/terms", "/legal/privacy", "/help", "/help?q=count", *HelpArticle.all.map { |g| "/help/#{g.slug}" },
-      "/invitations/#{@invitation_token}", "/invitations/not-a-token", "/o/#{@org.slug}/items/999999", "/no-such-page" ].each do |path|
+      "/invitations/#{@invitation_token}", "/invitations/not-a-token", "/join/#{@invite_link.token}", "/join/not-a-token",
+      "/o/#{@org.slug}/items/999999", "/no-such-page" ].each do |path|
       visit path
       check.(path)
     end
@@ -239,6 +244,16 @@ class AccessibilityTest < ApplicationSystemTestCase
     visit in_org(@org, "/adjustment_requests")
     check "Select all"
     check.("approvals with selection bar")
+
+    # An approved order, ready to email to the vendor or mark ordered, with its expected date (ADR-074).
+    vendor = @org.vendors.find_by!(name: "Acme Supply")
+    vendor.update!(email: "orders@acme.example", lead_time_days: 4)
+    approved = @org.purchase_orders.create!(vendor:, ship_to_location: @shop)
+    approved.lines.create!(organization: @org, item: @item, quantity_ordered: 2, unit_cost: 3)
+    Purchasing::Workflow.submit!(po: approved, actor: @owner)
+    visit in_org(@org, "/purchase_orders/#{approved.id}")
+    assert_selector "#send-order", text: "Ready to send"
+    check.("approved order ready to send")
 
     viewport(390, 844)
     visit in_org(@org, "/")
@@ -380,6 +395,12 @@ class AccessibilityTest < ApplicationSystemTestCase
     @sales = Imports::Ingest.call(organization: @org, user: @user, file: sold, kind: "sales")
     @sales.update!(options: @sales.options.merge("default_location_id" => @shop.id))
     Imports::Validate.call(@sales)
+    # ADR-077 and the import preview's place, unit and pack lines.
+    @invite_link = @org.invite_links.create!(role: @org.role_for(:crew), created_by: @user, location_ids: [ @shop.id ])
+    cafe = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/cafe_stock.csv"), "text/csv")
+    @stock_import = Imports::Ingest.call(organization: @org, user: @user, file: cafe)
+    @stock_import.update!(options: @stock_import.options.merge("default_location_id" => @shop.id))
+    Imports::Validate.call(@stock_import)
 
     vendor = @org.vendors.create!(name: "Acme Supply")
     po = @org.purchase_orders.create!(vendor:, ship_to_location: @shop)
@@ -430,5 +451,11 @@ class AccessibilityTest < ApplicationSystemTestCase
     ApiToken.issue!(organization: @org, user: @user, name: "Scanner", scopes: %w[read])
     @org.webhook_endpoints.create!(url: "https://93.184.216.34/hook", events: [ "adjustment_request.status_changed" ])
     Alerts::Evaluator.run(@org) if defined?(Alerts::Evaluator) && Alerts::Evaluator.respond_to?(:run)
+    # Needs attention's groups, a group's own page and Cleared today (ADR-079).
+    Alerts::Evaluator.check_stock(@org, @org.items.pluck(:id))
+    Alerts::Evaluator.daily(@org)
+    Alerts::Evaluator.open!(@org, kind: "low_stock", key: "a11y:cleared", title: "Gloves is low")
+    Alerts::Evaluator.resolve!(@org, "a11y:cleared", "restocked")
+    @alert_group = Alerts::Groups.new(@org, membership: @owner).all.find(&:stock?)
   end
 end

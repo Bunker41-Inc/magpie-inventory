@@ -26,17 +26,17 @@ People whose role lets them check items in and out can check things out, check t
 - **Overdue**: what's past its due date, the longest overdue first.
 - **Returned**: what's come back, most recent first. Items reported lost are listed here too.
 
-Each row shows the item (with its serial number, if it has one), when it's due, who has it and how many are still out. The due date turns red once it has passed, and the badge says **Checked out**, **Partly returned**, **Overdue**, **Returned** or **Lost**. The number next to **Check-outs** in the menu is how many are overdue.
+Each row shows the item (with its serial number, if it has one), when it's due, who has it and how many are still out. Type in the search box above the list to find a check-out by the item, the person or the serial number, on any tab. The due date turns red once it has passed, and the badge says **Checked out**, **Partly returned**, **Overdue**, **Returned** or **Lost**. The number next to **Check-outs** in the menu is how many are overdue.
 
 ![The Check-outs list on the Out tab, with tools out to mechanics and contractors, several due dates shown in red as overdue](checkouts-list "Check-outs")
 
 ## Check something out
-Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with **Scan an item**, or search for it by name, SKU or barcode and tap it in the results. You can also start from the **Check out a tool** button on [crew screens](/help/crew-screens).
+Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with **Scan an item**, or, with no camera, type its name, SKU, part number or barcode in the search box and tap it in the results. You can also start from **Check out** on the page of a tool or an item with serial numbers, while there's some in stock, or from the **Check out a tool** button on [crew screens](/help/crew-screens).
 
 The form shows the item and how many are available. **Change** picks a different item. Then fill in:
 
-- **Who's taking it?**: anyone on your team (under **Team**), someone you've lent to before (under **Other people**), or **Someone new…**, which asks for their name and adds them to your people list. It starts on you.
-- **From**: the place it's leaving, with how many are there. Only places that have the item, and that you can see, are listed.
+- **Who's taking it?**: anyone on your team (under **Team**), someone you've lent to before (under **Other people**), or **Someone new…**, which asks for their name and adds them to your people list. Nobody is chosen at first. Above the list, **Usually** offers up to three people who took this item most often in the last 180 days: tap a name to choose them. You're never one of them. Choose yourself and the form says *That's you*, in case you meant someone else.
+- **From**: the place it's leaving, with how many are there. Only places that have the item, and that you can see, are listed. It starts where you last took this item from if there's still some there, otherwise where most of it is.
 - **Lot**: for an item tracked by lot, which batch is going out. It starts on the one that expires first at that place. See [Lots, expiry dates and serial numbers](/help/lots-and-serials).
 - **Serial number** or **Quantity**: for an item with serial numbers, choose the serial number on the one you're handing over; one goes out at a time. For anything else, enter how many, or use − and +.
 - **Due back**: the date and time it should be back. It starts at the end of the day a week from today. Change it, or clear it for no due date.
@@ -45,12 +45,14 @@ The form shows the item and how many are available. **Change** picks a different
 
 Choose **Check out**. The stock leaves the **From** place straight away and the check-out page opens. If the item isn't in stock anywhere you can check out from, the form says **Nothing available** instead.
 
-![The Check out form for a digital multimeter, with who's taking it, the tool crib as the place it comes from, a serial number to choose and the due date](checkouts-new "Check-outs › Check out")
+![The Check out form for a digital multimeter, with who's taking it and the person who usually borrows it, the tool crib as the place it comes from, a serial number to choose and the due date](checkouts-new "Check-outs › Check out")
 
 ### What gets recorded
 A check-out is a stock change with the reason **Checked out**, so it appears in [Activity](/help/activity) and in the item's history with who did it and who has it now. On-hand stock at the **From** place goes down by what went out. A serial number shows as checked out until it comes back.
 
 Each check-out has its own page with the item, who has it, who checked it out and when, where it came from, the quantity, the due date, the condition when it left and your notes. Its **Returns** panel lists each time some came back.
+
+Checked out the wrong thing, or to the wrong person? The message after **Check out** offers **Undo** for 30 seconds, to the person who checked it out. Undoing puts the stock back where it came from, and the check-out is marked **Undone**: it's no longer out, and it isn't listed as returned. Once anything has come back, check it in instead. See [Undo a change](/help/updating-stock#undo-a-change).
 
 ## Check it back in
 Open the check-out from the list (or from the person's page) and choose **Check in**. The screen shows who it's coming back from and how many are still out.
@@ -78,7 +80,7 @@ A return adds the quantity back at the **Back to** place as a stock change with 
 ## Due dates and overdue items
 A check-out is overdue once its due date and time have passed and it hasn't all come back. It turns red on the list and on its page, and moves onto the **Overdue** tab.
 
-Once a day, Magpie looks for check-outs that have become overdue and sends a notification to the person who checked it out, the person who has it (if they're on your team) and up to ten people whose role lets them check items in and out. People choose how they hear about it under **Checkouts due and overdue** in **Notifications › Settings**. See [Notifications and alerts](/help/notifications).
+Once a day, Magpie looks for check-outs that have become overdue and tells the person who checked it out, the person who has it (if they're on your team) and up to ten people whose role lets them check items in and out. Several at once come as one line ("3 check-outs are overdue · See who has them"). The alert closes on its own when the item is returned or recorded as lost, the check-out is undone, or its due date is moved later. People choose how they hear about it under **Check-outs overdue** in **Notifications › Settings**. See [Notifications and alerts](/help/notifications).
 
 ## People you lend to
 **Check-outs › Borrowers** lists everyone who has borrowed something or might (your team itself is in **Settings › People**). Team members appear with a **Team** badge after the first time something is checked out to them. Add anyone else, such as contractors, inspectors or another department, with **Add borrower**: a **Name**, and optionally **Email**, **Phone** and **Notes**. Someone added with **Someone new…** on the check-out form lands here too.

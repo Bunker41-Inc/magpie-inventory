@@ -22,7 +22,7 @@
     <% if @returns.any? %>
       <ol class="divide-line">
         <% @returns.each do |r| %>
-          <li class="px-4 py-3 text-[14px]"><p class="font-medium"><%= r.outcome == "lost" ? "Lost" : "Returned" %> <%= qty(r.quantity, c.item) %><%= " to #{r.location.name}" unless r.outcome == "lost" %></p>
+          <li class="px-4 py-3 text-[14px]"><p class="font-medium"><%= r.outcome == "lost" ? "Lost" : "Returned" %> <%= qty(r.quantity, c.item) %><%= " to #{location_short_label(r.location)}" unless r.outcome == "lost" %></p>
             <p class="text-[13px] text-muted"><%= r.returned_by&.name %> · <%= l(r.created_at, format: :short) %><%= " · #{r.condition.humanize}" if r.condition %></p></li>
         <% end %>
       </ol>

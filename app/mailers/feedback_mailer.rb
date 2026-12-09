@@ -5,7 +5,7 @@ class FeedbackMailer < ApplicationMailer
     @user, @organization, @role = params[:user], params[:organization], params[:role]
     @message, @app, @device = params[:message], params[:app], params[:device]
     @page_url = absolute_url(params[:page]) if params[:page]
-    @sent_at = Time.current.in_time_zone(@user.time_zone.presence || "UTC")
+    @sent_at = Time.current # in the sender's zone (ApplicationMailer), named beside it
     subject = "Feedback from #{@user.name}#{" at #{@organization.name}" if @organization}"
     mail to: Brand.support_email, reply_to: @user.email, subject: subject.squish.truncate(150)
   end

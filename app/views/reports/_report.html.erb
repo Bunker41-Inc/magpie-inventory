@@ -50,6 +50,7 @@
   <%= form_with url: saved_reports_path, id: "save-view", class: "hidden" do %><% end %>
 <% end %>
 <% if (note = report.period_note) %><p class="hint -mt-3 mb-4"><%= note %></p><% end %>
+<% if (explanation = report.explanation) %><p class="hint mb-4" id="report-explanation"><%= explanation %></p><% end %>
 <%# The low stock report says "with what to reorder": give it the way to. %>
 <% if report.key == "low_stock" && @rows.any? %><div class="mb-4"><%= render "shared/order_prompt" %></div><% end %>
 

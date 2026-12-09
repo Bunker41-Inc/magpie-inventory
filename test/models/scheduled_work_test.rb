@@ -36,7 +36,8 @@ class ScheduledWorkTest < ActiveSupport::TestCase
     post_stock(@org, @owner, ledger_line(milk, @shelf, 4, lot:))
 
     saw = create_item(@org, name: "Saw", item_type: "equipment", serialized: true)
-    saw.item_units.create!(organization: @org, serial_number: "SAW-1", status: "retired", maintenance_due_on: Date.current - 1)
+    saw.item_units.create!(organization: @org, serial_number: "SAW-1", status: "in_stock", location: @shelf, maintenance_due_on: Date.current - 1)
+    saw.item_units.create!(organization: @org, serial_number: "SAW-2", status: "retired", maintenance_due_on: Date.current - 1) # never used again
 
     form = Counts::Create.new(organization: @org, actor: @owner, name: "Late count", due_on: Date.current - 1)
     assert form.save
@@ -45,7 +46,7 @@ class ScheduledWorkTest < ActiveSupport::TestCase
 
     open = Alert.open.where(organization: @org)
     assert_equal 1, open.where(kind: "expiring").count
-    assert_equal 1, open.where(kind: "maintenance_due").count
+    assert_equal 1, open.where(kind: "maintenance_due").count, "a retired unit isn't due for maintenance"
     assert_equal 1, open.where(kind: "count_overdue").count
     assert_match "lot L1", open.find_by!(kind: "expiring").title
   end

@@ -17,19 +17,20 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
   # ---- presets ----------------------------------------------------------------------
 
   test "every business type sets up its places, categories, modules and frontline role" do
+    # The business's own premises (the shop, the yard) take its name (ADR-072); vans and job sites sit beside it.
     expected = {
-      "trades" => [ %w[checkouts], "Technician", [ "Shop", "Shelves", "Van 1", "Van 2" ] ],
-      "construction" => [ %w[checkouts], "Field crew", [ "Yard", "Truck 1", "Job site" ] ],
-      "auto_repair" => [ [], "Technician", [ "Shop", "Parts room", "Bays", "Paint booth" ] ],
-      "salon_spa" => [ %w[lots], "Service staff", [ "Salon", "Back bar", "Retail shelf", "Storage" ] ],
-      "apparel" => [ [], "Store staff", [ "Store", "Sales floor", "Stockroom" ] ],
-      "warehouse" => [ %w[lots], "Floor staff", [ "Warehouse", "Receiving", "Aisle 1", "Shelf A", "Shelf B", "Shipping" ] ]
+      "trades" => [ %w[checkouts], "Technician", [ :business, "Shelves", "Van 1", "Van 2" ] ],
+      "construction" => [ %w[checkouts], "Field crew", [ :business, "Truck 1", "Job site" ] ],
+      "auto_repair" => [ [], "Technician", [ :business, "Parts room", "Bays", "Paint booth" ] ],
+      "salon_spa" => [ %w[lots], "Service staff", [ :business, "Back bar", "Retail shelf", "Storage" ] ],
+      "apparel" => [ [], "Store staff", [ :business, "Sales floor", "Stockroom" ] ],
+      "warehouse" => [ %w[lots], "Floor staff", [ :business, "Receiving", "Aisle 1", "Shelf A", "Shelf B", "Shipping" ] ]
     }
     expected.each do |use_case, (features, crew_name, places)|
       org, = start(use_case)
       assert_equal features.sort, org.features.sort, use_case
       assert_equal crew_name, org.role_for(:crew).name, use_case
-      assert_equal places, org.locations.order(:id).map(&:name), use_case
+      assert_equal places.map { |place| place == :business ? org.name : place }, org.locations.order(:id).map(&:name), use_case
       assert org.categories.exists?, use_case unless use_case == "warehouse"
     end
   end
@@ -98,7 +99,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
 
   test "shops write off damaged and missing stock, not waste" do
     org, owner = start("apparel")
-    store = org.locations.find_by!(name: "Store")
+    store = org.main_location
     tee = create_item(org, name: "Tee")
     stock!(tee, store, 5)
     sign_in owner
@@ -221,7 +222,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
 
   test "restock my van: what's below its minimums, moved from where there's spare" do
     org, = start("trades")
-    shop = org.locations.find_by!(name: "Shop")
+    shop = org.main_location
     van = org.locations.find_by!(name: "Van 1")
     elbow = create_item(org, name: "Elbow")
     tape = create_item(org, name: "Thread tape")
@@ -235,7 +236,7 @@ class IndustryPresetsTest < ActionDispatch::IntegrationTest
 
     get restock_path(org_path(org))
     assert_select "h1", "Restock my van"
-    assert_select ".row", text: /Elbow.*Has 2 ea, minimum 10.*Move 8 ea.*from Shop/m
+    assert_select ".row", text: /Elbow.*Has 2 ea, minimum 10.*Move 8 ea.*from #{Regexp.escape(org.name)}/m
     assert_select ".row", text: /Thread tape.*None spare/m
     post restock_path(org_path(org)), params: { item_id: elbow.id, location_id: van.id, quantity: "8", idempotency_key: SecureRandom.uuid }
     follow_redirect!

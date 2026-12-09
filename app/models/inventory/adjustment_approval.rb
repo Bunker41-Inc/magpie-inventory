@@ -4,8 +4,12 @@ module Inventory
   #
   # * Who waits: people without `stock.approve_adjustments` at the location.
   #   Approvers' own changes post directly.
-  # * Optional threshold (`adjustment_approval_threshold`, in units): changes
-  #   of that size or smaller post directly.
+  # * Optional limits, in units (`adjustment_approval_threshold`) and in money
+  #   (`adjustment_approval_value_threshold`: the change's quantity × the
+  #   item's cost, ADR-079). With neither, every change waits. With one or
+  #   both, a change waits when it's over either; within them it posts
+  #   directly. An item with no cost can't be judged in money: with only a
+  #   money limit its changes wait, and with a units limit too, units decide.
   # * Covers add / remove / set from the adjustment form, the API, offline sync
   #   and starting stock on new items. Counts, receiving, check-outs and moves
   #   have their own controls and are not affected.
@@ -24,21 +28,40 @@ module Inventory
 
     module_function
 
-    def required?(organization:, actor:, location:, quantity_change:)
+    def required?(organization:, actor:, location:, quantity_change:, item:)
       return false unless organization.require_adjustment_approval
       return false if quantity_change.nil? || quantity_change.zero?
       return false if actor.can?(PERMISSION, location:)
-      threshold = organization.adjustment_approval_threshold
-      threshold.nil? || quantity_change.abs > threshold
+      over_limit?(organization, quantity_change, item)
+    end
+
+    # Over a limit the organization set, or any change when it set none.
+    def over_limit?(organization, quantity_change, item)
+      units, money = organization.adjustment_approval_threshold, organization.adjustment_approval_value_threshold
+      return true if units.nil? && money.nil?
+      return true if units && quantity_change.abs > units
+      return false if money.nil?
+      cost = item&.cost
+      return units.nil? if cost.nil? # can't be judged in money: units decide, or it waits
+      quantity_change.abs * cost > money
+    end
+
+    # The change's value at the item's cost, or nil without one.
+    def value(quantity_change, item) = item&.cost && quantity_change.abs * item.cost
+
+    # The organization's rule in words, for the adjustment form and Settings: "Changes of more than 5 units or worth
+    # more than $200.00 need approval".
+    def rule_in_words(organization)
+      units, money = organization.adjustment_approval_threshold, organization.adjustment_approval_value_threshold
+      limits = [ ("more than #{Quantity.to_api(units)} units" if units), ("worth more than #{Money.format(money, organization.currency)}" if money) ].compact
+      limits.empty? ? "Changes need approval" : "Changes of #{limits.join(' or ')} need approval"
     end
 
     # Shown on the adjustment form so nobody is surprised.
     def notice_for(organization:, actor:, location:)
       return nil unless organization.require_adjustment_approval && location
       return nil if actor.can?(PERMISSION, location:)
-      threshold = organization.adjustment_approval_threshold
-      threshold ? "Changes of more than #{Quantity.to_api(threshold)} units here need approval before stock changes." :
-                  "Changes here need approval before stock changes."
+      "#{rule_in_words(organization).sub(' need approval', ' here need approval')} before stock changes."
     end
 
     # Records a request. Idempotent by key: a retry returns the same request.

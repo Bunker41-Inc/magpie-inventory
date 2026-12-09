@@ -4,6 +4,8 @@
 import { clearAll } from "lib/outbox"
 
 const KEY = "magpie.offline-user"
+const PAGES = "pages-v1" // the service worker's page cache (pwa/service-worker.js)
+const OFFLINE_URL = "/offline"
 
 export async function setupPWA() {
   if (!("serviceWorker" in navigator)) return
@@ -25,11 +27,14 @@ export function serverReached() {
 }
 
 export async function clearDeviceData() {
-  try { navigator.serviceWorker?.controller?.postMessage({ type: "clear" }) } catch {}
+  // The page and the worker share these caches, so deleting them here is enough. The offline page goes back straight
+  // away: opening the app with no connection shows it. (Asking the worker to clear as well raced with this: the
+  // offline page it put back could be deleted after, leaving bare text.)
   try { for (const key of await caches.keys()) await caches.delete(key) } catch {}
+  try { await caches.open(PAGES).then(cache => cache.add(new Request(OFFLINE_URL, { cache: "reload" }))) } catch {}
   try { await clearAll() } catch {}
   try { localStorage.removeItem(KEY) } catch {}
-  try { Object.keys(localStorage).filter(k => k.startsWith("magpie.offline-synced:")).forEach(k => localStorage.removeItem(k)) } catch {}
+  try { Object.keys(localStorage).filter(k => k.startsWith("magpie.offline-synced:") || k.startsWith("magpie.shopping:")).forEach(k => localStorage.removeItem(k)) } catch {}
 }
 
 // The camera's barcode reader (zxing) loads only when the camera opens, so a phone that never scanned online had no

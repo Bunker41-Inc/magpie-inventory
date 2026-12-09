@@ -28,14 +28,19 @@
       </section>
       <% if i.sales? %>
         <section class="card card-pad">
-          <div class="field sm:max-w-sm"><%= label_tag :default_location_id, "Sold at", class: "label" %><%= select_tag :default_location_id, options_for_select(sales_locations.map { |l| [l.path_name, l.id] }, i.option(:default_location_id)), include_blank: "Use the file's Location column", class: "input" %><p class="hint">Used for rows without a place of their own.</p></div>
+          <div class="field sm:max-w-sm"><%= label_tag :default_location_id, "Sold at", class: "label" %><%= select_tag :default_location_id, options_for_select(location_options(sales_locations), i.option(:default_location_id)), include_blank: "Use the file's Location column", class: "input" %><p class="hint">Used for rows without a place of their own.</p></div>
         </section>
       <% else %>
       <section class="card card-pad grid sm:grid-cols-2 gap-4">
-        <div class="field"><%= label_tag :default_location_id, "Put quantities in", class: "label" %><%= select_tag :default_location_id, options_for_select(current_membership.visible_locations.active.ordered.sort_by(&:path_name).map { |l| [l.path_name, l.id] }, i.option(:default_location_id)), include_blank: "Only rows with a location", class: "input" %><p class="hint">Used when a row has no location. Places in the file are matched to yours (“Shelf A1” finds Warehouse › Shelf A1), and any that don't exist yet are created.</p></div>
+        <% site = Imports::LocationResolver.site_for(current_organization, i.option(:default_location_id)) %>
+        <div class="field"><%= label_tag :default_location_id, "Put quantities in", class: "label" %><%= select_tag :default_location_id, options_for_select(location_options(current_membership.visible_locations.active.ordered), i.option(:default_location_id)), include_blank: "Only rows with a location", class: "input" %><p class="hint">Used when a row has no location. Places in the file are matched to yours (“Shelf A1” finds Warehouse › Shelf A1), and any that don't exist yet are created<%= site ? " inside #{site.name}" : "" %>. Write a path as “Aisle 1 > Shelf B” or “Aisle 1 / Shelf B”.</p></div>
         <div class="field"><%= label_tag :match_by, "Match existing items by", class: "label" %><%= select_tag :match_by, options_for_select([["SKU (or name if blank)", "sku"], ["Barcode", "barcode"], ["Name", "name"]], i.option(:match_by)), class: "input" %></div>
         <label class="flex items-start gap-3"><%= check_box_tag :update_existing, "1", i.option(:update_existing), class: "checkbox mt-0.5" %><span><span class="block text-[14px] font-medium">Update items that already exist</span><span class="block text-[13px] text-muted">Otherwise they're skipped.</span></span></label>
         <label class="flex items-start gap-3"><%= check_box_tag :update_quantities, "1", i.option(:update_quantities), class: "checkbox mt-0.5" %><span><span class="block text-[14px] font-medium">Set stock of existing items to the file's quantity</span><span class="block text-[13px] text-muted">Recorded as an import correction in the history.</span></span></label>
+        <%# Shown once the file has sleeves, cases or boxes with a count in them (Imports::Units). %>
+        <% if i.totals["pack_rows"].to_i.positive? || i.option(:packs_from_units) == false %>
+          <label class="flex items-start gap-3"><%= hidden_field_tag :packs_from_units, "0", id: nil %><%= check_box_tag :packs_from_units, "1", i.option(:packs_from_units) != false, class: "checkbox mt-0.5" %><span><span class="block text-[14px] font-medium">Count what comes in sleeves, cases and boxes one by one</span><span class="block text-[13px] text-muted">Where the file says how many are in each, 14 sleeves of 50 is 700, with the sleeve as a pack. Otherwise each sleeve is one, counted in a unit of its own.</span></span></label>
+        <% end %>
       </section>
       <% end %>
       <div class="flex justify-end"><%= submit_tag (i.status == "validated" ? "Check again" : "Check the file"), class: i.status == "validated" ? "btn-secondary" : "btn-primary", data: { turbo_submits_with: "Checking…" } %></div>
@@ -45,29 +50,60 @@
   <% if i.sales? && i.status.in?(%w[validated completed failed]) %>
     <%= render "sales_review", i: %>
   <% elsif i.status == "validated" %>
+    <% t = i.totals %>
     <section class="mt-8">
+      <%# Each number says what will happen: items added and updated, rows left out, and the stock that goes in. %>
+      <% cost_mapped = i.mapping.value?("cost") %>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-        <div class="card p-4"><p class="text-[13px] text-muted">Ready</p><p class="text-[22px] font-semibold tabular-nums text-success"><%= i.valid_count %></p></div>
+        <div class="card p-4"><p class="text-[13px] text-muted">New items</p><p class="text-[22px] font-semibold tabular-nums text-success"><%= t["new_items"].to_i %></p></div>
+        <% if i.option(:update_existing) || t["updated_items"].to_i.positive? %>
+          <div class="card p-4"><p class="text-[13px] text-muted">Items updated</p><p class="text-[22px] font-semibold tabular-nums"><%= t["updated_items"].to_i %></p></div>
+        <% end %>
+        <% if t["skipped_rows"].to_i.positive? %>
+          <div class="card p-4"><p class="text-[13px] text-muted">Rows skipped</p><p class="text-[22px] font-semibold tabular-nums"><%= t["skipped_rows"] %></p></div>
+        <% end %>
         <div class="card p-4"><p class="text-[13px] text-muted">Problems</p><p class="text-[22px] font-semibold tabular-nums <%= 'text-danger' if i.error_count.positive? %>"><%= i.error_count %></p></div>
-        <div class="card p-4"><p class="text-[13px] text-muted">Total quantity in file</p><p class="text-[22px] font-semibold tabular-nums"><%= qty(i.totals["file_quantity"]) %></p></div>
-        <div class="card p-4"><p class="text-[13px] text-muted">Total value in file</p><p class="text-[22px] font-semibold tabular-nums"><%= money(i.totals["file_value"].to_d) %></p></div>
+        <div class="card p-4"><p class="text-[13px] text-muted">Stock to add</p><p class="text-[22px] font-semibold tabular-nums"><%= qty(t["expected_quantity"] || t["file_quantity"]) %></p><% if cost_mapped %><p class="text-[13px] text-muted">worth <%= money(t["add_value"].to_d) %></p><% end %></div>
+      </div>
+      <%# Said in words above the table, so a phone shows it without scrolling sideways. %>
+      <div class="space-y-1.5 mb-4 text-[14px]">
+        <% if (where = import_places_summary(t)) %><p><span class="font-medium">Where it goes:</span> <%= where %></p><% end %>
+        <% if t["set_rows"].to_i.positive? %><p class="text-muted"><%= pluralize(t["set_rows"], "row") %> set stock of items that already exist to the file's count (a change of <%= qty(t["set_change"]) %>).</p><% end %>
+        <% if t["kept_rows"].to_i.positive? %><p class="text-muted"><%= pluralize(t["kept_rows"], "row") %> of items that already exist keep the stock they have. To use the file's count, tick “Set stock of existing items to the file's quantity” and check again.</p><% end %>
+        <% if t["skipped_rows"].to_i.positive? %><p class="text-muted"><%= pluralize(t["skipped_rows"], "row") %> left out: <%= t["skipped_rows"].to_i == 1 ? "it's" : "they're" %> already in <%= current_organization.name %>, or <%= t["skipped_rows"].to_i == 1 ? "has" : "have" %> nothing to add.</p><% end %>
+        <% if (units = import_new_units(t)) %><p><span class="font-medium">New units:</span> <%= units %>. They're added to Units of measure.</p><% end %>
+        <% if (packs = import_packs(t)) %><p><span class="font-medium">Packs:</span> <%= packs %>. Each is counted one by one, with the pack for counting and ordering.</p><% end %>
       </div>
       <%# Every mapped value worth checking, and the place in full ("Warehouse › Shelf A1", or "(new)"). %>
-      <% extra = { "cost" => "Cost", "min_quantity" => "Minimum", "vendor" => "Vendor" }.select { |key, _| i.mapping.value?(key) } %>
+      <% extra = { "cost" => "Cost", "min_quantity" => "Minimum", "reorder_quantity" => "Usually reorder", "vendor" => "Vendor" }.select { |key, _| i.mapping.value?(key) || (key == "reorder_quantity" && i.mapping.value?("max_quantity")) } %>
+      <% unit_mapped = i.mapping.value?("unit") %>
       <% default_place = current_organization.locations.find_by(id: i.option(:default_location_id))&.path_name || "Default" %>
       <%= scroll_table(label: "Preview of the first rows") do %>
         <table class="table">
-          <thead><tr><th class="pinned">Name</th><th>Row</th><th>Action</th><th class="num">Qty</th><th>Location</th><% extra.each do |key, label| %><th class="<%= 'num' unless key == 'vendor' %>"><%= label %></th><% end %><th>Problems</th></tr></thead>
+          <thead><tr><th class="pinned">Name</th><th>Row</th><th>Action</th><th class="num">Qty</th><% if unit_mapped %><th>Unit</th><% end %><th>Location</th><% extra.each do |key, label| %><th class="<%= 'num' unless key == 'vendor' %>"><%= label %></th><% end %><th>Problems</th></tr></thead>
           <tbody>
             <% @preview.each do |row| %>
+              <% p = row.parsed %>
               <tr class="<%= 'row-danger' if row.status == 'invalid' %>">
-                <td class="pinned"><%= row.parsed["name"] %></td>
+                <td class="pinned"><%= p["name"] %></td>
                 <td class="text-muted tabular-nums"><%= row.row_number %></td>
                 <td class="whitespace-nowrap"><%= { "create" => "Add", "update" => "Update", "same_item" => "Add stock", "skip" => "Skip", "place" => "Create location" }.fetch(row.action.to_s, "—") %></td>
-                <td class="num"><%= row.parsed["quantity"] && qty(row.parsed["quantity"]) %></td>
-                <td class="wide text-muted"><%= row.parsed["location_label"].presence || Array(row.parsed["location_path"]).join(" › ").presence || (row.parsed["quantity"] ? default_place : "") %></td>
+                <td class="num whitespace-nowrap">
+                  <% if p["quantity"].nil? %>
+                  <% elsif row.action == "skip" %><span class="text-muted"><%= qty(p["quantity"]) %></span>
+                  <% elsif p["stock_kept"] %><span class="text-muted">Kept</span>
+                  <% else %>
+                    <%= qty(p["quantity"]) %>
+                    <% if p["quantity_now"] %><span class="block text-[12px] text-muted">now <%= qty(p["quantity_now"]) %></span><% end %>
+                    <% if p["file_unit"] && p["file_quantity"] %><span class="block text-[12px] text-muted"><%= qty(p["file_quantity"]) %> <%= p["file_unit"] %></span><% end %>
+                  <% end %>
+                </td>
+                <% if unit_mapped %>
+                  <td class="whitespace-nowrap"><%= p["unit_name"] || tag.span(p["unit"], class: "text-muted") %><%= tag.span(" (new)", class: "text-muted") if p["unit_new"] %><% if p["file_unit"] %><span class="block text-[12px] text-muted"><%= p["pack_name"] %> of <%= qty(p["pack_quantity"]) %></span><% end %></td>
+                <% end %>
+                <td class="wide text-muted"><%= p["location_label"].presence || Array(p["location_path"]).join(" › ").presence || (p["quantity"] ? default_place : "") %></td>
                 <% extra.each_key do |key| %>
-                  <td class="<%= key == 'vendor' ? 'whitespace-nowrap' : 'num' %>"><%= key == "cost" && row.parsed["cost"] ? money(row.parsed["cost"].to_d) : (key == "min_quantity" && row.parsed["min_quantity"] ? qty(row.parsed["min_quantity"]) : row.parsed[key]) %></td>
+                  <td class="<%= key == 'vendor' ? 'whitespace-nowrap' : 'num' %>"><%= key == "cost" && p["cost"] ? money(p["cost"].to_d) : (key.end_with?("_quantity") && p[key] ? qty(p[key]) : p[key]) %></td>
                 <% end %>
                 <td class="wide text-danger text-[13px]"><%= row.row_errors.join("; ") %></td>
               </tr>
@@ -77,16 +113,29 @@
       <% end %>
       <% if i.row_count > 50 %><p class="mt-2 text-[13px] text-muted">Showing the first 50 rows.</p><% end %>
       <div class="mt-4 flex flex-wrap justify-between gap-2">
-        <% if i.error_count.positive? %><%= link_to "Download rows with problems", errors_import_path(i), class: "btn-ghost", data: { turbo: false } %><% else %><span></span><% end %>
+        <% if i.error_count.positive? || t["skipped_rows"].to_i.positive? %><%= link_to "Download rows left out", errors_import_path(i), class: "btn-ghost", data: { turbo: false } %><% else %><span></span><% end %>
         <%= button_to "Import #{pluralize(i.valid_count, 'row')}", start_import_path(i), class: "btn-primary btn-lg", disabled: i.valid_count.zero?,
               form: { data: { turbo_confirm: i.error_count.positive? ? "#{i.error_count} rows with problems will be left out. Continue?" : "Add these items now?" } } %>
       </div>
     </section>
   <% elsif i.status == "importing" %>
     <section class="card card-pad text-center py-10" data-controller="auto-refresh">
-      <p class="font-semibold"><%= i.sales? ? "Taking off stock…" : "Importing…" %> <%= i.progress_percent %>%</p>
-      <div class="mt-3 h-2 rounded-full bg-fill overflow-hidden max-w-md mx-auto"><div class="h-full bg-accent" style="width: <%= i.progress_percent %>%"></div></div>
-      <p class="mt-2 text-[14px] text-muted">You can leave this page — we'll notify you when it's done.</p>
+      <% if i.waiting_to_start? %>
+        <%# Nothing has picked it up (Import#waiting_to_start?): say so, and what to check, instead of 0% for ever. %>
+        <p class="font-semibold"><%= i.sales? ? "Waiting to take off stock" : "Waiting to start" %></p>
+        <div class="mt-3 max-w-md mx-auto space-y-2 text-[14px] text-muted" role="status">
+          <p>It's queued: imports run in the background, and this one hasn't started in <%= distance_of_time_in_words(i.updated_at, Time.current) %>. You can leave this page. It starts by itself, and nothing is added twice.</p>
+          <% if PublicSite.enabled? %>
+            <p>If it hasn't started in a few more minutes, <%= link_to "let us know", new_feedback_path(from: request.fullpath), class: "link" %>.</p>
+          <% else %>
+            <p>On a copy you run yourself, check that background jobs are running: <code>SOLID_QUEUE_IN_PUMA=true</code> in its settings (the standard <code>compose.yaml</code> has it), or <code>bin/jobs</code> beside the web server. <code>docker compose logs app</code> shows what it's doing.</p>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="font-semibold"><%= i.sales? ? "Taking off stock…" : "Importing…" %> <%= i.progress_percent %>%</p>
+        <div class="mt-3 h-2 rounded-full bg-fill overflow-hidden max-w-md mx-auto"><div class="h-full bg-accent" style="width: <%= i.progress_percent %>%"></div></div>
+        <p class="mt-2 text-[14px] text-muted">You can leave this page — we'll notify you when it's done.</p>
+      <% end %>
     </section>
   <% elsif i.status.in?(%w[completed failed]) %>
     <section class="card card-pad">
@@ -95,18 +144,21 @@
         <div><p class="text-[13px] text-muted">Added</p><p class="text-[22px] font-semibold tabular-nums"><%= i.created_count %></p></div>
         <div><p class="text-[13px] text-muted">Updated</p><p class="text-[22px] font-semibold tabular-nums"><%= i.updated_count %></p></div>
         <div><p class="text-[13px] text-muted">Problems</p><p class="text-[22px] font-semibold tabular-nums"><%= i.error_count %></p></div>
-        <div><p class="text-[13px] text-muted">Quantity: file → imported</p><p class="text-[18px] font-semibold tabular-nums"><%= qty(i.totals["file_quantity"]) %> → <%= qty(i.totals["imported_quantity"]) %></p></div>
+        <% expected = i.totals["expected_quantity"] || i.totals["file_quantity"] %>
+        <div><p class="text-[13px] text-muted">Stock: preview → added</p><p class="text-[18px] font-semibold tabular-nums"><%= qty(expected) %> → <%= qty(i.totals["imported_quantity"]) %></p></div>
       </div>
-      <% if i.totals["file_quantity"].to_d != i.totals["imported_quantity"].to_d %>
+      <% if expected.to_d != i.totals["imported_quantity"].to_d %>
         <%# Say why it differs for this import, not every reason it could. %>
         <% reasons = [] %>
         <% reasons << "#{pluralize(i.error_count, 'row')} with problems #{i.error_count == 1 ? 'was' : 'were'} left out" if i.error_count.positive? %>
-        <% if i.updated_count.positive? %>
+        <% if i.totals["expected_quantity"].nil? && i.updated_count.positive? %>
           <% reasons << (i.option(:update_quantities) ? "items that already existed had stock, so they were set to the file's quantity and only the difference was added" : "items that already existed kept the stock they had") %>
+        <% elsif i.option(:update_quantities) && i.updated_count.positive? %>
+          <% reasons << "stock of items that already existed changed between the preview and the import, and they were set to the file's count" %>
         <% end %>
         <p class="mt-3 text-[14px] text-warning">The totals differ<%= reasons.any? ? " because #{reasons.to_sentence}" : "" %>.<%= " Download the rows with problems to fix them and import them again." if i.error_count.positive? %></p>
       <% else %>
-        <p class="mt-3 text-[14px] text-success">Totals match the file.</p>
+        <p class="mt-3 text-[14px] text-success">Totals match the preview.</p>
       <% end %>
       <div class="mt-4 flex gap-2">
         <%= link_to "See items", items_path, class: "btn-primary" %>

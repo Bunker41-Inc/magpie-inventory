@@ -13,11 +13,13 @@ class AdjustmentRequestsController < ApplicationController
     scope = current_organization.adjustment_requests.includes(:item, :location, :lot, :requested_by, :decided_by).recent
     scope = case @tab
     when "mine" then scope.where(requested_by: current_user)
-    when "pending" then reviewable(scope).pending
+    when "pending" then waiting_for_me(scope)
     else reviewable(scope).decided
     end
     @page = Paginator.new(scope, page: params[:page])
-    @pending_count = reviewable(current_organization.adjustment_requests.pending).count if @reviewer
+    @pending_count = waiting_for_me(current_organization.adjustment_requests).count if @reviewer
+    # Their own, which someone else has to approve: under Mine, said on Waiting.
+    @own_waiting = current_organization.adjustment_requests.pending.where(requested_by: current_user).count if @reviewer && !current_organization.allow_self_approval
     return unless @tab == "pending"
     @current_quantities = AdjustmentRequest.current_quantities(@page.records)
     @selectable_ids = @page.records.reject { |r| Inventory::AdjustmentApproval.own_request?(r, current_membership) }.map(&:id)
@@ -26,6 +28,8 @@ class AdjustmentRequestsController < ApplicationController
   def show
     @can_review = Inventory::AdjustmentApproval.can_review?(@adjustment_request, current_membership)
     @own_request = Inventory::AdjustmentApproval.own_request?(@adjustment_request, current_membership)
+    # What the approver needs to decide (ADR-079); the requester has no use for it.
+    @context = Inventory::ApprovalContext.new(@adjustment_request) if @can_review
   end
 
   def approve
@@ -87,6 +91,9 @@ class AdjustmentRequestsController < ApplicationController
     reviewer? ? scope.visible_to(current_membership) : scope.none
   end
 
+  # Waiting, and this member can decide them: not their own while self-approval is off.
+  def waiting_for_me(scope) = reviewer? ? scope.awaiting_approval_by(current_membership) : scope.none
+
   # Only the requester and people who can review it may see a request.
   def set_adjustment_request
     @adjustment_request = current_organization.adjustment_requests.find(params[:id])
@@ -97,7 +104,7 @@ class AdjustmentRequestsController < ApplicationController
 
   # Approvers working through a queue go straight to the next request.
   def after_decision_path
-    following = reviewable(current_organization.adjustment_requests.pending).where.not(id: @adjustment_request.id).order(:created_at).first
+    following = waiting_for_me(current_organization.adjustment_requests).where.not(id: @adjustment_request.id).order(:created_at).first
     following ? adjustment_request_path(following) : adjustment_requests_path
   end
 end

@@ -11,6 +11,11 @@ class StockCountsController < ApplicationController
     @finished = Paginator.new(visible.finished.recent, page: params[:page], per: 25)
     @templates = current_organization.count_templates.order(:next_run_on) if can?("counts.manage")
     @overview = counting_overview(visible)
+    # What's often miscounted, to count more often (ADR-079): for the people who plan and review counts.
+    if can?("counts.manage") || can?("counts.approve")
+      often_off = Counts::OftenOff.new(current_organization)
+      @often_off = { items: often_off.items, places: often_off.places(membership: current_membership) }
+    end
   end
 
   def new
@@ -47,6 +52,8 @@ class StockCountsController < ApplicationController
     @locations = count_locations
     @location = @locations.find { |l| l.id == params[:location_id].to_i } if params[:location_id].present?
     @location ||= @locations.first if @locations.size == 1 # one place to count: scanning works immediately
+    # Otherwise where this person last counted, unless they chose All locations (location_id=all).
+    @location ||= last_counted_place if @counter && @count.in_progress? && params[:location_id].blank?
     lines = @count.lines.includes(:lot, location: [], item: [ :unit, :item_packs, { photos_attachments: :blob } ]).joins(:item, :location)
     lines = lines.where(location_id: Location.subtree_of(@location).select(:id)) if @location
     lines = lines.where(location_id: current_membership.visible_locations.select(:id)) if current_membership.restricted_to_locations?
@@ -105,13 +112,18 @@ class StockCountsController < ApplicationController
     @approver = can?("counts.approve")
     @show_expected = !@count.blind? || @approver
     mine = @count.entries.where(user: current_user)
-    @counted_by_me = mine.distinct.count(:stock_count_line_id)
+    my_lines = mine.distinct.pluck(:stock_count_line_id).to_set
+    @counted_by_me = my_lines.size
     first, last = mine.pick(Arel.sql("MIN(recorded_at)"), Arel.sql("MAX(recorded_at)"))
     @minutes = first && last ? [ ((last - first) / 60.0).ceil, 1 ].max : nil
     return unless @show_expected
     rows = Counts::Analysis.for(@count).with_variance
     rows = rows.select { |r| current_membership.location_permitted?(r.line.location) } if current_membership.restricted_to_locations?
-    @differences = rows.sort_by { |r| -r.variance.abs }
+    # The receipt is this person's: the differences in what they counted, so its numbers add up. Others' are counted
+    # underneath, and all of them are on review.
+    mine_rows, others = rows.partition { |r| my_lines.include?(r.line.id) }
+    @differences = mine_rows.sort_by { |r| -r.variance.abs }
+    @others_differences = others.size
   end
 
   def void
@@ -141,6 +153,8 @@ class StockCountsController < ApplicationController
     @summary = @analysis.summary
     # Blind counts: only people who can approve see expected quantities, even after submission.
     @show_expected = !@count.blind? || @approver
+    # Items whose counts are often off (ADR-079), for the people who see the differences.
+    @often_off = @show_expected ? Counts::OftenOff.new(current_organization, item_ids: @rows.map { |r| r.line.item_id }.uniq).item_ids.to_set : Set.new
   end
 
   def complete
@@ -202,6 +216,27 @@ class StockCountsController < ApplicationController
   end
 
   def count_locations = @count.countable_locations(current_membership)
+
+  RECENT_COUNTS = 5
+
+  # The place of this person's last entry (or code kept to name) in this count, else in the few counts started just
+  # before it, if that place is part of this one: picking up where they left off, or at their usual shelf.
+  def last_counted_place
+    by_id = @locations.index_by(&:id)
+    return if by_id.size < 2
+    earlier = current_organization.stock_counts.where.not(id: @count.id).where(started_at: ..@count.started_at, status: %w[in_progress in_review completed])
+                                  .order(started_at: :desc).limit(RECENT_COUNTS).ids
+    [ [ @count.id ], earlier ].each do |count_ids|
+      next if count_ids.empty?
+      entry = StockCountEntry.where(organization: current_organization, stock_count_id: count_ids, user: current_user).joins(:line)
+                             .where(stock_count_lines: { location_id: by_id.keys }).order(created_at: :desc).pick(:created_at, "stock_count_lines.location_id")
+      scan = StockCountUnknownScan.where(organization: current_organization, stock_count_id: count_ids, user: current_user, location_id: by_id.keys)
+                                  .order(created_at: :desc).pick(:created_at, :location_id)
+      last = [ entry, scan ].compact.max_by(&:first)
+      return by_id[last.last] if last
+    end
+    nil
+  end
 
   def count_error(exception)
     redirect_back fallback_location: stock_count_path(@count), alert: exception.message, status: :see_other

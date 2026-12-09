@@ -27,6 +27,8 @@
   </details>
 <% end %>
 
+<% if params[:done].present? && can?("items.manage") %><%= render "minimum_suggestions/put_back", batch: params[:done], item: @item %><% end %>
+
 <% if @item.archived? %>
   <div class="mb-5 rounded-xl bg-fill px-4 py-3 text-sm text-muted flex items-center gap-2"><%= icon("archive", class: "size-4") %> Archived <%= relative_time(@item.archived_at) %>. It won't appear in lists or scans until restored.</div>
 <% end %>
@@ -44,7 +46,7 @@
             <span class="text-[40px] font-semibold tracking-tight tabular-nums leading-none"><%= qty(@item.quantity_on_hand, @item, unit: false) %></span>
             <%# The same unit as everywhere else on the page ("4 ea" under Where it is). %>
             <span class="text-muted"><%= @item.unit_label %></span>
-            <%= stock_badge(@item) %>
+            <%= stock_badge(@item, group: @stock_group, orders: @on_order) %>
           </p>
           <%# In its largest pack too: 24 ea is "4 cases" to whoever ordered them. %>
           <% if (pack = @item.item_packs.max_by(&:quantity)) && @item.quantity_on_hand >= pack.quantity %>
@@ -56,10 +58,25 @@
             <p class="mt-1 text-[14px] text-muted"><%= money(@item.cost) %> each<%= " · worth #{money(@item.value)}" if @item.value %></p>
           <% end %>
           <% if @item.min_quantity %><p class="mt-1 text-[14px] text-muted">Minimum <%= qty(@item.min_quantity, @item) %><%= " for all locations together" if @show_minimums %><%= " · reorder #{qty(@item.reorder_quantity, @item)}" if @item.reorder_quantity %></p><% end %>
+          <%# How long what's here lasts at the rate it's used (ADR-078); how that's worked out is under How fast it's used. %>
+          <% if (days_left = days_left_words(@outlook)) %>
+            <p class="mt-1 text-[14px] text-muted flex items-center gap-1.5"><%= icon("clock", class: "size-4 shrink-0") %><%= link_to days_left, "#usage", class: "hover:underline" %></p>
+          <% end %>
+          <%# What's on order and when it's due, each linking to its order (ADR-074). %>
+          <% if @on_order.any? %>
+            <ul class="mt-1 text-[14px] text-muted" aria-label="On order">
+              <% on_order_lines(@item, @on_order).each do |line| %><li><%= line %></li><% end %>
+            </ul>
+          <% end %>
+          <% if @often_off %><%= render "items/often_off", item: @item, flag: @often_off %><% end %>
           <% if @item.active? %>
             <div class="mt-5 flex flex-wrap gap-2">
               <% if can?("stock.adjust") %><%= link_to new_adjustment_path(item_id: @item.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Update stock<% end %><% end %>
               <% if can?("stock.move") %><%= link_to new_transfer_path(item_id: @item.id), class: "btn-secondary" do %><%= icon("arrow-right-left", class: "size-4") %> Move<% end %><% end %>
+              <%# A tool lent to people: check it out from here, no scan needed (ADR-075). %>
+              <% if (@item.equipment? || @item.serialized?) && current_organization.feature?("checkouts") && can?("checkouts.manage") && @item.quantity_on_hand.positive? %>
+                <%= link_to new_checkout_path(item_id: @item.id), class: "btn-secondary" do %><%= icon("log-out", class: "size-4") %> Check out<% end %>
+              <% end %>
             </div>
           <% end %>
         </div>
@@ -115,7 +132,10 @@
       <% end %>
     </section>
 
-    <% if @show_minimums %><%= render "items/minimums", item: @item, minimums: @minimums, locations: @minimum_locations %><% end %>
+    <%= render "items/usage", item: @item, outlook: @outlook, suggestion: @suggestion %>
+
+    <% if @show_minimums %><%= render "items/minimums", item: @item, minimums: @minimums, locations: @minimum_locations, covered: @covered_minimums,
+                                      outlooks: @place_outlooks, suggestions: @place_suggestions %><% end %>
 
     <% if @item.serialized? %>
       <section class="card overflow-hidden">

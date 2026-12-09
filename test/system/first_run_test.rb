@@ -40,7 +40,11 @@ class FirstRunTest < ApplicationSystemTestCase
     assert_text "Van 1"
 
     click_on "Home", match: :first
-    assert_text "1 item so far" # the setup step ticks off; the change itself is on Activity (ADR-060)
+    # The setup steps tick off (Dashboard::SetupSteps); the change itself is on Activity (ADR-060).
+    within("#setup-steps") do
+      assert_selector ".line-through", text: "Add your places"
+      assert_selector ".line-through", text: "Add your items"
+    end
     assert_text "Start by counting what you have" # still no count yet
   end
 end

@@ -10,6 +10,9 @@
   </div>
 <% end %>
 
+<% if @tab == "pending" && @own_waiting.to_i.positive? %>
+  <p class="hint mb-4"><%= link_to "#{pluralize(@own_waiting, 'request')} of yours", adjustment_requests_path(tab: "mine"), class: "link", data: in_place_visit %> <%= @own_waiting == 1 ? "is" : "are" %> waiting for someone else to approve, so <%= @own_waiting == 1 ? "it isn't" : "they aren't" %> listed here.</p>
+<% end %>
 <% if !current_organization.require_adjustment_approval && @tab == "pending" && @page.empty? %>
   <%= empty_state(title: "Approvals are off", body: "Stock changes apply immediately. An admin can require approval in Settings › General › Approvals.", icon: "check-circle") do %>
     <% if can?("settings.manage") %><%= link_to "Open settings", settings_organization_path, class: "btn-secondary" %><% end %>

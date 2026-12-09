@@ -1,6 +1,9 @@
 <%# Progressive disclosure: the basics are always visible; everything else is under "More details". %>
 <% creating = item.new_record? %>
-<%= form_with model: item, url: (creating ? items_path : item_path(item)), class: "space-y-6", multipart: true, data: { controller: "item-form" } do |f| %>
+<%# Adding: a warning as it's filled in when an item already kept has the same name, SKU, barcode or part number (ADR-073). %>
+<%= form_with model: item, url: (creating ? items_path : item_path(item)), class: "space-y-6", multipart: true,
+      data: { controller: [ "item-form", ("duplicate-check" if creating) ].compact.join(" "), duplicate_check_url_value: (duplicates_items_path if creating),
+              action: ("input->duplicate-check#queue change->duplicate-check#queue" if creating) } do |f| %>
   <% if creating %><%= hidden_field_tag :idempotency_key, new_idempotency_key %><% end %>
   <% if item.errors.any? %>
     <div class="rounded-xl bg-danger-soft text-danger px-4 py-3 text-sm" role="alert">
@@ -13,6 +16,7 @@
       <%= f.label :name, "Name", class: "label" %>
       <%= f.text_field :name, required: true, autofocus: creating, maxlength: 190, placeholder: "What is it?", class: input_class(item, :name) %>
       <%= field_error(item, :name) %>
+      <% if creating %><div id="duplicate-warning" aria-live="polite" hidden data-duplicate-check-target="warning"></div><% end %>
     </div>
 
     <% if creating %>
@@ -25,8 +29,8 @@
         <div class="field">
           <%= label_tag :location_id, "Location", class: "label" %>
           <%# With several places, nobody's stock should land in the first one by accident. %>
-          <% places = current_membership.visible_locations.active.ordered.sort_by(&:path_name) %>
-          <%= select_tag :location_id, options_for_select(places.map { |l| [l.path_name, l.id] }, @location&.id),
+          <% places = current_membership.visible_locations.active.ordered.to_a %>
+          <%= select_tag :location_id, options_for_select(location_options(places), @location&.id),
                 include_blank: places.none? ? "No locations yet" : (places.size > 1 && !@location ? "Choose where it is…" : false), class: "input" %>
         </div>
       </div>

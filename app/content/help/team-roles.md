@@ -4,12 +4,12 @@ summary: "Invite your team, choose what each person can do and see, and keep peo
 chapter: team
 position: 1
 learn:
-  - How to invite people, and what happens to an invitation.
+  - How to invite people by email or with a link, and what happens next.
   - What each built-in role can do, and how to make your own.
   - What every permission allows.
   - How to hide costs from people who don't need them.
   - How to limit someone to certain sites or places.
-keywords: [invite, invitation, team, user, users, staff, employee, seat, member, role, roles, permission, permissions, owner, admin, manager, viewer, crew, technician, access, custom role, hide cost, hide prices, restrict, location access, site access, suspend, remove, deactivate]
+keywords: [invite, invitation, invite link, share link, join link, group chat, team, user, users, staff, employee, seat, member, role, roles, permission, permissions, owner, admin, manager, viewer, crew, technician, access, custom role, hide cost, hide prices, restrict, location access, site access, suspend, remove, deactivate]
 audience: managers
 ---
 Everyone in your organization has one role. The role decides what they can do, and an optional location limit decides where they can do it.
@@ -17,9 +17,9 @@ Everyone in your organization has one role. The role decides what they can do, a
 ## Invite people
 Owners and admins (people whose role lets them invite people and manage roles) go to **Settings › People** and choose **Invite people**.
 
-1. Type their **Email**.
-2. Choose a **Role**. Each one shows its description and a plain summary of what it can and can't do, like whether they'll see costs.
-3. Optionally, open **Limit to certain locations** and tick the places they work (see [Limit people to certain locations](#limit-people-to-certain-locations)).
+1. Type their **Email addresses**: one, or several separated by commas or new lines. Everyone you list gets the same role and note. If any address has a problem, like a typo or someone already in the organization, nothing is sent until you fix it.
+2. Choose a **Role**. Each one shows its description and a plain summary of what it can and can't do, like whether they'll see costs. On a phone, only the chosen role shows them, so tap a role to see what it can do.
+3. Optionally, open **Limit to certain places** and tick the sites or places they work (see [Limit people to certain locations](#limit-people-to-certain-locations)).
 4. Optionally, add a **Personal note**. It's shown when they open the invitation.
 5. Choose **Send invitation**.
 
@@ -29,7 +29,21 @@ They get an email with a link that works for 7 days. Someone new to Magpie types
 
 Invitations still waiting are listed under **Pending invitations** on **Settings › People**, with the role, who sent it and when it expires. **Cancel** stops the link from working. If a link expires, invite them again.
 
-![The Invite people form, with the email field, a list of roles each with a summary of what it can and can't do, and the optional location limit and personal note](team-invite "Settings › People › Invite people")
+### Share an invite link
+For a team that's easier to reach in a group chat than one address at a time, make a link instead. On **Invite people**, choose the **Role** (and any places) as above, then under **Or share an invite link** choose when it **Expires after** (1, 7 or 30 days) and how many **People who can join** (1 to 50), and choose **Create invite link**. **Settings › People** opens with the link under **Invite links**: choose **Copy link** and paste it wherever your team will see it.
+
+![Or share an invite link, under the Invite people form: Expires after 7 days, People who can join up to 10, and Create invite link](team-invite-link "Settings › People › Invite people › Or share an invite link")
+
+Anyone who opens the link joins with that role and those places: someone new types their name, email and a password, and confirms their email afterwards, as with any new account; someone signed in joins with one tap. Because anyone with it can join:
+
+- only people who can invite see or make links, and a link can't make an owner (invite owners by email),
+- it stops working when it expires or has been used as many times as you chose, and **Turn off** stops it straight away (people who joined stay),
+- each person who joins takes a seat on your plan; when the plan is full, the link says so,
+- someone you've suspended or removed can't use one to get back in: invite them by email if you want them back.
+
+**Invite links** on **Settings › People** shows each link that still works, with how many have joined and when it expires. Links are turned off in the demo, where everyone shares the logins.
+
+![The Invite people form, with the email addresses box, a list of roles each with a summary of what it can and can't do, the optional place limit and personal note](team-invite "Settings › People › Invite people")
 
 ## Built-in roles
 | Role | What it's for |
@@ -86,7 +100,7 @@ Changes to a role apply straight away to everyone who has it. **Delete role** re
 Any role except Owner can tick **Use the simple crew screens**. People with that role get a Home with today's counts and big buttons for their everyday jobs, and a shorter menu. It doesn't change what they're allowed to do. Their buttons come with your type of business, and a button only appears for people who can do that job. This works on built-in roles too. See [Crew screens](/help/crew-screens).
 
 ## Change someone's role or access
-On **Settings › People**, choose **Edit** next to the person. You can change their **Role**, their **Limit to locations** and their **Status**, then choose **Save**.
+On **Settings › People**, choose **Edit** next to the person. You can change their **Role**, their **Limit to certain places** and their **Status**, then choose **Save**.
 
 - **Suspended** people can't open the organization until you set them back to **Active**.
 - **Remove from organization** takes away their access straight away.
@@ -103,7 +117,7 @@ Without it, people don't see cost or value on items and in the item list, the **
 > Note: **Export everything** follows the person's role: without **See costs and inventory value** it leaves out the **Cost** column, and someone kept to certain places gets only those places.
 
 ## Limit people to certain locations
-When you invite someone (**Limit to certain locations**) or edit them (**Limit to locations**), tick the places they may use. Leave it empty for every location. A place includes everything inside it, so tick a whole site to give them that site.
+When you invite someone or edit them, open **Limit to certain places** and tick where they may work. Leave it empty for every location. Your sites (top-level places) come first: a site includes everything inside it, so ticking one site gives them all of it, however many shelves it has. To keep someone to particular places inside a site, open **Choose places**, find them with the search box and tick them.
 
 People with a limit:
 

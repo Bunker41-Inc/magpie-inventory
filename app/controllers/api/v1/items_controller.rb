@@ -10,7 +10,8 @@ module Api
         scope = scope.search(params[:q]) if params[:q].present?
         scope = scope.where("items.updated_at > ?", Time.zone.parse(params[:updated_since])) if params[:updated_since].present?
         records, meta = paginate(scope)
-        render json: { data: records.map { |i| Serializers.item(i) }, meta: }
+        forecasts = forecasts_for(records)
+        render json: { data: records.map { |i| Serializers.item(i).merge(forecast: forecasts.call(i)) }, meta: }
       end
 
       def show
@@ -18,7 +19,8 @@ module Api
         levels = item.stock_levels.where.not(quantity: 0)
         levels = levels.where(location_id: current_membership.visible_locations.select(:id)) if current_membership.restricted_to_locations?
         minimums = item.reorder_levels.visible_to(current_membership).with_on_hand.order(:location_id)
-        render json: { data: Serializers.item(item, levels: levels.to_a).merge(minimums: minimums.map { |m| Serializers.reorder_level(m) }) }
+        render json: { data: Serializers.item(item, levels: levels.to_a).merge(minimums: minimums.map { |m| Serializers.reorder_level(m) },
+                                                                             forecast: forecasts_for([ item ]).call(item)) }
       end
 
       def create
@@ -44,6 +46,15 @@ module Api
       end
 
       private
+
+      # Each item's forecast (ADR-078), from three queries for the page however many items are on it.
+      def forecasts_for(items)
+        forecast = Inventory::Forecast.new(current_organization)
+        ids = items.map(&:id)
+        rates = forecast.rates(ids)
+        with_places = current_organization.reorder_levels.where(item_id: ids).distinct.pluck(:item_id).to_set
+        ->(item) { Serializers.forecast(forecast, item, rates[item.id], place_minimums: with_places.include?(item.id)) }
+      end
 
       def item_params
         params.expect(item: [ :name, :description, :sku, :item_type, :category_id, :unit_id, :vendor_id, :cost, :price,

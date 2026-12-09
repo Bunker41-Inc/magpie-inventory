@@ -116,6 +116,8 @@ class WorkflowsTest < ActiveSupport::TestCase
     Alerts::Evaluator.check_stock(@org, [ bolts.id ])
     Alerts::Evaluator.check_stock(@org, [ bolts.id ])
     assert_equal 1, @org.alerts.open.where(kind: "low_stock").count
+    assert_equal 0, Notification.where(user: @user).count, "told in the next summary, not straight away (ADR-079)"
+    2.times { Alerts::Summary.deliver(@org, force: true) }
     assert_equal 1, Notification.where(user: @user, kind: "low_stock").count
 
     post_stock(@org, @owner, ledger_line(bolts, @shop, -4, "usage"))

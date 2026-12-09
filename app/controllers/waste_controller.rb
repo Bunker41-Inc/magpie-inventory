@@ -3,7 +3,9 @@
 # went bad, spilled, made wrong; damaged, lost). A removal through Inventory::Adjustment,
 # so approvals, lots and the ledger's checks all apply. One page: choose the
 # item (scan, search or a usual one), then the form; saving comes back here
-# for the next one.
+# for the next one. The places holding the item come first, with how much
+# (Locations::Choices), and a lot past its date starts at all of it; otherwise
+# the amount starts at this person's usual for the item (ADR-080).
 class WasteController < ApplicationController
   USUAL_DAYS = 30
   USUAL_LIMIT = 8
@@ -14,6 +16,8 @@ class WasteController < ApplicationController
 
   def show
     @reason = params[:reason].presence_in(current_organization.write_off_reasons)
+    @quantity = params[:quantity].presence || whole_lot || (Quantity.to_api(@usual_quantity) if @usual_quantity) || "1"
+    @usual_shown = params[:quantity].blank? && @usual_quantity && @quantity == Quantity.to_api(@usual_quantity) && @usual_quantity != 1
     profile = current_organization.preset.write_off_profile
     offline_screen!("waste", places: @locations.map(&:id), reasons: reason_options(profile[:reasons]),
                              title: profile[:label], question: profile[:question], missing: profile[:missing])
@@ -29,6 +33,7 @@ class WasteController < ApplicationController
     @adjustment.errors.add(:base, "There's none of #{@item.name} at #{@location&.name} to throw out") if @item.track_lots? && @lot.nil?
     return render(:show, status: :unprocessable_content) if @adjustment.errors.any?
     if @adjustment.save
+      offer_undo(@adjustment)
       redirect_to waste_path, notice: saved_message, status: :see_other
     else
       render :show, status: :unprocessable_content
@@ -41,21 +46,27 @@ class WasteController < ApplicationController
     @locations = current_membership.visible_locations.active.ordered.select { |l| can?("stock.adjust", location: l) }
     @item = current_organization.items.active.find_by(id: params[:item_id]) if params[:item_id].present?
     if @item
+      @choices = place_choices(@locations, @item)
       @location = @locations.find { |l| l.id == params[:location_id].to_i } || default_location
+      @usual_quantity = stock_habits.usual_quantity(@item, current_organization.write_off_reasons)
       @lot_levels = lot_levels if @item.track_lots? && @location
       @lot = @item.lots.find_by(id: params[:lot_id]) if @item.track_lots? && params[:lot_id].present?
       @lot ||= @lot_levels&.first&.lot
     else
-      @query_results = current_organization.items.active.search(params[:q]).ordered.limit(20) if params[:q].present?
+      search_items_to_pick
       @usual = usual_items
     end
     @wasted_today = wasted_today
   end
 
-  # Where this item is: the place with the most of it, else the first place.
-  def default_location
-    best = @item.stock_levels.where(location_id: @locations.map(&:id)).order(quantity: :desc).first
-    best&.location || @locations.first
+  # Where this person last took it from, if there's still some there; else where it is (Locations::Choices); else the
+  # first place.
+  def default_location = @choices.default_from || @locations.first
+
+  # Throwing out a lot that's past its date, or because it expired (crew Home's "Throw out"): all of it, not 1.
+  def whole_lot
+    return unless @lot && (@reason == "expired" || @lot.expires_on&.<=(current_organization.zone.today))
+    Quantity.to_api(@lot_levels&.find { |level| level.lot_id == @lot.id }&.quantity)
   end
 
   # Lots here with stock, first to expire first.

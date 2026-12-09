@@ -5,14 +5,20 @@
 <div data-controller="offline-view" data-offline-view-kind-value="items" data-offline-view-user-value="<%= current_user.id %>"
      data-offline-view-org-value="<%= current_organization.slug %>" data-offline-view-items-url-value="<%= items_path %>" data-offline-view-config-value="<%= { manage: can?("items.manage") }.to_json %>"
      data-action="turbo:before-visit@document->offline-view#beforeVisit turbo:render@document->offline-view#pageRendered">
-<% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => "Low or out of stock", "no_min" => "No minimum set" }[params[:stock]] %>
-<% stock_label = [ ("Your favorites" if params[:starred] == "1"), stock_label ].compact.join(", ").presence %>
+<% stock_label = { "in" => "In stock", "healthy" => "Healthy", "low" => "Low stock", "out" => "Out of stock", "at_risk" => (current_organization.feature?("purchasing") ? "Low or out of stock, not on order" : "Low or out of stock"),
+                   "on_order" => "On order", "not_stocked" => "Out, not stocked (no minimum)", "no_min" => "No minimum set" }[params[:stock]] %>
+<% runs_out_label = ItemsController::RUNS_OUT[params[:runs_out]]&.then { |label| "Runs out #{label.downcase_first}" } %>
+<% stock_label = [ ("Your favorites" if params[:starred] == "1"), stock_label, runs_out_label ].compact.join(", ").presence %>
 <%= page_header(@category ? @category.name : "Items",
-                subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "starred", "page")), class: "link") ])),
+                subtitle: (stock_label && safe_join([ "Showing: #{stock_label} · ", link_to("Show everything", url_for(request.query_parameters.except("stock", "starred", "runs_out", "page")), class: "link") ])),
                 back: (@category ? { path: items_path(category: @category.parent_id), label: @category.parent&.name || "All items" } : nil)) do %>
   <% if can?("items.manage") %>
     <% if @category %><%= link_to edit_category_path(@category), class: "btn-ghost", title: "Rename category" do %><%= icon("pencil", class: "size-4") %><span class="sr-only">Edit category</span><% end %><% end %>
     <%= link_to new_category_path(parent_id: @category&.id), class: "btn-outline btn-icon sm:w-auto sm:px-3.5", data: { turbo_frame: "dialog" } do %><%= icon("folder", class: "size-4") %><span class="sr-only sm:not-sr-only">New category</span><% end %>
+  <% end %>
+  <%# Not only for an empty list: a second spreadsheet, or the rest of the stock, comes after the first item. %>
+  <% if can?("data.import") %><%= link_to new_import_path, class: "btn-outline btn-icon sm:w-auto sm:px-3.5" do %><%= icon("upload", class: "size-4") %><span class="sr-only sm:not-sr-only">Import</span><% end %><% end %>
+  <% if can?("items.manage") %>
     <%= link_to new_item_path(category_id: @category&.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add item<% end %>
   <% end %>
 <% end %>
@@ -56,7 +62,9 @@
   <% if only_stock_filter && %w[low out at_risk].include?(@filters[:stock]) %>
     <%# Nothing low yet usually means no minimums yet: say what makes an item "low". %>
     <% no_min = current_organization.items.active.where(min_quantity: nil).count %>
-    <%= empty_state(title: "Nothing is low", body: "An item is low when its stock is at or below its minimum (its reorder point or par level).#{" #{pluralize(no_min, 'item')} #{no_min == 1 ? "doesn't" : "don't"} have a minimum yet." if no_min.positive?} Set one in an item's More details, or tick several items here and use Set minimum.", icon: "check", magpie: true) do %>
+    <% on_order = @filters[:stock] == "out" ? stock_health.scope("on_order").out_of_stock.count : stock_health.counts["on_order"] %>
+    <%= empty_state(title: on_order.positive? ? "Nothing needs ordering" : "Nothing is low", body: "#{"#{pluralize(number_with_delimiter(on_order), 'item')} #{on_order == 1 ? 'is' : 'are'} at or below a minimum, and already on order. " if on_order.positive?}An item is low when its stock is at or below its minimum (its reorder point or par level).#{" #{pluralize(no_min, 'item')} #{no_min == 1 ? "doesn't" : "don't"} have a minimum yet." if no_min.positive?} Set one in an item's More details, or tick several items here and use Set minimum.", icon: "check", magpie: true) do %>
+      <% if on_order.positive? %><%= link_to "See what's on order", items_path(stock: "on_order"), class: "btn-secondary", data: in_place_visit %><% end %>
       <%= link_to "See all items", items_path, class: "btn-secondary", data: in_place_visit %>
       <% if no_min.positive? %><%= link_to "Items with no minimum", items_path(stock: "no_min"), class: "btn-ghost", data: in_place_visit %><% end %>
     <% end %>
@@ -75,11 +83,22 @@
     <% end %>
   <% end %>
 <% else %>
+  <% if @search&.corrected? %>
+    <p class="mb-3 text-[14px] text-muted" role="status">No items match “<%= @search.query %>”. Showing <strong class="text-ink font-medium">“<%= @search.corrected_query %>”</strong> instead.</p>
+  <% end %>
   <% if %w[low out at_risk].include?(@filters[:stock]) %><div class="mb-3"><%= render "shared/order_prompt" %></div><% end %>
+  <% if @filters[:stock] == "on_order" %><p class="hint mb-3">At or below a minimum, with enough on open purchase orders to take it back above. They aren't counted as low on Home or in What to reorder.</p><% end %>
+  <%# Runs out (ADR-078): what the dates are worked out from, and minimums to suggest for what has none. %>
+  <% if @filters[:runs_out].present? || @filters[:sort] == "runs_out" %>
+    <p class="hint mb-3">At the rate each item has been used lately, from what's on hand now. Items used fewer than <%= Inventory::Forecast::MIN_USES %> times, or for less than <%= Inventory::Forecast::MIN_HISTORY_DAYS / 7 %> weeks, have no date yet<%= @filters[:runs_out] == "delivery" ? ". Before more could arrive: sooner than the next delivery on order, or than the vendor's lead time for a new order" : "" %>.</p>
+  <% end %>
+  <% if @filters[:stock] == "no_min" && can?("items.manage") %>
+    <p class="hint mb-3">Magpie can suggest a minimum for items used often enough to tell. <%= link_to "Suggested minimums", minimum_suggestions_path(kind: "new"), class: "link" %></p>
+  <% end %>
   <%= form_with url: bulk_items_path, method: :patch, id: "bulk-form", data: { controller: "bulk-select" } do %>
     <% if @view == "grid" %>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-        <%= render partial: "items/card", collection: @page.records, as: :item %>
+        <%= render partial: "items/card", collection: @page.records, as: :item, locals: { stock_groups: @stock_groups, on_order: @on_order } %>
       </div>
     <% else %>
       <div class="card overflow-hidden">
@@ -91,18 +110,20 @@
             <button type="button" class="btn-ghost btn-sm ml-auto" data-action="bulk-select#toggleSelecting" data-bulk-select-target="selectButton" aria-pressed="false">Select</button>
           </div>
         <% end %>
-        <div class="md:hidden divide-line"><%= render partial: "items/row", collection: @page.records, as: :item, locals: { selectable: can?("items.manage") } %></div>
+        <div class="md:hidden divide-line"><%= render partial: "items/row", collection: @page.records, as: :item,
+              locals: { selectable: can?("items.manage"), stock_groups: @stock_groups, on_order: @on_order, outlooks: @outlooks,
+                        runs_out: params[:sort] == "runs_out" || params[:runs_out].present? } %></div>
         <%= scroll_table(label: "Items", card: false, inset: true, wrapper_class: "hidden md:block") do %>
           <table class="table">
             <thead>
               <tr>
                 <% if can?("items.manage") %><th class="pinned-lead"><input type="checkbox" class="checkbox" data-action="bulk-select#toggleAll" aria-label="Select all"></th><% end %>
-                <th class="pinned">Name</th><th>SKU</th><th>Category</th><th class="num">Quantity</th><th class="num">Min</th>
+                <th class="pinned">Name</th><th>SKU</th><th>Category</th><th class="num">Quantity</th><th>Runs out</th><th class="num">Min</th>
                 <% if can?("stock.view_cost") %><th class="num">Value</th><% end %>
                 <th>Updated</th>
               </tr>
             </thead>
-            <tbody><%= render partial: "items/table_row", collection: @page.records, as: :item %></tbody>
+            <tbody><%= render partial: "items/table_row", collection: @page.records, as: :item, locals: { stock_groups: @stock_groups, on_order: @on_order, outlooks: @outlooks } %></tbody>
           </table>
         <% end %>
       </div>

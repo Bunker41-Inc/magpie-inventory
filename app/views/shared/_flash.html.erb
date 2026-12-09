@@ -2,15 +2,32 @@
     readers hear them through shared/_announcer (see toast_controller.js). %>
 <% notice = local_assigns.fetch(:notice, flash[:notice]) %>
 <% alert = local_assigns.fetch(:alert, flash[:alert]) %>
+<%# Undo (ADR-076): the notice after a stock change offers to take it back for 30 seconds (UndoOffer, undo_controller.js). %>
+<% undo = flash[:undo] if !local_assigns.key?(:notice) && notice.present? && flash[:undo].is_a?(Hash) && current_organization && current_membership %>
 <%# At the top on phones: at the bottom they covered the list being worked on (a count's − and + buttons),
     which matters more than the header for a few seconds. Desktop: top right, clear of the banner's text. %>
 <section id="flash" aria-label="Messages" class="fixed z-50 inset-x-0 top-0 flex flex-col items-center lg:items-end lg:pr-8 gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pointer-events-none">
   <% { notice: notice, alert: alert }.each do |kind, message| %>
     <% next if message.blank? %>
+    <% with_undo = undo && kind == :notice %>
     <div class="toast pointer-events-auto flex items-start gap-3 max-w-md w-full sm:w-auto rounded-xl bg-raised shadow-pop px-4 py-3 text-[14px]"
-         data-controller="toast" data-toast-kind-value="<%= kind %>" data-toast-timeout-value="<%= kind == :alert ? 0 : 6000 %>">
+         data-controller="toast<%= ' undo' if with_undo %>" data-toast-kind-value="<%= kind %>" data-toast-timeout-value="<%= kind == :alert ? 0 : (with_undo ? 30_000 : 6000) %>"
+         <% if with_undo %>data-undo-seconds-value="<%= Inventory::Undo::WINDOW.to_i %>" data-undo-user-value="<%= current_user.id %>" data-undo-org-value="<%= current_organization.slug %>"
+         data-undo-items-value="<%= Array(undo["items"]).to_json %>" data-undo-waiting-url-value="<%= offline_changes_path %>"<% end %>>
       <span class="<%= kind == :alert ? 'text-danger' : 'text-success' %> mt-0.5"><%= icon(kind == :alert ? "alert" : "check-circle", class: "size-5") %></span>
-      <p class="flex-1" data-toast-message><%= message %></p>
+      <% if with_undo %>
+        <div class="flex-1">
+          <p data-toast-message><%= message %></p>
+          <p class="mt-1 text-[13px] text-muted" data-undo-target="note" role="status" hidden></p>
+        </div>
+        <%= form_with url: undo_path, class: "shrink-0 -my-1.5", data: { undo_target: "form", action: "submit->undo#submit", turbo_action: "replace" } do %>
+          <%= hidden_field_tag :token, undo["token"], id: nil %>
+          <%= hidden_field_tag :return_to, request.fullpath, id: nil %>
+          <button type="submit" class="btn-sm font-semibold text-accent-ink hover:bg-fill" data-turbo-submits-with="Undoing…">Undo</button>
+        <% end %>
+      <% else %>
+        <p class="flex-1" data-toast-message><%= message %></p>
+      <% end %>
       <button type="button" class="text-faint hover:text-ink -mr-1" data-action="toast#dismiss" aria-label="Dismiss"><%= icon("x", class: "size-4") %></button>
     </div>
   <% end %>

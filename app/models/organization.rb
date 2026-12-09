@@ -33,6 +33,8 @@ class Organization < ApplicationRecord
     allow_negative_stock: [ :boolean, false ],
     require_adjustment_approval: [ :boolean, false ],
     adjustment_approval_threshold: [ :decimal, nil ],
+    # In money (quantity × the item's cost), as well as or instead of units (ADR-079).
+    adjustment_approval_value_threshold: [ :decimal, nil ],
     po_approval_required: [ :boolean, false ],
     po_approval_threshold: [ :decimal, nil ],
     allow_self_approval: [ :boolean, false ],
@@ -40,7 +42,11 @@ class Organization < ApplicationRecord
     count_variance_tolerance: [ :decimal, 0 ],
     expiry_warning_days: [ :integer, 30 ],
     checkout_default_days: [ :integer, 7 ],
-    digest_hour: [ :integer, 8 ]
+    digest_hour: [ :integer, 8 ],
+    # Alert summaries held overnight (ADR-079): off, so a site that works nights hears at once.
+    alert_quiet_hours: [ :boolean, false ],
+    alert_quiet_from: [ :integer, 21 ],
+    alert_quiet_until: [ :integer, 7 ]
   }.freeze
 
   store_accessor :settings, *SETTINGS.keys
@@ -62,6 +68,7 @@ class Organization < ApplicationRecord
   has_many :users, through: :memberships
   has_many :roles, dependent: :destroy
   has_many :invitations, dependent: :destroy
+  has_many :invite_links, dependent: :delete_all
   has_many :api_tokens, dependent: :destroy
   has_many :reorder_levels, dependent: :delete_all # before locations and items: levels reference both
   has_many :locations, dependent: :destroy
@@ -74,6 +81,7 @@ class Organization < ApplicationRecord
   has_many :custom_field_definitions, dependent: :destroy
   has_many :adjustment_requests, dependent: :delete_all # before items: requests reference them
   has_many :kits, dependent: :destroy # before items: kit lines reference them
+  has_many :kit_suggestion_dismissals, dependent: :delete_all
   has_many :items, dependent: :destroy
   has_many :item_groups, dependent: :delete_all # after items, which reference them
   has_many :favorites, dependent: :delete_all
@@ -114,6 +122,7 @@ class Organization < ApplicationRecord
   # Any IANA zone the browser reports (e.g. America/Toronto), not just Rails' curated list.
   validate { errors.add(:time_zone, "isn't a known time zone") if ActiveSupport::TimeZone[time_zone.to_s].nil? }
   validates :use_case, inclusion: { in: USE_CASES.keys }, allow_nil: true
+  validates :alert_quiet_from, :alert_quiet_until, inclusion: { in: 0..23, message: "must be an hour of the day" }
   validates :logo, image: true
 
   before_validation :assign_slug, on: :create

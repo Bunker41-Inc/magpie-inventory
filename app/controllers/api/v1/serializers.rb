@@ -21,6 +21,23 @@ module Api
         end
       end
 
+      # How fast an item is used and how long it lasts (ADR-078), with the minimum its use suggests. The rate and dates are
+      # null without enough history; minimum_suggestion says whether the item page suggests a change ("new": it has no
+      # minimum, "low" or "high": its own is far off), null when it doesn't.
+      def forecast(forecast, item, rate, place_minimums:)
+        outlook = forecast.outlook(item, rate:)
+        rule = forecast.rule_for(item, rate)
+        suggested = forecast.suggestion(item, rate:, place_minimums:)
+        {
+          enough_history: outlook.known?, daily_usage: outlook.known? ? Quantity.to_api(rate.daily_rate.round(4)) : nil,
+          days_left: outlook.days_left, runs_out_on: outlook.runs_out_on&.iso8601,
+          used: Quantity.to_api(rate&.used || 0), uses: rate&.uses || 0,
+          history_days: rate && [ rate.history_days, Inventory::Forecast::WINDOW_DAYS ].min,
+          suggested_minimum: rule && Quantity.to_api(rule.minimum), suggested_reorder_quantity: rule && Quantity.to_api(rule.reorder_quantity),
+          lead_time_days: rule&.lead&.days, lead_time_source: rule&.lead&.source&.to_s, minimum_suggestion: suggested&.kind
+        }
+      end
+
       # How an item comes packed (ADR-026); quantity is in the item's unit.
       def pack(pack) = { id: pack.id, name: pack.name, quantity: Quantity.to_api(pack.quantity), for_ordering: pack.for_ordering? }
 
@@ -43,6 +60,7 @@ module Api
 
       def transaction(txn)
         { id: txn.id, kind: txn.kind, note: txn.note, job_reference: txn.job_reference, occurred_at: txn.occurred_at.iso8601(6), user_id: txn.user_id,
+          reversal_of_id: txn.reversal_of_id,
           movements: txn.stock_movements.map do |m|
             { item_id: m.item_id, location_id: m.location_id, lot_id: m.lot_id, serial_unit_id: m.item_unit_id, reason: m.reason,
               quantity_delta: Quantity.to_api(m.quantity_delta), quantity_after: Quantity.to_api(m.quantity_after) }

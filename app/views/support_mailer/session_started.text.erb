@@ -1,7 +1,7 @@
-<%= @session.user.name %> from <%= Brand.name %> support opened <%= @organization.name %> at <%= l(@session.started_at.in_time_zone(@organization.zone), format: :long) %>, using the access <%= @grant.granted_by.name %> granted.
+<%= @session.user.name %> from <%= Brand.name %> support opened <%= @organization.name %> at <%= l(@session.started_at.in_time_zone, format: :long) %>, using the access <%= @grant.granted_by.name %> granted.
 
 Why: <%= @session.reason %>
-Access: <%= @grant.access_label %>, until <%= l(@grant.expires_at.in_time_zone(@organization.zone), format: :long) %>. Anything they change is recorded under their name in the activity and audit log.
+Access: <%= @grant.access_label %>, until <%= l(@grant.expires_at.in_time_zone, format: :long) %>. Anything they change is recorded under their name in the activity and audit log.
 
 Review or end access: <%= @url %>
 

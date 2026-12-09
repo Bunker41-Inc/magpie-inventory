@@ -19,4 +19,10 @@ class Import < ApplicationRecord
   def option(key) = options[key.to_s]
   def finished? = status.in?(%w[completed failed])
   def progress_percent = valid_count.zero? ? 0 : (processed_count * 100.0 / valid_count).round
+
+  # How long a queued import can sit before its page says it's waiting, and what to check. The job sets started_at
+  # (Imports::Run, Sales::Apply); until then updated_at is when Import was pressed.
+  WAITING_NOTICE_AFTER = 2.minutes
+
+  def waiting_to_start? = status == "importing" && started_at.nil? && updated_at < WAITING_NOTICE_AFTER.ago
 end

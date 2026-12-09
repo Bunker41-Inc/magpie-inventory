@@ -2,7 +2,7 @@
 <%= link_to stock_transaction_path(txn), class: "row-link text-[14px]" do %>
   <span class="size-8 rounded-full flex items-center justify-center shrink-0 <%= movement.increase? ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger' %>"><%= icon(movement.increase? ? "arrow-up" : "arrow-down", class: "size-4") %></span>
   <span class="flex-1 min-w-0">
-    <span class="block font-medium"><%= movement.reason_label %><%= " · #{movement.location.name}" %><%= " · lot #{movement.lot.number}" if movement.lot %><%= " · #{movement.item_unit.serial_number}" if movement.item_unit %></span>
+    <span class="block font-medium"><%= movement.reason_label %><%= " · #{location_short_label(movement.location)}" %><%= " · lot #{movement.lot.number}" if movement.lot %><%= " · #{movement.item_unit.serial_number}" if movement.item_unit %></span>
     <span class="block text-[13px] text-muted truncate"><%= txn.user&.name || "System" %> · <%= relative_time(movement.created_at) %><%= " · #{txn.note}" if txn.note.present? %></span>
   </span>
   <span class="text-right">

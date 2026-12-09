@@ -3,6 +3,232 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.1.0 (2026-12-09)
+
+Magpie 2.1 works things out for you, from your own records only: how long stock lasts and the minimums its use
+suggests, vendors' real lead times, your usual amounts, alerts grouped by vendor that clear themselves, approval limits
+in money, and items whose counts are often off. It also adds Undo, put-away after receiving, invite links, a shopping
+list for businesses that buy at the shop, smarter imports and search, and fixes for counting and working offline.
+Updating a self-hosted copy needs nothing more than the new image; quiet hours for alerts are off unless you turn
+them on in Settings › General.
+
+* Typing a number and tapping **Done counting** straight away could ask "1 of 1 not counted yet. Finish counting anyway?" about the line just counted, when the phone was slow to save the number. Done counting now waits for it.
+* How long stock lasts (ADR-078), worked out from your own stock history only. An item's page says how fast it's used
+  ("You use about 1.3 a day: 39 ea used, 30 times, in the last 90 days") and how long what's on hand lasts ("About 12
+  days left at this rate · runs out around Dec 21"); places with their own minimum get their own. Use is stock used,
+  sold, thrown out, damaged or lost for good, less what's brought back; counts, corrections, moves, deliveries and
+  anything undone aren't. The last few weeks count most, and with fewer than 3 uses or under 2 weeks of history it says
+  there isn't enough history yet. Rates are kept up to date every night and whenever an item is used, so the items list
+  can sort 30,000 items by them.
+* The items list has a **Runs out** column, a **Runs out soonest** sort and a **Runs out** filter (within 7, 14 or 30
+  days, or before more could arrive). Home's **Needs you** has a row for items that will run out before an open order
+  or one placed today could arrive.
+* Suggested minimums: an item with no minimum, or one far from what it uses, suggests one (what it uses a day × the
+  vendor's lead time plus 7 days to spare) and a usual reorder amount (about 4 weeks' use, in whole packs), with one tap
+  to set it. **Suggested minimums** lists them all to check, change, narrow by category, vendor or place and set at
+  once; lowering ones start unticked, every change is in the audit log, and **Put them back** undoes the batch for a
+  day. **What to reorder** suggests about 4 weeks' use for items with no **Usually reorder**, instead of just enough to
+  get back to the minimum.
+* Lead times learned from your orders: a vendor's page says how long its orders usually take ("Usually arrives in 6
+  days (last 8 orders) · you set 5 days") with one tap to use it. With no lead time typed, the learned one sets
+  expected dates and forecasts, and says so; one someone typed is never changed.
+* With a year of history, an item whose coming weeks were much busier last year says so ("Last December you used 3× as
+  much").
+* The items API gives each item's `forecast`: daily use, days left, the date it runs out, what that's based on, and
+  the suggested minimum and reorder amount with the lead time used.
+
+* One clock everywhere (ADR-072). Times on screen, in emails, exports, imports and the API follow your own time zone if
+  you chose one in Your account, else the organization's. Before, the organization's zone never reached the screen:
+  anyone who hadn't picked their own saw UTC. The counting screen and the list of changes waiting on a device use the
+  same zone. Recurring counts are made on the organization's own day: they're checked every hour, not once at midnight
+  UTC.
+* Every new organization starts with one place named after the business, so the first scan has somewhere to go.
+  **Add example places** is on unless turned off, and says what it adds for the business type ("Bean There Café › Back
+  room, Fridge, Freezer and Front counter"): the business's own premises become that place, and vans and job sites sit
+  beside it. The setup screen says the business type can't be changed later (the name and currency can), and picks the
+  currency from the device's time zone or language (America/Toronto: Canadian dollars).
+* The count screen opens where you last counted, and **Counting at** sits above the counter and its empty state. With
+  **All locations** chosen, a code Magpie doesn't know is kept to name instead of refused, and naming it asks **Where
+  was it?** An empty counter offers **Scan the first item** instead of a second **Done counting**.
+* Home keeps a short **Getting set up** list: add your places, add your items or import a list, invite someone, and
+  print labels. Each step stays until it's done or skipped (**✕**, for everyone in the organization), and people only
+  see the steps they can do. It replaces the Getting started list (count, review, schedule, invite) and the "No
+  barcodes?" steps on the first-run card. **Import** is in the Items page header, not only when the list is empty.
+* Crew with nothing to count are told so. Their Count button says "Nothing to count right now", or how many counts are
+  waiting, and Counts says a manager starts them, with their other jobs to hand, instead of "Start with one shelf".
+* Signing up says what's wrong in plain words ("The passwords don't match"), and the header doesn't offer **Create
+  account** on the sign-up form, even after a mistake. **Invite people** takes several addresses at once, separated by
+  commas or new lines, all with the same role. On a phone only the chosen role spells out what it can do, so the choice
+  stays in view.
+* Search says how many items match, and **See all** opens the rest in Items with the same search. Each result shows
+  how much there is and where most of it is, among the places you can see ("39 in Aisle 01 › Shelf A · 1 more place").
+* Search finds a part by any number on it: its SKU, the vendor's part number, other part numbers (OEM, aftermarket,
+  old) and custom field values, with or without dashes or spaces (LF11355 finds LF-11355), or part of one (1355). A
+  misspelt word is corrected to a word your own items use ("oil filtr" shows the oil filters and says so). With nothing
+  found, **Did you mean** offers the nearest names before **Add as a new item**. The item pickers on Use, Damaged or
+  lost, Move, Update stock and Check out search the same way, and Check out's search box now shows what it finds.
+* Add item warns as you type when an item already has the same name, SKU, barcode or part number ("Already have Oil
+  filter, bypass spin-on (LF-11355) · 39 ea in Aisle 01 › Shelf A — open it?"). Saving still adds the new item.
+* Places are listed as a tree everywhere you choose one: each place, then the places inside it, with numbers counting
+  up ("Aisle 2" before "Aisle 10"), by their full path. Messages and lists name a place by as much of its path as tells
+  it apart: "Moved 2 ea from Aisle 01 › Shelf B to Receiving".
+* Long item names show in full in search results, pickers and phone lists, instead of being cut off; one-line buttons
+  keep the end of the name, where the size or part number is.
+* **Adding several** places takes ranges: "Bin 1-12" adds Bin 1 to Bin 12, "Bin 01-12" keeps the zeros, "Shelf A-F"
+  adds Shelf A to Shelf F, and the form shows what it will add before you save (up to 200 at a time).
+* Offline, search finds items by their other part numbers and custom fields too. Devices fetch their copy again once
+  after updating.
+* One meaning of low everywhere (ADR-074): at or below a minimum, for all locations or one. Out of stock with no
+  minimum is **Out, not stocked**, its own group in Stock health and the item filters, and isn't counted as at risk.
+  Home's ring says what it adds up to ("1,495 of 30,000 low or out · 82 on order · 9,287 with no minimum"), and before
+  any item has a minimum it offers **Set minimums** instead of a 0% ring.
+* What's on order shows where stock does: on the item page ("12 ea on order · PO-000040 · due Dec 14", linking to the
+  order), in the item list, on the Low and out of stock report (with an On order column) and in the reasons on What to
+  reorder. An item whose shortfall open orders cover is **On the way** (or **On order** while the order is a draft or
+  waiting), in blue rather than red, has its own **On order** filter, and doesn't raise or keep low or out-of-stock
+  alerts or a Needs you row. Needs you says how many are already on order, and lists orders not sent yet.
+* What to reorder puts the most urgent first (out of stock, then furthest below the minimum), shows each row's minimum
+  and why it's there ("min 9 · have 4 · 12 on order"), and sums the order up at the top by vendor. **Draft orders for
+  all, one per vendor** drafts every row on every page at once, however many lines. On a phone, on hand, on order and
+  the vendor sit under each item, so nothing needs a sideways swipe.
+* Expected dates follow the vendor's lead time: drafts, new orders left without a date and **Mark as ordered** expect
+  delivery that many days later (the date can be changed), so a late delivery shows as late.
+* **Email to vendor** on an approved order sends the PDF to the address on the vendor's record, with a copy to you, and
+  marks it ordered. Without an address, the order says where to add one.
+* With self-approval off, your own purchase order or stock change isn't offered to you to approve or counted as waiting
+  for you, on the order, the lists, Approvals or Home; it says it's waiting for someone else.
+* Needs attention and the Low and out of stock report say in one line what their numbers count.
+* API: the summary's `health` adds `on_order` and `not_stocked`; `out` and `no_minimum` no longer include out-of-stock
+  items with no minimum.
+* Imports guess columns from what's in them as well as their headers: a column of your places' names is the Location
+  whatever it's called ("Where"), UPC and EAN numbers are the Barcode, a maker's part number ("Mfr Part #") goes in your
+  own custom field for it (like OEM part number) or other part numbers, and a Max column sets **Usually reorder** to Max
+  less Min. Several columns can be other part numbers.
+* Imports match units instead of making one per word: pc, pcs and ea are Each, gal is Gallon, and so on, against your
+  own units. A sleeve, case or box with a count in the file ("12oz hot cups (sleeve of 50)") is counted one by one with
+  the sleeve as a pack, so 14 sleeves is 700 at the cost per cup; this can be turned off. Any other word becomes a new
+  unit counted in whole numbers (not 2 decimals), and the preview lists **New units** and **Packs** before anything is
+  added. A quantity with more decimal places than its unit allows is a problem for the row instead of being rounded.
+* The import preview says what will happen: **New items**, **Items updated**, **Rows skipped** and **Stock to add**
+  (only the stock that goes in, with the change for existing items set to the file's count), and **Where it goes** in a
+  line above the table ("12 rows → Bean There Café › Fridge (2), Back room (6)"), so a phone shows it without swiping.
+  Rows of existing items say **Kept** or what they're set to with what's there now, and a Unit column shows what each
+  row is counted in. A later row for an item that's skipped is skipped too, instead of adding a second item. The
+  finished import compares its stock with the preview.
+* Places an import makes go inside your site (the one you put quantities in, or your only one), not beside the
+  business, unless the name says it's a place of its own, like a van or a store. When a name is in more than one place,
+  the rest of the path decides ("Aisle 07 / Shelf A"), then the site.
+* An import nobody has picked up says after two minutes that it's waiting to start, and on a copy you run yourself, to
+  check that background jobs are running.
+* Invite links (ADR-077): **Create invite link** on Invite people makes a link to share in a group chat, for one role
+  and any places. It expires after 1, 7 or 30 days, takes as many people as chosen (1 to 50), can be copied again or
+  turned off under People, counts against the plan's seats, and can't make an owner. Someone suspended or removed
+  can't use one to come back. Only people who can invite see links; they're off in the demo.
+* Limiting someone to places starts with your sites, each including everything inside it, with every place inside them
+  under **Choose places** and a search box, on Invite people and when editing someone. A parts room with 160 shelves
+  shows its few sites first.
+* Choosing a place for an item on Use, Damaged or lost, Move, Update stock, Check out, Check in and receiving lists
+  where the item is first, with how much ("Aisle 01 › Shelf A · 36 ea"), then the places you used lately, then the
+  rest as a tree (ADR-075). **From where?** starts where you last took that item from if there's still some there,
+  else where most of it is, instead of the first place in the list. "Only 4 ea here" shows under the amount as you
+  type, before Save. Changing the place keeps what you'd typed.
+* Use: ticking **Brought back unused** changes the form to say what Save will do (**Back to where?**, **Put back 2
+  ea**).
+* The job reference is remembered for the rest of the day for each person, on any phone or computer, even after
+  signing in again, and on the offline screens too. Clear it to start a new job.
+* Move goes back to choosing the next item after saving, and **To** starts where you last moved something.
+* Check out: tools and serial-numbered items have a **Check out** button on their page, and the list of check-outs has
+  a search box (item, person or serial number).
+* Café crew: **Add what came in** asks only how many, the lot number and the expiry date, and the message says what
+  was added ("Added 6 ea of Oat milk, lot B15, to Fridge."). A new lot of an item that keeps track of expiry needs its
+  date, on Update stock too. **Throw out** on an expired lot starts at the whole lot.
+* Offline: a stock form that's open when the connection goes keeps what was on it (item, place, amount, job
+  reference), and the places and job reference start as they do online. Once a change made offline is sent, the
+  message says **Sent ✓**. A stray "null" no longer shows under Use. Tapping into a screen in the first second after
+  signing in no longer holds up the device's first download for a minute, and a download that fails is tried again in
+  a few seconds.
+* After someone else had used the device, opening the app with no connection showed the bare words "You're
+  offline." instead of the offline page, until the app updated. Clearing the previous person's copies deleted it too.
+* **Undo** (ADR-076): after Use, Damaged or lost, Move, Update stock, a kit, Check out or a put-away, the toast offers
+  Undo for 30 seconds to the person who made the change. It records a reversal ("Undone by …"), says what it put back
+  ("Undone. Put back 2 ea of Gloves at Shop."), and withdraws a stock change still waiting for approval. It's refused,
+  with what to do instead, once anything newer has changed that stock, when it would need approval, or after someone
+  approved it. It needs a connection, and says so offline or while a change to the same item is still waiting to send
+  from the device.
+* Kits take each line from its own place: where you last took it from if there's enough there, else where there's
+  enough (most first), else where there's most. Each line shows the place and how much is there ("Stores › Oil room ·
+  210 L"), and can be changed. A line that's short there says so before you save ("Only 3 ea there"), and so does the
+  form. **From where?** for the whole kit is gone.
+* After receiving into a place like Receiving, the order offers **Put it away**: each line goes where most of it
+  already is, or where it went last time, one at a time (**Move**) or all at once (**Put all away**), and the place can
+  be changed. The receipt's toast says how much of the order is in ("Received into Receiving: 4 of 14 lines in.").
+* Counting asks about a number far off what was expected ("That's a lot more than the 2 ea expected — right?") and
+  saves it all the same. Blind counts never show the expected number; the review flags the line instead ("A lot more
+  than expected: worth a recount").
+* The counting screen's offline status counts items, not taps: "3 items waiting to send" instead of "7 saved offline —
+  will sync".
+* The finish screen's numbers agree: the differences are in what you counted (**Didn't match**), with others' noted
+  below the list, and time reads "3 h 40 min" instead of "220 minutes".
+* Kestrel Steel (`bin/rails demo:large`) has two kits: a 250-hour service for the haul trucks and a hydraulic service
+  for the wheel loaders. Its put-aways are recorded against their receipts, as the app's are.
+* API: transactions add `reversal_of_id`, the transaction a reversal takes back (null for anything else).
+* Fewer taps (ADR-080). **Use** and **Damaged or lost** start at your usual amount for the item, the one you entered
+  most often in your last ten, and say so under the field ("Your usual: 4 qt"). Only your own changes from the last 90
+  days count, requests waiting for approval included; kits and undone changes don't. Offline the same, from the
+  device's copy. Kits keep their own amounts.
+* **Check out** offers the people who borrow that tool most often (the last 180 days, up to three, not you) as one-tap
+  choices above **Who's taking it?**. Nobody is chosen until you choose: before, it started on the person checking out.
+  Choosing yourself says so ("That's you. If someone else is taking it, choose them instead."). Offline too.
+* **Kits** suggests one for items used together: on the same job reference, the same day, on at least 3 jobs in the
+  last 90 days ("These 3 often go on the same job — make a kit?"). It shows on Kits, and after a Use on a job that
+  matches one. **Make a kit** opens the form with the items and their usual amounts, to check and save; **Not a kit**
+  stops offering that set to anyone in the organization. For people who can manage items.
+* Search puts what you used lately (the last 30 days) first among equally good matches, the latest first: the search
+  box, Search, and the item pickers on the stock screens. An exact name or SKU still comes first.
+* **Shopping list**, for businesses that buy at the shop rather than ordering from vendors (purchase orders off): what's
+  low or out, how much to buy (its **Usually reorder** amount, else about 4 weeks' use for items used often enough
+  to tell, or enough to be back above the minimum if that's more), and where it goes, grouped by store (the item's vendor). Tick things off as you buy them; the ticks stay on the phone until
+  they're added. **Add what I bought** records everything ticked as received in one go, one stock change per item,
+  with Undo. It prints, and asks for a lot number for items that keep lots. It's on Home's low row, the low items
+  list and the low stock report. With purchase orders on, those offer **Order what's low** as before, and the shopping
+  list points to What to reorder.
+* Searching a count offline matches items the way it does online (words starting the name or SKU, or a whole label
+  code or barcode), so "washer 104" no longer also finds an item whose random label code happens to contain 104.
+* Offline, a count tab or place chosen while the list was still being drawn could show the view before it: "To count"
+  chosen, and every line on the screen. Only the latest view is drawn now.
+* **Needs attention is grouped** (ADR-079): by kind, and low and out of stock by vendor, with how many ("Northern
+  Filtration: 193 low or out · 41 out of stock"). Each group offers **Order these** (draft orders for that vendor, as
+  What to reorder drafts them; without purchase orders, that vendor's Low stock report), **Move before you buy** when
+  another place can spare it, and **Dismiss all**, which asks first and keeps who did it. Opening a group lists its
+  alerts with their own Dismiss.
+* A dismissed alert stays dismissed while nothing changes, instead of coming back the next morning or at the next stock
+  change. It comes back if it gets worse (low becomes out of stock, expiring becomes expired) or clears and happens
+  again.
+* Alerts clear themselves, and say why: back above the minimum, covered by an order, minimum removed, a lot used up or
+  thrown out, maintenance done, a tool returned, lost or given more time, a count finished, reviewed or moved to a later
+  date. Changing an item's minimum or archiving it clears its alert at once. Needs attention shows **Cleared today: 8 ·
+  5 back above the minimum · 3 covered by an order**, and lists them.
+* Fewer, better notifications: one line per kind with how many and what to do ("14 items went low or out of stock · 1
+  out of stock · Order these"), sent every 10 minutes at most. An organization can hold them overnight: **Hold alerts
+  overnight** in Settings › General, off unless turned on, with the hours to choose (9 pm to 7 am to start with).
+  Nothing is sent for stock that's on order, or for an alert that cleared or was dismissed first. The emailed summary
+  has one line per kind with a link to act on it. Notification settings explain each kind, and say whether alerts go
+  out day and night or wait overnight.
+* The demo's Kestrel Steel uses a few dozen fast-moving filters, fittings, seals and bolts on most jobs and counts them
+  every Friday, and mechanics take a few without booking them out, so how long stock lasts, suggested minimums and
+  **Often off** all have something to show. The help guides have new screenshots of them.
+* **Approvals in money**: stock changes can wait for approval when they're worth more than an amount (quantity times
+  the item's cost), as well as or instead of more than a number of units. Over either limit waits. An item with no cost
+  waits under a money limit alone. Undo still refuses when putting a change back would need approval. Settings explain
+  both, and say a purchase order's limit is its total.
+* The approver sees, before deciding: who asked and their role, what the change is worth and which limit it's over,
+  stock before and after, the last count there, the latest changes there, and how the person's recent requests went.
+  Approvals list each request's value for people who see costs.
+* **Often off**: items whose counts were off in 3 of their last 4 (or off by a lot of money) are flagged on the item
+  page, on Counts and on the review, and places where a third of the lines counted are off are listed on Counts. Counts
+  offers a spot check of them now or **Count them every week** (a weekly schedule of just those items). The flag never
+  shows what was expected, and on a blind count's review only approvers see it.
+
 ## 2.0.0 (2026-12-08)
 
 Magpie 2.0 is simpler: jobs, comments, pick lists and the separate sales imports are gone, folders and categories are

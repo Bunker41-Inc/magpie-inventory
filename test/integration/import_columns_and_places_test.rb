@@ -33,7 +33,7 @@ class ImportColumnsAndPlacesTest < ActionDispatch::IntegrationTest
     patch import_path(import, **org), params: { mapping: import.mapping, match_by: "sku" }
     get import_path(import, **org)
     assert_select "td", text: "Warehouse › Shelf A1"
-    assert_select "td", text: "Floor (new)"
+    assert_select "td", text: "Warehouse › Floor (new)", message: "a new place goes inside the only site"
     assert_select "th", text: "Cost"
     assert_select "th", text: "Minimum"
     assert_select "th", text: "Vendor"
@@ -44,6 +44,7 @@ class ImportColumnsAndPlacesTest < ActionDispatch::IntegrationTest
     assert_equal 1, @org.locations.where(name: "Shelf A1").count, "no second Shelf A1"
     floor = @org.locations.find_by!(name: "Floor")
     assert_equal "area", floor.kind, "a new place gets a type from its name, not Building"
+    assert_equal @warehouse, floor.parent
     assert_equal 6, @org.items.find_by!(sku: "CAP-1").min_quantity
   end
 
@@ -55,7 +56,7 @@ class ImportColumnsAndPlacesTest < ActionDispatch::IntegrationTest
     assert_match "could be more than one place", import.rows.sole.row_errors.join
   end
 
-  test "a preview checked before items changed is checked again, and the done screen gives this import's reason" do
+  test "a preview checked before items changed is checked again, and the done screen compares the stock with it" do
     import = travel_to(5.minutes.ago) do
       upload("Name,SKU,Quantity,Bin\nTape,T-1,4,Cage\nGlue,G-1,2,Cage\n").tap do |i|
         patch import_path(i, **org), params: { mapping: i.mapping, match_by: "sku", update_existing: "1", update_quantities: "1" }
@@ -67,11 +68,12 @@ class ImportColumnsAndPlacesTest < ActionDispatch::IntegrationTest
     stock!(tape, @cage, 1)
     get import_path(import, **org)
     assert_equal %w[update create], import.reload.rows.order(:row_number).map(&:action), "Tape exists now"
+    assert_equal [ "5.0", "3.0" ], import.totals.values_at("expected_quantity", "set_change"), "Tape is set from 1 to 4, and Glue adds 2"
 
     perform_enqueued_jobs { post start_import_path(import, **org) }
     assert_equal "completed", import.reload.status
     get import_path(import, **org)
-    assert_select "p", text: /because items that already existed had stock, so they were set to the file's quantity and only the difference was added/
+    assert_select "p", text: "Totals match the preview."
     assert_no_match "Download the rows with problems", response.body
   end
 

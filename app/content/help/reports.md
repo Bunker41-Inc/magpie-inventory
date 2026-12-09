@@ -46,7 +46,9 @@ Some reports can be looked at more than one way. Choose a view in the row of but
 | **Check-outs and returns** | | Who borrowed what, when it was due, what came back and what was lost. | Dates, item, status |
 
 ### Low and out of stock
-Each row is an item at or below a minimum. An item's own minimum covers all your stock, so its row says **All locations**. A location's minimum covers stock in that place and the places inside it, so its row names the location. Filtering to one location leaves out the all-locations minimums. The worst shortages come first.
+Each row is an item at or below a minimum. An item's own minimum covers all your stock, so its row says **All locations**. A location's minimum covers stock in that place and the places inside it, so its row names the location. Filtering to one location leaves out the all-locations minimums. The worst shortages come first. A line above the table says how many items that is, and how many rows are for all locations and how many for a single place.
+
+With purchase orders on, **On order** is what's still to come on open orders (for a place, only orders delivering there), and **Order** names the first of them with its expected date, linking to it. A row that orders already cover has the status **On order** and no reorder amount, and What to reorder leaves it out.
 
 **Reorder** suggests how many to order, from the usual reorder amount and how far below the minimum the stock is. If purchase orders are turned on and you can create them, **Order what's low** takes you straight to ordering. See [Minimums and reordering](/help/reordering).
 

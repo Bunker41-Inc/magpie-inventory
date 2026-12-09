@@ -52,6 +52,8 @@ class ImportsController < ApplicationController
       @import.update!(mapping:, options: @import.options.merge(
         "match_by" => params[:match_by].presence_in(%w[sku barcode name]) || "sku",
         "update_existing" => params[:update_existing] == "1", "update_quantities" => params[:update_quantities] == "1",
+        # Only on the form once the file has containers with a count in them (Imports::Units).
+        "packs_from_units" => params.key?(:packs_from_units) ? params[:packs_from_units] == "1" : @import.option(:packs_from_units) != false,
         "default_location_id" => location_id
       ))
     end

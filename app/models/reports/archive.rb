@@ -12,12 +12,13 @@ module Reports
   # never all sit in memory.
   class Archive
     # Tables with an organization_id that aren't the organization's data: one person's screen state, device and sync
-    # bookkeeping, credentials, past export files, and delivery logs. Every other one is exported, and
-    # test/models/archive_test.rb lists them, so a new table is a deliberate choice.
+    # bookkeeping, credentials, past export files, delivery logs, and usage rates (worked out again from the stock
+    # history every night, ADR-078). Every other one is exported, and test/models/archive_test.rb lists them, so a new
+    # table is a deliberate choice.
     SKIPPED_TABLES = %w[api_tokens exports favorites import_rows notifications number_sequences offline_mutations
-                        push_devices recent_views sync_tombstones webhook_deliveries].freeze
+                        push_devices recent_views sync_tombstones usage_rates webhook_deliveries].freeze
     # Never written: a webhook's signing secret, and the digests that only prove an invitation or token.
-    SKIPPED_COLUMNS = %w[secret token token_digest].freeze
+    SKIPPED_COLUMNS = %w[secret token token_digest search_text].freeze # search_text: the name and numbers again, for search
 
     def self.available_to?(membership)
       membership.can?("data.export") && membership.can?("stock.view_cost") && !membership.restricted_to_locations?

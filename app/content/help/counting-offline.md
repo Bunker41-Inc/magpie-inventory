@@ -29,14 +29,14 @@ The status at the top of the count shows where things stand:
 |---|---|
 | **Saved** | Everything has reached Magpie. |
 | **Saving…** | Sending now. |
-| **3 saved offline — will sync** | That many entries are on this device, waiting for a connection. Keep counting. |
+| **3 items waiting to send** | What you counted of that many items is on this device, waiting for a connection. Ten taps of **+1** on one item are one item. Keep counting. |
 | **1 couldn't be saved** | Magpie refused an entry. See below. |
 
 Naming new codes needs a connection, so wait until you're back online for that. **Done counting** works offline: see [Finishing the count](#finishing-the-count).
 
 > Note: If the app opens without a connection on a page that isn't kept on your device, you see a *You're offline* page. It lists the counts saved on this device, and your items: tap a count to carry on. A count is listed once you've opened it on this device with a connection, until its counting finishes. Items, moves, waste and more work offline too: see [Working without a connection](/help/working-offline).
 
-![The You're offline page on a phone, where the magpie explains that counts saved on the device sync when the connection is back](counts-offline-page-phone "You're offline")
+![The You're offline page on a phone, where the magpie explains that what's saved on the device syncs when the connection is back, listing a count and the items kept there](counts-offline-page-phone "You're offline")
 
 ![The counting toolbar on a phone, with the place being counted and the save status](counts-offline-toolbar-phone "Counts › The save status")
 

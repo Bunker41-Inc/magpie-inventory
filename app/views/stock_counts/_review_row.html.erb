@@ -7,6 +7,10 @@
     <%= link_to item.name, item_path(item), class: "font-medium hover:underline block line-clamp-2 break-words" %>
     <p class="text-[13px] text-muted break-words"><%= location_label(line.location) %><%= " · lot #{line.lot.number}" if line.lot %><%= " · counted by #{line.last_counted_by.first_name}" if line.last_counted_by %></p>
     <% if row.moved_while_counting && show_expected %><p class="text-[12px] text-warning font-medium">Stock moved while this was being counted</p><% end %>
+    <%# Far off (Counts::FarOff): the counter was asked about it, or on a blind count couldn't be, so it's flagged here. %>
+    <% if show_expected && (far = row.far_off) %><p class="text-[12px] text-warning font-medium">A lot <%= far == :more ? "more" : "fewer" %> than expected: worth a recount</p><% end %>
+    <%# Often off what was expected in its last counts (Counts::OftenOff, ADR-079): worth counting more often. %>
+    <% if show_expected && local_assigns[:often_off] %><p class="text-[12px] text-warning font-medium">Often off in its last counts</p><% end %>
     <% if show_expected && row.moved_before_count.nonzero? %><p class="text-[12px] text-muted">Moved after the count started: <%= row.moved_before_count.positive? ? "+" : "" %><%= qty(row.moved_before_count, item, unit: false) %></p><% end %>
     <% if line.resolution_note.present? %><p class="text-[12px] text-muted italic">“<%= line.resolution_note %>”</p><% end %>
   </div>

@@ -42,19 +42,66 @@ class CountFinishTest < ActionDispatch::IntegrationTest
     count = start_count
     # Entries take the database's clock (Inventory::Clock): ten minutes from the first to the last.
     count.update_columns(started_at: 30.minutes.ago)
-    count!(count, @owner, @gloves, 8, at: 12.minutes.ago) # recorded on a device, ten minutes apart
-    count!(count, @owner, @tape, 4, at: 2.minutes.ago)
+    now = Time.current # one clock for both: the first entry's save can cross a second, and times are sent to the second
+    count!(count, @owner, @gloves, 8, at: now - 12.minutes) # recorded on a device, ten minutes apart
+    count!(count, @owner, @tape, 4, at: now - 2.minutes)
     sign_in @user
     post submit_stock_count_path(count, **org)
     follow_redirect!
     assert_select "h1", "Counting finished"
     assert_select ".label-tape", text: /Nice work/
-    assert_match "You counted 2 items in 10 minutes.", response.body
-    assert_select ".receipt dd", text: "10 minutes"
+    assert_match "You counted 2 items in 10 min.", response.body
+    assert_select ".receipt dd", text: "10 min"
     assert_select "section[aria-labelledby=differences-heading] li", 1
     assert_select "li", text: /Gloves.*counted 8.*expected 10/m
     assert_select "li span", text: /2\s+fewer/
     assert_select "a[href=?]", review_stock_count_path(count, **org), text: /Check the differences/
+  end
+
+  test "the receipt's numbers agree: differences in what this person counted, others' below; hours read as hours" do
+    count = start_count
+    colleague = create_user
+    membership = add_member(@org, colleague, "manager")
+    count.update_columns(started_at: 4.hours.ago)
+    count!(count, @owner, @gloves, 8, at: 220.minutes.ago)
+    count!(count, @owner, @gloves, 7, at: 1.minute.ago)
+    count!(count, membership, @tape, 1)
+    sign_in @user
+    post submit_stock_count_path(count, **org)
+    follow_redirect!
+    assert_select ".receipt dt", text: "You counted"
+    assert_select ".receipt dd", text: "1 item"
+    assert_select ".receipt dd", text: "3 h 39 min"
+    assert_select ".receipt dt", text: "Didn't match"
+    assert_select ".receipt dd", text: "1"
+    assert_select "section[aria-labelledby=differences-heading] li", 1
+    assert_select "li", text: /Gloves.*counted 7.*expected 10/m
+    assert_select "li", text: /Tape/, count: 0
+    assert_select "p", text: "1 more difference in what others counted, on the full list."
+    assert_match "You counted 1 item in 3 h 39 min.", response.body
+  end
+
+  test "a blind count far from what was expected is flagged for the reviewer, never shown to the counter" do
+    count = start_count(blind: true)
+    member = create_user
+    membership = add_member(@org, member, "member")
+    count!(count, membership, @gloves, 31)
+    count!(count, membership, @tape, 3)
+    sign_in member
+    get review_stock_count_path(count, **org)
+    assert_no_match(/A lot more|worth a recount/, response.body)
+    get stock_count_path(count, **org)
+    assert_no_match(/A lot more|worth a recount/, response.body)
+
+    sign_in @user
+    get review_stock_count_path(count, **org)
+    assert_select "p", text: "A lot more than expected: worth a recount", count: 1
+    assert_equal [ :more, :fewer, nil, nil, nil, :more ], [ [ 31, 10 ], [ 1, 9 ], [ 6, 2 ], [ 12, 5 ], [ nil, 2 ], [ 5, 0 ] ].map { |c, e| Counts::FarOff.call(c, e) }
+  end
+
+  test "a long count's time: minutes, whole hours, hours and minutes" do
+    helper = Object.new.extend(StockCountsHelper)
+    assert_equal [ "1 min", "59 min", "1 h", "3 h 40 min", "26 h 5 min" ], [ 1, 59, 60, 220, 1565 ].map { |m| helper.duration_words(m) }
   end
 
   test "a blind count's counter sees what they did, but not the differences" do
