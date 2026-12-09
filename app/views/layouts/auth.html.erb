@@ -30,7 +30,9 @@
       <nav class="ml-auto flex flex-wrap items-center justify-end gap-1 text-[14px]">
         <%= link_to "Back to app", root_path, class: "btn-ghost btn-sm" if user_signed_in? && !native_app? %>
         <%= link_to "Help", help_path, class: "btn-ghost btn-sm" unless native_app? %>
-        <% if !user_signed_in? && !native_app? && !Demo.enabled? && !current_page?(new_user_registration_path) && PublicSite.open_signup? %><%= link_to "Create account", new_user_registration_path, class: "btn-ghost btn-sm" %><% end %>
+        <%# Not on the sign-up form itself, nor when it comes back with something to fix (a POST to /users). %>
+        <% signing_up = controller_name == "registrations" && %w[new create].include?(action_name) %>
+        <% if !user_signed_in? && !native_app? && !Demo.enabled? && !signing_up && PublicSite.open_signup? %><%= link_to "Create account", new_user_registration_path, class: "btn-ghost btn-sm" %><% end %>
         <% if user_signed_in? %>
           <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn-ghost btn-sm", form: { data: { controller: "sign-out", action: "submit->sign-out#clear" } } %>
         <% end %>

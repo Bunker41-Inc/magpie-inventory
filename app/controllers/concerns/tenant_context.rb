@@ -5,7 +5,6 @@ module TenantContext
   extend ActiveSupport::Concern
 
   included do
-    around_action :use_time_zone
     helper_method :current_organization, :current_membership, :tenant_request?, :organization_root_path
   end
 
@@ -35,14 +34,9 @@ module TenantContext
     membership.update_column(:last_active_at, Time.current) if membership.last_active_at.nil? || membership.last_active_at < 10.minutes.ago
   end
 
-  # Times on screen follow the person's own time zone when they've picked one
-  # in Your account, otherwise the organization's. Business days ("today" on
-  # the crew screens, report exports, schedules) stay on the organization's
-  # clock: that code reads organization.zone directly.
-  def use_time_zone(&)
-    zone = current_user&.zone || Current.organization&.zone || "UTC"
-    Time.use_zone(zone, &)
-  end
+  # Times on screen follow DisplayZone: the person's own zone, else the organization's, else UTC. Declared in
+  # ApplicationController after set_current_organization: before it, there's no organization to fall back on.
+  def use_time_zone(&) = DisplayZone.use(user: current_user, organization: Current.organization, &)
 
   # URL options for linking into another organization (or from outside one).
   def organization_url_options(organization) = { script_name: TenantPath.prefix(organization) }

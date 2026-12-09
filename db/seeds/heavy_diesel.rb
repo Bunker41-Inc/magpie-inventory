@@ -149,12 +149,15 @@ class HeavyDieselSeed
   # ---- organization, people, places -------------------------------------------
 
   def build_organization
-    org = Organizations::Setup.call(user: @user, name: NAME, use_case: "warehouse", starter: false, currency: "CAD", time_zone: ZONE)
+    # Its places are built below (build_locations), the stores and the shop first.
+    org = Organizations::Setup.call(user: @user, name: NAME, use_case: "warehouse", starter: false, currency: "CAD", time_zone: ZONE, main_place: false)
     # Big-ticket orders need a second person's approval; members' adjustments
     # of more than 10 units wait for a manager.
     org.update!(features: %w[purchasing checkouts lots serials],
                 po_approval_required: true, po_approval_threshold: 5_000, allow_self_approval: false,
                 require_adjustment_approval: true, adjustment_approval_threshold: 10, expiry_warning_days: 60)
+    # Two months in, it's long set up: no setup list on Home (Dashboard::SetupSteps).
+    org.update!(settings: org.settings.merge("setup_done" => Dashboard::SetupSteps::KEYS))
     org
   end
 

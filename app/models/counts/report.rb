@@ -36,7 +36,7 @@ module Counts
         PdfDocument.header(pdf, organization: count.organization) do
           pdf.text "#{count.name}", size: 16, style: :bold
           pdf.text "#{count.reference} · #{count.scope_description} · #{count.status_label}", color: "666666"
-          pdf.text "Started #{count.started_at&.in_time_zone(count.organization.zone)&.strftime('%b %-d, %Y %-l:%M %p')}", color: "666666" if count.started_at
+          pdf.text "Started #{count.started_at&.in_time_zone&.strftime('%b %-d, %Y %-l:%M %p')}", color: "666666" if count.started_at
         end
         pdf.move_down 12
 

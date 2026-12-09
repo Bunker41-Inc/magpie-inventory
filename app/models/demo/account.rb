@@ -78,7 +78,8 @@ module Demo
     end
 
     def build_organization(user, slug:)
-      organization = Organizations::Setup.call(user:, name: ORGANIZATION, use_case: "tools_equipment", time_zone: TIME_ZONE)
+      organization = Organizations::Setup.call(user:, name: ORGANIZATION, use_case: "tools_equipment", time_zone: TIME_ZONE,
+                                               main_place: Organizations::SampleData::MAIN_PLACE)
       organization.update!(slug:) if slug && slug != organization.slug
       Organizations::SampleData.new(user).populate(organization)
       organization

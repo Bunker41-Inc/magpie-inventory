@@ -82,7 +82,7 @@ module Dashboard
       count = @org.checkouts.overdue.count
       return if count.zero?
       Row.new("overdue_checkouts", "log-out", :warning, "#{count} #{count == 1 ? 'check-out is' : 'check-outs are'} overdue",
-              "Oldest due #{date(@org.checkouts.overdue.minimum(:due_at).in_time_zone(@org.zone).to_date)}", routes.checkouts_path(tab: "overdue"))
+              "Oldest due #{date(@org.checkouts.overdue.minimum(:due_at).in_time_zone.to_date)}", routes.checkouts_path(tab: "overdue"))
     end
 
     def low_stock

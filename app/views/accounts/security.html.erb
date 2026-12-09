@@ -3,7 +3,7 @@
   <div class="flex items-center justify-between"><h1 class="text-[28px] font-bold tracking-tight native-sr-only">Security</h1><%= link_to "Account", account_path, class: "btn-ghost btn-sm" unless native_app? %></div>
   <%= form_with model: current_user, url: password_account_path, method: :patch, scope: :user, class: "card card-pad space-y-4" do |f| %>
     <h2 class="font-semibold">Change password</h2>
-    <% if current_user.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= current_user.errors.full_messages.to_sentence %></div><% end %>
+    <% if current_user.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= error_sentences(current_user) %></div><% end %>
     <div class="field"><%= f.label :current_password, class: "label" %><%= f.password_field :current_password, required: true, autocomplete: "current-password", class: "input" %></div>
     <div class="field"><%= f.label :password, "New password", class: "label" %><%= f.password_field :password, required: true, autocomplete: "new-password", class: "input" %></div>
     <div class="field"><%= f.label :password_confirmation, "Confirm new password", class: "label" %><%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input" %></div>

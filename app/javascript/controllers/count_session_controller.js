@@ -9,6 +9,7 @@ import { PER_PAGE, currentLines, linesFor, lineRow, emptyState, el, packMultipli
 import { warmScanner, serverReached } from "lib/pwa"
 import { SOUND_KEY, buzz, click, soundOn } from "lib/tactile"
 import { drawWheels } from "lib/wheels"
+import { shortTime } from "lib/time_zone"
 
 // The counting screen. Every action (scan, typed quantity, +/-) becomes an
 // entry with a client UUID, is written to the device outbox first, then sent.
@@ -165,16 +166,15 @@ export default class extends Controller {
     const quantity = this.hasScanQuantityTarget ? (this.scanQuantityTarget.value || "1") : "1"
     if (event.detail?.via === "head") this.headScanAt = Date.now()
     // No place chosen (a count of several): the item wherever it is in the count, or, if it's in more than one, at the
-    // place of the item the counter is on. A code that isn't in the count is kept there too.
+    // place of the item the counter is on. A code that isn't in the count is kept there too, or, with nowhere to go,
+    // kept without a place: naming it asks where it was (Counts::FoundCodes). A location label switches places.
     let locationId = this.currentLocationId()
     let line = locationId ? this.localLine(code, locationId) : this.lineAnywhere(code)
     if (!locationId) locationId = line?.location_id || this.tallyLine?.location_id || null
-    if (!locationId) {
+    if (!locationId && this.inSeveralPlaces(code)) {
       this.scanResult(false)
       scanFeedback(false)
-      this.say(this.inSeveralPlaces(code)
-        ? "That item is in more than one place in this count. Choose where you're counting (Counting at…), then scan it again."
-        : "Choose where you're counting first (Counting at…), or scan a location label.", false)
+      this.say("That item is in more than one place in this count. Choose where you're counting (Counting at…), then scan it again.", false)
       return
     }
     if (line) {
@@ -322,16 +322,27 @@ export default class extends Controller {
     this.enqueue({ line_id: row.dataset.lineId, quantity: String(total), mode: "set", packs, source: "manual" }, { row })
   }
 
+  // All locations is asked for by name (location_id=all): without a place, the page opens where this person last counted.
   changeLocation() {
     const id = this.locationTarget.value
     const url = new URL(window.location.href)
-    if (id) url.searchParams.set("location_id", id); else url.searchParams.delete("location_id")
+    url.searchParams.set("location_id", id || "all")
     url.searchParams.delete("page")
     window.Turbo.visit(url.toString(), { action: "replace" })
   }
 
+  // The picker says, when there is one: blank is All locations, even on a page that opened at a place.
   currentLocationId() {
+    if (this.hasLocationTarget && this.locationTarget.tagName === "SELECT") return this.locationTarget.value || null
     return (this.hasLocationTarget && this.locationTarget.value) || (this.locationIdValue || null)
+  }
+
+  // The place the list and the counter show: the address's, or the one the page opened on (where this person last
+  // counted, StockCountsController#last_counted_place). "" for all of them.
+  placeParam() {
+    const value = new URL(window.location.href).searchParams.get("location_id")
+    if (value === "all") return ""
+    return value || (this.locationIdValue ? String(this.locationIdValue) : "")
   }
 
   // ---- sync -----------------------------------------------------------------
@@ -457,7 +468,7 @@ export default class extends Controller {
     const params = new URL(window.location.href).searchParams
     const filter = params.get("filter") || ""
     const q = (params.get("q") || "").trim()
-    const locationId = params.get("location_id") || ""
+    const locationId = this.placeParam()
     const pending = (await this.outbox.pending()).filter(op => op.countId === this.countIdValue)
     const lines = currentLines(this.lines, pending)
 
@@ -526,7 +537,7 @@ export default class extends Controller {
     const search = this.element.querySelector("input[name='q']")
     if (search && document.activeElement !== search) search.value = q
     const hidden = this.element.querySelector("input[type='hidden'][name='location_id']")
-    if (hidden) hidden.value = locationId
+    if (hidden) hidden.value = locationId || (new URL(window.location.href).searchParams.get("location_id") === "all" ? "all" : "")
     if (this.hasLocationTarget && this.locationTarget.tagName === "SELECT") this.locationTarget.value = locationId
   }
 
@@ -588,7 +599,7 @@ export default class extends Controller {
   async renderTally({ focus = false, keepNumber = false } = {}) {
     if (this.mode !== "tally" || !this.hasTallyTarget || !this.lines) return
     const lines = await this.deviceLines()
-    this.tallyOrder = walkOrder(lines, new URL(window.location.href).searchParams.get("location_id"))
+    this.tallyOrder = walkOrder(lines, this.placeParam())
     if (!this.tallyItem) {
       this.tallyTarget.replaceChildren(this.tallyTemplateTarget.content.cloneNode(true))
       this.tallyItem = this.tallyTarget.querySelector("[data-role='tally-item']")
@@ -659,9 +670,10 @@ export default class extends Controller {
 
   // On a phone the counter goes to the top of the screen, the first time it's shown and after Next or Back, so the
   // number, the plunger and Next all fit above the tab bar. On a bigger screen it's only brought into view after a move.
-  placeTally(focus) {
+  // Nothing to count yet: where to count, above it, stays in view.
+  placeTally(focus, { empty = false } = {}) {
     const phone = window.innerWidth < 640
-    const first = this.tallyScroll && phone
+    const first = this.tallyScroll && phone && !empty
     this.tallyScroll = false
     if (focus || first) this.tallyTarget.scrollIntoView({ block: phone ? "start" : "nearest" })
   }
@@ -1013,6 +1025,9 @@ export default class extends Controller {
     const order = this.tallyOrder || []
     const left = order.filter(l => l.status !== "counted").length
     const part = role => this.tallyDone.querySelector(`[data-role='${role}']`)
+    // Nothing on the list yet: a way to scan instead of a second Done counting (the header has one).
+    part("scan-first").hidden = order.length > 0
+    part("done-action").hidden = order.length === 0
     if (order.length === 0) {
       part("done-title").textContent = "Start scanning"
       part("done-body").textContent = "Nothing is on the list here yet. Scan each item where it sits: new codes are saved with what you count."
@@ -1026,7 +1041,7 @@ export default class extends Controller {
     part("skipped").hidden = left === 0
     part("skipped").textContent = left === 1 ? "Count the skipped item" : `Count the ${left.toLocaleString()} skipped`
     if (focus) part("done-title").focus({ preventScroll: true })
-    this.placeTally(focus)
+    this.placeTally(focus, { empty: order.length === 0 })
   }
 
   // A light tap in the hand with each count, and the click if it's on (lib/tactile).
@@ -1339,9 +1354,7 @@ export default class extends Controller {
   when(op) {
     const at = new Date(op.body?.recorded_at || op.createdAt)
     if (Number.isNaN(at.getTime())) return null
-    const sameDay = at.toDateString() === new Date().toDateString()
-    return sameDay ? at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-                   : at.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+    return shortTime(at)
   }
 
   // The item a line is for, from the snapshot or the row on screen.

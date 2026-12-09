@@ -59,7 +59,7 @@ module IndustryExamples
   end
 
   def fill_plumbing(org, actor)
-    shop, van = org.locations.find_by!(name: "Shop"), org.locations.find_by!(name: "Van 1")
+    shop, van = org.main_location, org.locations.find_by!(name: "Van 1") # the shop is named after the business (ADR-072)
     elbow = org.items.create!(name: "1/2 in copper elbow", cost: 1.85, part_numbers: %w[CE-12 77620])
     tape = org.items.create!(name: "PTFE thread tape", cost: 0.90)
     valve = org.items.create!(name: "1/2 in ball valve", cost: 12.40)

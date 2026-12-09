@@ -222,14 +222,15 @@ class UsabilityTestFixesTest < ActionDispatch::IntegrationTest
     assert_select "th", text: "SKU", count: 0
   end
 
-  test "example places are opt-in, and restaurants and facilities teams have a type of their own" do
+  test "example places can be turned off, leaving the one place named after the business, and restaurants and facilities teams have a type of their own" do
     @user.memberships.destroy_all
     get new_organization_path
-    assert_select "input[type=checkbox][name='organization[starter]'][checked]", count: 0
+    assert_select "input[type=checkbox][name='organization[starter]'][checked]", count: 1 # on unless turned off (ADR-072)
     assert_select "label", text: /Restaurant or kitchen/
     post organizations_path, params: { organization: { name: "Fennel & Fig", use_case: "food_service", starter: "0", currency: "USD" } }
     created = Organization.find_by!(name: "Fennel & Fig")
-    assert_empty created.locations
+    assert_equal [ "Fennel & Fig" ], created.locations.map(&:name)
+    assert_empty created.categories
     assert_equal %w[lots], created.features
   end
 

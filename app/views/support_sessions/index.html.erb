@@ -16,10 +16,11 @@
     <ul class="space-y-3">
       <% @grants.each do |grant| %>
         <% org = grant.organization %>
+        <% zone = DisplayZone.for(user: current_user, organization: org) %>
         <li class="card card-pad">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <h2 class="font-semibold"><%= org.name %></h2>
-            <span class="text-[13px] text-muted"><%= grant.access_label %> · until <%= l(grant.expires_at.in_time_zone(org.zone), format: :long) %> (<%= org.zone.name %>)</span>
+            <span class="text-[13px] text-muted"><%= grant.access_label %> · until <%= l(grant.expires_at.in_time_zone(zone), format: :long) %> (<%= zone.name %>)</span>
           </div>
           <p class="text-[13px] text-muted">Granted by <%= grant.granted_by.name %><%= " · “#{grant.note}”" if grant.note.present? %></p>
           <% if (open = @open[org.id]) %>

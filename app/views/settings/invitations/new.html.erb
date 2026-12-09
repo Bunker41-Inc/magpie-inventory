@@ -2,18 +2,30 @@
 <%= link_to settings_members_path, class: "inline-flex items-center gap-1 text-[14px] text-accent-ink mb-3" do %><%= icon("chevron-left", class: "size-4") %>People<% end %>
 <%= settings_title("Invite people", css: "mb-4") %>
 <%= form_with model: @invitation, url: settings_invitations_path, class: "card card-pad space-y-5" do |f| %>
-  <% if @invitation.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @invitation.errors.full_messages.to_sentence %></div><% end %>
-  <div class="field"><%= f.label :email, class: "label" %><%= f.email_field :email, required: true, autofocus: true, class: "input" %></div>
+  <% if @problems.present? %>
+    <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert">
+      <% if @emails.to_a.size > 1 %><p class="font-medium">Nothing was sent yet. Fix <%= @problems.one? ? "this" : "these" %>, then send again:</p><% end %>
+      <ul class="<%= 'mt-1 list-disc pl-5' if @emails.to_a.size > 1 %>"><% @problems.each do |problem| %><li><%= problem %></li><% end %></ul>
+    </div>
+  <% end %>
+  <%# Several at once, all with the role below (Settings::InvitationsController#emails_param). %>
+  <div class="field">
+    <%= label_tag "invitation_emails", "Email addresses", class: "label" %>
+    <%= text_area_tag "invitation[emails]", @emails&.join("\n"), id: "invitation_emails", rows: 3, required: true, autofocus: true, class: "input",
+                      autocomplete: "off", autocapitalize: "off", spellcheck: false, inputmode: "email", aria: { describedby: "invitation-emails-hint" } %>
+    <p class="hint" id="invitation-emails-hint">One, or several separated by commas or new lines. Everyone gets the same role.</p>
+  </div>
   <fieldset><legend class="label mb-2">Role</legend>
+    <%# On a phone only the chosen role says what it can do, so the list fits on the screen with the choice in view. %>
     <div class="space-y-2">
       <% @roles.each do |role| %>
-        <label class="flex items-start gap-3 rounded-xl border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
+        <label class="role-choice flex items-start gap-3 rounded-xl border border-line p-3 min-h-11 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
           <%= f.radio_button :role_id, role.id, checked: @invitation.role_id == role.id, class: "size-5 shrink-0 mt-0.5" %>
           <span>
             <span class="block font-medium text-[14px]"><%= role.name %></span>
-            <span class="block text-[13px] text-muted"><%= role.description %></span>
+            <span class="role-detail block text-[13px] text-muted"><%= role.description %></span>
             <%# What people ask before inviting someone: will they see prices, can they change things. %>
-            <span class="mt-1 block text-[13px]"><%= role_summary(role) %></span>
+            <span class="role-detail mt-1 block text-[13px]"><%= role_summary(role) %></span>
           </span>
         </label>
       <% end %>

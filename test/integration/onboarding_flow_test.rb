@@ -13,7 +13,7 @@ class OnboardingFlowTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_response :success
-    assert_select "form[data-controller=timezone] input[type=hidden][name=time_zone][data-timezone-target=field]", count: 2 # set up, and the sample
+    assert_select "form[data-controller~=timezone] input[type=hidden][name=time_zone][data-timezone-target=field]", count: 2 # set up, and the sample
 
     post organizations_path, params: { organization: { name: "Rivera Plumbing", use_case: "tools_equipment", starter: "1", currency: "USD" }, time_zone: "America/Chicago" }
     org = Organization.find_by!(name: "Rivera Plumbing")

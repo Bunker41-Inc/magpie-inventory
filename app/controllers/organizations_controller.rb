@@ -8,7 +8,8 @@ class OrganizationsController < ApplicationController
   end
 
   def new
-    @organization = Organization.new(use_case: session[:signup_use_case].presence_in(Organization::USE_CASES.keys) || "small_business")
+    @organization = Organization.new(use_case: session[:signup_use_case].presence_in(Organization::USE_CASES.keys) || "small_business",
+                                     currency: guessed_currency)
   end
 
   def create
@@ -21,7 +22,7 @@ class OrganizationsController < ApplicationController
 
     @organization = Organizations::Setup.call(
       user: current_user, name: organization_params[:name], use_case: organization_params[:use_case],
-      starter: organization_params[:starter] == "1", currency: organization_params[:currency].presence || "USD",
+      starter: organization_params[:starter] == "1", currency: organization_params[:currency].presence || guessed_currency,
       time_zone: new_organization_zone
     )
     redirect_to "#{organization_root_path(@organization)}?welcome=1", notice: "#{@organization.name} is ready."
@@ -38,6 +39,12 @@ class OrganizationsController < ApplicationController
 
   def organization_params
     params.expect(organization: %i[name use_case starter currency])
+  end
+
+  # Where the device is says the money: its time zone (the setup form sends it), else its language (en-CA). The
+  # form guesses again on the device (currency_guess_controller.js), where the time zone is known before it's sent.
+  def guessed_currency
+    Money.currency_for(zone: new_organization_zone, locale: request.headers["Accept-Language"].to_s.split(",").first) || "USD"
   end
 
   # The demo account has the one organization it's rebuilt with every night (ADR-046). Without it (a rebuild that

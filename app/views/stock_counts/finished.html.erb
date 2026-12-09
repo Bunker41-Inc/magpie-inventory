@@ -3,7 +3,7 @@
     review's @show_expected). %>
 <% content_for :title, @approver ? "Counting finished" : "Sent for review" %>
 <% shown = 8 %>
-<% submitted = @count.submitted_at&.in_time_zone(current_organization.zone) %>
+<% submitted = @count.submitted_at&.in_time_zone %>
 <div class="max-w-md mx-auto">
   <%= page_header(@approver ? "Counting finished" : "Sent for review", subtitle: "#{@count.name} · #{@count.reference}", back: { path: stock_counts_path, label: "Counts" }) %>
 

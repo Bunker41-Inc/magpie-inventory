@@ -20,7 +20,7 @@ Crew screens replace Home and shorten the menu. Nothing else changes.
 Home is called **Today**. Under the title is the date, and the store's name when the person is kept to one place. From the top:
 
 - **Counts to do**: counts in progress that this person can count (unassigned, or assigned to them), with progress ("3 of 12 done") and the due date, in red once it's overdue. Tap **Start** or **Continue**. A count they finished that's waiting for review is listed as done and waiting for a manager to check it.
-- A big button for each of their everyday jobs.
+- A big button for each of their everyday jobs. **Count** says how many counts are waiting, or **Nothing to count right now**: crew don't start counts, a manager does. With nothing to count, **Counts** says so too, with their other jobs to hand.
 - **Use these first**: when lots and expiry dates are turned on, lots at their places that expire in the next 3 days or already have, soonest first. For a lot that expires today or has expired, people with the write-off button see **Throw out**, which opens the write-off form with the item, place, lot and **Expired** filled in.
 - **Thrown out today** (cafés, restaurants, salons and spas) or **Written off today** (everyone else): what was written off at their places today, when the role has the write-off button.
 

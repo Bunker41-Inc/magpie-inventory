@@ -71,10 +71,6 @@
           <span data-role="sound-off"><%= icon("volume-off") %></span>
         </button>
       </div>
-      <%# First, so the counter is in view on a phone; where to count and scanning follow. On a phone the counter is
-          scrolled to the top of the screen, so the number, the plunger and Next all fit (count-session#showTally). %>
-      <div class="max-w-xl mx-auto mb-4 scroll-mt-2" data-count-session-target="tally" hidden><p class="card card-pad text-center text-muted">Getting the count ready…</p></div>
-      <template data-count-session-target="tallyTemplate"><%= render "stock_counts/tally", count: @count, remaining: @remaining, approver: @approver %></template>
     <% end %>
 
     <% if @counter %>
@@ -120,11 +116,19 @@
       <div class="mb-4 rounded-xl bg-fill px-4 py-3 text-sm text-muted">You're not assigned to this count. You can watch progress here.</div>
     <% end %>
 
+    <% if @counter && @count.in_progress? %>
+      <%# After where to count, so it's in view above the counter, and above "Start scanning" when nothing is on the list
+          yet. On a phone the counter is then scrolled to the top of the screen, so the number, the plunger and Next all
+          fit (count-session#placeTally). %>
+      <div class="max-w-xl mx-auto mb-4 scroll-mt-2" data-count-session-target="tally" hidden><p class="card card-pad text-center text-muted">Getting the count ready…</p></div>
+      <template data-count-session-target="tallyTemplate"><%= render "stock_counts/tally", count: @count, remaining: @remaining, approver: @approver %></template>
+    <% end %>
+
     <%= render "stock_counts/found_codes", count: @count %>
 
     <div data-count-session-target="listView">
     <%= form_with url: stock_count_path(@count), method: :get, class: "flex flex-wrap gap-2 mb-3", data: { controller: "autosubmit", turbo_action: "replace" } do %>
-      <%= hidden_field_tag :location_id, @location&.id %>
+      <%= hidden_field_tag :location_id, @location&.id || ("all" if params[:location_id] == "all") %>
       <label class="relative flex-1 min-w-48"><span class="sr-only">Find an item in this count</span>
         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-4") %></span>
         <%= search_field_tag :q, params[:q], placeholder: "Find an item", class: "input pl-9", data: { action: "input->autosubmit#debounced" } %>

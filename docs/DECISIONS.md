@@ -309,6 +309,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   and "Facilities & maintenance" are business types of their own.
 * **Rejected.** A separate one-tap "count and apply" for owners: the differences are worth one look, and the top panel
   already makes it one more tap. Box/case units by default: a case is a pack (ADR-026), and the add form now says so.
+* Superseded by ADR-072 for example places: they're on unless turned off, inside a place named after the business.
 
 ## ADR-033 Crew screens for store staff
 * Superseded in part by ADR-069: the Waste report is now the Waste and write-offs view of Stock movements.
@@ -1254,6 +1255,23 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   shortages. Warehouse crew have four buttons. The Kestrel demo moves its PM and site kits to the bay and the site and
   uses them there, and takes rebuilt components out by serial number.
 
+## ADR-072 The first ten minutes: one place to start, one clock
+* **Context.** A walk through sign-up to the first count. A new organization had no places unless example places were
+  ticked (off since ADR-032), so the first scan in a count was refused: there was nowhere to put it. And the
+  organization's time zone never reached the screen: `use_time_zone` ran before the organization was known, so anyone
+  who hadn't picked their own zone saw UTC, while mailers, jobs and the API each read a zone of their own, or none.
+* **Decision.** Every new organization starts with one place named after the business (`Organizations::Setup`,
+  `main_place:`). With the example places (now on unless turned off), the business type's own premises become that
+  place (the café, the shop, the warehouse) and keep what's inside them; rooms without a building go inside it, and vans,
+  trucks and job sites sit beside it (`Organizations::Presets.starting_places`). Sample data and the demo keep their
+  "Shop"; seeds that build every place pass `main_place: false`. One rule for the clock everywhere (`DisplayZone`): the
+  person's zone if they chose one, else the organization's, else UTC, for screens (after the organization is known),
+  the API, mailers (from their params), exports and imports, and jobs (per organization). Business days stay on
+  `organization.zone`. Recurring counts are checked hourly, each made on its organization's own today.
+* **Consequences.** Supersedes ADR-032 on example places being opt-in. Scanning works from the first minute. A count
+  with **All locations** chosen keeps a new code without a place, and naming it asks where it was. Places named
+  "Shop" or "Café" in tests and guides are now the business's name.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1263,7 +1281,10 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Self-approval | Not allowed | `allow_self_approval` |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
 | Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
-| Example places at setup | Off unless ticked | `organizations/new`, `Organizations::Presets` |
+| Example places at setup | On unless turned off, inside a place named after the business (ADR-072) | `organizations/new`, `Organizations::Presets.starting_places` |
+| A new organization's currency | From the device's time zone, else its language (America/Toronto: CAD), else USD | `Money.currency_for`, `currency_guess_controller.js` |
+| Home's setup checklist | Places, items or import, invite, labels, until each is done or skipped (for the whole organization) | `Dashboard::SetupSteps` |
+| Where a count opens | The place this person last counted at, in this count or the five before it | `StockCountsController#last_counted_place` |
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
 | Crew Home buttons | The business type's set, less the jobs someone can't do (ADR-067) | `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |

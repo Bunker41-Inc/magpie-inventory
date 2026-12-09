@@ -41,3 +41,30 @@ en:
     attributes:
       user:
         avatar: "Photo"
+    # Whole sentences, in plain words, for signing up and changing a password: "The passwords don't match", not
+    # "Password confirmation doesn't match Password" (format "%{message}": config.active_model.i18n_customize_full_message).
+    errors:
+      models:
+        user:
+          attributes:
+            name:
+              format: "%{message}"
+              blank: "Enter your name."
+              too_long: "Your name is too long: %{count} characters at most."
+            email:
+              format: "%{message}"
+              blank: "Enter your email address."
+              invalid: "That email address doesn't look right. Check it for typos."
+              taken: "There's already an account with that email address. Sign in instead, or reset your password."
+            password:
+              format: "%{message}"
+              blank: "Choose a password."
+              too_short: "Your password needs at least %{count} characters."
+              too_long: "Your password can't be longer than %{count} characters."
+            password_confirmation:
+              format: "%{message}"
+              confirmation: "The passwords don't match. Type the same password in both boxes."
+            current_password:
+              format: "%{message}"
+              blank: "Enter your current password."
+              invalid: "Your current password isn't right."

@@ -8,6 +8,12 @@ class ExportJob < ApplicationJob
                     "pdf" => "application/pdf", "zip" => "application/zip" }.freeze
 
   def perform(export)
+    in_time_zone(organization: export.organization, user: export.user) { build(export) }
+  end
+
+  private
+
+  def build(export)
     membership = export.user.membership_for(export.organization)
     return fail!(export, "You no longer have permission to export from this organization") unless membership&.can?("data.export")
     export.update!(status: "processing")
@@ -41,8 +47,6 @@ class ExportJob < ApplicationJob
     io.close if io.is_a?(File)
     tempfile&.close!
   end
-
-  private
 
   def fail!(export, message)
     export.update!(status: "failed", error: message.to_s.first(500))

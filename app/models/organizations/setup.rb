@@ -8,8 +8,11 @@ module Organizations
 
     def self.call(**) = new(**).call
 
-    def initialize(user:, name:, use_case: nil, starter: true, currency: "USD", time_zone: nil)
+    # main_place: the first place's name, the organization's own unless given (sample data keeps its "Shop"), or false
+    # where a seed builds every place itself.
+    def initialize(user:, name:, use_case: nil, starter: true, currency: "USD", time_zone: nil, main_place: nil)
       @user, @name, @use_case, @starter, @currency = user, name, use_case.presence, starter, currency
+      @main_place = main_place.nil? ? name : main_place
       zone = time_zone.presence || user.time_zone.presence
       @time_zone = zone && ActiveSupport::TimeZone[zone] ? zone : "UTC"
     end
@@ -20,7 +23,8 @@ module Organizations
                                              features: Organization::STARTER_FEATURES.fetch(@use_case.to_s, []))
         @organization.memberships.create!(user: @user, role: @organization.role_for(:owner))
         Unit::DEFAULTS.each { |attrs| @organization.units.create!(attrs) }
-        apply_template if @starter
+        create_places
+        @organization.categories.create!(Organizations::Presets.fetch(@use_case).categories.map { |name| { name: } }) if @starter
         @user.update_column(:last_organization_id, @organization.id)
         AuditEvent.record("organization.created", organization: @organization, user: @user, auditable: @organization,
                           data: { use_case: @use_case, starter: @starter })
@@ -30,10 +34,14 @@ module Organizations
 
     private
 
-    def apply_template
-      preset = Organizations::Presets.fetch(@use_case)
-      preset.places.each { |spec| create_location(spec, nil) }
-      preset.categories.each { |name| @organization.categories.create!(name:) }
+    # Every organization starts with a place named after it (ADR-072), with the business type's example places
+    # inside it or beside it when they were asked for.
+    def create_places
+      places = if @main_place then Organizations::Presets.starting_places(@use_case, name: @main_place.to_s.strip.first(100), examples: @starter)
+      elsif @starter then Organizations::Presets.fetch(@use_case).places
+      else []
+      end
+      places.each { |spec| create_location(spec, nil) }
     end
 
     def create_location((name, kind, children), parent)

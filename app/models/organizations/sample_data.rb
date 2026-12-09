@@ -19,6 +19,9 @@ module Organizations
       [ "Shop vacuum", "Power tools", "Each", "89.00", nil, nil, "equipment", nil, { "Shop" => 1 } ]
     ].freeze
 
+    # The first place's name (Organizations::Setup's main_place): the items below are stocked there.
+    MAIN_PLACE = "Shop"
+
     def self.create_for(user, time_zone: nil) = new(user, time_zone:).create
 
     def initialize(user, time_zone: nil)
@@ -27,7 +30,8 @@ module Organizations
     end
 
     def create
-      organization = Setup.call(user: @user, name: "Sample workspace", use_case: "tools_equipment", starter: true, time_zone: @time_zone)
+      organization = Setup.call(user: @user, name: "Sample workspace", use_case: "tools_equipment", starter: true, time_zone: @time_zone,
+                                main_place: MAIN_PLACE)
       organization.update!(demo: true, slug: "sample-#{SecureRandom.alphanumeric(6).downcase}")
       populate(organization)
       organization
@@ -36,6 +40,7 @@ module Organizations
     def populate(organization)
       membership = @user.membership_for(organization)
       locations = organization.locations.index_by(&:name)
+      locations[MAIN_PLACE] ||= organization.main_location # named after the business (ADR-072)
       categories = organization.categories.index_by(&:name)
       categories["Supplies"] ||= organization.categories.create!(name: "Supplies")
       # One inside another, to show they nest: Supplies › Fasteners.

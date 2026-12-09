@@ -23,7 +23,7 @@ module Reports
     end
 
     def row(count)
-      { completed: count.completed_at.in_time_zone(organization.zone).to_date, count: "#{count.reference} #{count.name}", scope: count.scope_description,
+      { completed: count.completed_at.in_time_zone.to_date, count: "#{count.reference} #{count.name}", scope: count.scope_description,
         counted: count.counted_lines_count, matched: count.matched_lines_count, accuracy: count.accuracy_percent, adjusted: count.adjusted_lines_count,
         net_value: count.net_adjustment_value, gross_value: count.gross_adjustment_value, links: { count: } }
     end

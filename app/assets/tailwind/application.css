@@ -519,6 +519,13 @@
 /* …and its instructions and the full-screen scanner (the counter has its own); the card goes if nothing's left in it. */
 [data-tally-mode] [data-tally-hide] { display: none; }
 [data-tally-mode] section[aria-label="How to count"]:not(:has(select)):not(:has([data-count-session-target~="refused"]:not([hidden]))) { display: none; }
+/* It sits above the counter then (where to count, first), so it isn't pinned over it. */
+[data-tally-mode] section[aria-label="How to count"] { position: static; }
+
+/* Inviting on a phone: only the chosen role says what it can do (settings/invitations/new). */
+@media (width < 40rem) {
+  .role-choice:not(:has(:checked)) .role-detail { display: none; }
+}
 /* On a phone the counter shows the count's progress itself, as a thin bar under "Item 3 of 150". */
 .tally-progress { display: none; }
 @media (max-width: 639px) {

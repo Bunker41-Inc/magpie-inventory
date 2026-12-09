@@ -5,9 +5,14 @@
   <%# Step 2 is the first-run card on Home ("Step 2 of 2: Get your stock in"). %>
   <% if first_run %><p class="text-center text-[13px] font-medium text-accent-ink">Step 1 of 2</p><% end %>
   <h1 class="mt-1 text-[28px] font-bold tracking-tight text-center native-sr-only">Set up your organization</h1>
-  <p class="mt-2 text-center text-muted">You can change any of this later.</p>
+  <%# The business type sets the places, words and crew buttons a team starts with, and Settings can't change it. %>
+  <p class="mt-2 text-center text-muted">Choose the kind of business closest to yours: it can't be changed later. The name and currency can.</p>
 
-  <%= form_with model: @organization, url: organizations_path, class: "card card-pad sm:p-6 mt-6 space-y-6", data: { controller: "timezone" } do |f| %>
+  <% placeholder = "Your business" %>
+  <% previews = Organizations::Presets.keys.index_with { |key| Organizations::Presets.starting_places_hint(key, name: "%{name}") } %>
+  <% shown_name = @organization.name.presence || placeholder %>
+  <%= form_with model: @organization, url: organizations_path, class: "card card-pad sm:p-6 mt-6 space-y-6",
+                data: { controller: "timezone setup-preview", setup_preview_previews_value: previews.to_json, setup_preview_placeholder_value: placeholder } do |f| %>
     <%= hidden_field_tag :time_zone, params[:time_zone], id: nil, data: { timezone_target: "field" } %>
     <% if @organization.errors.any? %>
       <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @organization.errors.full_messages.to_sentence %></div>
@@ -15,7 +20,8 @@
 
     <div class="field">
       <%= f.label :name, "Organization name", class: "label" %>
-      <%= f.text_field :name, required: true, autofocus: true, maxlength: 100, placeholder: "e.g. Rivera Plumbing", class: input_class(@organization, :name) %>
+      <%= f.text_field :name, required: true, autofocus: true, maxlength: 100, placeholder: "e.g. Rivera Plumbing", class: input_class(@organization, :name),
+                         data: { setup_preview_target: "name", action: "input->setup-preview#update" } %>
     </div>
 
     <fieldset>
@@ -23,7 +29,7 @@
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <% Organizations::Presets::ALL.each do |key, preset| %>
           <label class="relative flex flex-col items-start gap-2 rounded-xl border border-line p-3 cursor-pointer hover:bg-fill has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
-            <%= f.radio_button :use_case, key, class: "sr-only" %>
+            <%= f.radio_button :use_case, key, class: "sr-only", data: { action: "setup-preview#update" } %>
             <span class="text-accent-ink"><%= icon(preset.icon) %></span>
             <span class="text-[14px] font-medium leading-tight"><%= Organization::USE_CASES[key] %></span>
           </label>
@@ -34,13 +40,19 @@
     <div class="grid sm:grid-cols-2 gap-4">
       <div class="field">
         <%= f.label :currency, class: "label" %>
-        <%= f.select :currency, Money.currency_codes, {}, class: "input" %>
+        <%# Guessed from where the device is (America/Toronto: CAD) until someone picks one. %>
+        <%= f.select :currency, Money.currency_codes, {}, class: "input",
+                     data: { controller: "currency-guess", currency_guess_zones_value: Money.zone_currencies.to_json, currency_guess_old_zones_value: Money::OLD_ZONE_NAMES.to_json,
+                             currency_guess_countries_value: Money::COUNTRIES.to_json, currency_guess_chosen_value: params.dig(:organization, :currency).present? } %>
       </div>
       <label class="flex items-start gap-3 rounded-xl bg-fill p-3 cursor-pointer">
-        <%# Off unless asked for: most people have their own places in mind, and leftovers like
-            "Main location" ended up in every location list. %>
-        <%= f.check_box :starter, { checked: params.dig(:organization, :starter) == "1", class: "checkbox mt-0.5" }, "1", "0" %>
-        <span><span class="block text-[14px] font-medium">Add example places to rename</span><span class="block text-[13px] text-muted">Like Warehouse › Aisle 1 › Shelf A, with categories to match. Leave it off to add your own.</span></span>
+        <%# On unless turned off (ADR-072): the business type's places, inside one named after the business, which every
+            organization starts with either way, so stock always has a home. %>
+        <%= f.check_box :starter, { checked: params.dig(:organization, :starter) != "0", class: "checkbox mt-0.5" }, "1", "0" %>
+        <span>
+          <span class="block text-[14px] font-medium">Add example places to rename</span>
+          <span class="block text-[13px] text-muted" data-setup-preview-target="hint"><%= Organizations::Presets.starting_places_hint(@organization.use_case, name: shown_name) %></span>
+        </span>
       </label>
     </div>
 

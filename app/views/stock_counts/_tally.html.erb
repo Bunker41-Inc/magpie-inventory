@@ -112,6 +112,8 @@
   <p class="mt-1 text-muted max-w-sm mx-auto" data-role="done-body"></p>
   <div class="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
     <button type="button" class="btn-outline" data-action="count-session#tallySkipped" data-role="skipped" hidden></button>
-    <%= render "stock_counts/done_button", count:, remaining:, approver: %>
+    <%# Nothing on the list yet (count-session#showTallyDone): scanning starts it; Done counting is in the header. %>
+    <button type="button" class="btn-primary" data-action="scanner#open" data-scanner-mode-param="count" data-role="scan-first" hidden><%= icon("scan", class: "size-4") %> Scan the first item</button>
+    <div data-role="done-action"><%= render "stock_counts/done_button", count:, remaining:, approver: %></div>
   </div>
 </div>

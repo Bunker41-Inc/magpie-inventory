@@ -1,2 +1,2 @@
-<%= @organization.name %> will be permanently deleted on <%= @organization.deletion_scheduled_at.to_date.to_fs(:long) %>.
+<%= @organization.name %> will be permanently deleted on <%= @organization.deletion_scheduled_at.in_time_zone.to_date.to_fs(:long) %>.
 Export your data first: <%= @url %>

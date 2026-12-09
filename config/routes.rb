@@ -115,6 +115,8 @@ Rails.application.routes.draw do
   constraints TenantPath::Required do
     get "search" => "searches#show", as: :search
     get "more" => "more#show", as: :more
+    # Skipping a step of Home's setup checklist (Dashboard::SetupSteps).
+    post "setup_steps/:step/skip" => "setup_steps#skip", as: :skip_setup_step, constraints: { step: /places|items|invite|labels/ }
 
     resources :items do
       member do

@@ -14,7 +14,7 @@ module CrewHelper
   def crew_job(key)
     preset = current_organization.preset
     case key
-    when "count" then CrewJob.new(key, "Count", "What's on the shelf", "clipboard-check", crew_count_path)
+    when "count" then CrewJob.new(key, "Count", crew_count_hint, "clipboard-check", crew_count_path)
     when "waste" then profile = preset.write_off_profile; CrewJob.new(key, profile[:label], profile[:hint], "trash", waste_path)
     when "use" then profile = preset.use_profile; CrewJob.new(key, profile[:label], profile[:hint], USE_ICONS.fetch(preset.use), usage_path)
     when "deliveries" then CrewJob.new(key, "Delivery arrived", "Check in what came", "truck", deliveries_path)
@@ -30,8 +30,20 @@ module CrewHelper
 
   # Straight into the count when there's one to do; otherwise the list of counts.
   def crew_count_path
-    to_do = Crew::Today.new(organization: current_organization, membership: current_membership).counts_to_do
-    to_do.one? ? stock_count_path(to_do.first) : stock_counts_path
+    crew_counts_to_do.one? ? stock_count_path(crew_counts_to_do.first) : stock_counts_path
+  end
+
+  # Crew can't start a count (a manager does), so the button says whether there's one to do.
+  def crew_count_hint
+    case crew_counts_to_do.size
+    when 0 then "Nothing to count right now"
+    when 1 then "1 count to do"
+    else "#{crew_counts_to_do.size} counts to do"
+    end
+  end
+
+  def crew_counts_to_do
+    @crew_counts_to_do ||= Crew::Today.new(organization: current_organization, membership: current_membership).counts_to_do
   end
 
   # Deliveries: purchase orders to check in, or stock added by hand.
