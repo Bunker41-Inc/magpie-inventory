@@ -77,6 +77,27 @@ class CountingSystemTest < ApplicationSystemTestCase
     assert_no_selector ".text-warning", text: "right?"
   end
 
+  test "a number typed before the count's lines have arrived is still asked about once they do" do
+    # The page loads the count's lines (with what's expected) just after it opens; on a busy device a number can be typed
+    # first. Holding that load back for a moment makes it happen every time.
+    script = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)["identifier"]
+      const fetchNow = window.fetch.bind(window)
+      window.fetch = (input, init) => String(input?.url || input).includes("/snapshot")
+        ? new Promise(resolve => setTimeout(resolve, 1500)).then(() => fetchNow(input, init))
+        : fetchNow(input, init)
+    JS
+    count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+    visit in_org(@org, "/counts/#{count.id}")
+    assert_selector "[data-count-session-target='sync']", text: "Saved"
+    input = find("input[aria-label^='Counted quantity of Gloves']")
+    input.fill_in with: "40"
+    input.send_keys(:enter)
+    assert_selector "[data-count-session-target='last'].text-warning", text: "That's a lot more than the 10 ea expected — right?"
+    Timeout.timeout(5) { sleep 0.05 until count.lines.sole.reload.counted_quantity == 40 }
+  ensure
+    page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script) if script
+  end
+
   test "an entry refused because counting finished is listed with its reason until it's cleared" do
     count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
     visit in_org(@org, "/counts/#{count.id}")
