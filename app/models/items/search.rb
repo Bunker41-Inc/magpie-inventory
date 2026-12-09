@@ -9,6 +9,9 @@ module Items
   # When nothing matches, a misspelt word is corrected to the nearest word in the business's own items
   # (Items::Vocabulary), and the corrected words are searched: "oil filtr" shows the oil filters, saying so. When even
   # that finds nothing, #suggestions are the items whose names are nearest what was typed (pg_trgm), for "Did you mean".
+  #
+  # Given the person searching (`membership:`), #ranked puts the items they changed stock of lately first among equally
+  # good matches (StockHabits#recent_items, ADR-080).
   class Search
     MAX_WORDS = 8
     NEAREST = 0.5 # pg_trgm word similarity of what was typed and an item's text, for a suggestion
@@ -53,9 +56,10 @@ module Items
 
     attr_reader :query
 
-    def initialize(scope, query)
+    def initialize(scope, query, membership: nil)
       @scope = scope
       @query = self.class.clean(query)
+      @membership = membership
     end
 
     def blank? = query.blank?
@@ -84,15 +88,21 @@ module Items
     end
 
     # The results, the best first: the name, SKU or code as typed, then names starting with it, then the text as typed
-    # anywhere, then the rest, each by name.
+    # anywhere, then the rest; within each, what the person searching used lately (the latest first), then by name.
     def ranked
       typed = corrected_query || query
       like = Item.sanitize_sql_like(typed)
-      results.reorder(Arel.sql(Item.sanitize_sql_array([ <<~SQL.squish, { lower: typed.downcase, code: PublicCode.normalize(typed), prefix: "#{like}%", like: "%#{like}%" } ])))
+      found = results
+      used = nil
+      if @membership
+        found = found.joins("LEFT JOIN (#{StockHabits.new(@membership).recent_items.to_sql}) recently_used ON recently_used.item_id = items.id")
+        used = "recently_used.used_at DESC NULLS LAST,"
+      end
+      found.reorder(Arel.sql(Item.sanitize_sql_array([ <<~SQL.squish, { lower: typed.downcase, code: PublicCode.normalize(typed), prefix: "#{like}%", like: "%#{like}%" } ])))
         CASE WHEN lower(items.name) = :lower OR lower(items.sku) = :lower OR items.code = :code THEN 0
              WHEN items.name ILIKE :prefix THEN 1
              WHEN items.search_text ILIKE :like THEN 2
-             ELSE 3 END, items.name, items.id
+             ELSE 3 END, #{used} items.name, items.id
       SQL
     end
 

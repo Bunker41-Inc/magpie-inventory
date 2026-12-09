@@ -3,6 +3,9 @@
   <%= page_header("Kits", subtitle: "Items used together and taken out in one go, #{kit_examples_phrase}.", back: { path: usage_path, label: current_organization.preset.use_profile[:label] }) do %>
     <% if can?("items.manage") %><%= link_to new_kit_path, class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Add kit<% end %><% end %>
   <% end %>
+  <% if @suggestions.any? %>
+    <div class="space-y-3 mb-6"><%= render partial: "kits/suggestion", collection: @suggestions, as: :suggestion, locals: { return_to: "kits" } %></div>
+  <% end %>
   <% if @kits.any? %>
     <div class="card overflow-hidden divide-line">
       <% @kits.each do |kit| %>

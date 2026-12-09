@@ -148,11 +148,14 @@ module Offline
     end
 
     # What the stock screens start on offline, as online (StockHabits, ADR-075): today's job reference (until the end of
-    # the organization's day), this person's recent places and where they last moved something to.
+    # the organization's day), this person's recent places and where they last moved something to, and their usual
+    # amounts on Use and on writing off ({ item_id => amount }, ADR-080).
     def person_json
       habits = StockHabits.new(@membership)
+      usual = ->(reasons) { habits.usual_quantities(reasons).transform_values { |amount| Quantity.to_api(amount) } }
       { job_reference: habits.job_reference_today, job_reference_until: habits.job_reference_until.iso8601,
-        recent_place_ids: habits.recent_place_ids, last_destination_id: habits.last_destination_id }
+        recent_place_ids: habits.recent_place_ids, last_destination_id: habits.last_destination_id,
+        usual_use: usual.(%w[usage]), usual_waste: usual.(@organization.write_off_reasons) }
     end
   end
 end

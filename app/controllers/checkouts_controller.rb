@@ -69,6 +69,8 @@ class CheckoutsController < ApplicationController
     @location = current_membership.visible_locations.find_by(id: params[:location_id]) || @choices.default_from || @levels.max_by(&:quantity)&.location
     @people = current_organization.people.active.ordered
     @members = current_organization.memberships.active.includes(:user).map(&:user).sort_by(&:name)
+    # Who borrows it most, as one-tap choices; nobody is chosen until someone is (ADR-080).
+    @usual_holders = Checkouts::UsualHolders.new(current_organization, except_user: current_user).for(@item)
     @units = @item.serialized? && @location ? @item.item_units.in_stock.where(location: @location) : []
     # Lots here, first to expire first, as when moving stock.
     @lot_levels = @item.track_lots? ? @levels.select { |l| l.location_id == @location&.id && l.lot && l.quantity.positive? }
@@ -76,12 +78,14 @@ class CheckoutsController < ApplicationController
     @lot = @lot_levels.find { |l| l.lot_id.to_s == params[:lot_id].to_s }&.lot || @lot_levels.first&.lot
   end
 
-  # What checking out offline needs that the device doesn't keep (ADR-053): who it can go to, the due date.
+  # What checking out offline needs that the device doesn't keep (ADR-053): who it can go to, who usually takes each
+  # tool (ADR-080), who's checking out (to say so if they choose themselves), the due date.
   def offline_checkout
     people = current_organization.people.active.ordered.map { |p| [ "person:#{p.id}", p.name ] }
     members = current_organization.memberships.active.includes(:user).map(&:user).sort_by(&:name).map { |u| [ "user:#{u.id}", "#{u.name} (team)" ] }
     { places: current_membership.visible_locations.active.ordered.select { |l| can?("checkouts.manage", location: l) }.map(&:id),
-      holders: members + people, due_on: current_organization.checkout_default_days.days.from_now.to_date.iso8601 }
+      holders: members + people, usual_holders: Checkouts::UsualHolders.new(current_organization, except_user: current_user).by_item,
+      me: "user:#{current_user.id}", due_on: current_organization.checkout_default_days.days.from_now.to_date.iso8601 }
   end
 
   # Every word of the search in the item's name, SKU or code, who has it, or the serial number.

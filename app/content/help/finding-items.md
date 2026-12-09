@@ -92,7 +92,7 @@ Star an item on its page to keep it handy: **Filter › Only my favorites** list
 ## Search everything
 **Search** (in the sidebar on a computer, or under **More** on a phone) looks through items, places and categories at once, the same way as the item list. A complete barcode, label code, SKU or serial number shows **Exact match** at the top, with the item's name.
 
-It says how many items match and lists the best 30: the name, SKU or code exactly as typed first, then names starting with it. Each shows how much there is, and where most of it is among the places you can see, such as *39 in Aisle 01 › Shelf A · 1 more place*. When more match, **See all** opens them all in the item list with the same search.
+It says how many items match and lists the best 30: the name, SKU or code exactly as typed first, then names starting with it. Among matches that are equally good, the items you changed stock of in the last 30 days come first, the latest first. Each shows how much there is, and where most of it is among the places you can see, such as *39 in Aisle 01 › Shelf A · 1 more place*. When more match, **See all** opens them all in the item list with the same search.
 
 If nothing matches, even with a misspelling corrected, **Did you mean** lists the items with the nearest names. People who can edit items also get a link to add what they typed as a new item.
 

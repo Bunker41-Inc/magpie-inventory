@@ -4,7 +4,8 @@
 # unused" ticked. Where staff use stock on jobs, an optional job reference (a
 # work order or RO number, ADR-064) goes on the change, and the last one this
 # person used today is filled in, on any device (StockHabits, ADR-075). The
-# places holding the item come first, with how much. Everything goes through
+# places holding the item come first, with how much, and the amount starts at
+# this person's usual for the item (ADR-080). Everything goes through
 # Inventory::Adjustment ("Used or sold" / "Returned"), so approvals, lots,
 # negative-stock rules and idempotency apply.
 class UsageController < ApplicationController
@@ -34,6 +35,7 @@ class UsageController < ApplicationController
     end
     if @adjustment.save
       offer_undo(@adjustment)
+      offer_kit unless returning || @adjustment.pending_approval?
       redirect_to usage_path, notice: item_message(returning), status: :see_other
     else
       render :show, status: :unprocessable_content
@@ -49,6 +51,7 @@ class UsageController < ApplicationController
     @item = current_organization.items.active.find_by(id: params[:item_id]) if params[:item_id].present? && @kit.nil?
     @choices = place_choices(@locations, @item)
     @location = @locations.find { |l| l.id == params[:location_id].to_i } || default_location
+    @usual_quantity = stock_habits.usual_quantity(@item, %w[usage]) if @item
     @kit_plan = kit_plan if @kit
     if @item&.track_lots? && @location
       @lots = @item.lots.ordered_fefo.to_a
@@ -59,8 +62,17 @@ class UsageController < ApplicationController
       search_items_to_pick
       @usual = usual_items
       @kits = current_organization.kits.active.ordered.limit(30).to_a
+      @kit_suggestion = Kits::Suggestions.new(current_organization).find(flash[:kit_suggestion]) if flash[:kit_suggestion] && can?("items.manage")
     end
     @used_today = used_today
+  end
+
+  # Used on a job, an item that often goes on the same jobs as others: the next screen asks whether to make them a kit
+  # (Kits::Suggestions, ADR-080), for people who set kits up.
+  def offer_kit
+    return unless @job_reference && can?("items.manage")
+    suggestion = Kits::Suggestions.new(current_organization).for_item(@item)
+    flash[:kit_suggestion] = suggestion.key if suggestion
   end
 
   # Where this person last took the item from, if there's still some there; else their latest place that has some (a

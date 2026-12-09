@@ -476,11 +476,16 @@ export default class extends Controller {
 
   async renderOffline() {
     if (!this.lines || !this.hasLinesTarget || !this.hasIconsTarget) return
+    // Only the latest drawing is drawn, for the address as it is once what's waiting on the device has been read. One
+    // started earlier (the page opening, a refresh) could otherwise finish after a tab tapped meanwhile and draw the
+    // view the address had before it: "To count" in the address and every line on the screen.
+    const drawing = this.offlineDrawing = (this.offlineDrawing || 0) + 1
+    const pending = (await this.outbox.pending()).filter(op => op.countId === this.countIdValue)
+    if (drawing !== this.offlineDrawing || !this.element.isConnected) return
     const params = new URL(window.location.href).searchParams
     const filter = params.get("filter") || ""
     const q = (params.get("q") || "").trim()
     const locationId = this.placeParam()
-    const pending = (await this.outbox.pending()).filter(op => op.countId === this.countIdValue)
     const lines = currentLines(this.lines, pending)
 
     // The progress card and tabs, from the lines here. A person counting only some places has only theirs on the

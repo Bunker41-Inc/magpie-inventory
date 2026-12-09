@@ -370,10 +370,26 @@ export class StockScreen {
     return names.join(" › ")
   }
 
-  quantityField(label, quantity, hint) {
+  quantityField(label, quantity, hint, usual = null) {
     const node = field(label, quantity)
     if (hint) node.append(hint.hint)
+    if (usual) node.append(usual)
     return node
+  }
+
+  // This person's usual amount of the item on Use or on writing off, as online (StockHabits, ADR-080): the device's
+  // copy carries those that aren't 1.
+  usualAmount(kind) {
+    const amounts = this.data.person?.[kind === "waste" ? "usual_waste" : "usual_use"] || {}
+    return amounts[String(this.item.id)] || null
+  }
+
+  // "Your usual: 2 ea" under the amount, when it started there.
+  usualHint(quantity, usual) {
+    if (!usual || quantity.value !== usual) return null
+    const id = `offline-usual-${Math.random().toString(36).slice(2, 9)}`
+    quantity.setAttribute("aria-describedby", [quantity.getAttribute("aria-describedby"), id].filter(Boolean).join(" "))
+    return el("p", { id, class: "hint" }, `Your usual: ${quantityText(usual, this.item)}`)
   }
 
   moveFields(form) {
@@ -512,17 +528,18 @@ export class StockScreen {
       return () => {}
     }
     const place = this.placeSelect(levels, init.location_id)
-    const quantity = numberInput(init.quantity || "1")
+    const usual = this.usualAmount("waste")
+    const quantity = numberInput(init.quantity || usual || "1")
     let touched = !!init.quantity
     quantity.addEventListener("input", (event) => { if (event.isTrusted) touched = true })
     let lots
     const short = this.shortHint(quantity, () => this.available(levels, place.value, lots?.lots?.value))
     const reasonChosen = () => form.querySelector("input[name='reason']:checked")?.value
-    // A lot past its date, or thrown out because it expired, starts at all of it (as online).
+    // A lot past its date, or thrown out because it expired, starts at all of it (as online); another lot at the usual.
     const wholeLot = () => {
       const option = lots?.lots?.selectedOptions[0]
       if (touched || !option) return
-      quantity.value = "whole" in option.dataset || reasonChosen() === "expired" ? option.dataset.available : "1"
+      quantity.value = "whole" in option.dataset || reasonChosen() === "expired" ? option.dataset.available : (usual || "1")
       short.check()
     }
     lots = this.lotSlot(levels, place, { value: init.lot_id, onChange: () => { wholeLot(); short.check() } })
@@ -535,8 +552,10 @@ export class StockScreen {
           input, el("span", { class: "text-[14px] font-medium" }, label))
       })))
     const noteInput = textInput("Optional", init.note)
-    append(form, this.quantityField("Quantity", quantity, short), reasons, field("From", place), lots, field("Note", noteInput), this.button(this.heading, "btn-primary btn-lg w-full", null, "submit"))
+    const amountField = this.quantityField("Quantity", quantity, short)
+    append(form, amountField, reasons, field("From", place), lots, field("Note", noteInput), this.button(this.heading, "btn-primary btn-lg w-full", null, "submit"))
     wholeLot()
+    append(amountField, this.usualHint(quantity, usual))
     short.check()
     return () => {
       const lot = lots.lots?.value
@@ -559,7 +578,8 @@ export class StockScreen {
     const jobReference = this.config.job_reference ? textInput("Optional: a work order or RO number", init.job_reference ?? todaysJobReference(this.data)) : null
     if (jobReference) jobReference.maxLength = 60
     const place = this.placeSelect(levels, init.location_id, { all: true })
-    const quantity = numberInput(init.quantity || "1")
+    const usual = this.usualAmount("use")
+    const quantity = numberInput(init.quantity || usual || "1")
     const back = el("input", { type: "checkbox", class: "checkbox" })
     back.checked = init.returned === "1"
     let lots
@@ -576,7 +596,7 @@ export class StockScreen {
     }
     back.addEventListener("change", relabel)
     quantity.addEventListener("input", relabel)
-    append(form, this.quantityField("Quantity", quantity, short), placeField, lots,
+    append(form, this.quantityField("Quantity", quantity, short, this.usualHint(quantity, usual)), placeField, lots,
       el("label", { class: "flex items-center gap-3 min-h-11 text-[14px]" }, back, "Brought back unused"),
       jobReference ? field("Job reference", jobReference) : null, field("Note", noteInput), submit)
     relabel()
@@ -608,7 +628,26 @@ export class StockScreen {
     const who = select([["", "Choose who"], ...holders, ["new", "Someone new"]], init.holder || "", { required: false })
     const newName = textInput("Their name", init.new_person_name)
     const newSlot = el("div", { hidden: who.value !== "new" }, field("Name", newName))
-    who.addEventListener("change", () => { newSlot.hidden = who.value !== "new" })
+    // Who borrows it most, one tap each, and a word when you choose yourself, as online (ADR-080).
+    const usual = ((this.config.usual_holders || {})[String(this.item.id)] || []).map(key => holders.find(([value]) => value === key)).filter(Boolean)
+    const youId = `offline-you-${Math.random().toString(36).slice(2, 9)}`
+    const you = el("p", { id: youId, class: "text-[13px] text-warning mt-1", role: "status", hidden: true }, "That's you. If someone else is taking it, choose them instead.")
+    who.setAttribute("aria-describedby", youId)
+    const choices = usual.map(([value, label]) => {
+      const choice = el("button", { type: "button", class: "btn-outline btn-sm max-w-full aria-pressed:bg-accent-soft aria-pressed:text-accent aria-pressed:border-accent", "aria-pressed": "false", "data-key": value },
+        el("span", { class: "truncate" }, label.replace(/ \(team\)$/, "")))
+      choice.addEventListener("click", () => { who.value = value; who.dispatchEvent(new Event("change")) })
+      return choice
+    })
+    const marked = () => {
+      newSlot.hidden = who.value !== "new"
+      for (const choice of choices) choice.setAttribute("aria-pressed", String(choice.dataset.key === who.value))
+      you.hidden = !this.config.me || who.value !== this.config.me
+    }
+    who.addEventListener("change", marked)
+    const usualLabel = `offline-usual-holders-${Math.random().toString(36).slice(2, 9)}`
+    const usualRow = choices.length ? el("div", { class: "flex flex-wrap items-center gap-2 mb-2", role: "group", "aria-labelledby": usualLabel },
+      el("span", { id: usualLabel, class: "text-[13px] text-muted" }, "Usually"), ...choices) : null
     const place = this.placeSelect(levels, init.location_id)
     const quantity = numberInput(init.quantity || "1")
     let lots
@@ -617,7 +656,11 @@ export class StockScreen {
     const due = el("input", { type: "date", class: "input", value: this.config.due_on || "" })
     const condition = textInput("Optional")
     const noteInput = textInput("Optional", init.note)
-    append(form, field("Who's taking it", who), newSlot, field("From", place), lots, this.quantityField("Quantity", quantity, short),
+    const whoField = field("Who's taking it", who)
+    if (usualRow) whoField.insertBefore(usualRow, who)
+    whoField.append(you)
+    marked()
+    append(form, whoField, newSlot, field("From", place), lots, this.quantityField("Quantity", quantity, short),
       field("Due back", due), field("Condition", condition), field("Note", noteInput), this.button("Check out", "btn-primary btn-lg w-full", null, "submit"))
     short.check()
     return () => {

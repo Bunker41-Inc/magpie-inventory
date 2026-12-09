@@ -1,0 +1,86 @@
+<% content_for :title, "Shopping list" %>
+<div class="max-w-3xl mx-auto">
+  <%= page_header("Shopping list", subtitle: (@purchasing ? nil : "What's low or out, and how much to buy."), back: { path: dashboard_path, label: "Home" }) do %>
+    <% unless @purchasing || @list.empty? %>
+      <button type="button" class="btn-secondary btn-sm no-print" data-controller="print" data-action="print#print"><%= icon("printer", class: "size-4") %> Print</button>
+    <% end %>
+  <% end %>
+
+  <% if @purchasing %>
+    <%# With purchase orders on, buying is ordering: What to reorder does this job. %>
+    <%= empty_state(title: "You order from vendors here", body: "Purchase orders are on, so what's low is ordered from What to reorder.", icon: "cart") do %>
+      <% if can?("purchasing.manage") %><%= link_to "What to reorder", reorder_suggestions_path, class: "btn-primary" %><% end %>
+    <% end %>
+  <% elsif @list.empty? %>
+    <%= empty_state(title: "Nothing to buy", body: "Nothing is at or below its minimum. Set a minimum on what you don't want to run out of, and it shows up here when it's low.", icon: "check-circle") %>
+  <% else %>
+    <%# Ticks and amounts are kept on this device until "Add what I bought" (shopping_list_controller.js). %>
+    <%= form_with url: shopping_list_path, method: :post, class: "space-y-4",
+                  data: { controller: "shopping-list", shopping_list_key_value: "magpie.shopping:#{current_user.id}:#{current_organization.slug}",
+                          shopping_list_clear_value: @cleared, turbo_action: "replace" } do %>
+      <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
+      <% if @errors.present? %>
+        <div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><p class="font-medium">Nothing was added:</p><ul class="list-disc pl-5"><% @errors.each do |message| %><li><%= message %></li><% end %></ul></div>
+      <% end %>
+      <p class="hint">Tick each one as it goes in the basket. Each amount is the item's <span class="font-medium">Usually reorder</span>, else about 4 weeks' use for things used often enough to tell, or enough to be back above its minimum if that's more. Change it to what you bought.</p>
+      <% @list.by_vendor.each do |vendor, lines| %>
+        <% group_id = "shop-#{vendor&.id || 'none'}" %>
+        <section class="card overflow-hidden break-inside-avoid" aria-labelledby="<%= group_id %>">
+          <h2 id="<%= group_id %>" class="px-4 sm:px-5 pt-4 pb-2 font-semibold"><%= vendor&.name || "No store set" %> <span class="text-[13px] font-normal text-muted">· <%= pluralize(lines.size, "item") %></span></h2>
+          <ul class="divide-line border-t border-line">
+            <% lines.each do |line| %>
+              <% item, key = line.item, line.key %>
+              <% ticked = Array(params[:bought]).include?(key) %>
+              <li class="px-4 sm:px-5 py-3 space-y-2 has-[:checked]:bg-fill" data-shopping-list-target="line">
+                <div class="flex items-start gap-3">
+                  <% if item.serialized? %>
+                    <span class="size-5 mt-0.5 shrink-0" aria-hidden="true"></span>
+                  <% else %>
+                    <%= check_box_tag "bought[]", key, ticked, id: "buy-#{key}", class: "checkbox mt-0.5 shrink-0", data: { shopping_list_target: "tick", action: "shopping-list#save" } %>
+                  <% end %>
+                  <label for="buy-<%= key %>" class="flex-1 min-w-0">
+                    <span class="block font-medium break-words"><%= item.name %></span>
+                    <span class="block text-[13px] text-muted">
+                      <%= line.out? ? "None left" : "#{qty(line.on_hand, item)} left" %> · minimum <%= qty(line.minimum, item) %>
+                      · <%= line.location ? "for #{location_short_label(line.destination)}" : "goes to #{location_short_label(line.destination)}" %>
+                    </span>
+                  </label>
+                  <% if item.serialized? %>
+                    <%= link_to "Add on Update stock", new_adjustment_path(item_id: item.id, change: "add"), class: "link text-[13px] shrink-0" %>
+                  <% else %>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <%= text_field_tag "quantities[#{key}]", params.dig(:quantities, key).presence || Quantity.to_api(line.quantity), inputmode: "decimal", autocomplete: "off",
+                                         class: "input h-10 w-20 text-center font-semibold tabular-nums", aria: { label: "How much of #{item.name}" },
+                                         data: { shopping_list_target: "amount", action: "input->shopping-list#save" } %>
+                      <span class="text-[13px] text-muted w-8"><%= item.unit_label %></span>
+                    </div>
+                    <%= hidden_field_tag "places[#{key}]", line.destination.id, id: nil %>
+                  <% end %>
+                </div>
+                <% if item.track_lots? && !item.serialized? %>
+                  <% expires = item.track_expiry? ? "Expires" : "Expires (optional)" %>
+                  <div class="grid grid-cols-2 gap-2 pl-8">
+                    <label class="block min-w-0">
+                      <span class="block text-[13px] text-muted mb-1">Lot number</span>
+                      <%= text_field_tag "lot_numbers[#{key}]", params.dig(:lot_numbers, key), class: "input h-10", aria: { label: "Lot number of #{item.name}" },
+                                         data: { shopping_list_target: "amount", action: "input->shopping-list#save" } %>
+                    </label>
+                    <label class="block min-w-0">
+                      <span class="block text-[13px] text-muted mb-1"><%= expires %></span>
+                      <%= date_field_tag "lot_expires[#{key}]", params.dig(:lot_expires, key), class: "input h-10", aria: { label: "#{expires}: #{item.name}" },
+                                         data: { shopping_list_target: "amount", action: "input->shopping-list#save" } %>
+                    </label>
+                  </div>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+      <div class="no-print sticky bottom-20 lg:bottom-4 z-10">
+        <%= button_tag type: "submit", class: "btn-primary btn-lg w-full shadow-pop", data: { shopping_list_target: "submit", turbo_submits_with: "Adding…" } do %>Add what I bought<% end %>
+      </div>
+      <p class="hint no-print">Each ticked item is added as received, where it says it goes, in one go. Undo is in the message that follows.</p>
+    <% end %>
+  <% end %>
+</div>

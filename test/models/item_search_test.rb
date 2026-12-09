@@ -15,6 +15,15 @@ class ItemSearchTest < ActiveSupport::TestCase
 
   def search(query, scope = @org.items.active) = Items::Search.new(scope, query)
 
+  # The ledger reads the database's clock (Inventory::Clock), which travel_to doesn't move.
+  def at(time, &)
+    clock = Inventory::Clock.method(:now)
+    Inventory::Clock.define_singleton_method(:now) { time.in_time_zone }
+    travel_to(time, &)
+  ensure
+    Inventory::Clock.define_singleton_method(:now, clock)
+  end
+
   # Sorted here, not by the database: how Postgres orders "Oil filter, bypass" against "Oil filter cartridge" depends on
   # the server's collation (Linux skips the comma, macOS doesn't).
   def found(query) = search(query).results.map(&:name).sort
@@ -78,6 +87,37 @@ class ItemSearchTest < ActiveSupport::TestCase
     assert_equal @hose, search("hy-36").ranked.first
   end
 
+  # ADR-080. Names chosen so no collation could put the used one first by name: it's last by name in every collation.
+  test "among equally good matches, what this person used lately comes first, the latest first" do
+    membership = @org.memberships.sole
+    shelf = create_location(@org, name: "Shelf")
+    first, middle, last = [ "Oil filter A", "Oil filter M", "Oil filter Z" ].map { |name| create_item(@org, name:) }
+    clerk = add_member(@org, nil, "owner")
+    [ first, middle, last ].each { |item| stock!(item, shelf, 10, actor: clerk) } # by someone else
+    ranked = ->(m = membership) { Items::Search.new(@org.items.active, "oil filter", membership: m).ranked.to_a }
+    assert_equal [ first, middle, last ], ranked.call.select { |i| [ first, middle, last ].include?(i) }, "nobody's habits yet: by name"
+
+    now = Time.current
+    at(now - 2.days) { post_stock(@org, membership, ledger_line(last, shelf, -1, "usage")) }
+    at(now - 1.day) { post_stock(@org, membership, ledger_line(middle, shelf, -1, "usage")) }
+    at(now - 3.days) { post_stock(@org, membership, ledger_line(last, shelf, -1, "usage")) } # an older use doesn't make it later
+    travel_to(now) do
+      found = ranked.call
+      assert_equal [ middle, last ], found.first(2), "the latest used first, within the names starting with it"
+      assert_equal [ first, @cartridge, @spin_on ].map(&:id).sort, found.drop(2).map(&:id).sort
+      assert_equal [ first, middle, last ], Items::Search.new(@org.items.active, "oil filter").ranked.to_a.select { |i| [ first, middle, last ].include?(i) },
+                   "without the person searching, as before"
+      other = add_member(@org, nil, "owner")
+      assert_equal [ first, middle, last ], ranked.call(other).select { |i| [ first, middle, last ].include?(i) }, "someone else's habits"
+
+      exact = create_item(@org, name: "Oil filter")
+      assert_equal exact, ranked.call.first, "a better match still comes first"
+    end
+    travel_to(now + StockHabits::RECENT_DAYS.days + 1.day) do
+      assert_equal [ first, middle, last ], ranked.call.select { |i| [ first, middle, last ].include?(i) }, "only lately"
+    end
+  end
+
   test "a barcode, a label code or a serial number finds its item exactly" do
     @hose.item_barcodes.create!(organization: @org, value: "0123456789012")
     assert_equal [ @hose.name ], found("0123456789012")
@@ -115,13 +155,26 @@ class ItemSearchTest < ActiveSupport::TestCase
     assert_match(/BitmapOr.*index_items_on_search_vector.*index_items_on_search_text_trgm/m, explained.first)
     assert_match(/index_items_on_search_text_trgm/, explained.last)
 
+    # What the person searching used lately ranks first (ADR-080), in the same query.
+    membership = @org.memberships.sole
+    shelf = create_location(@org, name: "Shelf")
+    used = @org.items.where("name ILIKE ?", "brass valve%").order(:id).last(3)
+    used.each { |item| stock!(item, shelf, 5, actor: membership) }
     queries = []
     counter = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" || payload[:sql].match?(/\A(SAVEPOINT|RELEASE)/) }
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
-      s = search("brass valve")
+      s = Items::Search.new(@org.items.active, "brass valve", membership:)
       assert_operator s.count, :>, 30
-      assert_equal 30, s.ranked.limit(30).to_a.size
+      found = s.ranked.limit(30).to_a
+      assert_equal 30, found.size
+      assert_equal used.map(&:id).sort, found.first(3).map(&:id).sort
     end
     assert_equal 2, queries.size, queries.join("\n")
+
+    ranked_plan = Item.transaction do
+      Item.connection.execute("SET LOCAL enable_seqscan = off")
+      Item.connection.select_values("EXPLAIN #{Items::Search.new(@org.items.active, 'brass valve', membership:).ranked.limit(30).to_sql}").join("\n")
+    end
+    assert_no_match(/Seq Scan on (stock_movements|stock_transactions)|SubPlan/, ranked_plan, "this person's changes are read once, by an index")
   end
 end

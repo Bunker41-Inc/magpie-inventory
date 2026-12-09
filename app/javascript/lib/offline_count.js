@@ -45,13 +45,28 @@ export function linesFor(lines, { filter, q, locationId }) {
   return [...shown].sort(compare)
 }
 
+// As the count's search online (Item.search): every word typed starts a word of the item's name or SKU ("wash 104"
+// finds Washer 104, "lf11355" finds LF-11355), or what was typed is part of the name or SKU, or it's the item's label
+// code or a barcode, whole. Never part of a label code: those are random, so "104" would find whichever codes hold it.
 function matches(line, q) {
-  const text = [line.item_name, line.sku, line.item_code].filter(Boolean).join(" ").toLowerCase()
-  const words = q.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
-  if (words.length && words.every(word => text.includes(word))) return true
+  const own = [line.item_name, line.sku].filter(Boolean).join(" ").toLowerCase()
+  const typed = q.toLowerCase()
+  const itemWords = searchWords(own)
+  const starts = word => itemWords.some(itemWord => itemWord.startsWith(word))
+  const words = typed.match(/[\p{L}\p{N}]+/gu) || []
+  if (words.length && words.every(word => starts(word) || (splitRun(word).length > 1 && splitRun(word).every(starts)))) return true
+  if (typed.length >= 3 && own.includes(typed)) return true
   const candidates = new Set(lookupCandidates(q))
-  return (line.barcodes || []).some(barcode => lookupCandidates(barcode).some(c => candidates.has(c)))
+  return [line.item_code, ...(line.barcodes || [])].some(code => code && lookupCandidates(code).some(c => candidates.has(c)))
 }
+
+// An item's words as the server splits them (magpie_search_words): runs of letters and digits, and each run again where
+// letters meet digits, so "OF200" is of200, of and 200.
+function searchWords(text) {
+  return (text.match(/[\p{L}\p{N}]+/gu) || []).flatMap(run => [run, ...splitRun(run)])
+}
+
+function splitRun(word) { return word.match(/\p{L}+|\p{N}+/gu) || [] }
 
 // One item at a time (count-session's tally): every line at the place, in the walk's order, counted or not, so each
 // keeps its place as it's counted.

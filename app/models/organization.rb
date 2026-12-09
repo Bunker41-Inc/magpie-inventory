@@ -75,6 +75,7 @@ class Organization < ApplicationRecord
   has_many :custom_field_definitions, dependent: :destroy
   has_many :adjustment_requests, dependent: :delete_all # before items: requests reference them
   has_many :kits, dependent: :destroy # before items: kit lines reference them
+  has_many :kit_suggestion_dismissals, dependent: :delete_all
   has_many :items, dependent: :destroy
   has_many :item_groups, dependent: :delete_all # after items, which reference them
   has_many :favorites, dependent: :delete_all

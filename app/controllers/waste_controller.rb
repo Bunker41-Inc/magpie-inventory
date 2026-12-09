@@ -4,7 +4,8 @@
 # so approvals, lots and the ledger's checks all apply. One page: choose the
 # item (scan, search or a usual one), then the form; saving comes back here
 # for the next one. The places holding the item come first, with how much
-# (Locations::Choices), and a lot past its date starts at all of it.
+# (Locations::Choices), and a lot past its date starts at all of it; otherwise
+# the amount starts at this person's usual for the item (ADR-080).
 class WasteController < ApplicationController
   USUAL_DAYS = 30
   USUAL_LIMIT = 8
@@ -15,7 +16,8 @@ class WasteController < ApplicationController
 
   def show
     @reason = params[:reason].presence_in(current_organization.write_off_reasons)
-    @quantity = params[:quantity].presence || whole_lot || "1"
+    @quantity = params[:quantity].presence || whole_lot || (Quantity.to_api(@usual_quantity) if @usual_quantity) || "1"
+    @usual_shown = params[:quantity].blank? && @usual_quantity && @quantity == Quantity.to_api(@usual_quantity) && @usual_quantity != 1
     profile = current_organization.preset.write_off_profile
     offline_screen!("waste", places: @locations.map(&:id), reasons: reason_options(profile[:reasons]),
                              title: profile[:label], question: profile[:question], missing: profile[:missing])
@@ -46,6 +48,7 @@ class WasteController < ApplicationController
     if @item
       @choices = place_choices(@locations, @item)
       @location = @locations.find { |l| l.id == params[:location_id].to_i } || default_location
+      @usual_quantity = stock_habits.usual_quantity(@item, current_organization.write_off_reasons)
       @lot_levels = lot_levels if @item.track_lots? && @location
       @lot = @item.lots.find_by(id: params[:lot_id]) if @item.track_lots? && params[:lot_id].present?
       @lot ||= @lot_levels&.first&.lot

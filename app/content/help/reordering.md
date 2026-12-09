@@ -8,8 +8,8 @@ learn:
   - What Healthy, Low, Out of stock, On order, Out, not stocked and No minimum set mean on Home.
   - How stock already on order shows, and why it isn't counted as low.
   - How What to reorder works out each amount, after what's on order and what another place can spare.
-  - How to make draft purchase orders from the suggestions, or from a finished count.
-keywords: [minimum, min, min qty, reorder, reorder point, reorder level, par, par level, low stock, out of stock, restock, replenish, what to reorder, suggested order, stock health, at risk, safety stock, order what's low, on order, on the way, incoming, not stocked]
+  - How to make draft purchase orders from the suggestions or a finished count, or, buying at the shop instead, use the shopping list.
+keywords: [shopping list, shopping, buy, bought, cash and carry, minimum, min, min qty, reorder, reorder point, reorder level, par, par level, low stock, out of stock, restock, replenish, what to reorder, suggested order, stock health, at risk, safety stock, order what's low, on order, on the way, incoming, not stocked]
 audience: managers
 ---
 A minimum is the stock level where it's time to order more. Magpie uses minimums to show what's running low, to warn you about it, and to suggest what to buy.
@@ -70,6 +70,20 @@ For a place's minimum, only orders delivering to that place, or a place inside i
 **Needs you** on Home says how many items are low or out and opens the list. With purchase orders on, it also says how many more are already on order, lists orders that haven't been sent yet, and **Order what's low** takes you to **What to reorder**. When they're off, owners and admins see a link to turn them on.
 
 Low and out-of-stock items also raise alerts, unless open orders cover them; see [Notifications and alerts](/help/notifications). For a printable list, use the **Low and out of stock** report in [Reports](/help/reports).
+
+## Buy it at the shop: the shopping list
+Buy at the shop or the cash-and-carry rather than ordering from vendors in Magpie? With **Purchase orders** off, the **Shopping list** turns what's low into a list to take with you. Open it from **Shopping list** under the low row in **Needs you** on Home, on a low-stock item list, or on the **Low and out of stock** report. People who can update stock can use it, for the places they can update stock at.
+
+- It lists what's low or out, the same items **Stock health** counts.
+- Each line says how much to buy: the item's **Usually reorder** amount, or about 4 weeks' use for items used often enough to tell, or enough to be back above the minimum if that's more. A minimum at one place uses that place's amounts. Change the amount if you bought a different one.
+- Each line says where it goes: the place with its own minimum, otherwise where most of the item is.
+- Lines are grouped by store: the item's vendor. Items without one are under **No store set**, at the end.
+
+Tick each line as it goes in the basket. The ticks stay on your phone if you close the page or lose signal. Back at work, choose **Add what I bought**: everything ticked is recorded as received where it goes, one stock change per item, noted *Shopping list*. For items kept in lots, enter the lot number (and the expiry date, if the item keeps one) first. If any line can't be added, nothing is, and the page says which line and why. The message offers **Undo** for 30 seconds. If your organization requires approval for stock changes, the same rules as **Update stock** apply.
+
+**Print** prints the list, grouped by store. Items with serial numbers are added on **Update stock**, where each serial number is entered.
+
+With purchase orders on, the shopping list points to **What to reorder** instead.
 
 ## See what to reorder
 **What to reorder** needs **Purchase orders** turned on in **Settings › General** under **Features**. Open it from **Purchase orders › What to reorder**, or from **Order what's low** on Home, on a low-stock item list or on the **Low and out of stock** report. People who can create purchase orders can use it; by default that's owners, admins and managers.

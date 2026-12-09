@@ -4,10 +4,11 @@ import { Controller } from "@hotwired/stimulus"
 // (data-available); when the amount is more than that, the form says so as it's typed ("Only 4 ea here"), and where
 // stock can't go below zero (block), Save waits until it fits instead of failing after it's sent. Fields marked "skip"
 // (Brought back unused, Added, Set to) turn it off while ticked. A lot past its date (data-whole) starts at all of it,
-// until the person changes the amount themselves.
+// until the person changes the amount themselves; another lot goes back to where the amount started (start: the
+// person's usual amount, ADR-080, else 1).
 export default class extends Controller {
   static targets = ["quantity", "place", "lot", "message", "skip"]
-  static values = { unit: String, decimals: { type: Number, default: 4 }, block: Boolean }
+  static values = { unit: String, decimals: { type: Number, default: 4 }, block: Boolean, start: { type: String, default: "1" } }
 
   connect() { this.check() }
 
@@ -21,7 +22,7 @@ export default class extends Controller {
     if (!this.touched && this.hasLotTarget) {
       const option = this.lotTarget.selectedOptions[0]
       const expired = this.element.querySelector("input[name='reason'][value='expired']:checked")
-      if (option) this.setQuantity("whole" in option.dataset || expired ? option.dataset.available : "1")
+      if (option) this.setQuantity("whole" in option.dataset || expired ? option.dataset.available : this.startValue)
     }
     this.check()
   }

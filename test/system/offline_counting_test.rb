@@ -70,9 +70,40 @@ class OfflineCountingTest < ApplicationSystemTestCase
     assert_selector "a", text: "To count (0)"
   end
 
+  test "offline, a view drawn a moment late doesn't cover the tab tapped meanwhile" do
+    back = create_location(@org, name: "Back room")
+    3.times { |i| stock!(create_item(@org, name: "Washer #{i}"), back, 1, actor: @owner) }
+    @count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+    open_count_by_tapping
+    count_gloves "4"
+    go_offline
+
+    # A busy phone is slow to read what's waiting on the device: the list drawn now, for every line, is ready only
+    # after "To count" has been tapped and drawn.
+    page.execute_script(<<~JS)
+      const element = document.querySelector("[data-controller~='count-session']")
+      const controller = Stimulus.getControllerForElementAndIdentifier(element, "count-session")
+      const pending = controller.outbox.pending.bind(controller.outbox)
+      controller.outbox.pending = () => {
+        controller.outbox.pending = pending
+        return new Promise(resolve => setTimeout(() => resolve(pending()), 1000))
+      }
+      window.lateDrawing = controller.renderOffline().then(() => { window.lateDrawn = true })
+    JS
+    click_on "To count (3)"
+    assert_current_path(/filter=todo/)
+    assert_selector "[data-count-session-target='row']", count: 3
+    Timeout.timeout(5) { sleep 0.05 until page.evaluate_script("window.lateDrawn === true") }
+    assert_selector "[data-count-session-target='row']", count: 3
+    assert_no_selector "input[aria-label^='Counted quantity of Gloves']"
+  end
+
   test "offline, every tab, place and search of a count works, with every line and what's waiting to be sent" do
     back = create_location(@org, name: "Back room")
     105.times { |i| stock!(create_item(@org, name: format("Washer %03d", i)), back, 1, actor: @owner) }
+    # Label codes are random, and about one run in forty one of them held "104": searching "washer 104" offline found
+    # that washer too. Online, a search matches a label code only whole; offline matches the same way.
+    @org.items.find_by!(name: "Washer 060").update_columns(code: "I7Q104ZK3")
     @count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
     open_count_by_tapping
     count_gloves "4"

@@ -1419,6 +1419,55 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   stock history. Items used in bursts (a big job every quarter) get a rate that's honest about the average and wrong
   about the next week; the words always say what the number is based on.
 
+## ADR-080 Fewer taps: usual amounts, suggestions and the shopping list, from Magpie's own records
+* **Context.** The same people take the same amounts of the same things, lend the same tools to the same people, and
+  use the same parts together on a job, and still typed each one every time. Use started at 1, Check out started on
+  the person checking out (so a slip lent the tool to yourself), a kit had to be thought of and built by hand, and
+  search ranked a part you use daily under ones nobody touches. A café without purchase orders had a low stock list
+  but no way from it to the shop and back. Smart features may only use the organization's own data: no AI service or
+  third party (owner decision).
+* **Decision.** Everything is read back from the ledger and the check-outs, as ADR-075 does; nothing new is stored but
+  the kits people turn down.
+  * *Usual amount* (`StockHabits#usual_quantity`): the amount this person entered most often in their last 10 uses (for
+    Use) or write-offs (for Damaged or lost, any write-off reason) of the item in the last 90 days; a tie goes to the
+    latest. Their own changes and their requests waiting for or given approval count; changes an approver applied are
+    the requester's (ADR-075). Kit lines (`use-kit:` keys) and undone changes don't count. Use and Damaged or lost
+    start there and say "Your usual: …" when it isn't 1; a typed quantity or a whole lot still wins. The device's copy
+    carries the usual amounts that aren't 1 (`person.usual_use`, `usual_waste`), so offline starts the same. Kits keep
+    their own amounts.
+  * *Who usually takes it* (`Checkouts::UsualHolders`): the people and team members a tool was checked out to most in
+    the last 180 days, most check-outs first and then the latest, up to three, leaving out the person checking out,
+    archived people, members no longer active and undone check-outs. They're one-tap choices above **Who's taking
+    it?**, which starts empty; choosing yourself shows a warning, not an error, because lending to yourself is allowed.
+    Offline, the device gets the same for the 500 tools checked out most recently.
+  * *Make a kit?* (`Kits::Suggestions`): a job is a job reference (ignoring case) on one day in the organization's time
+    zone. Items used on the same jobs at least 3 times in the last 90 days, not undone, active and not serialized, are
+    grown into sets of up to 8, most jobs first, then larger sets. A set is left out when an active kit already has all
+    of it, when it's inside a set someone turned down (`kit_suggestion_dismissals`: the organization, the sorted item
+    ids, who; one row per set, for the whole organization), or when it's part of a larger suggestion. Kits shows three;
+    after a Use on a job, the one with that item is offered once. **Make a kit** prefills the form (name from the items,
+    usual amounts per job) to review and save. Only for people who can manage items. Businesses that don't use job
+    references get no suggestions.
+  * *Search* (`Items::Search#ranked`): within each tier (exact, starts with, contains, the rest) items this person
+    changed lately come first, latest first, then the name and id as before (no collation ties). "Lately" is the last
+    30 days (`StockHabits::RECENT_DAYS`); counts and reversals don't count. One `LEFT JOIN` on a grouped subquery that
+    the person index serves; still two queries for a page of results.
+  * *Shopping list* (`ShoppingList`): with purchase orders off, what's low or out by ADR-074's definition, at a place's
+    own minimum or across all places, where the person can change stock. How much: **Usually reorder**, else about 4
+    weeks' use where there's enough history (ADR-078, as What to reorder), or the whole units that bring it back above
+    the minimum if that's more (at the minimum is still low). Where it goes: the place
+    of a place's own minimum, else where most of it is among the person's places, else their latest place (ADR-075),
+    else the first. Grouped by the
+    item's vendor ("No store set" last). Ticks are kept on the device (`localStorage`, cleared with the device's other
+    data and once added). **Add what I bought** records each ticked line as a receipt (note "Shopping list") through
+    the ledger in one database transaction, all or nothing, with one Undo for them all (ADR-076); approval rules apply
+    as to Update stock. With purchase orders on, the list points to What to reorder instead.
+* **Consequences.** No settings and nothing to migrate but one table; the suggestions follow the records, including
+  changes sent from a device later, and a person's usual shifts as they change. A usual amount is a starting point, so
+  a mistyped "40" repeated a few times becomes the start until it stops being the most common. Suggestions need some
+  history: a new organization sees none for a while. The shopping list doesn't track partly bought lines or prices;
+  buying through vendors is what purchase orders are for.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1443,6 +1492,11 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Recent places and today's job reference (ADR-075) | 5 places from the last 30 days; the job reference until the organization's day ends | `StockHabits::RECENT_PLACES`, `RECENT_DAYS` |
 | Example places at setup | On unless turned off, inside a place named after the business (ADR-072) | `organizations/new`, `Organizations::Presets.starting_places` |
 | A new organization's currency | From the device's time zone, else its language (America/Toronto: CAD), else USD | `Money.currency_for`, `currency_guess_controller.js` |
+| A person's usual amount on Use and Damaged or lost (ADR-080) | Most common of their last 10 in 90 days; shown when not 1 | `StockHabits::USUAL_LAST`, `USUAL_DAYS` |
+| Who's offered on Check out (ADR-080) | Up to 3 who borrowed the tool most in 180 days, never yourself; 500 tools on the device | `Checkouts::UsualHolders::LIMIT`, `DAYS`, `OFFLINE_ITEMS` |
+| Kit suggestions (ADR-080) | Items on the same job reference and day, 3 or more jobs in 90 days, up to 8 items; 3 on Kits; turned down for everyone | `Kits::Suggestions::MIN_JOBS`, `DAYS`, `MAX_ITEMS`; `KitsController::SUGGESTIONS` |
+| Search ranks what you used (ADR-080) | Your changes in the last 30 days, within each kind of match | `StockHabits::RECENT_DAYS`, `Items::Search#ranked` |
+| How much the shopping list buys (ADR-080) | Usually reorder, else 4 weeks' use where there's enough history (ADR-078), or back above the minimum in whole units if that's more | `ShoppingList#amount` |
 | Invite links (ADR-077) | 7 days, 10 people; 1, 7 or 30 days and 1 to 50 people to choose from | `InviteLink::EXPIRY_CHOICES`, `USES_CHOICES` |
 | Waiting notice on a queued import | After 2 minutes without starting | `Import::WAITING_NOTICE_AFTER` |
 | Import: sleeves, cases and boxes with a count | Counted one by one, with the container as a pack (a checkbox turns it off) | `Imports::Units`, import option `packs_from_units` |

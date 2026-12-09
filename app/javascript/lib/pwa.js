@@ -34,7 +34,7 @@ export async function clearDeviceData() {
   try { await caches.open(PAGES).then(cache => cache.add(new Request(OFFLINE_URL, { cache: "reload" }))) } catch {}
   try { await clearAll() } catch {}
   try { localStorage.removeItem(KEY) } catch {}
-  try { Object.keys(localStorage).filter(k => k.startsWith("magpie.offline-synced:")).forEach(k => localStorage.removeItem(k)) } catch {}
+  try { Object.keys(localStorage).filter(k => k.startsWith("magpie.offline-synced:") || k.startsWith("magpie.shopping:")).forEach(k => localStorage.removeItem(k)) } catch {}
 }
 
 // The camera's barcode reader (zxing) loads only when the camera opens, so a phone that never scanned online had no
