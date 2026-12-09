@@ -38,7 +38,7 @@ Go to **Locations** and click **Add location**.
 
 Click **Add location**.
 
-To add a row of shelves or bins in one go, click **Adding several? Put one name per line** and type one name per line. They're all added inside the same place, or none are if one name has a problem. If you leave the type as it is, each one's type is guessed from its own name.
+To add a row of shelves or bins in one go, click **Adding several? Put one name per line** and type one name per line. A range adds one place for each: *Bin 1-12* adds *Bin 1* to *Bin 12*, *Bin 01-12* keeps the zeros (*Bin 01*, *Bin 02*…), *A1-A6* adds *A1* to *A6*, and *Shelf A-F* adds *Shelf A* to *Shelf F*. Under the box, Magpie shows what will be added, like **Adds 12 places: Bin 1, Bin 2, Bin 3 … Bin 12**. Up to 200 can be added at a time. They're all added inside the same place, or none are if one name has a problem. If you leave the type as it is, each one's type is guessed from its own name.
 
 ![The Add location form with several names, one per line, going inside an aisle](locations-new "Locations › Add location")
 
@@ -46,6 +46,8 @@ To add a row of shelves or bins in one go, click **Adding several? Put one name 
 Places can sit inside places up to 10 levels deep: *Warehouse › Aisle 3 › Shelf B › Bin 4*. Stock in a place inside another counts toward it, so the stock at *Van 3* includes the bins in the van. That holds for filters, minimums, counts, reports and a place's own page.
 
 On a place's page, **Add inside** starts a new place already inside it, and brings you back to it after saving, ready for the next one.
+
+Wherever you choose a place, places are listed as a tree: each place, then the places inside it, in their order, with numbers counting up (*Aisle 2* before *Aisle 10*), each by its full path, such as *Stores › Aisle 01 › Shelf B*. Messages and lists name a place by as much of its path as tells it apart from your other places: *Aisle 01 › Shelf B* when every aisle has a *Shelf B*, *Receiving* when there's only one.
 
 The **Locations** page shows your places as a tree, each with its type and how many sublocations and items it holds. The arrow beside a place opens or closes what's inside. Once you have more than 15 places, the tree starts with only the top level open and gets **Filter by name**, **Expand all** and **Collapse all**.
 

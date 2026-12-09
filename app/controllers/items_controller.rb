@@ -1,6 +1,6 @@
 class ItemsController < ApplicationController
   before_action :set_item, only: %i[show edit update destroy duplicate archive restore favorite unfavorite history]
-  before_action -> { authorize!("items.manage") }, only: %i[new create edit update destroy duplicate archive restore bulk]
+  before_action -> { authorize!("items.manage") }, only: %i[new create edit update destroy duplicate duplicates archive restore bulk]
 
   SORTS = {
     "name" => { name: :asc, id: :asc },
@@ -58,6 +58,15 @@ class ItemsController < ApplicationController
     @barcode = params[:barcode]
     @location = default_location
     offline_screen!("item-new", **offline_item_form)
+  end
+
+  # Items already kept that the one being added would repeat, for Add item's warning as it's filled in (ADR-073).
+  def duplicates
+    fields = %i[name sku barcode vendor_sku part_numbers]
+    found = Items::Duplicates.new(current_organization, **params.slice(*fields).permit(*fields).to_h.symbolize_keys)
+    @matches = found.matches
+    @places = Items::MainPlaces.for(@matches.map(&:item), membership: current_membership)
+    render partial: "items/duplicates", locals: { matches: @matches, places: @places }
   end
 
   def create
@@ -192,7 +201,11 @@ class ItemsController < ApplicationController
 
   def filtered_items(scope)
     f = @filters
-    scope = scope.search(f[:q]) if f[:q].present?
+    if f[:q].present?
+      # The Search page's search (ADR-073), so its "See all" shows the same items: a misspelling corrected, said so.
+      @search = Items::Search.new(scope, f[:q])
+      scope = @search.results
+    end
     if @category
       scope = browsing_categories? ? scope.where(category_id: @category.id) : scope.in_category_tree(@category)
     end

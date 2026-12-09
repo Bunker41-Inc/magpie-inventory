@@ -17,7 +17,7 @@ class CheckoutReturnsController < ApplicationController
     @form.idempotency_key = idempotency_key_param("checkin")
     @locations = current_membership.visible_locations.active.ordered
     if @form.save
-      redirect_to checkout_path(@checkout), notice: @form.outcome == "lost" ? "Recorded as lost." : "Returned to #{@form.return_location.name}."
+      redirect_to checkout_path(@checkout), notice: @form.outcome == "lost" ? "Recorded as lost." : "Returned to #{helpers.location_short_label(@form.return_location)}."
     else
       render :new, status: :unprocessable_content
     end

@@ -8,7 +8,7 @@ learn:
   - What each field under More details is for, from SKU and part numbers to cost, price and minimums.
   - What the item page shows, and where to find an item's full history.
   - How to star, duplicate, archive, restore or delete an item.
-keywords: [item, add item, new item, create, edit, product, part, photo, picture, file, attachment, manual, barcode, upc, ean, sku, part number, oem, label code, cost, price, value, minimum, reorder point, par level, favourite, favorite, star, duplicate, copy, archive, restore, delete, history]
+keywords: [item, add item, new item, create, edit, already have, duplicate warning, same name, product, part, photo, picture, file, attachment, manual, barcode, upc, ean, sku, part number, oem, label code, cost, price, value, minimum, reorder point, par level, favourite, favorite, star, duplicate, copy, archive, restore, delete, history]
 ---
 An item is anything you keep track of: a part, a tool, a product or a supply. It has one record, however many places hold its stock.
 
@@ -24,6 +24,9 @@ The top of the form covers what most people need on day one:
 - **Comes in cases, boxes or packs?**: give the pack a name and **How many in one**, like *Case* and *12*. Tick **The quantity above is in these packs** and 4 cases of 12 is kept as 48. See [Units and packs](/help/units-and-packs).
 - **Barcode**: scan it with the camera button or type it. You can add more barcodes later.
 - **Photo**: **Add photos** takes one or several pictures.
+
+### Already have it?
+As you fill in the form, Magpie checks your items. If one already has the same name (whatever the capitals, spaces and punctuation), SKU, barcode or part number, a note under **Name** says so, with how much there is and where, such as *Already have Oil filter, bypass spin-on (LF-11355) · 39 ea in Aisle 01 › Shelf A — open it?* Click **open it** to go to that item instead. The note doesn't stop you: if it really is a different item, carry on and click **Add item**.
 
 Click **Add item** to save. If your stock changes need approval, the item is created straight away and its starting stock waits for approval (see [Approving stock changes](/help/approving-stock-changes)).
 

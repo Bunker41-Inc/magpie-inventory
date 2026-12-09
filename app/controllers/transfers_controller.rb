@@ -17,7 +17,7 @@ class TransfersController < ApplicationController
     if @transfer.save
       # How many, and from where: "Moved 2 ea of Gloves from Shop to Van 2."
       moved = @transfer.unit_ids.present? ? helpers.pluralize(Array(@transfer.unit_ids).size, "unit") : helpers.qty(Quantity.parse(@transfer.quantity.to_s), @item)
-      redirect_to item_path(@item), notice: "Moved #{moved} of #{@item.name} from #{@from_location.name} to #{@to_location.name}.", status: :see_other
+      redirect_to item_path(@item), notice: "Moved #{moved} of #{@item.name} from #{helpers.location_short_label(@from_location)} to #{helpers.location_short_label(@to_location)}.", status: :see_other
     else
       render :new, status: :unprocessable_content
     end
@@ -28,7 +28,7 @@ class TransfersController < ApplicationController
   def load_context
     @item = current_organization.items.find(params[:item_id]) if params[:item_id].present?
     @locations = current_membership.visible_locations.active.ordered.select { |l| can?("stock.move", location: l) }
-    @sources = @item ? @item.stock_levels.where(location_id: @locations.map(&:id)).where("quantity > 0").includes(:location, :lot).sort_by { |l| l.location.path_name } : []
+    @sources = @item ? @item.stock_levels.where(location_id: @locations.map(&:id)).where("quantity > 0").includes(:location, :lot).then { |levels| helpers.location_labels.sort(levels, &:location) } : []
     @from_location = current_membership.visible_locations.find_by(id: params[:from_location_id]) if params[:from_location_id].present?
     @from_location ||= @sources.first&.location
     @to_location = current_membership.visible_locations.find_by(id: params[:to_location_id]) if params[:to_location_id].present?
@@ -40,7 +40,7 @@ class TransfersController < ApplicationController
                             .sort_by { |s| [ s.lot.expires_on ? 0 : 1, s.lot.expires_on || Date.current, s.lot.number ] }
       @lot = @lot_levels.find { |s| s.lot_id.to_s == params[:lot_id].to_s }&.lot || @lot_levels.first&.lot
     end
-    @query_results = current_organization.items.active.search(params[:q]).ordered.limit(20) if @item.nil? && params[:q].present?
+    search_items_to_pick if @item.nil?
     # A count still open where this item is moving from: say it's fine, so nobody wonders whether the count goes wrong.
     if @item && @from_location
       @open_counts = current_organization.stock_counts.where(status: %w[in_progress in_review])

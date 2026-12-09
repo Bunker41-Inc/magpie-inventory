@@ -25,6 +25,24 @@ COMMENT ON EXTENSION pg_trgm IS 'text similarity measurement and index searching
 
 
 --
+-- Name: magpie_item_codes(character varying, character varying[], jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.magpie_item_codes(vendor_sku character varying, part_numbers character varying[], custom_fields jsonb) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN concat_ws(' '::text, vendor_sku, array_to_string(part_numbers, ' '::text), (SELECT string_agg((value.value #>> '{}'::text[]), ' '::text) AS string_agg FROM jsonb_path_query(magpie_item_codes.custom_fields, '$.*?(@.type() == "string")'::jsonpath) value(value)));
+
+
+--
+-- Name: magpie_natural_key(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.magpie_natural_key(name text) RETURNS text
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN COALESCE((SELECT string_agg(CASE WHEN (r.part[1] ~ '^[0-9]'::text) THEN (lpad((length(ltrim(r.part[1], '0'::text)))::text, 3, '0'::text) || ltrim(r.part[1], '0'::text)) ELSE lower(r.part[1]) END, ''::text ORDER BY r.n) AS string_agg FROM regexp_matches(magpie_natural_key.name, '[0-9]+|[^0-9]+'::text, 'g'::text) WITH ORDINALITY r(part, n)), ''::text);
+
+
+--
 -- Name: magpie_reject_ledger_mutation(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -39,6 +57,15 @@ BEGIN
     USING ERRCODE = 'integrity_constraint_violation';
 END;
 $$;
+
+
+--
+-- Name: magpie_search_words(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.magpie_search_words(words text) RETURNS tsvector
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN (SELECT to_tsvector('simple'::regconfig, ((w.w || ' '::text) || regexp_replace(w.w, '([[:alpha:]])(?=[[:digit:]])|([[:digit:]])(?=[[:alpha:]])'::text, '\1\2 '::text, 'g'::text))) AS to_tsvector FROM regexp_replace(COALESCE(magpie_search_words.words, ''::text), '[[:punct:]]+'::text, ' '::text, 'g'::text) w(w));
 
 
 SET default_tablespace = '';
@@ -977,10 +1004,11 @@ CREATE TABLE public.items (
     created_by_id bigint,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    search_vector tsvector GENERATED ALWAYS AS ((((setweight(to_tsvector('simple'::regconfig, (COALESCE(name, ''::character varying))::text), 'A'::"char") || setweight(to_tsvector('simple'::regconfig, (COALESCE(sku, ''::character varying))::text), 'A'::"char")) || setweight(to_tsvector('simple'::regconfig, COALESCE(description, ''::text)), 'C'::"char")) || setweight(to_tsvector('simple'::regconfig, COALESCE(notes, ''::text)), 'D'::"char"))) STORED,
     item_group_id bigint,
     variant_options jsonb DEFAULT '{}'::jsonb NOT NULL,
     part_numbers character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    search_vector tsvector GENERATED ALWAYS AS ((((setweight(public.magpie_search_words((((COALESCE(name, ''::character varying))::text || ' '::text) || (COALESCE(sku, ''::character varying))::text)), 'A'::"char") || setweight(public.magpie_search_words(public.magpie_item_codes(vendor_sku, part_numbers, custom_fields)), 'B'::"char")) || setweight(public.magpie_search_words(description), 'C'::"char")) || setweight(public.magpie_search_words(notes), 'D'::"char"))) STORED,
+    search_text text GENERATED ALWAYS AS ((((((COALESCE(name, ''::character varying))::text || ' '::text) || (COALESCE(sku, ''::character varying))::text) || ' '::text) || public.magpie_item_codes(vendor_sku, part_numbers, custom_fields))) STORED,
     CONSTRAINT items_cost_check CHECK (((cost IS NULL) OR (cost >= (0)::numeric))),
     CONSTRAINT items_item_type_check CHECK (((item_type)::text = ANY ((ARRAY['consumable'::character varying, 'equipment'::character varying])::text[]))),
     CONSTRAINT items_min_quantity_check CHECK (((min_quantity IS NULL) OR (min_quantity >= (0)::numeric))),
@@ -4111,6 +4139,13 @@ CREATE INDEX index_items_on_part_numbers ON public.items USING gin (part_numbers
 
 
 --
+-- Name: index_items_on_search_text_trgm; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_items_on_search_text_trgm ON public.items USING gin (search_text public.gin_trgm_ops);
+
+
+--
 -- Name: index_items_on_search_vector; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6268,6 +6303,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209090000'),
 ('20261208190000'),
 ('20261208161907'),
 ('20261208161742'),

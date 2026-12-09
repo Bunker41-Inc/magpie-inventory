@@ -46,7 +46,7 @@ class WasteController < ApplicationController
       @lot = @item.lots.find_by(id: params[:lot_id]) if @item.track_lots? && params[:lot_id].present?
       @lot ||= @lot_levels&.first&.lot
     else
-      @query_results = current_organization.items.active.search(params[:q]).ordered.limit(20) if params[:q].present?
+      search_items_to_pick
       @usual = usual_items
     end
     @wasted_today = wasted_today

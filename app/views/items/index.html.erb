@@ -79,6 +79,9 @@
     <% end %>
   <% end %>
 <% else %>
+  <% if @search&.corrected? %>
+    <p class="mb-3 text-[14px] text-muted" role="status">No items match “<%= @search.query %>”. Showing <strong class="text-ink font-medium">“<%= @search.corrected_query %>”</strong> instead.</p>
+  <% end %>
   <% if %w[low out at_risk].include?(@filters[:stock]) %><div class="mb-3"><%= render "shared/order_prompt" %></div><% end %>
   <%= form_with url: bulk_items_path, method: :patch, id: "bulk-form", data: { controller: "bulk-select" } do %>
     <% if @view == "grid" %>

@@ -17,7 +17,7 @@ module Reports
     SKIPPED_TABLES = %w[api_tokens exports favorites import_rows notifications number_sequences offline_mutations
                         push_devices recent_views sync_tombstones webhook_deliveries].freeze
     # Never written: a webhook's signing secret, and the digests that only prove an invitation or token.
-    SKIPPED_COLUMNS = %w[secret token token_digest].freeze
+    SKIPPED_COLUMNS = %w[secret token token_digest search_text].freeze # search_text: the name and numbers again, for search
 
     def self.available_to?(membership)
       membership.can?("data.export") && membership.can?("stock.view_cost") && !membership.restricted_to_locations?

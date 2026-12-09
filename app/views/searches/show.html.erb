@@ -4,7 +4,7 @@
   <div class="flex gap-2">
     <label class="relative flex-1"><span class="sr-only">Search</span>
       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-faint"><%= icon("search", class: "size-5") %></span>
-      <%= search_field_tag :q, @query, autofocus: true, placeholder: "Items, SKUs, barcodes, serial numbers, locations…", class: "input h-12 pl-10 text-base", autocomplete: "off", data: { action: "input->autosubmit#debounced" } %>
+      <%= search_field_tag :q, @query, autofocus: true, placeholder: "Names, part numbers, barcodes, serial numbers, locations…", class: "input h-12 pl-10 text-base", autocomplete: "off", data: { action: "input->autosubmit#debounced" } %>
     </label>
     <button type="button" class="btn-outline h-12 w-12 px-0" data-action="scanner#open" data-scanner-mode-param="lookup" aria-label="Scan"><%= icon("scan") %></button>
   </div>
@@ -20,7 +20,7 @@
         <% list.each do |item| %>
           <%= link_to item_path(item), class: "row-link" do %>
             <%= render "items/thumb", item: item, size: "size-9" %>
-            <span class="flex-1 min-w-0 line-clamp-2 break-words"><%= item.name %></span>
+            <span class="flex-1 min-w-0 break-words"><%= item.name %></span>
             <span class="text-[14px] text-muted tabular-nums"><%= qty(item.quantity_on_hand, item) %></span>
           <% end %>
         <% end %>
@@ -34,19 +34,42 @@
       <p class="flex-1">Exact match: <%= link_to @exact.item.name, item_path(@exact.item), class: "font-semibold link" %><%= " · serial #{@exact.record.serial_number}" if @exact.kind == :unit %></p>
     </div>
   <% end %>
-  <section class="mb-6">
-    <h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Items</h2>
+  <%# How many match and where most of each is, so "how many oil filters, and where?" needs no item opened (ADR-073). %>
+  <section class="mb-6" aria-labelledby="search-items">
+    <div class="flex items-baseline justify-between gap-3 mb-2">
+      <h2 id="search-items" class="text-sm font-semibold text-muted uppercase tracking-wide">Items</h2>
+      <% if @count.positive? %><p class="text-[13px] text-muted tabular-nums" role="status"><%= pluralize(number_with_delimiter(@count), "match", plural: "matches") %></p><% end %>
+    </div>
+    <% if @search.corrected? %>
+      <p class="mb-2 text-[14px] text-muted">No items match “<%= @query %>”. Showing <strong class="text-ink font-medium">“<%= @search.corrected_query %>”</strong> instead.</p>
+    <% end %>
     <% if @items.any? %>
-      <div class="card overflow-hidden divide-line"><%= render partial: "items/row", collection: @items, as: :item %></div>
+      <div class="card overflow-hidden divide-line"><%= render partial: "searches/item", collection: @items, as: :item %></div>
+      <% if @count > @items.size %>
+        <%= link_to items_path(q: @query), class: "mt-2 flex items-center justify-center gap-1 rounded-xl min-h-11 text-[14px] font-medium text-accent-ink hover:bg-fill" do %>
+          See all <%= number_with_delimiter(@count) %> in Items<%= icon("chevron-right", class: "size-4") %>
+        <% end %>
+      <% end %>
     <% else %>
-      <div class="card card-pad text-[14px] text-muted">No items match "<%= @query %>". <% if can?("items.manage") %><%= link_to "Add “#{@query.first(40)}” as a new item", new_item_path(name: @query), class: "link" %><% end %></div>
+      <div class="card card-pad text-[14px] text-muted space-y-3">
+        <p>No items match “<%= @query %>”.</p>
+        <% if @suggestions.present? %>
+          <div>
+            <p class="mb-1">Did you mean</p>
+            <ul class="space-y-1">
+              <% @suggestions.each do |item| %><li><%= link_to item.name, item_path(item), class: "link break-words" %></li><% end %>
+            </ul>
+          </div>
+        <% end %>
+        <% if can?("items.manage") %><p><%= link_to "Add “#{@query.first(40)}” as a new item", new_item_path(name: @query), class: "link" %></p><% end %>
+      </div>
     <% end %>
   </section>
   <% if @locations.any? || @categories.any? %>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
       <% if @locations.any? %>
         <section><h2 class="text-sm font-semibold text-muted uppercase tracking-wide mb-2">Locations</h2>
-          <div class="card overflow-hidden divide-line"><% @locations.each do |l| %><%= link_to location_path(l), class: "row-link" do %><%= icon(l.icon, class: "size-5 text-muted") %><span class="flex-1 truncate"><%= l.path_name %></span><% end %><% end %></div>
+          <div class="card overflow-hidden divide-line"><% @locations.each do |l| %><%= link_to location_path(l), class: "row-link" do %><%= icon(l.icon, class: "size-5 text-muted") %><span class="flex-1 truncate"><%= location_label(l) %></span><% end %><% end %></div>
         </section>
       <% end %>
       <% if @categories.any? %>

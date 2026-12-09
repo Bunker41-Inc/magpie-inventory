@@ -80,23 +80,9 @@ class Item < ApplicationRecord
     where(id: StockLevel.where(location_id: Location.subtree_of(location).select(:id)).where.not(quantity: 0).select(:item_id))
   }
 
-  # Full-text + fuzzy + exact-code search. Barcode, label code and serial
-  # number matches are exact (after normalization) so scans never fuzzy-match.
-  scope :search, ->(query) {
-    query = query.to_s.strip.first(200)
-    next all if query.blank?
-    words = query.downcase.scan(/[[:alnum:]]+/).first(8)
-    tsquery = words.map { |w| "#{w}:*" }.join(" & ")
-    candidates = Barcodes::Normalizer.lookup_candidates(query)
-    like = "%#{sanitize_sql_like(query)}%"
-    where(<<~SQL.squish, tsquery:, like:, code: PublicCode.normalize(query), candidates:, serial: query.downcase)
-      (:tsquery <> '' AND items.search_vector @@ to_tsquery('simple', :tsquery))
-      OR items.name ILIKE :like OR items.sku ILIKE :like OR items.code = :code OR items.vendor_sku ILIKE :like
-      OR EXISTS (SELECT 1 FROM unnest(items.part_numbers) part WHERE part ILIKE :like)
-      OR items.id IN (SELECT item_id FROM item_barcodes b WHERE b.organization_id = items.organization_id AND b.lookup_value IN (:candidates))
-      OR items.id IN (SELECT item_id FROM item_units u WHERE u.organization_id = items.organization_id AND lower(u.serial_number) = :serial)
-    SQL
-  }
+  # Items matching what was typed, exactly: by any word of the name, SKU, part numbers or custom fields, part of a
+  # code, or a barcode, label code or serial number. Items::Search adds close matches and the best-first order.
+  scope :search, ->(query) { Items::Search.exact(all, query) }
 
   def to_s = name
   # Other numbers the part goes by (OEM, aftermarket, superseded), as typed: "A, B; C".

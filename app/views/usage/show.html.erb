@@ -10,7 +10,7 @@
       <% if @kit_error %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= @kit_error %></div><% end %>
       <div class="flex items-center gap-3">
         <span class="size-12 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("box") %></span>
-        <p class="flex-1 min-w-0 font-semibold line-clamp-2 break-words"><%= @kit.name %></p>
+        <p class="flex-1 min-w-0 font-semibold break-words"><%= @kit.name %></p>
         <%= link_to "Change", usage_path, class: "btn-ghost btn-sm", data: in_place_visit %>
       </div>
       <fieldset>
@@ -19,7 +19,7 @@
         <div class="divide-line">
           <% @kit.lines.each do |line| %>
             <div class="flex items-center gap-3 py-2">
-              <label for="kit_line_<%= line.id %>" class="flex-1 min-w-0 text-[15px] line-clamp-2 break-words"><%= line.item.name %></label>
+              <label for="kit_line_<%= line.id %>" class="flex-1 min-w-0 text-[15px] break-words"><%= line.item.name %></label>
               <%= text_field_tag "lines[#{line.id}]", params.dig(:lines, line.id.to_s) || Quantity.to_api(line.quantity), id: "kit_line_#{line.id}", inputmode: "decimal",
                                  class: "input w-24 text-right tabular-nums" %>
               <span class="w-10 text-[13px] text-muted"><%= line.item.unit_label %></span>
@@ -30,7 +30,7 @@
       <% if @locations.size > 1 %>
         <div class="field">
           <%= label_tag :location_id, "From where?", class: "label" %>
-          <%= select_tag :location_id, options_for_select(@locations.map { |l| [ l.path_name, l.id ] }, @location&.id), class: "input",
+          <%= select_tag :location_id, options_for_select(location_options(@locations), @location&.id), class: "input",
                 data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: usage_path(kit_id: @kit.id), navigate_param_value: "location_id" } %>
         </div>
       <% else %>
@@ -51,19 +51,7 @@
                              data: { action: "input->autosubmit#debounced" }, aria: { label: "Search items" } %>
       <% end %>
       <% if @query_results %>
-        <% if @query_results.any? %>
-          <div class="-mx-4 sm:-mx-5 divide-line border-t border-line">
-            <% @query_results.each do |item| %>
-              <%= link_to usage_path(item_id: item.id), class: "row-link min-h-14", data: in_place_visit do %>
-                <%= render "items/thumb", item: item %>
-                <span class="flex-1 min-w-0 line-clamp-2 break-words font-medium"><%= item.name %></span>
-                <span class="tabular-nums text-muted"><%= qty(item.quantity_on_hand, item) %></span>
-              <% end %>
-            <% end %>
-          </div>
-        <% else %>
-          <p class="text-[14px] text-muted">No items match "<%= params[:q] %>".</p>
-        <% end %>
+        <%= render "items/picker_results", link: ->(item) { usage_path(item_id: item.id) }, data: in_place_visit %>
       <% else %>
         <% if @kits.any? || can?("items.manage") %>
           <div>
@@ -84,7 +72,7 @@
           <div>
             <h3 class="text-[14px] font-medium text-muted mb-2">Used often</h3>
             <div class="flex flex-wrap gap-2">
-              <% @usual.each do |item| %><%= link_to usage_path(item_id: item.id), class: "btn-secondary min-h-11 max-w-full justify-start", title: item.name, data: in_place_visit do %><span class="truncate"><%= item.name %></span><% end %><% end %>
+              <% @usual.each do |item| %><%= link_to usage_path(item_id: item.id), class: "btn-secondary min-h-11 max-w-full justify-start", title: item.name, data: in_place_visit do %><span class="truncate"><%= middle_trim(item.name) %></span><% end %><% end %>
             </div>
           </div>
         <% end %>
@@ -110,7 +98,7 @@
       <% end %>
       <div class="flex items-center gap-3">
         <%= render "items/thumb", item: @item, size: "size-12" %>
-        <div class="flex-1 min-w-0"><p class="font-semibold line-clamp-2 break-words"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
+        <div class="flex-1 min-w-0"><p class="font-semibold break-words"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
         <%= link_to "Change", usage_path, class: "btn-ghost btn-sm", data: in_place_visit %>
       </div>
 
@@ -127,7 +115,7 @@
       <% if @locations.size > 1 %>
         <div class="field">
           <%= label_tag :location_id, "From where?", class: "label" %>
-          <%= select_tag :location_id, options_for_select(@locations.map { |l| [ l.path_name, l.id ] }, @location&.id), class: "input",
+          <%= select_tag :location_id, options_for_select(location_options(@locations), @location&.id), class: "input",
                 data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: usage_path(item_id: @item.id), navigate_param_value: "location_id" } %>
         </div>
       <% else %>

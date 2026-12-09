@@ -126,7 +126,8 @@ module Offline
     end
 
     def item_json(item)
-      { id: item.id, number: item.number, code: item.code, name: item.name, sku: item.sku, description: item.description, item_type: item.item_type,
+      # search_text: the name, SKU, other part numbers and custom field text, so search finds a part by any of them offline too.
+      { id: item.id, number: item.number, code: item.code, name: item.name, sku: item.sku, search_text: item.search_text, description: item.description, item_type: item.item_type,
         unit: item.unit_label, decimal_places: item.decimal_places, serialized: item.serialized?, track_lots: item.track_lots?,
         category_id: item.category_id, min_quantity: Quantity.to_api(item.min_quantity), reorder_quantity: Quantity.to_api(item.reorder_quantity),
         barcodes: item.item_barcodes.map(&:value),

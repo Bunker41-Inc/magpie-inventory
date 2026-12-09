@@ -33,7 +33,7 @@ class AuditEvent < ApplicationRecord
 
   # Records attribute changes for a model, excluding noise and secrets.
   def self.record_changes(action, record, changes = record.saved_changes, **)
-    filtered = changes.except("updated_at", "created_at", "search_vector", "quantity_on_hand")
+    filtered = changes.except("updated_at", "created_at", "search_vector", "search_text", "quantity_on_hand")
     return if filtered.empty? && action.end_with?(".updated")
     record(action, auditable: record, data: { changes: filtered }, **)
   end

@@ -4,7 +4,7 @@
   <%= page_header("Check out", back: { path: item_path(@item), label: @item.name }) %>
   <div class="card p-4 mb-4 flex items-center gap-3">
     <%= render "items/thumb", item: @item, size: "size-12" %>
-    <div class="flex-1 min-w-0"><p class="font-semibold truncate"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> available</p></div>
+    <div class="flex-1 min-w-0"><p class="font-semibold break-words"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> available</p></div>
     <%= link_to "Change", new_checkout_path, class: "btn-ghost btn-sm" %>
   </div>
   <% if @levels.empty? %>
@@ -24,7 +24,7 @@
       </div>
       <div class="field">
         <%= label_tag :location_id, "From", class: "label" %>
-        <%= select_tag :location_id, options_for_select(@levels.group_by(&:location).map { |place, levels| ["#{place.path_name} — #{qty(levels.sum(&:quantity), @item)}", place.id] }, @location&.id), class: "input",
+        <%= select_tag :location_id, options_for_select(location_labels.sort(@levels.group_by(&:location).to_a, &:first).map { |place, levels| [ "#{location_label(place)} — #{qty(levels.sum(&:quantity), @item)}", place.id ] }, @location&.id), class: "input",
               data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_checkout_path(item_id: @item.id), navigate_param_value: "location_id" } %>
       </div>
       <% if @item.track_lots? %>

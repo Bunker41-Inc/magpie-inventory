@@ -1,0 +1,22 @@
+<%# Add item's warning (Items::Duplicates, ADR-073): items already kept that this one would repeat, with what's on hand
+    and where, to open one instead. Only a warning: saving still adds the new item. %>
+<% if matches.any? %>
+  <div class="rounded-xl bg-warning-soft text-warning px-3.5 py-3 text-sm space-y-2">
+    <ul class="space-y-2">
+      <% matches.each do |match| %>
+        <% item = match.item %>
+        <% place = places[item.id] %>
+        <li class="flex items-start gap-2">
+          <%= icon("info", class: "size-4 mt-0.5 shrink-0") %>
+          <span class="min-w-0 break-words">
+            Already have <strong class="font-semibold"><%= item.name %></strong>
+            · <% if place %><%= qty(place.quantity, item) %> in <%= location_short_label(place.location) %><%= " and #{pluralize(place.others, 'more place')}" if place.others.positive? %><% else %><%= qty(item.quantity_on_hand, item) %><% end %>
+            — <%= link_to "open it", item_path(item), class: "underline font-medium" %>?
+            <span class="block text-[13px]"><%= match.reason.upcase_first %>.</span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+    <p class="text-[13px]">Saving still adds a new item.</p>
+  </div>
+<% end %>

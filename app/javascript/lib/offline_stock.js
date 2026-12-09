@@ -78,10 +78,12 @@ function lotLabel(level, item) {
   return `${level.lot_number}${expires} — ${quantityText(level.quantity, item)}`
 }
 
+// As Items::Search matches: every word in the name, SKU, code, or the other numbers and custom field text (search_text).
 function matches(item, q) {
-  const text = [item.name, item.sku, item.code].filter(Boolean).join(" ").toLowerCase()
+  const text = [item.name, item.sku, item.code, item.search_text].filter(Boolean).join(" ").toLowerCase()
+  const squashed = text.replace(/[^\p{L}\p{N}]+/gu, "") // "lf11355" finds LF-11355
   const words = q.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
-  if (words.length && words.every(word => text.includes(word))) return true
+  if (words.length && words.every(word => text.includes(word) || squashed.includes(word))) return true
   const candidates = new Set(lookupCandidates(q))
   return (item.barcodes || []).some(barcode => lookupCandidates(barcode).some(c => candidates.has(c)))
 }
@@ -126,7 +128,7 @@ export class StockScreen {
   // ---- choosing the item ----------------------------------------------------
 
   drawChooser(query = "") {
-    const search = el("input", { type: "search", id: "offline-item-search", autocomplete: "off", placeholder: "Search name, SKU or barcode", class: "input", value: query })
+    const search = el("input", { type: "search", id: "offline-item-search", autocomplete: "off", placeholder: "Search name, part number or barcode", class: "input", value: query })
     const results = el("div", { class: "card overflow-hidden divide-line mt-3" })
     const scan = el("button", { type: "button", class: "btn-secondary", "data-action": "scanner#open", "data-scanner-mode-param": "choose" }, this.icon("scan", "size-4"), "Scan")
     const show = () => {

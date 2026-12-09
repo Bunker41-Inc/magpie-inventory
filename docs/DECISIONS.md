@@ -1272,6 +1272,31 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   with **All locations** chosen keeps a new code without a place, and naming it asks where it was. Places named
   "Shop" or "Café" in tests and guides are now the business's name.
 
+## ADR-073 Finding things: every number, misspellings, places in order
+* **Context.** Search stopped at 30 without saying so, found a part only by its name, SKU or barcode (not an OEM
+  number kept as another part number or a custom field), and a typo found nothing. Places were listed by name alone,
+  so twenty "Shelf B"s couldn't be told apart and "Aisle 10" came before "Aisle 2". No AI services (owner decision):
+  only Magpie's own data.
+* **Decision.** Items keep two stored, generated columns: `search_vector` (name and SKU, then the vendor's and other
+  part numbers and custom field text, then description and notes; punctuation is a space and letter–digit runs are
+  split, so lf11355 and LF-11355 find each other) and `search_text` (name, SKU and those numbers, trigram-indexed for
+  "part of a number"). Every condition of a search has an index and the barcode and serial lookups run once, so the
+  database ORs index scans (30,000 items: 1–17 ms, from 77–115). When nothing matches, each misspelt word is corrected
+  to the nearest word the business's own items use (`Items::Vocabulary`: words from `ts_stat`, Ruby's DidYouMean,
+  cached), never a number, and the page says what it searched instead; when that finds nothing either, the nearest
+  names by pg_trgm word similarity (0.5) are offered before "Add as a new item". `Items::Search` serves the Search page,
+  the Items list, the JSON item picker and the Use, Waste, Move, Update stock and Check out pickers; `Item.search`
+  (the API) stays exact. Results say how many matched and where most of each is among the places the person can see
+  (`Items::MainPlaces`). Places are ordered as a tree (`Location.ordered`: each place by position, then its name with
+  numbers counting up, then the places inside it) and named by their full path where they're chosen and by the shortest
+  end of the path no other place shares in messages and lists (`Locations::Labels`). Add item warns, without blocking,
+  when the name (punctuation aside), SKU, a barcode or a part number is already on an item. "Bin 1-12" under Adding
+  several is twelve places, previewed before saving, up to 200 at once (`Locations::NameList`).
+* **Consequences.** Typo correction is word by word against the business's own vocabulary; a misspelt code isn't
+  corrected (the nearest names may still show it). The offline copy carries `search_text`, so a device finds a part by
+  any number too, without correction (the device store is version 4, fetched again once). Names wrap instead of being
+  cut off; one-line buttons trim the middle, as the counter does.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1288,6 +1313,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Crew screens | Built-in Crew role only; business types with frontline staff invite as Crew | Settings › Roles; `Organizations::Presets` (`invite_crew`) |
 | Crew Home buttons | The business type's set, less the jobs someone can't do (ADR-067) | `Organizations::Presets` (`crew_jobs`) |
 | Variants made at once | Up to 200 per product, 3 options | `ItemGroup::MAX_VARIANTS`, `MAX_OPTIONS` |
+| Places added at once (Adding several, ranges spelled out) | Up to 200 | `Locations::NameList::MAX` |
+| How alike a name must be to be offered under "Did you mean" | pg_trgm word similarity 0.5 | `Items::Search::NEAREST` |
 | Blind counts | On for new counts while anyone uses crew screens | `Organization#crew_in_use?`; the count form |
 | How the count screen starts | One item at a time on touch screens, which remember the choice; the list on computers, every time (receiving the same) | `count_session_controller.js` (`setupMode`), `walk_controller.js` |
 | The tally clicker's click sound | Off until turned on; each device remembers it (the haptic is always on) | `count_session_controller.js` (`soundOn`) |

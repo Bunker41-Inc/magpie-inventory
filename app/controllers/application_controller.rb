@@ -9,6 +9,7 @@ class ApplicationController < ActionController::Base
   include FeatureGate
   include DemoSite
   include OfflineScreen
+  include ItemPicking
 
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :set_current_user

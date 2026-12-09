@@ -12,7 +12,7 @@
 <% end %>
 <div class="mb-3 max-w-sm">
   <%= label_tag :location_id, (@editing ? "Place" : "Where"), class: "label" %>
-  <% choices = (@editing ? [] : [ [ "Everywhere you can see", "" ] ]) + @locations.select { |l| !@editing || can?("stock.adjust", location: l) }.map { |l| [ l.path_name, l.id ] } %>
+  <% choices = (@editing ? [] : [ [ "Everywhere you can see", "" ] ]) + @locations.select { |l| !@editing || can?("stock.adjust", location: l) }.then { |places| location_options(places) } %>
   <%= select_tag :location_id, options_for_select(choices, (@editing ? @stock_location : @location)&.id), class: "input",
         data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: item_group_path(@group, **(@editing ? { stock: 1 } : {})), navigate_param_value: "location_id" } %>
 </div>

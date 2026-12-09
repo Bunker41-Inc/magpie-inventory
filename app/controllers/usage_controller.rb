@@ -53,7 +53,7 @@ class UsageController < ApplicationController
       @lot = @lots.find { |l| l.id == params[:lot_id].to_i } || @lots.find { |l| @here[l.id].to_d.positive? }
     end
     unless @item || @kit
-      @query_results = current_organization.items.active.search(params[:q]).ordered.limit(20) if params[:q].present?
+      search_items_to_pick
       @usual = usual_items
       @kits = current_organization.kits.active.ordered.limit(30).to_a
     end
@@ -138,6 +138,6 @@ class UsageController < ApplicationController
     session[:use_location_id] = @location&.id
     what = "#{helpers.qty(Quantity.parse(@adjustment.quantity), @item)} of #{@item.name}"
     return "#{what} sent for approval (#{@adjustment.request.reference}). Stock changes once it's approved." if @adjustment.pending_approval?
-    returning ? "#{what} brought back to #{@location.name}." : "Used #{what}#{" on #{@job_reference}" if @job_reference}."
+    returning ? "#{what} brought back to #{helpers.location_short_label(@location)}." : "Used #{what}#{" on #{@job_reference}" if @job_reference}."
   end
 end
