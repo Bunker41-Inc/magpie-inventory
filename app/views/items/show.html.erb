@@ -66,6 +66,10 @@
             <div class="mt-5 flex flex-wrap gap-2">
               <% if can?("stock.adjust") %><%= link_to new_adjustment_path(item_id: @item.id), class: "btn-primary" do %><%= icon("plus", class: "size-4") %> Update stock<% end %><% end %>
               <% if can?("stock.move") %><%= link_to new_transfer_path(item_id: @item.id), class: "btn-secondary" do %><%= icon("arrow-right-left", class: "size-4") %> Move<% end %><% end %>
+              <%# A tool lent to people: check it out from here, no scan needed (ADR-075). %>
+              <% if (@item.equipment? || @item.serialized?) && current_organization.feature?("checkouts") && can?("checkouts.manage") && @item.quantity_on_hand.positive? %>
+                <%= link_to new_checkout_path(item_id: @item.id), class: "btn-secondary" do %><%= icon("log-out", class: "size-4") %> Check out<% end %>
+              <% end %>
             </div>
           <% end %>
         </div>

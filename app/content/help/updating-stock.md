@@ -29,7 +29,7 @@ The built-in Owner, Admin, Manager and Member roles can update stock, and so can
 ## Add, remove or set
 The top of the form shows the item, how many there are in total and a **Change** button to pick a different item. Then:
 
-1. **Location**: the place whose stock is changing. It starts at the place with the most of this item. The line under it shows how many are there now.
+1. **Location**: the place whose stock is changing. The places that have the item come first, each with how much is there, then the places you used lately, then the rest. It starts where you last took this item from if there's still some there, otherwise where most of it is. The line under it shows how many are there now; when you remove more than that, *Only 4 ea here* shows under **Quantity**.
 2. **What happened?**: choose **Added**, **Removed** or **Set to**.
 3. **Quantity**: how many came in or went out. Type it, or use − and +. For **Set to**, the field becomes **New quantity** and starts at today's number: enter what's really there.
 4. **Reason**: why it changed (see below). **Set to** always records the reason **Correction**, so the reason list disappears.
@@ -67,7 +67,7 @@ Every write-off, from either screen, appears in **Reports › Stock movements �
 ## Lots and serial numbers
 Items that track lots or serial numbers need a little more on the form. See [Lots, expiry dates and serial numbers](/help/lots-and-serials) for how to turn them on.
 
-**Lots.** When you add stock, enter the **Lot number** (existing lots are suggested as you type) and when it **Expires**. A lot number the item doesn't have yet is created when you save. When you remove or set stock, choose the **Lot** from the ones at that place; each shows its expiry date and how many are there. The line under **Location** lists the lots at that place.
+**Lots.** When you add stock, enter the **Lot number** (existing lots are suggested as you type) and when it **Expires**. A lot number the item doesn't have yet is created when you save; for an item that keeps track of expiry dates, a new lot needs its date. When you remove or set stock, choose the **Lot** from the ones at that place; each shows its expiry date and how many are there. The line under **Location** lists the lots at that place.
 
 **Serial numbers.** Items with serial numbers have **Added** and **Removed** only, because each unit is counted one by one. To add, type the **Serial numbers** one per line (commas work too); new ones are added to the item, and one that's already in stock can't be added twice. To remove, tick the serial numbers that are leaving from the list of those in stock at that place. A serial number removed as **Lost** is marked lost; other removals mark it not in stock.
 

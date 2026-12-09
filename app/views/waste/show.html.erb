@@ -37,7 +37,10 @@
   <% else %>
     <%# Step 2: why, how many, where. Saving comes back to step 1 for the next one. %>
     <% a = @adjustment %>
-    <%= form_with url: waste_path, method: :post, class: "card card-pad space-y-5", data: { controller: "stepper", turbo_action: "replace" } do %>
+    <%# place-stock: "Only 4 ea here" as the amount or place changes, and a lot past its date starts at all of it. %>
+    <%= form_with url: waste_path, method: :post, class: "card card-pad space-y-5",
+                  data: { controller: "stepper place-stock", turbo_action: "replace", place_stock_unit_value: @item.unit_label,
+                          place_stock_decimals_value: @item.decimal_places, place_stock_block_value: !current_organization.allow_negative_stock } do %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
       <%= hidden_field_tag :item_id, @item.id %>
       <% if a&.errors&.any? %>
@@ -55,7 +58,7 @@
         <div class="grid grid-cols-2 gap-2">
           <% current_organization.write_off_reasons.each do |reason| %>
             <label class="flex items-center gap-2 rounded-xl border border-line px-3 min-h-14 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
-              <%= radio_button_tag :reason, reason, @reason == reason, class: "sr-only", required: true %>
+              <%= radio_button_tag :reason, reason, @reason == reason, class: "sr-only", required: true, data: { action: "change->place-stock#reasonChanged" } %>
               <%= icon(CrewHelper::WASTE_ICONS.fetch(reason, "trash"), class: "size-5 shrink-0") %><span class="text-[15px] font-medium leading-tight"><%= StockMovement::REASON_LABELS[reason] %></span>
             </label>
           <% end %>
@@ -66,17 +69,24 @@
         <%= label_tag :quantity, "How many? (#{@item.unit_label})", class: "label" %>
         <div class="flex items-stretch gap-2">
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
-          <%= text_field_tag :quantity, params[:quantity].presence || "1", inputmode: "decimal", required: true, autocomplete: "off",
-                             class: "input h-12 text-center text-xl font-semibold tabular-nums", data: { stepper_target: "input", step: @item.quantity_step } %>
+          <%= text_field_tag :quantity, params[:quantity].presence || @quantity || "1", inputmode: "decimal", required: true, autocomplete: "off",
+                             class: "input h-12 text-center text-xl font-semibold tabular-nums", aria: { describedby: "waste-quantity-short" },
+                             data: { stepper_target: "input", step: @item.quantity_step, place_stock_target: "quantity", action: "input->place-stock#typed" } %>
           <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
         </div>
+        <p id="waste-quantity-short" class="field-error" role="status" data-place-stock-target="message" hidden></p>
       </div>
 
       <% if @locations.size > 1 %>
         <div class="field">
+          <%# Where it is first, with how much, then your recent places (Locations::Choices). Lots follow the place. %>
+          <% place_data = { place_stock_target: "place", action: "change->place-stock#check" } %>
+          <% if @item.track_lots? %>
+            <% place_data.merge!(controller: "navigate", action: "change->navigate#go", navigate_url_value: waste_path(item_id: @item.id), navigate_param_value: "location_id",
+                                 navigate_carry_value: "reason:reason,note:note") %>
+          <% end %>
           <%= label_tag :location_id, "Where?", class: "label" %>
-          <%= select_tag :location_id, options_for_select(location_options(@locations), @location&.id), class: "input",
-                data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: waste_path(item_id: @item.id), navigate_param_value: "location_id", navigate_carry_value: "reason:reason" } %>
+          <%= select_tag :location_id, place_options(@choices, @location), class: "input", data: place_data %>
         </div>
       <% else %>
         <%= hidden_field_tag :location_id, @location&.id %>
@@ -86,7 +96,10 @@
         <div class="field">
           <% if @lot_levels.present? %>
             <%= label_tag :lot_id, "Which lot?", class: "label" %>
-            <%= select_tag :lot_id, options_for_select(@lot_levels.map { |s| [ "#{s.lot.number}#{" · #{expiry_words(s.lot.expires_on)}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot_id ] }, @lot&.id), class: "input" %>
+            <% today = current_organization.zone.today %>
+            <%= select_tag :lot_id, options_for_select(@lot_levels.map { |s| [ "#{s.lot.number}#{" · #{expiry_words(s.lot.expires_on)}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot_id,
+                                                                            { data: { available: Quantity.to_api(s.quantity), whole: (s.lot.expires_on && s.lot.expires_on <= today ? "" : nil) }.compact } ] }, @lot&.id),
+                  class: "input", data: { place_stock_target: "lot", action: "change->place-stock#lotChanged" } %>
             <p class="hint">First to expire is first in the list.</p>
           <% else %>
             <p class="rounded-lg bg-warning-soft text-warning px-3.5 py-3 text-sm">There's none of this at <%= @location&.name %> to throw out.</p>

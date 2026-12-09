@@ -1,4 +1,4 @@
-<% delivery = params[:return_to] == "deliveries" %>
+<% delivery = @delivery %>
 <% content_for :title, delivery ? "Add what came in" : "Update stock" %>
 <% a = @adjustment %>
 <div class="max-w-xl mx-auto">
@@ -7,16 +7,20 @@
   <div class="card p-4 mb-4 flex items-center gap-3">
     <%= render "items/thumb", item: @item, size: "size-12" %>
     <div class="flex-1 min-w-0"><p class="font-semibold break-words"><%= @item.name %></p><p class="text-[13px] text-muted"><%= qty(@item.quantity_on_hand, @item) %> in total</p></div>
-    <%= link_to "Change", new_adjustment_path(location_id: @location&.id, **(params[:return_to] == "deliveries" ? { change: "add", return_to: "deliveries" } : {})), class: "btn-ghost btn-sm" %>
+    <%= link_to "Change", new_adjustment_path(location_id: @location&.id, **(delivery ? { change: "add", return_to: "deliveries" } : {})), class: "btn-ghost btn-sm" %>
   </div>
 
   <% if @locations.empty? %>
     <%= empty_state(title: "No locations you can update", body: "Add a location first, or ask an admin for access.", icon: "map-pin") %>
+  <% elsif delivery %>
+    <%= render "adjustments/delivery_form" %>
   <% else %>
-    <%= form_with model: a, scope: :adjustment, url: adjustments_path(item_id: @item.id), class: "card card-pad space-y-5", data: { controller: "stepper" } do |f| %>
+    <%# place-stock: removing more than the place (or lot) has says "Only 4 ea here" as it's typed; Added and Set to don't. %>
+    <%= form_with model: a, scope: :adjustment, url: adjustments_path(item_id: @item.id), class: "card card-pad space-y-5",
+                  data: { controller: "stepper place-stock", place_stock_unit_value: @item.unit_label, place_stock_decimals_value: @item.decimal_places,
+                          place_stock_block_value: !current_organization.allow_negative_stock } do |f| %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
       <%= f.hidden_field :expected_quantity %>
-      <%= hidden_field_tag :return_to, "deliveries" if params[:return_to] == "deliveries" %>
       <% if @approval_notice %>
         <p class="rounded-lg bg-warning-soft text-warning px-3.5 py-3 text-sm flex gap-2"><%= icon("shield", class: "size-5 shrink-0") %><span><%= @approval_notice %></span></p>
       <% end %>
@@ -25,9 +29,11 @@
       <% end %>
 
       <div class="field">
+        <%# Where it is first, with how much, then your recent places (Locations::Choices); changing it shows what's there. %>
         <%= label_tag :location_id, "Location", class: "label" %>
-        <%= select_tag :location_id, options_for_select(location_options(@locations), @location&.id), class: "input",
-              data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_adjustment_path(item_id: @item.id), navigate_param_value: "location_id", navigate_carry_value: "adjustment[change]:change" } %>
+        <%= select_tag :location_id, place_options(@choices, @location), class: "input",
+              data: { place_stock_target: "place", controller: "navigate", action: "change->navigate#go", navigate_url_value: new_adjustment_path(item_id: @item.id), navigate_param_value: "location_id",
+                      navigate_carry_value: "adjustment[change]:change,adjustment[reason]:reason,adjustment[quantity]:quantity,adjustment[job_reference]:job_reference,adjustment[note]:note" } %>
         <% if @item.track_lots? && !@lot %>
           <% lot_levels = @item.stock_levels.where(location: @location).where.not(lot_id: nil).where("quantity > 0").includes(:lot).sort_by { |s| [ s.lot.expires_on ? 0 : 1, s.lot.expires_on || Date.current, s.lot.number ] } %>
           <p class="hint"><% if lot_levels.any? %>Here: <%= safe_join(lot_levels.map { |s| tag.span("lot #{s.lot.number}: #{qty(s.quantity, @item)}", class: "whitespace-nowrap") }, " · ") %><% else %>No stock here yet.<% end %></p>
@@ -42,7 +48,7 @@
           <% [["add", "Added", "plus"], ["remove", "Removed", "minus"], ["set", "Set to", "pencil"]].each do |value, label, ico| %>
             <% next if value == "set" && @item.serialized? %>
             <label class="flex flex-col items-center gap-1 rounded-xl border border-line py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
-              <%= f.radio_button :change, value, class: "sr-only", data: { action: "stepper#changeMode" } %>
+              <%= f.radio_button :change, value, class: "sr-only", data: { action: "stepper#changeMode place-stock#check", place_stock_target: ("skip" unless value == "remove") } %>
               <%= icon(ico) %><span class="text-[14px] font-medium"><%= label %></span>
             </label>
           <% end %>
@@ -70,9 +76,11 @@
           <div class="flex items-stretch gap-2">
             <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
             <%= f.text_field :quantity, value: a.quantity || (a.change == "set" ? qty(a.current_quantity, @item, unit: false).delete(",") : "1"), inputmode: "decimal", required: true, autocomplete: "off",
-                  class: input_class(a, :quantity, "h-12 text-center text-xl font-semibold tabular-nums"), data: { stepper_target: "input", step: @item.quantity_step } %>
+                  class: input_class(a, :quantity, "h-12 text-center text-xl font-semibold tabular-nums"), aria: { describedby: "adjust-quantity-short" },
+                  data: { stepper_target: "input", step: @item.quantity_step, place_stock_target: "quantity", action: "input->place-stock#typed" } %>
             <button type="button" class="btn-secondary btn-lg w-14 shrink-0" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
           </div>
+          <p id="adjust-quantity-short" class="field-error" role="status" data-place-stock-target="message" hidden></p>
           <%= field_error(a, :quantity) %>
         </div>
       <% end %>
@@ -80,18 +88,20 @@
       <% if @item.track_lots? && !@lot %>
         <%# Adding: a new or existing lot number, with its expiry. Removing or setting: one of the lots here. %>
         <% adding = a.change == "add" %>
-        <div class="grid sm:grid-cols-2 gap-4" data-modes="add" <%= "hidden" unless adding %>>
+        <%# lot-expiry: a new lot of an item that tracks expiry needs its date; one already here has it. %>
+        <div class="grid sm:grid-cols-2 gap-4" data-modes="add" <%= "hidden" unless adding %> data-controller="lot-expiry" data-lot-expiry-needed-value="<%= @item.track_expiry? %>">
           <div class="field">
             <%= f.label :lot_number, "Lot number", class: "label" %>
-            <%= f.text_field :lot_number, class: "input", list: "lots", autocomplete: "off", disabled: !adding %>
+            <%= f.text_field :lot_number, class: "input", list: "lots", autocomplete: "off", disabled: !adding, data: { lot_expiry_target: "number", action: "input->lot-expiry#check" } %>
             <datalist id="lots"><% @item.lots.ordered_fefo.each do |lot| %><option value="<%= lot.number %>"><% end %></datalist>
           </div>
-          <div class="field"><%= f.label :lot_expires_on, "Expires", class: "label" %><%= f.date_field :lot_expires_on, class: "input", disabled: !adding %></div>
+          <div class="field"><%= f.label :lot_expires_on, "Expires", class: "label" %><%= f.date_field :lot_expires_on, class: "input", disabled: !adding, required: @item.track_expiry?, data: { lot_expiry_target: "date" } %></div>
         </div>
         <div class="field" data-modes="remove set" <%= "hidden" if adding %>>
           <%= label_tag "adjustment_lot_choice", "Lot", class: "label" %>
-          <%= select_tag "adjustment[lot_number]", options_for_select(lot_levels.map { |s| [ "#{s.lot.number}#{" · exp. #{s.lot.expires_on.strftime('%b %-d, %Y')}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot.number ] }, a.lot_number),
-                include_blank: lot_levels.any? ? "Choose a lot…" : "No lots here", id: "adjustment_lot_choice", class: "input", disabled: adding %>
+          <%= select_tag "adjustment[lot_number]", options_for_select(lot_levels.map { |s| [ "#{s.lot.number}#{" · exp. #{s.lot.expires_on.strftime('%b %-d, %Y')}" if s.lot.expires_on} — #{qty(s.quantity, @item)}", s.lot.number, { data: { available: Quantity.to_api(s.quantity) } } ] }, a.lot_number),
+                include_blank: lot_levels.any? ? "Choose a lot…" : "No lots here", id: "adjustment_lot_choice", class: "input", disabled: adding,
+                data: { place_stock_target: "lot", action: "change->place-stock#check" } %>
         </div>
       <% elsif @lot %>
         <%= hidden_field_tag :lot_id, @lot.id %>

@@ -1322,6 +1322,27 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   offline item list has no on-order figures, so it can still show a covered item as low until it's back online. The
   `item.low_stock` webhook isn't sent for covered stock.
 
+## ADR-075 Stock screens remember from the ledger, per person
+* **Context.** The stock screens started on the first place in the list, often one with none of the item, so Save
+  failed with "Only 0 ea there". Use kept the job reference and place in the browser session: it was lost on signing
+  in again or switching phone, and the offline screens knew neither. Offline, a form open when the connection went was
+  redrawn empty.
+* **Decision.** What a person did lately is read back from the ledger, not kept anywhere new (`StockHabits`): the job
+  reference on their last use or return today (the organization's day; blank if they cleared it; requests waiting for
+  approval count), the five places they changed stock at in the last 30 days, where they last took an item from, and
+  where they last moved something to. Changes an approver applied are the requester's habit, not the approver's. A new
+  index on `stock_transactions (organization_id, user_id, created_at)` keeps it quick. `Locations::Choices` orders every
+  place picker for an item the same way: where it is (with how much), your recent places, then the rest as a tree.
+  Taking stock starts where you last took it from if there's still some, else your latest place that has some, else
+  where most is. Move's To starts where you last moved something. The device's copy carries the same facts (`person` in
+  the catalog), so offline screens start the same way, and a job reference used offline is kept on the device until
+  the day ends. A form open when the connection goes is redrawn with what was on it. Updating stock or adding a
+  delivery asks for the expiry date of a new lot when the item keeps track of expiry (the web forms only; the API and
+  offline changes are checked as before).
+* **Consequences.** Nothing to clear or migrate: the habits follow the ledger, including changes that arrive from a
+  device later. A job reference carries over for a day even after signing out, on any device; clearing the field on
+  the next use stops it. Move always goes back to choosing the next item, even when opened from an item page.
+
 ## ADR-077 Invite links: one role, an expiry, a number of uses, and a way to turn it off
 * **Context.** A café owner's crew is in a group chat, not a list of addresses; typing each one, even several at once,
   is the slow part of bringing a team in. A link anyone can use is also a way in for anyone it's forwarded to.
@@ -1350,6 +1371,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | What counts as on order (ADR-074) | Open orders from draft to partly received | `Purchasing::OnOrder::OPEN_STATUSES` |
 | Modules for new organizations | Lots (warehouse, café, restaurant, salon & spa) / serials (tools & equipment) / check-outs (trades, construction) | `Organization::STARTER_FEATURES`; Settings › Features |
 | Job reference on Use stock and Update stock | Trades, construction, auto repair, facilities (or when one is already there) | `Organization#job_references?` |
+| Recent places and today's job reference (ADR-075) | 5 places from the last 30 days; the job reference until the organization's day ends | `StockHabits::RECENT_PLACES`, `RECENT_DAYS` |
 | Example places at setup | On unless turned off, inside a place named after the business (ADR-072) | `organizations/new`, `Organizations::Presets.starting_places` |
 | A new organization's currency | From the device's time zone, else its language (America/Toronto: CAD), else USD | `Money.currency_for`, `currency_guess_controller.js` |
 | Invite links (ADR-077) | 7 days, 10 people; 1, 7 or 30 days and 1 to 50 people to choose from | `InviteLink::EXPIRY_CHOICES`, `USES_CHOICES` |

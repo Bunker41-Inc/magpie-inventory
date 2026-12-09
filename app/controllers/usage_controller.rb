@@ -2,10 +2,11 @@
 # salons and spas. Scan or search the item, or tap a kit, and say how much and
 # from where. Bringing unused stock back is the same form with "Brought back
 # unused" ticked. Where staff use stock on jobs, an optional job reference (a
-# work order or RO number, ADR-064) goes on the change, and the last one used
-# today is filled in. Everything goes through Inventory::Adjustment ("Used or
-# sold" / "Returned"), so approvals, lots, negative-stock rules and idempotency
-# apply.
+# work order or RO number, ADR-064) goes on the change, and the last one this
+# person used today is filled in, on any device (StockHabits, ADR-075). The
+# places holding the item come first, with how much. Everything goes through
+# Inventory::Adjustment ("Used or sold" / "Returned"), so approvals, lots,
+# negative-stock rules and idempotency apply.
 class UsageController < ApplicationController
   USUAL_DAYS = 30
   USUAL_LIMIT = 8
@@ -32,7 +33,6 @@ class UsageController < ApplicationController
       return render(:show, status: :unprocessable_content)
     end
     if @adjustment.save
-      remember_job_reference
       redirect_to usage_path, notice: item_message(returning), status: :see_other
     else
       render :show, status: :unprocessable_content
@@ -43,9 +43,10 @@ class UsageController < ApplicationController
 
   def load_context
     @locations = current_membership.visible_locations.active.ordered.select { |l| can?("stock.adjust", location: l) }
-    @job_reference = params.key?(:job_reference) ? params[:job_reference].to_s.squish.presence : remembered_job_reference
+    @job_reference = params.key?(:job_reference) ? params[:job_reference].to_s.squish.presence : stock_habits.job_reference_today
     @kit = current_organization.kits.active.includes(lines: :item).find_by(id: params[:kit_id]) if params[:kit_id].present?
     @item = current_organization.items.active.find_by(id: params[:item_id]) if params[:item_id].present? && @kit.nil?
+    @choices = place_choices(@locations, @item)
     @location = @locations.find { |l| l.id == params[:location_id].to_i } || default_location
     if @item&.track_lots? && @location
       @lots = @item.lots.ordered_fefo.to_a
@@ -60,14 +61,11 @@ class UsageController < ApplicationController
     @used_today = used_today
   end
 
-  # The place used last (a technician's van, a salon's back bar) when the
-  # item is there; otherwise where most of it is; otherwise the first place.
+  # Where this person last took the item from, if there's still some there; else their latest place that has some (a
+  # technician's van, a salon's back bar); else where most of it is (Locations::Choices). With none anywhere, or for a
+  # kit, the place they used last; otherwise the first place.
   def default_location
-    last = @locations.find { |l| l.id == session[:use_location_id] }
-    return last || @locations.first unless @item
-    levels = @item.stock_levels.where(location_id: @locations.map(&:id)).where("quantity > 0")
-    return last if last && levels.exists?(location_id: last.id)
-    levels.order(quantity: :desc).first&.location || last || @locations.first
+    (@item && @choices.default_from) || @locations.find { |l| l.id == stock_habits.recent_place_ids.first } || @locations.first
   end
 
   def usage_movements = StockMovement.where(organization: current_organization, location_id: @locations.map(&:id))
@@ -81,16 +79,6 @@ class UsageController < ApplicationController
   def used_today
     usage_movements.where(reason: %w[usage return], created_at: current_organization.zone.now.all_day)
                    .includes(:item, :location, stock_transaction: :user).recent.limit(TODAY_LIMIT).to_a
-  end
-
-  # The job reference used last, kept for the rest of the day: a technician logs several parts for one work order.
-  def remembered_job_reference
-    reference, day = session[:use_job_reference]
-    reference if day == current_organization.zone.today.iso8601
-  end
-
-  def remember_job_reference
-    session[:use_job_reference] = (@job_reference ? [ @job_reference, current_organization.zone.today.iso8601 ] : nil)
   end
 
   # One "Used" removal per line, all or nothing. Lot-tracked lines take the
@@ -122,8 +110,6 @@ class UsageController < ApplicationController
       end
     end
     return render(:show, status: :unprocessable_content) if @kit_error
-    session[:use_location_id] = @location&.id
-    remember_job_reference
     notice = "Used #{@kit.name}#{" on #{@job_reference}" if @job_reference}."
     notice += " #{pending == 1 ? '1 item waits' : "#{pending} items wait"} for approval." if pending.positive?
     redirect_to usage_path, notice:, status: :see_other
@@ -135,7 +121,6 @@ class UsageController < ApplicationController
   end
 
   def item_message(returning)
-    session[:use_location_id] = @location&.id
     what = "#{helpers.qty(Quantity.parse(@adjustment.quantity), @item)} of #{@item.name}"
     return "#{what} sent for approval (#{@adjustment.request.reference}). Stock changes once it's approved." if @adjustment.pending_approval?
     returning ? "#{what} brought back to #{helpers.location_short_label(@location)}." : "Used #{what}#{" on #{@job_reference}" if @job_reference}."

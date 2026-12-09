@@ -19,7 +19,7 @@
       <div class="field"><%= f.label :quantity, class: "label" %><%= f.text_field :quantity, inputmode: "decimal", class: "input tabular-nums" %><p class="hint">Return part now and the rest later.</p></div>
     <% end %>
     <div class="grid sm:grid-cols-2 gap-4">
-      <div class="field"><%= label_tag :location_id, "Back to", class: "label" %><%= select_tag :location_id, options_for_select(location_options(@locations), @checkout.location_id), class: "input" %></div>
+      <div class="field"><%= label_tag :location_id, "Back to", class: "label" %><%= select_tag :location_id, place_options(@choices, params[:location_id].presence&.to_i || @checkout.location_id), class: "input" %></div>
       <div class="field"><%= f.label :condition, class: "label" %><%= f.select :condition, ItemUnit::CONDITIONS.map { |c| [c.humanize, c] }, { include_blank: "—" }, class: "input" %></div>
     </div>
     <div class="field"><%= f.label :notes, class: "label" %><%= f.text_field :notes, class: "input", placeholder: "Optional" %></div>

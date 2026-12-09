@@ -17,13 +17,13 @@ If stock arrived or left your business, use **Update stock** instead (see [Addin
 
 ## Move stock from an item
 1. Open the item and choose **Move** under the quantity.
-2. **From**: the place it's leaving. Only places that have some of this item, and that you can move stock from, are listed, each with how many are there. It starts at the first of them; the full path shows under it when the place is inside another, such as an aisle's shelf.
-3. **To**: where it's going. Any place you can move stock to, apart from the one it's leaving.
-4. **Quantity**: how many. Type it or use − and +. The line under it shows how many are available at **From**; **Move all** fills in all of them.
+2. **From**: the place it's leaving. Only places that have some of this item, and that you can move stock from, are listed, each with how many are there ("Shelf A · 36 ea"). It starts where you last took this item from if there's still some there, otherwise where most of it is. The full path shows under it when the place is inside another, such as an aisle's shelf.
+3. **To**: where it's going. Any place you can move stock to, apart from the one it's leaving: the places that already have some first, then the places you used lately, then the rest. It starts where you last moved something to, such as the van you're restocking.
+4. **Quantity**: how many. Type it or use − and +. The line under it shows how many are available at **From**; **Move all** fills in all of them. Ask for more than there is and *Only 4 ea here* shows before you save.
 5. **Note**: optional, such as *Put away PO-000037*.
 6. Choose **Move**.
 
-You go back to the item with a message such as *Moved 2 ea of Gloves from Shop to Van 2.* **Change** at the top picks a different item.
+You go on to choose the next item to move, with a message such as *Moved 2 ea of Gloves from Shop to Van 2.* **Change** at the top picks a different item before you move.
 
 If the item has no stock anywhere you can move from, the screen says **Nothing to move**, with **Add stock** for people who can update stock.
 

@@ -95,6 +95,26 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * Limiting someone to places starts with your sites, each including everything inside it, with every place inside them
   under **Choose places** and a search box, on Invite people and when editing someone. A parts room with 160 shelves
   shows its few sites first.
+* Choosing a place for an item on Use, Damaged or lost, Move, Update stock, Check out, Check in and receiving lists
+  where the item is first, with how much ("Aisle 01 › Shelf A · 36 ea"), then the places you used lately, then the
+  rest as a tree (ADR-075). **From where?** starts where you last took that item from if there's still some there,
+  else where most of it is, instead of the first place in the list. "Only 4 ea here" shows under the amount as you
+  type, before Save. Changing the place keeps what you'd typed.
+* Use: ticking **Brought back unused** changes the form to say what Save will do (**Back to where?**, **Put back 2
+  ea**).
+* The job reference is remembered for the rest of the day for each person, on any phone or computer, even after
+  signing in again, and on the offline screens too. Clear it to start a new job.
+* Move goes back to choosing the next item after saving, and **To** starts where you last moved something.
+* Check out: tools and serial-numbered items have a **Check out** button on their page, and the list of check-outs has
+  a search box (item, person or serial number).
+* Café crew: **Add what came in** asks only how many, the lot number and the expiry date, and the message says what
+  was added ("Added 6 ea of Oat milk, lot B15, to Fridge."). A new lot of an item that keeps track of expiry needs its
+  date, on Update stock too. **Throw out** on an expired lot starts at the whole lot.
+* Offline: a stock form that's open when the connection goes keeps what was on it (item, place, amount, job
+  reference), and the places and job reference start as they do online. Once a change made offline is sent, the
+  message says **Sent ✓**. A stray "null" no longer shows under Use. Tapping into a screen in the first second after
+  signing in no longer holds up the device's first download for a minute, and a download that fails is tried again in
+  a few seconds.
 
 ## 2.0.0 (2026-12-08)
 

@@ -26,17 +26,17 @@ People whose role lets them check items in and out can check things out, check t
 - **Overdue**: what's past its due date, the longest overdue first.
 - **Returned**: what's come back, most recent first. Items reported lost are listed here too.
 
-Each row shows the item (with its serial number, if it has one), when it's due, who has it and how many are still out. The due date turns red once it has passed, and the badge says **Checked out**, **Partly returned**, **Overdue**, **Returned** or **Lost**. The number next to **Check-outs** in the menu is how many are overdue.
+Each row shows the item (with its serial number, if it has one), when it's due, who has it and how many are still out. Type in the search box above the list to find a check-out by the item, the person or the serial number, on any tab. The due date turns red once it has passed, and the badge says **Checked out**, **Partly returned**, **Overdue**, **Returned** or **Lost**. The number next to **Check-outs** in the menu is how many are overdue.
 
 ![The Check-outs list on the Out tab, with tools out to mechanics and contractors, several due dates shown in red as overdue](checkouts-list "Check-outs")
 
 ## Check something out
-Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with **Scan an item**, or search for it by name, SKU, part number or barcode and tap it in the results. You can also start from the **Check out a tool** button on [crew screens](/help/crew-screens).
+Choose **Check out** at the top of **Check-outs**. Scan the item's barcode with **Scan an item**, or, with no camera, type its name, SKU, part number or barcode in the search box and tap it in the results. You can also start from **Check out** on the page of a tool or an item with serial numbers, while there's some in stock, or from the **Check out a tool** button on [crew screens](/help/crew-screens).
 
 The form shows the item and how many are available. **Change** picks a different item. Then fill in:
 
 - **Who's taking it?**: anyone on your team (under **Team**), someone you've lent to before (under **Other people**), or **Someone new…**, which asks for their name and adds them to your people list. It starts on you.
-- **From**: the place it's leaving, with how many are there. Only places that have the item, and that you can see, are listed.
+- **From**: the place it's leaving, with how many are there. Only places that have the item, and that you can see, are listed. It starts where you last took this item from if there's still some there, otherwise where most of it is.
 - **Lot**: for an item tracked by lot, which batch is going out. It starts on the one that expires first at that place. See [Lots, expiry dates and serial numbers](/help/lots-and-serials).
 - **Serial number** or **Quantity**: for an item with serial numbers, choose the serial number on the one you're handing over; one goes out at a time. For anything else, enter how many, or use − and +.
 - **Due back**: the date and time it should be back. It starts at the end of the day a week from today. Change it, or clear it for no due date.

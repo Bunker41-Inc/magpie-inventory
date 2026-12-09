@@ -30,9 +30,9 @@ Under **What did you use?**:
 Then fill in:
 
 1. **How much?**: in the item's own unit, so a stylist who tracks colour in millilitres enters 60. Use − and + or type it.
-2. **From where?**: shown when you can take stock from more than one place. It starts at the place you used last (a van or a back bar) if the item is there, otherwise where most of it is.
+2. **From where?**: shown when you can take stock from more than one place. The places that have the item come first, each with how much is there ("Aisle 01 › Shelf A · 36 ea"), then the places you used lately, then the rest. It starts where you last took this item from (a van or a back bar) if there's still some there, otherwise where most of it is. Ask for more than there is and *Only 4 ea here* shows under **How much?** before you save. Changing the place keeps what you've typed.
 3. **Which lot?**: for items kept in lots. It starts at the lot here that expires first. Each lot shows when it expires and how many are here.
-4. **Job reference**: in trades, construction, auto repair and facilities. Optional: the work order, repair order or job number it went on, up to 60 characters, such as *RO 4512*. It's filled in with the last reference you used today, so you type it once for several parts on the same job.
+4. **Job reference**: in trades, construction, auto repair and facilities. Optional: the work order, repair order or job number it went on, up to 60 characters, such as *RO 4512*. It's filled in with the last reference you used today, on any phone or computer and offline too, so you type it once for several parts on the same job. Clear it when you start the next job.
 5. **Anything to add?**: an optional note.
 
 Choose **Save**. The stock goes down with the reason **Used or sold**, with the job reference if you gave one, and you're back at **What did you use?** for the next one.
@@ -42,7 +42,7 @@ For an item with serial numbers, the screen sends you to **Update stock** to cho
 ![Use on a job on a phone: a copper elbow, how many and from where, with the job reference RO 4512](use-job-phone "Use on a job")
 
 ### Bring back what wasn't used
-Brought back parts you didn't need? Open the same item, tick **Brought back unused**, enter how much and where it's going back to, and choose **Save**. Stock goes up with the reason **Returned**, with the job reference if you give one.
+Brought back parts you didn't need? Open the same item and tick **Brought back unused**. **From where?** becomes **Back to where?**, and the button says what it'll do, such as **Put back 2 ea**. Enter how much and where it's going back to, and choose it. Stock goes up with the reason **Returned**, with the job reference if you give one.
 
 ### Used today
 The bottom of the screen lists what was used and brought back today at your places: the item, the job reference, the place, who and when.

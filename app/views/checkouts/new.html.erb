@@ -10,7 +10,10 @@
   <% if @levels.empty? %>
     <%= empty_state(title: "Nothing available", body: "#{@item.name} isn't in stock anywhere you can check out from.", icon: "box") %>
   <% else %>
-    <%= form_with model: f_obj, scope: :checkout, url: checkouts_path(item_id: @item.id), class: "card card-pad space-y-5", data: { controller: "stepper holder" } do |f| %>
+    <%# place-stock: "Only 4 ea here" as the amount or place changes. %>
+    <%= form_with model: f_obj, scope: :checkout, url: checkouts_path(item_id: @item.id), class: "card card-pad space-y-5",
+                  data: { controller: "stepper holder place-stock", place_stock_unit_value: @item.unit_label, place_stock_decimals_value: @item.decimal_places,
+                          place_stock_block_value: !current_organization.allow_negative_stock } do |f| %>
       <%= hidden_field_tag :idempotency_key, params[:idempotency_key].presence || new_idempotency_key %>
       <% if f_obj.errors.any? %><div class="rounded-lg bg-danger-soft text-danger px-3.5 py-3 text-sm" role="alert"><%= f_obj.errors.full_messages.to_sentence %></div><% end %>
       <div class="field">
@@ -23,15 +26,22 @@
         <%= text_field_tag :new_person_name, params[:new_person_name], placeholder: "Their name", class: "input mt-2", hidden: params[:holder] != "new", data: { holder_target: "newName" }, aria: { label: "New person's name" } %>
       </div>
       <div class="field">
+        <%# The places that have some, each with how much, by the end of its path no other place shares (Locations::Choices); lots and
+            serial numbers follow the place. %>
+        <% place_data = { place_stock_target: "place", action: "change->place-stock#check" } %>
+        <% if @item.track_lots? || @item.serialized? %>
+          <% place_data.merge!(controller: "navigate", action: "change->navigate#go", navigate_url_value: new_checkout_path(item_id: @item.id), navigate_param_value: "location_id",
+                               navigate_carry_value: "holder:holder,new_person_name:new_person_name,checkout[quantity]:quantity,checkout[notes]:notes") %>
+        <% end %>
         <%= label_tag :location_id, "From", class: "label" %>
-        <%= select_tag :location_id, options_for_select(location_labels.sort(@levels.group_by(&:location).to_a, &:first).map { |place, levels| [ "#{location_label(place)} — #{qty(levels.sum(&:quantity), @item)}", place.id ] }, @location&.id), class: "input",
-              data: { controller: "navigate", action: "change->navigate#go", navigate_url_value: new_checkout_path(item_id: @item.id), navigate_param_value: "location_id" } %>
+        <%= select_tag :location_id, place_options(@choices, @location, holding_only: true), class: "input", data: place_data %>
       </div>
       <% if @item.track_lots? %>
         <div class="field">
           <%= label_tag :lot_id, "Lot", class: "label" %>
-          <%= select_tag :lot_id, options_for_select(@lot_levels.map { |l| [ "#{l.lot.number}#{" · exp. #{l.lot.expires_on.strftime('%b %-d, %Y')}" if l.lot.expires_on} — #{qty(l.quantity, @item)}", l.lot_id ] }, @lot&.id),
-                include_blank: (@lot_levels.empty? ? "No lot of it here" : false), class: "input", aria: { describedby: "lot-hint" } %>
+          <%= select_tag :lot_id, options_for_select(@lot_levels.map { |l| [ "#{l.lot.number}#{" · exp. #{l.lot.expires_on.strftime('%b %-d, %Y')}" if l.lot.expires_on} — #{qty(l.quantity, @item)}", l.lot_id, { data: { available: Quantity.to_api(l.quantity) } } ] }, @lot&.id),
+                include_blank: (@lot_levels.empty? ? "No lot of it here" : false), class: "input", aria: { describedby: "lot-hint" },
+                data: { place_stock_target: "lot", action: "change->place-stock#check" } %>
           <p id="lot-hint" class="hint">First to expire is first in the list. It comes back to the same lot.</p>
         </div>
       <% end %>
@@ -42,9 +52,11 @@
           <%= f.label :quantity, class: "label" %>
           <div class="flex items-stretch gap-2">
             <button type="button" class="btn-secondary btn-lg w-14" data-action="stepper#decrement" aria-label="Decrease"><%= icon("minus") %></button>
-            <%= f.text_field :quantity, inputmode: "decimal", class: "input h-12 text-center text-xl font-semibold tabular-nums", data: { stepper_target: "input", step: @item.quantity_step } %>
+            <%= f.text_field :quantity, inputmode: "decimal", class: "input h-12 text-center text-xl font-semibold tabular-nums", aria: { describedby: "checkout-quantity-short" },
+                             data: { stepper_target: "input", step: @item.quantity_step, place_stock_target: "quantity", action: "input->place-stock#typed" } %>
             <button type="button" class="btn-secondary btn-lg w-14" data-action="stepper#increment" aria-label="Increase"><%= icon("plus") %></button>
           </div>
+          <p id="checkout-quantity-short" class="field-error" role="status" data-place-stock-target="message" hidden></p>
         </div>
       <% end %>
       <div class="grid sm:grid-cols-2 gap-4">

@@ -10,6 +10,7 @@ class ApplicationController < ActionController::Base
   include DemoSite
   include OfflineScreen
   include ItemPicking
+  include PlaceChoosing
 
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :set_current_user

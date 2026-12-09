@@ -3,23 +3,25 @@
 // counts in what it shows straight away; the server applies it when the connection is back, with the same checks as
 // online (approvals, lots, negative stock), and anything it refuses is listed on "Waiting to send".
 //
+// The places are offered as online (Locations::Choices, ADR-075): where the item is first, with how much, then this
+// person's recent places, then the rest as a tree; taking it starts at their latest place that has some, else where
+// most is, and the job reference is today's. A form that was open when the connection went keeps what was on it.
+//
 // Serial-numbered items need a connection: which units were moved or used is chosen from the server's list.
 import { el, quantityText } from "lib/offline_count"
 import { lookupCandidates } from "lib/barcode_lookup"
-import { queueChange } from "lib/offline_changes"
+import { queueChange, changesOutbox } from "lib/offline_changes"
+import { OfflineStore, todaysJobReference } from "lib/offline_store"
 import { shortTime } from "lib/time_zone"
 
 const native = () => document.body.classList.contains("native")
 const RESULTS = 20
+const OFFLINE_NOTE = "No connection: what you save here is kept on this device and sent when you're back online."
+const ONLINE_NOTE = "Back online: what you save here is sent straight away."
 
 function title(text) {
   document.title = text
   return el("h1", { class: `text-[26px] sm:text-[30px] font-bold leading-tight tracking-tight break-words mb-4${native() ? " native-sr-only" : ""}` }, text)
-}
-
-function note() {
-  return el("p", { class: "mb-4 rounded-xl bg-warning-soft text-warning px-4 py-3 text-[14px]" },
-    "No connection: what you save here is kept on this device and sent when you're back online.")
 }
 
 function field(label, control, hint) {
@@ -42,12 +44,17 @@ function numberInput(value = "1") {
   return el("input", { type: "text", inputmode: "decimal", autocomplete: "off", required: true, value, class: "input h-12 text-center text-xl font-semibold tabular-nums" })
 }
 
-function textInput(placeholder = "") {
-  return el("input", { type: "text", autocomplete: "off", placeholder, class: "input" })
+function textInput(placeholder = "", value = "") {
+  return el("input", { type: "text", autocomplete: "off", placeholder, class: "input", value: value || null })
 }
+
+// Element.append writes null out as text ("null"): leave out the parts a form doesn't have.
+const append = (parent, ...nodes) => parent.append(...nodes.filter(node => node !== null && node !== undefined && node !== false))
 
 const positive = (text) => /^\d+(\.\d+)?$/.test(String(text).trim().replace(/,/g, "")) && Number(String(text).replace(/,/g, "")) > 0
 const amount = (text) => String(text).trim().replace(/,/g, "")
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }
+const lotKey = (level) => level.lot_id || `new:${level.lot_number}`
 
 // A place and the places inside it (a shelf in an aisle).
 const within = (data, locationId, placeId) => {
@@ -95,15 +102,47 @@ export function itemForCode(data, code) {
     .some(value => value && lookupCandidates(value).some(c => candidates.has(c)))) || null
 }
 
+// What was on a stock screen's form drawn by the server, to carry over when it's drawn here instead (the connection
+// went while it was open), or what the address asks for: the item, places, amount, lot, reason and job reference.
+export function carriedValues(container, params) {
+  const values = {}
+  for (const [key, value] of params || []) values[key] = value
+  if (values.from_location_id) values.location_id ||= values.from_location_id
+  const form = container?.querySelector("form[method='post']")
+  if (!form) return values
+  const data = new FormData(form)
+  const first = (...names) => names.map(name => data.get(name)).find(value => value !== null && value !== undefined)
+  const action = new URL(form.action, window.location.href).searchParams
+  Object.assign(values, Object.fromEntries(Object.entries({
+    item_id: first("item_id") || action.get("item_id"),
+    location_id: first("location_id", "from_location_id"),
+    to_location_id: first("to_location_id"),
+    quantity: first("quantity", "transfer[quantity]", "adjustment[quantity]", "checkout[quantity]"),
+    note: first("note", "transfer[note]", "adjustment[note]", "checkout[notes]"),
+    job_reference: first("job_reference", "adjustment[job_reference]"),
+    reason: first("reason", "adjustment[reason]"),
+    change: first("adjustment[change]"),
+    lot_id: first("lot_id"),
+    lot_number: first("adjustment[lot_number]"),
+    lot_expires_on: first("adjustment[lot_expires_on]"),
+    holder: first("holder"),
+    new_person_name: first("new_person_name")
+  }).filter(([, value]) => value !== null && value !== undefined)))
+  values.returned = data.get("returned") === "1" ? "1" : null
+  return values
+}
+
 export class StockScreen {
-  constructor(container, { kind, data, config, user, org, icon, changesUrl }) {
-    Object.assign(this, { container, kind, data, config, user, org, icon, changesUrl })
+  constructor(container, { kind, data, config, user, org, icon, changesUrl, delivery = false }) {
+    Object.assign(this, { container, kind, data, config, user, org, icon, changesUrl, delivery })
     this.places = (config.places || []).map(Number)
     this.paths = data.paths
     this.message = null
+    this.initial = {}
   }
 
   get heading() {
+    if (this.kind === "adjust" && this.delivery) return "Add what came in"
     return { move: "Move stock", adjust: "Update stock", waste: this.config.title || "Log waste", use: this.config.title || "Use stock", restock: "Restock", checkout: "Check out" }[this.kind]
   }
 
@@ -120,9 +159,37 @@ export class StockScreen {
   }
 
   frame(...children) {
-    const status = this.message ? el("p", { class: `mb-4 rounded-xl px-4 py-3 text-[14px] ${this.message[1] ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`, role: this.message[1] ? "status" : "alert" }, this.message[0]) : null
+    this.note = el("p", { class: "mb-4 rounded-xl bg-warning-soft text-warning px-4 py-3 text-[14px]" }, OFFLINE_NOTE)
+    this.status = el("div")
+    this.paintStatus()
+    if (this.backOnline) this.connectionChanged()
     const waiting = el("p", { class: "mt-6 text-[14px]" }, el("a", { href: this.changesUrl, class: "link" }, "What's waiting to send"))
-    this.container.replaceChildren(title(this.heading), note(), status, ...children, waiting)
+    this.container.replaceChildren(...[title(this.heading), this.note, this.status, ...children, waiting].filter(Boolean))
+  }
+
+  paintStatus() {
+    if (!this.status) return
+    this.status.replaceChildren(...(this.message ? [el("p", { class: `mb-4 rounded-xl px-4 py-3 text-[14px] ${this.message[1] ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`, role: this.message[1] ? "status" : "alert" }, this.message[0])] : []))
+  }
+
+  // The connection came back: the note says so (what's saved now is sent at once).
+  connectionChanged() {
+    this.backOnline = navigator.onLine
+    if (!this.note) return
+    this.note.textContent = navigator.onLine ? ONLINE_NOTE : OFFLINE_NOTE
+    this.note.className = `mb-4 rounded-xl px-4 py-3 text-[14px] ${navigator.onLine ? "bg-info-soft text-info" : "bg-warning-soft text-warning"}`
+  }
+
+  // What was saved here last reached Magpie (or couldn't be applied): the message says so.
+  async refreshSent() {
+    const saved = this.lastSaved
+    if (!saved) return
+    const ops = (await changesOutbox(this.user, this.org).all()).filter(op => saved.ids.includes(op.id))
+    if (ops.some(op => op.status === "pending")) return
+    const refused = ops.find(op => op.status === "conflict")
+    this.message = refused ? [`Couldn't be applied: ${saved.label}. ${refused.lastError || ""}`.trim(), false] : [`Sent ✓: ${saved.label}.`, true]
+    this.lastSaved = null
+    this.paintStatus()
   }
 
   // ---- choosing the item ----------------------------------------------------
@@ -163,15 +230,16 @@ export class StockScreen {
     const item = this.item
     const header = el("div", { class: "flex items-start justify-between gap-3 mb-4" },
       el("div", { class: "min-w-0" }, el("p", { class: "text-[13px] text-muted" }, "Item"), el("p", { class: "font-semibold text-lg break-words" }, item.name)),
-      this.button("Choose another", "btn-ghost btn-sm", () => { this.item = null; this.draw() }))
+      this.button("Choose another", "btn-ghost btn-sm", () => { this.item = null; this.initial = {}; this.draw() }))
     if (item.serialized) {
       return this.frame(el("div", { class: "card card-pad" }, header,
         el("p", { class: "text-muted" }, "Serial-numbered items need a connection, to choose which ones. Try again when you're back online.")))
     }
     const form = el("form", { class: "card card-pad space-y-5", novalidate: true }, header)
-    const build = { move: () => this.moveFields(form), adjust: () => this.adjustFields(form), waste: () => this.wasteFields(form), use: () => this.useFields(form),
-                    checkout: () => this.checkoutFields(form) }[this.kind]
+    const build = { move: () => this.moveFields(form), adjust: () => (this.delivery ? this.deliveryFields(form) : this.adjustFields(form)), waste: () => this.wasteFields(form),
+                    use: () => this.useFields(form), checkout: () => this.checkoutFields(form) }[this.kind]
     const submit = build()
+    this.initial = {} // what was carried over fills in this form only; the next item starts afresh
     form.addEventListener("submit", (event) => { event.preventDefault(); submit() })
     this.frame(form)
   }
@@ -188,33 +256,75 @@ export class StockScreen {
   }
 
   async save(type, payload, label) {
-    await queueChange({ user: this.user, org: this.org, type, payload: { item_id: this.item.id, ...payload }, label })
-    this.message = [`Saved on this device: ${label}. It's sent when you're back online.`, true]
+    const id = await queueChange({ user: this.user, org: this.org, type, payload: { item_id: this.item.id, ...payload }, label })
+    this.saved([id], label)
     this.item = null
     this.onSaved?.()
   }
 
-  // A place to take from: the places this person may use that have some, with how much.
-  placeSelect(levels, value, { all = false } = {}) {
-    const totals = perPlace(levels)
-    const places = all ? this.places : [...totals.keys()]
-    const options = places.map(id => [id, `${this.paths.get(id) || "?"}${totals.has(id) ? ` — ${quantityText(totals.get(id), this.item)}` : ""}`])
-      .sort((a, b) => a[1].localeCompare(b[1]))
-    return select(options, value ?? options[0]?.[0])
+  saved(ids, label) {
+    this.lastSaved = { ids, label }
+    this.message = [navigator.onLine && this.backOnline ? `Sending: ${label}.` : `Saved on this device: ${label}. It's sent when you're back online.`, true]
   }
 
-  lotSelect(levels, placeId) {
+  // The places to choose from (Locations::Choices, ADR-075): where it is first, with how much, then this person's recent
+  // places, then the rest as a tree. `all`: every place this person may use, not only those with some.
+  placeGroups(levels, { all = false } = {}) {
+    const totals = perPlace(levels)
+    const rank = (id) => this.data.treeOrder?.get(id) ?? Number.MAX_SAFE_INTEGER
+    const byTree = (a, b) => rank(a) - rank(b) || (this.paths.get(a) || "").localeCompare(this.paths.get(b) || "")
+    const holding = this.places.filter(id => totals.has(id)).sort(byTree)
+    if (!all) return [["Where it is", holding]]
+    const rest = this.places.filter(id => !totals.has(id))
+    const recent = (this.data.person?.recent_place_ids || []).map(Number).filter(id => rest.includes(id))
+    return [["Where it is", holding], ["Your recent places", recent], ["Other places", rest.filter(id => !recent.includes(id)).sort(byTree)]].filter(([, ids]) => ids.length)
+  }
+
+  placeSelect(levels, value, { all = false, blank = null } = {}) {
+    const totals = perPlace(levels)
+    const option = (id) => el("option", { value: id, "data-available": String(totals.get(id) || 0) },
+      `${this.paths.get(id) || "?"}${totals.has(id) ? ` · ${quantityText(totals.get(id), this.item)}` : ""}`)
+    const groups = this.placeGroups(levels, { all })
+    const node = el("select", { class: "input", required: true })
+    if (blank) node.append(el("option", { value: "" }, blank))
+    if (groups.length > 1) for (const [label, ids] of groups) node.append(el("optgroup", { label }, ids.map(option)))
+    else for (const id of groups[0]?.[1] || []) node.append(option(id))
+    const chosen = value ?? (blank ? null : this.defaultPlace(levels))
+    if (chosen !== null && chosen !== undefined && [...node.options].some(o => o.value === String(chosen))) node.value = String(chosen)
+    return node
+  }
+
+  // Where taking it starts, as online: the latest of this person's places that has some (a technician's van), else where
+  // most of it is.
+  defaultPlace(levels) {
+    const totals = perPlace(levels)
+    const recent = (this.data.person?.recent_place_ids || []).map(Number).find(id => totals.has(id))
+    if (recent) return recent
+    return [...totals.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+  }
+
+  lotSelect(levels, placeId, value) {
     const lots = lotsAt(levels, placeId)
-    return lots.length ? select(lots.map(l => [l.lot_id || `new:${l.lot_number}`, lotLabel(l, this.item)]), lots[0].lot_id || `new:${lots[0].lot_number}`) : null
+    if (!lots.length) return null
+    const node = select(lots.map(l => [lotKey(l), lotLabel(l, this.item)]), lots.some(l => String(lotKey(l)) === String(value)) ? value : lotKey(lots[0]))
+    lots.forEach((level, index) => {
+      node.options[index].dataset.available = String(Number(level.quantity))
+      if (level.lot_expires_on && level.lot_expires_on <= today()) node.options[index].dataset.whole = ""
+    })
+    return node
   }
 
   // Lot fields that follow the place: re-drawn when it changes.
-  lotSlot(levels, placeSelect) {
+  lotSlot(levels, placeSelect, { value = null, onChange = null } = {}) {
     const slot = el("div")
+    let first = value
     const refresh = () => {
-      const lots = this.item.track_lots ? this.lotSelect(levels, placeSelect.value) : null
+      const lots = this.item.track_lots ? this.lotSelect(levels, placeSelect.value, first) : null
+      first = null
       slot.replaceChildren(lots ? field("Lot", lots) : (this.item.track_lots ? el("p", { class: "hint" }, "No lots of it there on this device.") : ""))
       slot.lots = lots
+      if (lots && onChange) lots.addEventListener("change", onChange)
+      onChange?.()
     }
     placeSelect.addEventListener("change", refresh)
     refresh()
@@ -222,8 +332,22 @@ export class StockScreen {
   }
 
   available(levels, placeId, lot) {
-    return levels.filter(l => l.location_id === Number(placeId) && (!lot || String(l.lot_id || `new:${l.lot_number}`) === String(lot)))
+    return levels.filter(l => l.location_id === Number(placeId) && (!lot || String(lotKey(l)) === String(lot)))
       .reduce((sum, l) => sum + Number(l.quantity), 0)
+  }
+
+  // "Only 4 ea here" under the amount as it's typed, as online (place_stock_controller.js).
+  shortHint(quantity, have, skip = () => false) {
+    const hint = el("p", { class: "field-error", role: "status", hidden: true })
+    const check = () => {
+      const wanted = Number(amount(quantity.value))
+      const there = have()
+      const short = !skip() && Number.isFinite(wanted) && wanted > there
+      hint.textContent = short ? (there > 0 ? `Only ${quantityText(there, this.item)} here` : "None here") : ""
+      hint.hidden = !short
+    }
+    quantity.addEventListener("input", check)
+    return { hint, check }
   }
 
   lotPayload(lot) {
@@ -231,18 +355,44 @@ export class StockScreen {
     return String(lot).startsWith("new:") ? { lot_number: String(lot).slice(4) } : { lot_id: Number(lot) }
   }
 
+  // The shortest end of a place's path no other place on this device shares ("Aisle 01 › Shelf B"), as messages online
+  // name it (Locations::Labels#short).
+  name(placeId) {
+    const names = (this.paths.get(Number(placeId)) || "").split(" › ")
+    if (!this.tails) {
+      this.tails = new Map()
+      for (const path of this.paths.values()) {
+        const parts = path.toLowerCase().split(" › ")
+        for (let n = 1; n <= parts.length; n++) { const key = parts.slice(-n).join(" › "); this.tails.set(key, (this.tails.get(key) || 0) + 1) }
+      }
+    }
+    for (let n = 1; n < names.length; n++) if (this.tails.get(names.slice(-n).join(" › ").toLowerCase()) === 1) return names.slice(-n).join(" › ")
+    return names.join(" › ")
+  }
+
+  quantityField(label, quantity, hint) {
+    const node = field(label, quantity)
+    if (hint) node.append(hint.hint)
+    return node
+  }
+
   moveFields(form) {
+    const init = this.initial
     const levels = levelsAt(this.data, this.item, this.places)
     if (!levels.length) {
-      form.append(el("p", { class: "text-muted" }, "None of it where you can move it from, as far as this device knows."))
+      append(form, el("p", { class: "text-muted" }, "None of it where you can move it from, as far as this device knows."))
       return () => {}
     }
-    const from = this.placeSelect(levels)
-    const lots = this.lotSlot(levels, from)
-    const to = select([["", "Choose a location"], ...this.places.map(id => [id, this.paths.get(id) || "?"]).sort((a, b) => a[1].localeCompare(b[1]))], "")
-    const quantity = numberInput()
-    const noteInput = textInput("Optional")
-    form.append(field("From", from), lots, field("To", to), field("Quantity", quantity), field("Note", noteInput), this.button("Move", "btn-primary btn-lg w-full", null, "submit"))
+    const from = this.placeSelect(levels, init.location_id)
+    const quantity = numberInput(init.quantity || "1")
+    let lots
+    const short = this.shortHint(quantity, () => this.available(levels, from.value, lots?.lots?.value))
+    lots = this.lotSlot(levels, from, { value: init.lot_id, onChange: () => short.check() })
+    const destination = [init.to_location_id, this.data.person?.last_destination_id].map(Number).find(id => id && this.places.includes(id) && String(id) !== from.value)
+    const to = this.placeSelect(levels, destination ?? null, { all: true, blank: "Choose a location" })
+    const noteInput = textInput("Optional", init.note)
+    append(form, field("From", from), lots, field("To", to), this.quantityField("Quantity", quantity, short), field("Note", noteInput), this.button("Move", "btn-primary btn-lg w-full", null, "submit"))
+    short.check()
     return () => {
       const lot = lots.lots?.value
       const have = this.available(levels, from.value, lot)
@@ -256,44 +406,50 @@ export class StockScreen {
     }
   }
 
-  name(placeId) { return (this.paths.get(Number(placeId)) || "").split(" › ").at(-1) }
-
   adjustFields(form) {
+    const init = this.initial
     const levels = levelsAt(this.data, this.item, this.places)
     const changes = [["add", "Added"], ["remove", "Removed"], ["set", "Set to"]]
     const group = el("fieldset", {}, el("legend", { class: "label mb-2" }, "What happened?"))
     const radios = el("div", { class: "grid grid-cols-3 gap-2", role: "radiogroup" })
+    const startOn = changes.some(([value]) => value === init.change) ? init.change : "add"
     for (const [value, label] of changes) {
       const input = el("input", { type: "radio", name: "change", value, class: "sr-only" })
-      if (value === "add") input.checked = true
+      if (value === startOn) input.checked = true
       radios.append(el("label", { class: "flex flex-col items-center gap-1 rounded-xl border border-line py-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent" },
         input, el("span", { class: "text-[14px] font-medium" }, label)))
     }
     group.append(radios)
-    const place = this.placeSelect(levels, null, { all: true })
+    const place = this.placeSelect(levels, init.location_id, { all: true })
     const lotSlot = el("div")
     const reasonSlot = el("div")
-    const quantity = numberInput()
-    const noteInput = textInput("Optional")
+    const quantity = numberInput(init.quantity || "1")
+    const noteInput = textInput("Optional", init.note)
     const change = () => form.querySelector("input[name='change']:checked")?.value || "add"
+    const short = this.shortHint(quantity, () => this.available(levels, place.value, lotSlot.lots?.value), () => change() !== "remove")
+    let reasonWanted = init.reason
     const refresh = () => {
-      const lots = this.item.track_lots && change() !== "add" ? this.lotSelect(levels, place.value) : null
+      const lots = this.item.track_lots && change() !== "add" ? this.lotSelect(levels, place.value, init.lot_id) : null
       lotSlot.replaceChildren()
       lotSlot.lots = lots
       lotSlot.newLot = null
+      lots?.addEventListener("change", short.check)
       if (this.item.track_lots && change() === "add") {
-        const number = textInput("Lot number")
-        const expires = el("input", { type: "date", class: "input" })
+        const number = textInput("Lot number", init.lot_number)
+        const expires = el("input", { type: "date", class: "input", value: init.lot_expires_on || null })
         lotSlot.newLot = { number, expires }
-        lotSlot.append(field("Lot number", number), field("Expires (optional)", expires))
+        lotSlot.append(field("Lot number", number), field(this.item.track_expiry ? "Expires" : "Expires (optional)", expires))
       } else if (lots) lotSlot.append(field("Lot", lots))
       const reasons = (this.config.reasons || {})[change()] || []
-      reasonSlot.replaceChildren(field("Reason", select(reasons, reasons[0]?.[0], { name: "reason" })))
+      const reason = reasons.some(([value]) => value === reasonWanted) ? reasonWanted : reasons[0]?.[0]
+      reasonWanted = null
+      reasonSlot.replaceChildren(field("Reason", select(reasons, reason, { name: "reason" })))
       noteInput.placeholder = change() === "set" ? "Why it's changing (needed)" : "Optional"
+      short.check()
     }
     radios.addEventListener("change", refresh)
     place.addEventListener("change", refresh)
-    form.append(group, field("Where", place), lotSlot, field("Quantity", quantity), reasonSlot, field("Note", noteInput), this.button("Save", "btn-primary btn-lg w-full", null, "submit"))
+    append(form, group, field("Where", place), lotSlot, this.quantityField("Quantity", quantity, short), reasonSlot, field("Note", noteInput), this.button("Save", "btn-primary btn-lg w-full", null, "submit"))
     refresh()
     return () => {
       const kind = change()
@@ -304,6 +460,7 @@ export class StockScreen {
       if (kind === "remove" && Number(q) > have) return this.error(form, `Only ${quantityText(have, this.item)} there, as far as this device knows.`)
       if (kind === "set" && !noteInput.value.trim()) return this.error(form, "Say why it's changing, in the note.")
       if (this.item.track_lots && kind === "add" && !lotSlot.newLot?.number.value.trim()) return this.error(form, "Enter the lot number.")
+      if (kind === "add" && this.needsExpiry(levels, lotSlot.newLot)) return this.error(form, `Enter when lot ${lotSlot.newLot.number.value.trim()} expires.`)
       if (this.item.track_lots && kind !== "add" && !lot) return this.error(form, "Choose which lot.")
       const reason = form.querySelector("select[name='reason']")?.value
       const payload = { location_id: Number(place.value), change: kind, quantity: q, reason, note: noteInput.value.trim() || null, ...this.lotPayload(lot) }
@@ -317,25 +474,74 @@ export class StockScreen {
     }
   }
 
+  // A new lot of an item that keeps track of expiry dates needs its date; a lot this device knows has one.
+  needsExpiry(levels, newLot) {
+    if (!this.item.track_expiry || !newLot || newLot.expires.value) return false
+    const number = newLot.number.value.trim().toLowerCase()
+    return !(this.data.levelsByItem.get(this.item.id) || []).some(level => String(level.lot_number || "").toLowerCase() === number)
+  }
+
+  // "Add what came in" from Delivery arrived (ADR-075): where it went, how many, and the lot and its expiry; always
+  // added, as Received.
+  deliveryFields(form) {
+    const init = this.initial
+    const levels = levelsAt(this.data, this.item, this.places)
+    const place = this.placeSelect(levels, init.location_id, { all: true })
+    const quantity = numberInput(init.quantity || "1")
+    const newLot = this.item.track_lots ? { number: textInput("", init.lot_number), expires: el("input", { type: "date", class: "input", value: init.lot_expires_on || null }) } : null
+    append(form, field("Where did it go?", place), field(`How many came? (${this.item.unit || "ea"})`, quantity),
+      newLot ? el("div", { class: "grid sm:grid-cols-2 gap-4" }, field("Lot number", newLot.number), field(this.item.track_expiry ? "Expires" : "Expires (optional)", newLot.expires)) : null,
+      this.button("Save", "btn-primary btn-lg w-full", null, "submit"))
+    return () => {
+      const q = amount(quantity.value)
+      const lot = newLot?.number.value.trim()
+      if (!positive(q)) return this.error(form, "Enter how many, like 2 or 2.5.")
+      if (newLot && !lot) return this.error(form, "Enter the lot number.")
+      if (this.needsExpiry(levels, newLot)) return this.error(form, `Enter when lot ${lot} expires.`)
+      const payload = { location_id: Number(place.value), change: "add", reason: "receipt", quantity: q }
+      if (newLot) Object.assign(payload, { lot_number: lot, lot_expires_on: newLot.expires.value || null })
+      this.save("adjustment.create", payload, `added ${quantityText(q, this.item)} of ${this.item.name}${lot ? `, lot ${lot},` : ""} to ${this.name(place.value)}`)
+    }
+  }
+
   wasteFields(form) {
+    const init = this.initial
     const levels = levelsAt(this.data, this.item, this.places)
     if (!levels.length) {
-      form.append(el("p", { class: "text-muted" }, "None of it where you work, as far as this device knows."))
+      append(form, el("p", { class: "text-muted" }, "None of it where you work, as far as this device knows."))
       return () => {}
     }
-    const place = this.placeSelect(levels)
-    const lots = this.lotSlot(levels, place)
-    const quantity = numberInput()
+    const place = this.placeSelect(levels, init.location_id)
+    const quantity = numberInput(init.quantity || "1")
+    let touched = !!init.quantity
+    quantity.addEventListener("input", (event) => { if (event.isTrusted) touched = true })
+    let lots
+    const short = this.shortHint(quantity, () => this.available(levels, place.value, lots?.lots?.value))
+    const reasonChosen = () => form.querySelector("input[name='reason']:checked")?.value
+    // A lot past its date, or thrown out because it expired, starts at all of it (as online).
+    const wholeLot = () => {
+      const option = lots?.lots?.selectedOptions[0]
+      if (touched || !option) return
+      quantity.value = "whole" in option.dataset || reasonChosen() === "expired" ? option.dataset.available : "1"
+      short.check()
+    }
+    lots = this.lotSlot(levels, place, { value: init.lot_id, onChange: () => { wholeLot(); short.check() } })
     const reasons = el("fieldset", {}, el("legend", { class: "label mb-2" }, this.config.question || "Why?"),
-      el("div", { class: "grid grid-cols-2 gap-2" }, (this.config.reasons || []).map(([value, label]) =>
-        el("label", { class: "flex items-center gap-2 rounded-xl border border-line px-3 min-h-12 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent" },
-          el("input", { type: "radio", name: "reason", value, class: "sr-only" }), el("span", { class: "text-[14px] font-medium" }, label)))))
-    const noteInput = textInput("Optional")
-    form.append(field("Quantity", quantity), reasons, field("From", place), lots, field("Note", noteInput), this.button(this.heading, "btn-primary btn-lg w-full", null, "submit"))
+      el("div", { class: "grid grid-cols-2 gap-2" }, (this.config.reasons || []).map(([value, label]) => {
+        const input = el("input", { type: "radio", name: "reason", value, class: "sr-only" })
+        if (value === init.reason) input.checked = true
+        input.addEventListener("change", wholeLot)
+        return el("label", { class: "flex items-center gap-2 rounded-xl border border-line px-3 min-h-12 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:text-accent-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent" },
+          input, el("span", { class: "text-[14px] font-medium" }, label))
+      })))
+    const noteInput = textInput("Optional", init.note)
+    append(form, this.quantityField("Quantity", quantity, short), reasons, field("From", place), lots, field("Note", noteInput), this.button(this.heading, "btn-primary btn-lg w-full", null, "submit"))
+    wholeLot()
+    short.check()
     return () => {
       const lot = lots.lots?.value
       const have = this.available(levels, place.value, lot)
-      const reason = form.querySelector("input[name='reason']:checked")?.value
+      const reason = reasonChosen()
       if (!positive(quantity.value)) return this.error(form, "Enter how many, like 2 or 2.5.")
       if (!reason) return this.error(form, this.config.missing || "Choose why.")
       if (Number(amount(quantity.value)) > have) return this.error(form, `Only ${quantityText(have, this.item)} there, as far as this device knows.`)
@@ -347,19 +553,34 @@ export class StockScreen {
   }
 
   useFields(form) {
+    const init = this.initial
     const levels = levelsAt(this.data, this.item, this.places)
-    // Where staff use stock on jobs, the work order or RO number it went on (ADR-064).
-    const jobReference = this.config.job_reference ? textInput("Optional: a work order or RO number") : null
+    // Where staff use stock on jobs, the work order or RO number it went on (ADR-064): today's, as online (ADR-075).
+    const jobReference = this.config.job_reference ? textInput("Optional: a work order or RO number", init.job_reference ?? todaysJobReference(this.data)) : null
     if (jobReference) jobReference.maxLength = 60
-    const place = this.placeSelect(levels, null, { all: true })
-    const lots = this.lotSlot(levels, place)
-    const quantity = numberInput()
+    const place = this.placeSelect(levels, init.location_id, { all: true })
+    const quantity = numberInput(init.quantity || "1")
     const back = el("input", { type: "checkbox", class: "checkbox" })
-    const noteInput = textInput("Optional")
-    form.append(field("Quantity", quantity), field("From", place), lots,
+    back.checked = init.returned === "1"
+    let lots
+    const short = this.shortHint(quantity, () => this.available(levels, place.value, lots?.lots?.value), () => back.checked)
+    lots = this.lotSlot(levels, place, { value: init.lot_id, onChange: () => short.check() })
+    const noteInput = textInput("Optional", init.note)
+    const placeField = field("From", place)
+    const submit = this.button(this.heading, "btn-primary btn-lg w-full", null, "submit")
+    // Brought back unused: the form says what Save will do ("Back to where?", "Put back 2 ea").
+    const relabel = () => {
+      placeField.querySelector("label").textContent = back.checked ? "Back to where?" : "From"
+      submit.textContent = back.checked ? `Put back ${[amount(quantity.value) || null, amount(quantity.value) ? this.item.unit : null].filter(Boolean).join(" ")}` : this.heading
+      short.check()
+    }
+    back.addEventListener("change", relabel)
+    quantity.addEventListener("input", relabel)
+    append(form, this.quantityField("Quantity", quantity, short), placeField, lots,
       el("label", { class: "flex items-center gap-3 min-h-11 text-[14px]" }, back, "Brought back unused"),
-      jobReference ? field("Job reference", jobReference) : null, field("Note", noteInput), this.button(this.heading, "btn-primary btn-lg w-full", null, "submit"))
-    return () => {
+      jobReference ? field("Job reference", jobReference) : null, field("Note", noteInput), submit)
+    relabel()
+    return async () => {
       const lot = lots.lots?.value
       const returning = back.checked
       const have = this.available(levels, place.value, lot)
@@ -367,6 +588,8 @@ export class StockScreen {
       if (!returning && Number(amount(quantity.value)) > have) return this.error(form, `Only ${quantityText(have, this.item)} there, as far as this device knows.`)
       if (this.item.track_lots && !lot) return this.error(form, "Choose which lot.")
       const reference = jobReference?.value.trim().replace(/\s+/g, " ") || null
+      // Offered again for the rest of the day, as the server does with the last one used (ADR-075).
+      if (jobReference) await new OfflineStore({ user: this.user, org: this.org }).rememberJobReference(reference)
       this.save("adjustment.create", { location_id: Number(place.value), change: returning ? "add" : "remove", reason: returning ? "return" : "usage", quantity: amount(quantity.value),
         job_reference: reference, note: noteInput.value.trim() || null, ...this.lotPayload(lot) },
         `${returning ? "brought back" : "used"} ${quantityText(amount(quantity.value), this.item)} of ${this.item.name}${reference ? ` (${reference})` : ""}`)
@@ -375,24 +598,28 @@ export class StockScreen {
 
   // Lending something out (CheckoutsController, ADR-053): to whom, from where, until when.
   checkoutFields(form) {
+    const init = this.initial
     const levels = levelsAt(this.data, this.item, this.places)
     if (!levels.length) {
-      form.append(el("p", { class: "text-muted" }, "None of it where you can lend it from, as far as this device knows."))
+      append(form, el("p", { class: "text-muted" }, "None of it where you can lend it from, as far as this device knows."))
       return () => {}
     }
     const holders = this.config.holders || []
-    const who = select([["", "Choose who"], ...holders, ["new", "Someone new"]], "", { required: false })
-    const newName = textInput("Their name")
-    const newSlot = el("div", { hidden: true }, field("Name", newName))
+    const who = select([["", "Choose who"], ...holders, ["new", "Someone new"]], init.holder || "", { required: false })
+    const newName = textInput("Their name", init.new_person_name)
+    const newSlot = el("div", { hidden: who.value !== "new" }, field("Name", newName))
     who.addEventListener("change", () => { newSlot.hidden = who.value !== "new" })
-    const place = this.placeSelect(levels)
-    const lots = this.lotSlot(levels, place)
-    const quantity = numberInput()
+    const place = this.placeSelect(levels, init.location_id)
+    const quantity = numberInput(init.quantity || "1")
+    let lots
+    const short = this.shortHint(quantity, () => this.available(levels, place.value, lots?.lots?.value))
+    lots = this.lotSlot(levels, place, { value: init.lot_id, onChange: () => short.check() })
     const due = el("input", { type: "date", class: "input", value: this.config.due_on || "" })
     const condition = textInput("Optional")
-    const noteInput = textInput("Optional")
-    form.append(field("Who's taking it", who), newSlot, field("From", place), lots, field("Quantity", quantity),
+    const noteInput = textInput("Optional", init.note)
+    append(form, field("Who's taking it", who), newSlot, field("From", place), lots, this.quantityField("Quantity", quantity, short),
       field("Due back", due), field("Condition", condition), field("Note", noteInput), this.button("Check out", "btn-primary btn-lg w-full", null, "submit"))
+    short.check()
     return () => {
       const lot = lots.lots?.value
       const have = this.available(levels, place.value, lot)
@@ -460,12 +687,13 @@ export class StockScreen {
 
   async restock(needs) {
     const moved = []
+    const ids = []
     for (const need of needs) {
-      await queueChange({ user: this.user, org: this.org, type: "transfer.create", label: `moved ${quantityText(need.quantity, need.item)} of ${need.item.name} to ${this.name(this.placeId)}`,
-        payload: { item_id: need.item.id, from_location_id: need.source.location_id, to_location_id: Number(this.placeId), quantity: String(need.quantity), ...this.lotPayload(need.source.lot_id || (need.source.lot_number && `new:${need.source.lot_number}`)) } })
+      ids.push(await queueChange({ user: this.user, org: this.org, type: "transfer.create", label: `moved ${quantityText(need.quantity, need.item)} of ${need.item.name} to ${this.name(this.placeId)}`,
+        payload: { item_id: need.item.id, from_location_id: need.source.location_id, to_location_id: Number(this.placeId), quantity: String(need.quantity), ...this.lotPayload(need.source.lot_id || (need.source.lot_number && `new:${need.source.lot_number}`)) } }))
       moved.push(`${quantityText(need.quantity, need.item)} ${need.item.name}`)
     }
-    this.message = [`Saved on this device: moved ${moved.join(", ")} to ${this.name(this.placeId)}. It's sent when you're back online.`, true]
+    this.saved(ids, `moved ${moved.join(", ")} to ${this.name(this.placeId)}`)
     this.onSaved?.()
   }
 }
