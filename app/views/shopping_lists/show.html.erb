@@ -2,7 +2,7 @@
 <div class="max-w-3xl mx-auto">
   <%= page_header("Shopping list", subtitle: (@purchasing ? nil : "What's low or out, and how much to buy."), back: { path: dashboard_path, label: "Home" }) do %>
     <% unless @purchasing || @list.empty? %>
-      <button type="button" class="btn-secondary btn-sm no-print" data-controller="print" data-action="print#print"><%= icon("printer", class: "size-4") %> Print</button>
+      <%= render "shared/print_button" %>
     <% end %>
   <% end %>
 
