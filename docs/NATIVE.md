@@ -17,7 +17,7 @@ native/android   Kotlin, Hotwire Native Android (Gradle)
 | Start URL | `GET /` | Redirects to the last organization's dashboard, or to sign-in |
 | Tab entry points | `GET /go/home`, `/go/items`, `/go/counts`, `/go/locations`, `/go/scan`, `/go/activity`, `/go/search`, `/go/more` | Redirect into the last-used organization (`/go/scan?open=1` keeps `?open=1`: the Scan page's camera opens at once) |
 | Path configuration | `GET /configurations/ios_v1.json`, `/configurations/android_v1.json` | Hotwire Native rules (modal contexts, pull-to-refresh) |
-| Native detection | User-Agent contains `Hotwire Native` | Rails hides web chrome (sidebar, tab bar) for native |
+| Native detection | User-Agent contains `Hotwire Native`; from an Android web view (`; wv)`), also the `native_app=1` cookie the Android app sets at launch, since its service worker's requests carry the plain web view user agent (`NativeAppRecognition`) | Rails hides web chrome (sidebar, tab bar) for native |
 | Device token | `POST /o/<org>/native/device_token` (session cookie + CSRF, called by web JS) | Returns `{token, expires_at, organization, api_base, scopes}` |
 | Offline replay | `POST /api/v1/sync/mutations` with `Authorization: Bearer <token>` | Body `{ mutations: [{id, type, payload, recorded_at}], sent_at }` → `{ results: [{id, status: applied\|conflict\|rejected, ...}] }` |
 | Token check | `GET /api/v1/me` | 401 ⇒ token revoked/expired/membership removed |
@@ -120,11 +120,11 @@ Prints labels on a Bluetooth label printer (Phomemo M110/M120/M220, ADR-063). Th
 | web → native | `forget` | `{}` | |
 | web → native | `pdf` | `{ name, data: base64 }`: a PDF for the system's preview (Print, Share), instead of loading it into the web view, which leaves the page behind it stuck | `{ ok }` |
 
-### `print` (iOS)
-The system print sheet for the page on screen, since `window.print()` does nothing in the app's web view. The page's
-print styles apply, as in a browser (`.no-print` is left out). A Print button (`shared/_print_button`) starts hidden in
-the app and `bridge--print` shows it, so an app without the component (before 2.1.0 build 33, and Android for now)
-never shows a button that does nothing. A popover on iPad.
+### `print` (iOS, Android)
+The system print sheet (Android: print dialog) for the page on screen, since `window.print()` does nothing in the app's
+web view. The page's print styles apply, as in a browser (`.no-print` is left out). A Print button
+(`shared/_print_button`) starts hidden in the app and `bridge--print` shows it, so an app without the component (iOS
+before 2.1.0 build 33) never shows a button that does nothing. A popover on iPad.
 
 | Direction | Event | Data |
 |---|---|---|

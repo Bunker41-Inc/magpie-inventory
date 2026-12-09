@@ -14,6 +14,8 @@ import ca.bunker41.magpie.MagpieApplication
 import ca.bunker41.magpie.R
 import ca.bunker41.magpie.offline.MutationOutcome
 import ca.bunker41.magpie.offline.QueueSnapshot
+import ca.bunker41.magpie.web.CameraPermission
+import ca.bunker41.magpie.web.CameraPermissionHost
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -25,7 +27,7 @@ import dev.hotwire.navigation.navigator.NavigatorConfiguration
 import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 import kotlinx.coroutines.launch
 
-class MainActivity : HotwireActivity() {
+class MainActivity : HotwireActivity(), TabRestarter, CameraPermissionHost {
     private lateinit var tabs: TabsController
     private lateinit var bottomNav: BottomNavigationView
     private var pendingDeepLink: String? = null
@@ -33,12 +35,19 @@ class MainActivity : HotwireActivity() {
     private var banner: Snackbar? = null
     private var bannerKey: String? = null
 
+    /** The pages' camera permission, asked here so the answer outlives the screen that asked. */
+    override val cameraPermission = CameraPermission(this)
+
     /**
-     * Lower priority than Hotwire's own back callback (which pops the current tab's stack and
-     * is only enabled when there is something to pop): at a tab's root, Back returns to Home.
+     * On every tab but Home: Back pops the tab's own pages first, as Hotwire's back callback does,
+     * and returns to Home from the tab's first page. It's checked before Hotwire's callback, so it
+     * must do both: going straight to Home would leave the tab's pages behind.
      */
     private val backToHome = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = tabs.select(MagpieTab.HOME)
+        override fun handleOnBackPressed() {
+            val navigator = delegate.currentNavigator
+            if (navigator?.host?.navController?.previousBackStackEntry != null) navigator.pop() else tabs.select(MagpieTab.HOME)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,6 +91,17 @@ class MainActivity : HotwireActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_TAB, tabs.selected.name)
+    }
+
+    // ---- Signing in and out -------------------------------------------------------
+
+    /**
+     * Starts every tab again on Home, as at launch ([SessionChange]). Each started tab goes back
+     * to its first page; the web views share the cookie store, so they open signed in (or out).
+     */
+    override fun restartTabs() {
+        tabs.select(MagpieTab.HOME)
+        delegate.resetNavigators()
     }
 
     // ---- Scan tab -------------------------------------------------------------
