@@ -58,5 +58,6 @@ refs = ids.slice("spot_check", "last_count", "approval", "po_draft", "po_waiting
           .to_h { |key, record| [ "#{key}_ref", record.reference ] }
 ids = ids.transform_values { |record| record.respond_to?(:id) ? record.id : record }.merge(refs)
 ids["label_items"] = items.joins(:item_barcodes).distinct.limit(3).pluck(:id).map { |id| "item_ids[]=#{id}" }.join("&")
+ids["oil_filter_code"] = items.find(ids["oil_filter"]).code # typed on the Scan page
 
 puts ids.to_json

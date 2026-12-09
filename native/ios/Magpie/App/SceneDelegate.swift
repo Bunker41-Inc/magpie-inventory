@@ -113,41 +113,19 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     // MARK: Scan tab
 
-    /// The Scan tab opens the native scanner in `lookup` mode. On a result we make sure the web scan page
-    /// (`/go/scan`, a modal per path configuration) is showing, then dispatch `scanner:external` into it.
-    /// The web scanner controller owns the lookup request and navigation, so no business logic lives here.
+    /// The Scan tab pulls the trigger of the scanner head on screen: the counter's while counting one at a time
+    /// (ADR-070), or the Scan page's. With none on screen it opens the Scan page with its camera opening (ADR-081),
+    /// on the tab you're on (path configuration: `?open=1` isn't a modal), so the Scan tab stays in view and pulls the
+    /// page's trigger from then on, as the side buttons do. The page looks codes up and shows what they are; no
+    /// business logic lives here. Builds before 33 present the full-screen scanner here and hand the code to `/go/scan`
+    /// (`scanner:external`), which the page still takes (docs/NATIVE.md).
     private func presentScanner() {
-        // Counting one at a time, the counter's own scanner head reads the code (ADR-070): the tab pulls its trigger.
-        let webView = tabBarController.activeNavigator.activeWebView
+        let navigator = tabBarController.activeNavigator
+        let webView = navigator.activeWebView
         Task { @MainActor [weak self] in
             if let pulled = try? await webView.evaluateJavaScript("window.MagpieScanHeadPull?.() === true") as? Bool, pulled { return }
-            self?.presentLookupScanner()
-        }
-    }
-
-    private func presentLookupScanner() {
-        guard let host = window?.rootViewController else { return }
-        let scanner = ScannerViewController(options: .init(title: "Scan", continuous: false))
-        scanner.onCode = { [weak self] scanned in
-            self?.handOff(scanned)
-        }
-        ScannerPresenter.present(scanner, from: host)
-    }
-
-    private func handOff(_ scanned: ScannedCode) {
-        let navigator = tabBarController.activeNavigator
-        if !(navigator.activeWebView.url?.path.hasSuffix("/scan") ?? false) {
-            navigator.route(baseURL.appendingPathComponent("go/scan"))
-        }
-        let script = ScanHandoff.script(code: scanned.code, symbology: scanned.symbology.rawValue)
-        Task { @MainActor in
-            // Wait (up to ~10 s) for the scan page and its Stimulus controller to be ready.
-            for _ in 0..<40 {
-                try? await Task.sleep(for: .milliseconds(250))
-                let webView = navigator.activeWebView
-                guard webView.url?.path.hasSuffix("/scan") == true else { continue }
-                if let delivered = try? await webView.evaluateJavaScript(script) as? Bool, delivered { return }
-            }
+            guard let self else { return }
+            navigator.route(ScanPage.url(from: webView.url, baseURL: baseURL))
         }
     }
 }

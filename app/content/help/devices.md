@@ -39,7 +39,7 @@ You can add Magpie to a phone's or tablet's home screen, and install it on a com
 - **Android (Chrome):** open the browser menu, then **Add to Home screen** or **Install app**.
 - **Computer (Chrome or Edge):** use the install button in the address bar, or **Install** in the browser menu.
 
-On Android and on a computer, touch and hold the Magpie icon (or right-click it) for a **Scan** shortcut that opens the scanner in your last organization. iPhone and iPad don't offer shortcuts for home-screen web apps.
+On Android and on a computer, touch and hold the Magpie icon (or right-click it) for a **Scan** shortcut that opens the **Scan** page in your last organization, its camera on. iPhone and iPad don't offer shortcuts for home-screen web apps.
 
 The exact words depend on the browser and its version. Everything works the same as in the browser, including the camera and counting without a connection. See [Counting without a connection](/help/counting-offline).
 
@@ -55,6 +55,7 @@ What a scan does depends on where you are:
 
 - If the cursor is in a box, such as **Search**, an item's barcode field or **Type a code**, the scanner types the code into it.
 - On a counting screen, a scan counts. Where a screen asks for an item, such as **Update stock** or **Log waste**, it chooses the item. When receiving an order, it adds a serial number.
+- On the **Scan** page, it shows what the code is under the scanner, as **SCAN** does.
 - Anywhere else, Magpie looks the code up and opens the item or place it belongs to. If nothing has that code, the scan sheet says so, and people who can add items get **Create item**.
 
 Every trigger pull counts, even the same code twice in a row, so scanning five identical boxes counts five. A code needs at least four characters to be picked up when the cursor isn't in a box. See [Scanning barcodes](/help/scanning).

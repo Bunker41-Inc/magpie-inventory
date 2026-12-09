@@ -30,8 +30,9 @@ class AccessibilityTest < ApplicationSystemTestCase
                                                        in_org(@org, "/imports/#{@sales.id}"), in_org(@org, "/waste"),
                                                        in_org(@org, "/imports/#{@stock_import.id}"), "/join/#{@invite_link.token}",
                                                        in_org(@org, "/notifications?tab=attention&group=#{@alert_group.key}"),
-                                                       in_org(@org, "/notifications?tab=attention&cleared=today") ])
+                                                       in_org(@org, "/notifications?tab=attention&cleared=today"), in_org(@org, "/scan") ])
     report("crawl", findings, visited)
+    assert_includes visited.keys, "/o/:org/scan" # no link leads there: the tab bar's Scan button does
     assert_operator visited.size, :>=, 90, "the crawl should reach most screens (reached #{visited.size})"
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
   end
@@ -41,11 +42,13 @@ class AccessibilityTest < ApplicationSystemTestCase
     viewport(320, 800)
     overflowing = []
     findings, visited = crawl(in_org(@org, "/"), extra: [ "/account", in_org(@org, "/counts/#{@review_count.id}/review?filter=all"),
-                                                       in_org(@org, "/notifications?tab=attention&group=#{@alert_group.key}") ]) do |key|
+                                                       in_org(@org, "/notifications?tab=attention&group=#{@alert_group.key}"),
+                                                       in_org(@org, "/scan") ]) do |key|
       overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
       overflowing << "#{key} (#{overflow}px)" if overflow.positive?
     end
     report("phone-dark", findings, visited)
+    assert_includes visited.keys, "/o/:org/scan"
     assert_operator visited.size, :>=, 90
     assert findings.empty?, "Accessibility violations on #{findings.size} of #{visited.size} pages:\n#{format_violations(findings)}"
     assert overflowing.empty?, "Horizontal scrolling at 320px (WCAG 1.4.10): #{overflowing.join(', ')}"

@@ -35,19 +35,19 @@ class GuideLooseEndsTest < ActionDispatch::IntegrationTest
 
   # ---- Scan shortcut ----------------------------------------------------------------
 
-  test "the home-screen Scan shortcut opens Scan in your organization, after signing in if need be" do
+  test "the home-screen Scan shortcut opens Scan in your organization, its camera opening, after signing in if need be" do
     get "/manifest.json"
     shortcut = JSON.parse(response.body)["shortcuts"].find { |s| s["name"] == "Scan" }
-    assert_equal "/go/scan", shortcut["url"]
+    assert_equal "/go/scan?open=1", shortcut["url"]
 
     get shortcut["url"]
-    assert_redirected_to "/o/#{@org.slug}/scan"
+    assert_redirected_to "/o/#{@org.slug}/scan?open=1"
 
     sign_out @user
     get shortcut["url"]
     assert_redirected_to new_user_session_path
     post user_session_path, params: { user: { email: @user.email, password: "correct horse battery" } }
-    assert_redirected_to "/go/scan"
+    assert_redirected_to "/go/scan?open=1"
   end
 
   # ---- hand scanners ----------------------------------------------------------------

@@ -1515,6 +1515,37 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   history: a new organization sees none for a while. The shopping list doesn't track partly bought lines or prices;
   buying through vendors is what purchase orders are for.
 
+## ADR-081 The Scan button opens a lookup scanner: the counter's scanner head, to see what a code is
+* **Context.** The main Scan button (the web tab bar's, the iPhone app's Scan tab) opened a full-screen camera that
+  read whatever came into view and went straight to it, so each lookup was a new screen and back again. Counting had
+  meanwhile got a scanner built into the clicker (ADR-070) that reads one code per pull of a trigger, which the owner
+  liked, and asked for the same instrument for looking things up.
+* **Decision.** The Scan page (`/o/<org>/scan`) is that scanner head on its own: the camera window behind its shutter,
+  the tape under it and **SCAN** at the bottom, with the counter's look in both themes and none of its counting parts.
+  One pull reads one code and gives up after 2.5 s, as counting does (`scan_head_controller.js`, mode "lookup").
+  A read is looked up (`POST /scan`, mode `lookup`, which now also sends what's on hand as the app writes it, the SKU,
+  where most of it is among the places the person can see and in how many, the picture, and a serial number's state);
+  the light waits for the answer and goes green for anything found, amber for a code that's nothing, and the tape says
+  what it is, without leaving the page. Tapping it opens the item or place; an unknown code offers **Create an item with
+  this barcode** to people who can add items. The tape keeps the last answer, the three before it are listed under the
+  scanner, and each is read out. **Type a code** stays under the scanner and shows its answer the same way, as does a
+  hand scanner; a computer puts the cursor in it, a phone doesn't (its keyboard would cover the scanner).
+  The tab bar's Scan button goes to the page with `?open=1`, which opens the camera at once, and on the page (or with
+  the counter on screen) it pulls the trigger instead; other scan buttons and the stock screens' scanners are as they
+  were. In the iPhone app (build 33) the Scan tab does the same: it pulls the scanner head on screen, else routes to
+  `/o/<org>/scan?open=1` for the organization on screen (`/go/scan?open=1` elsewhere), which the path configuration
+  pushes onto the current tab rather than presenting as a modal, so the Scan tab stays in view; the page uses the
+  `scan-head` component and the side buttons unchanged. The home-screen Scan shortcut opens `/go/scan?open=1` too.
+  The service worker keeps the page; offline, or when the server doesn't answer within 5 s, a code is looked up on the
+  device's copy (ADR-048): items by label code, barcode or SKU and places by label code, marked "on this device", and
+  anything else says it needs a connection.
+* **Consequences.** Looking up several things is one screen and one button, the way counting is. Older app builds
+  (the App Store's before 33) still present their full-screen scanner from the Scan tab and hand the code to `/go/scan`,
+  where the page shows it on the tape; on the page itself their scanner head opens that full-screen scanner in lookup
+  mode. Android works the same way until it has the `scan-head` component. Serial numbers aren't on the device, so they
+  need a connection. Home's **Scan**, Search's scan button and the items list's still open the full-screen scanner and
+  go to what they find. The help's screenshot of an unknown code needs capturing again.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
@@ -1549,6 +1580,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 | Kit suggestions (ADR-080) | Items on the same job reference and day, 3 or more jobs in 90 days, up to 8 items; 3 on Kits; turned down for everyone | `Kits::Suggestions::MIN_JOBS`, `DAYS`, `MAX_ITEMS`; `KitsController::SUGGESTIONS` |
 | Search ranks what you used (ADR-080) | Your changes in the last 30 days, within each kind of match | `StockHabits::RECENT_DAYS`, `Items::Search#ranked` |
 | How much the shopping list buys (ADR-080) | Usually reorder, else 4 weeks' use where there's enough history (ADR-078), or back above the minimum in whole units if that's more | `ShoppingList#amount` |
+| The Scan page's tape (ADR-081) | The last answer and the 3 before it; the server gets 5 s before the device's copy answers | `lookup_scanner_controller.js` (`KEEP`, `SERVER_WAIT_MS`) |
 | Invite links (ADR-077) | 7 days, 10 people; 1, 7 or 30 days and 1 to 50 people to choose from | `InviteLink::EXPIRY_CHOICES`, `USES_CHOICES` |
 | Waiting notice on a queued import | After 2 minutes without starting | `Import::WAITING_NOTICE_AFTER` |
 | Import: sleeves, cases and boxes with a count | Counted one by one, with the container as a pack (a checkbox turns it off) | `Imports::Units`, import option `packs_from_units` |

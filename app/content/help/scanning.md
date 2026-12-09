@@ -4,7 +4,7 @@ summary: "Scan with your phone or computer camera, a hand scanner that types, or
 chapter: scanning
 position: 1
 learn:
-  - How to scan with the camera in your browser, and what to do when it can't start.
+  - How to look things up with the Scan page's scanner, and what to do when the camera can't start.
   - How hand scanners that type like a keyboard work in Magpie.
   - What a scan does on each screen, from looking up an item to counting and receiving.
   - Which barcode formats Magpie reads, and why a UPC-A and an EAN-13 can be the same code.
@@ -14,9 +14,20 @@ keywords: [scan, scanner, scanning, barcode, qr, qr code, camera, webcam, usb, b
 Magpie reads barcodes and QR codes with the camera of your phone, tablet or computer, with a hand scanner that types like a keyboard, or from a code you type. In the iPhone and Android apps, the same scan buttons open the app's own scanner ([Using Magpie on your devices](/help/devices)).
 
 ## Scan with the camera
-Open the scanner from any scan button: the round button in the middle of the tab bar on a phone, **Scan** on Home, the scan button on **Search**, **Scan to count** on a count, or **Scan it** and **Scan an item** on the stock screens.
+The round button in the middle of the tab bar on a phone (the **Scan** tab in the iPhone app) opens the **Scan** page with its camera on. It's the same scanner as the one on a count: the camera in a window, a strip under it that says what you scanned, and a **SCAN** button. Nothing you scan here changes anything.
 
-The **Scan** sheet opens with the camera. Hold the code inside the box. When Magpie reads it, the phone vibrates (where it can), plays a short tone and opens what it found.
+1. Hold the red line across the barcode or QR code.
+2. Press **SCAN**. Each press reads one code.
+3. The light goes green and the strip shows what it is: an item's name, picture, SKU, where most of it is and how many are on hand, or a place's name. A serial number shows its item, the serial number and whether it's in stock, checked out, retired or lost.
+4. Tap what it shows to open it, or press **SCAN** again for the next code.
+
+While the Scan page is open, the tab bar's scan button presses **SCAN** too, and so do the iPhone app's side buttons. The three codes before the last one are listed under the scanner, under **Before that**, so you can go back to them.
+
+If nothing is read in a couple of seconds, the scanner says so: hold the red line across the barcode and press **SCAN** again. The camera turns off with **×**, when you go to another page or when you leave the app. Opened any other way, the page starts with the scanner shut: tap it to open the camera.
+
+Under the scanner, **Type a code** and **Look up** show a typed code in the same strip, for a label that won't scan. On a computer the cursor starts in the box.
+
+The other scan buttons open the **Scan** sheet instead: **Scan** on Home, the scan button on **Search** and the item list, **Scan to count** on a count, or **Scan it** and **Scan an item** on the stock screens. Hold the code inside the box. When Magpie reads it, the phone vibrates (where it can), plays a short tone and opens what it found.
 
 The sheet also has:
 
@@ -32,21 +43,22 @@ The camera turns off when you close the sheet, go to another page or leave the a
 ![The Scan sheet on a phone, with the camera preview, the Or type a code box and Scan from a photo](scanning-sheet-phone "The scanner")
 
 ### When the camera can't start
-The sheet says why, and puts the cursor in the code box so you can type instead:
+The scanner says why. On the Scan page, type the code under the scanner instead; the sheet puts the cursor in its code box for you.
 
 - "Camera access is blocked": allow the camera for this site in your browser settings.
+- "Magpie isn't allowed to use the camera" (in the iPhone app): turn on **Camera** in **Settings › Magpie**.
 - "The camera needs a secure (https) connection": the camera only works on a secure address.
 - "No camera was found": type the code, or use **Scan from a photo**.
 
 More fixes are in [The camera won't scan](/help/troubleshooting-camera).
 
-> Note: Looking up a scan needs a connection. Offline, the scanner says so. Counting is different: counts keep working offline and send when you're back ([Counting without a connection](/help/counting-offline)).
+> Note: Offline, the Scan page still opens on a device that has been online since signing in, and looks codes up in the device's copy of your items and places: what it finds says **on this device**. Anything else, such as a serial number, needs a connection, and the strip says so. The Scan sheet needs a connection to look a code up. Counting keeps working offline and sends when you're back ([Counting without a connection](/help/counting-offline)).
 
 ## Use a hand scanner
 USB and Bluetooth scanners that act as a keyboard work on any screen, with nothing to set up in Magpie. The scanner needs to send Enter (or Tab) after each code, which most do out of the box, and codes need at least four characters.
 
 - **When the cursor is in a text box** (a search box, **Add a barcode**, a quantity), the scanner types into it like a keyboard. On **Search**, the cursor starts in the box, so a scan searches for the code.
-- **Anywhere else**, Magpie treats it as a scan for the screen you're on, the same as that screen's own scan button: on a count you're counting, it counts; where a screen asks for an item (**Scan an item**, **Log waste**, **Use on a job**), it chooses the item; when receiving an order, it adds a serial number. On other screens it looks the code up and opens the item or place.
+- **Anywhere else**, Magpie treats it as a scan for the screen you're on, the same as that screen's own scan button: on a count you're counting, it counts; where a screen asks for an item (**Scan an item**, **Log waste**, **Use on a job**), it chooses the item; when receiving an order, it adds a serial number; on the **Scan** page, it shows what the code is. On other screens it looks the code up and opens the item or place.
 
 Each trigger pull is one scan, so scanning five identical items counts five.
 
@@ -57,7 +69,8 @@ What happens depends on where you scan. On the screens below that have their own
 
 | Where you scan | What happens |
 |---|---|
-| Home, **Search**, the item list, the tab bar | Opens the item or place. A serial number opens its item. |
+| The tab bar (the **Scan** page) | Shows what the item or place is, under the scanner, and stays ready for the next code. |
+| Home, **Search**, the item list | Opens the item or place. A serial number opens its item. |
 | **Update stock** (**Scan an item**) | Opens Update stock for the item. A place label starts it at that place. |
 | **Move stock** (**Scan an item**) | Opens Move stock for the item. A place label moves stock from that place. |
 | **Check out** (**Scan an item**) | Opens the check-out for that item. |
@@ -91,11 +104,11 @@ A UPC-E barcode (the short one on small packages) is matched to its full UPC-A f
 ![An item page opened by scanning a 12-digit UPC-A code, with the item's 13-digit EAN barcode listed under Barcodes](scanning-upc-ean "UPC-A and EAN-13 match")
 
 ## When a code isn't recognized
-Nothing changes. The scanner says "We don't recognize" and the code, and offers **Scan again**. People who can add items also get **Create item**, which opens a new item with that barcode filled in. To give the code to an item you already have, open the item and add it under **Barcodes**.
+Nothing changes. On the Scan page the light goes amber and the strip says "We don't recognize" and the code; people who can add items also get **Create an item with this barcode**, which opens a new item with that barcode filled in. The Scan sheet says the same and offers **Scan again**, and **Create item** to people who can add items. To give the code to an item you already have, open the item and add it under **Barcodes**.
 
 On a count, unrecognized codes are kept with what was counted so you can name them later. See [Counting your inventory](/help/counting).
 
-![The Scan sheet on a phone after a code that matched nothing, saying nothing was changed, with Create item and Scan again](scanning-unknown-phone "An unknown code")
+![The Scan page on a phone after a code that matched nothing: the scanner's strip says We don't recognize NOT-A-REAL-CODE with Create an item with this barcode, and the oil filter scanned before it is listed under Before that](scanning-unknown-phone "An unknown code")
 
 ## QR labels and phone cameras
 Magpie's QR labels hold a short link ending in **/s/** and the label code. Any phone's camera app can open it: Magpie asks the person to sign in if they need to, then opens the item or place. The link only works for people in that organization, and a place only for people allowed there. Inside Magpie's own scanner the link is read as the label code, so it never leaves the organization you're in.
