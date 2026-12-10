@@ -107,13 +107,17 @@ export class Outbox {
   }
 }
 
-// Removes everything offline kept on this device (sign-out / account switch): the outbox, count snapshots
-// (magpie-kv) and the items, places and stock (magpie-store).
-export async function clearAll() {
+// Removes what's kept offline on this device: the outbox, count snapshots (magpie-kv) and the items, places and stock
+// (magpie-store). Signing out removes everyone's. An account switch passes keep, the signed-in person's id: their own
+// databases (named "<prefix>:<user>:<organization>") stay, since the page that just opened may already have queued a
+// count in them, and deleting it would lose that count with nothing left to send.
+export async function clearAll({ keep = null } = {}) {
   if (!indexedDB.databases) return
   const databases = await indexedDB.databases()
-  const kept = (name) => [DB_PREFIX, "magpie-kv", "magpie-store"].some(prefix => name?.startsWith(`${prefix}:`))
-  await Promise.all(databases.filter(d => kept(d.name)).map(d => new Promise(resolve => {
+  const prefixes = [DB_PREFIX, "magpie-kv", "magpie-store"]
+  const offline = (name) => prefixes.some(prefix => name?.startsWith(`${prefix}:`))
+  const theirOwn = (name) => keep && prefixes.some(prefix => name.startsWith(`${prefix}:${keep}:`))
+  await Promise.all(databases.filter(d => offline(d.name) && !theirOwn(d.name)).map(d => new Promise(resolve => {
     const request = indexedDB.deleteDatabase(d.name)
     request.onsuccess = request.onerror = request.onblocked = () => resolve()
   })))

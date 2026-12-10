@@ -14,7 +14,7 @@ export async function setupPWA() {
   const user = document.querySelector('meta[name="current-user"]')?.content || ""
   let previous = null
   try { previous = localStorage.getItem(KEY) } catch {}
-  if (user && previous && previous !== user) await clearDeviceData()
+  if (user && previous && previous !== user) await clearDeviceData({ keep: user })
   try { if (user) localStorage.setItem(KEY, user) } catch {}
 }
 
@@ -26,15 +26,18 @@ export function serverReached() {
   window.dispatchEvent(new CustomEvent("app:connection-changed"))
 }
 
-export async function clearDeviceData() {
+// keep: the signed-in person, on an account switch. What's kept for anyone else goes; theirs stays (lib/outbox clearAll).
+export async function clearDeviceData({ keep = null } = {}) {
   // The page and the worker share these caches, so deleting them here is enough. The offline page goes back straight
   // away: opening the app with no connection shows it. (Asking the worker to clear as well raced with this: the
   // offline page it put back could be deleted after, leaving bare text.)
   try { for (const key of await caches.keys()) await caches.delete(key) } catch {}
   try { await caches.open(PAGES).then(cache => cache.add(new Request(OFFLINE_URL, { cache: "reload" }))) } catch {}
-  try { await clearAll() } catch {}
+  try { await clearAll({ keep }) } catch {}
   try { localStorage.removeItem(KEY) } catch {}
-  try { Object.keys(localStorage).filter(k => k.startsWith("magpie.offline-synced:") || k.startsWith("magpie.shopping:")).forEach(k => localStorage.removeItem(k)) } catch {}
+  const prefixes = [ "magpie.offline-synced:", "magpie.shopping:" ]
+  const theirOwn = (k) => keep && prefixes.some(prefix => k.startsWith(`${prefix}${keep}:`))
+  try { Object.keys(localStorage).filter(k => prefixes.some(prefix => k.startsWith(prefix)) && !theirOwn(k)).forEach(k => localStorage.removeItem(k)) } catch {}
 }
 
 // The camera's barcode reader (zxing) loads only when the camera opens, so a phone that never scanned online had no

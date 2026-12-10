@@ -13,9 +13,9 @@ if user.new_record?
   user.save!
 end
 
-unless user.organizations.exists?(name: "Demo Hardware Co")
-  org = Organizations::Setup.call(user:, name: "Demo Hardware Co", use_case: "tools_equipment", main_place: Organizations::SampleData::MAIN_PLACE)
-  Organizations::SampleData.new(user).populate(org)
+# The same café as the real site's demo account (Demo::Account, ADR-086), photos and all.
+unless user.organizations.exists?(name: Demo::Cafe::NAME)
+  org = Demo::Cafe.build(user, time_zone: Demo::Account::TIME_ZONE)
   puts "Created #{org.name} (/o/#{org.slug}/)"
 end
 

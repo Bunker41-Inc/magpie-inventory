@@ -11,7 +11,7 @@ module Demo
     # Shorter than the 12 characters everyone else needs (Devise's password_length): reviewers type it on a phone.
     PASSWORD = "demo123"
     NAME = "Demo User"
-    ORGANIZATION = "Demo Hardware Co"
+    ORGANIZATION = Demo::Cafe::NAME
     TIME_ZONE = "America/Toronto" # the nightly rebuild is 3am Eastern (config/recurring.yml)
 
     class Error < StandardError; end
@@ -63,7 +63,8 @@ module Demo
           organization.memberships.where(user:).destroy_all
           say(out, "Demo account left #{organization.slug}: other people belong to it, so it isn't deleted.")
         else
-          slug ||= organization.slug
+          # Same business, same address; a different business (Demo Hardware Co before ADR-086) gets its own.
+          slug ||= organization.slug if organization.name == ORGANIZATION
           organization.purge!
         end
       end
@@ -78,10 +79,9 @@ module Demo
     end
 
     def build_organization(user, slug:)
-      organization = Organizations::Setup.call(user:, name: ORGANIZATION, use_case: "tools_equipment", time_zone: TIME_ZONE,
-                                               main_place: Organizations::SampleData::MAIN_PLACE)
+      organization = Organizations::Setup.call(user:, name: ORGANIZATION, use_case: "cafe", time_zone: TIME_ZONE)
       organization.update!(slug:) if slug && slug != organization.slug
-      Organizations::SampleData.new(user).populate(organization)
+      Demo::Cafe.new(user).populate(organization)
       organization
     end
   end

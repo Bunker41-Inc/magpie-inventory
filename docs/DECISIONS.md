@@ -712,9 +712,9 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   capped at 120 changes a minute and 1,500 an hour (429 for JSON), so a script can't flood it. Reading isn't capped.
 * **Nightly rebuild** (`DemoResetJob`, 3am Eastern; `bin/rails demo:account` by hand, which also creates it): in one
   transaction, the account is put back as it started (its password only if it changed, since a new hash signs
-  everyone out), its organization is deleted (`Organization#purge!`) and Demo Hardware Co is built again with the
-  sample workspace's 12 items and two counts (`Organizations::SampleData`), at the same address so open pages and the
-  apps carry on. An organization a real person also belongs to is never deleted; the demo login just leaves it. A
+  everyone out), its organization is deleted (`Organization#purge!`) and the café, Daybreak Coffee, is built again
+  (`Demo::Cafe`, ADR-086; Demo Hardware Co with the sample workspace's 12 items before that), at the same address so
+  open pages and the apps carry on. An organization a real person also belongs to is never deleted; the demo login just leaves it. A
   regular account at that address is never taken over: the rebuild refuses.
 * **App review:** the review notes give this login and say it can't be deleted; reviewers can create their own account
   to try deleting one.
@@ -1695,6 +1695,25 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   `PUBLIC_SITE`; the help guides stay the product's manual, inside the app too.
 * **Header and footer.** Industries opens as two columns; Learn is in the header; the footer has Compare and switch
   (with both alternatives) and Learn columns.
+
+## ADR-086 The demo account is a café, with a photo on every item
+* **Context.** The demo account (ADR-046) was Demo Hardware Co: the sample workspace's 12 hardware items, none with a
+  photo, so every list and item screen, and every screenshot taken of them, showed grey placeholder boxes.
+* **Decision.** The demo account is **Daybreak Coffee**, made from the café preset (`use_case: "cafe"`) and filled by
+  `Demo::Cafe`: 18 items, each with a photo. Coffee and tea, milk and cream by lot with expiry dates, pastries in the
+  freezer and on the counter, cups and lids by the sleeve and the case, and an espresso machine, two grinders and three
+  coffee urns by serial number with service dates, one urn lent out for catering. It also has some waste, a resolved
+  food count and a full count in progress. All stock goes through the ledger like anyone's. The nightly rebuild keeps
+  the account's address; an old Demo Hardware Co organization is replaced at the café's own address. The development
+  seeds give `demo@example.com` the same café, and `Demo::BUSINESSES` lists it for the demo site.
+* **Photos.** In `db/demo/cafe`, one per item, named by the item's photo key. Every one is public domain or CC0 (from
+  rawpixel and StockSnap, listed in `CREDITS.md` there), cropped square, 800 px or smaller, about 1 MB in all. Photos
+  with a brand name or logo in view were turned down. They're attached on every rebuild, and `Organization#purge!`
+  removes the old ones, so storage doesn't grow.
+* **Why a café.** Food and drink look good in a photo and are easy to find free of logos, and a café uses more of
+  Magpie than hardware: lots and expiry dates, waste, packs, counts, and equipment that's serviced and lent out.
+* **Rejected:** generated images (Magpie uses no AI services, and they read as fake); photos of branded products (logos in the
+  screenshots); keeping hardware and finding photos for it (few free photos without a brand on the tool).
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |

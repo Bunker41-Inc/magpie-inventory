@@ -28,6 +28,11 @@ ruby script/benchmark.rb       # performance benchmark (creates a 100k-item org;
 ```
 
 CI (`.github/workflows/ci.yml`) runs the tests, system tests, RuboCop, Brakeman, bundler-audit and importmap audit.
+The system tests are spread over four parallel jobs ("system-test 1 of 4" and so on), each still one browser at a
+time. `script/system_test_shard.rb` gives each file to one job, balanced by the seconds in
+`.github/system-test-timings.json`. A new file counts as the median until the timings are recorded again:
+`bin/rails test test/system -v > run.log && ruby script/system_test_shard.rb --record run.log`. The `system-test`
+check that merging requires passes when all four do.
 
 Native apps:
 
@@ -44,7 +49,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | Suite | Result |
 |---|---|
 | `bin/rails test` | **566 runs, 7345 assertions, 0 failures, 0 errors** |
-| `bin/rails test:system` | **71 runs, 0 failures on CI** (includes the accessibility audit, ~50 s). One browser at a time: `ApplicationSystemTestCase` sets `parallelize(workers: 1)`, since past 50 tests Rails would start ten Chromes at once. Chrome 158 + Capybara 3.40 need the storage-reset workaround in `test/application_system_test_case.rb` |
+| `bin/rails test:system` | **71 runs, 0 failures on CI** (includes the accessibility audit, ~2.5 min in all). One browser at a time: `ApplicationSystemTestCase` sets `parallelize(workers: 1)`, since past 50 tests Rails would start ten Chromes at once. Chrome 158 + Capybara 3.40 need the storage-reset workaround in `test/application_system_test_case.rb` |
 | RuboCop | 538 files, no offenses |
 | Brakeman 8.1.1 | 0 warnings (3 reviewed false positives in `config/brakeman.ignore`) on Ruby 3.4.13 |
 | bundler-audit | No vulnerabilities (Puma 8.0.4) |
@@ -113,7 +118,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | `system/sign_out_test.rb` (3) | Signing out from the account page; signing out while another tab holds the device's offline data open, then again after signing back in (it did nothing, 1.9.1); a tab running an older copy that never lets go: Sign out asks, then goes ahead |
 | `system/one_at_a_time_test.rb` (3) | At phone width, one line at a time with the tally clicker while receiving: +1 and typing fill the receipt's boxes, Enter in the typing box doesn't send it, then Add to stock as before; a drag of the thumbwheel counts, the end lists what's still to do, and the choice is remembered on a touch screen. A computer opens on the list every time |
 | `system/lots_and_hand_scans_test.rb` (2) | Which lot? after a scan (choose one, or Escape and nothing waits on the device), Another lot here with a new lot and its expiry; hand scans on receiving go into the serial number box used last and never leave the page |
-| `system/accessibility_test.rb` (10) | axe-core WCAG 2.2 AA + best practices on every page type reached by crawling links (272 desktop/light, 259 at 320 px/dark with a reflow check, 110 as a crew member at 320 px, every help guide among them; the new Use stock, kits, restock, product grid, sales import (a Sales or usage import's page) and write-off screens are crawled too; the demo site's sign-in at desktop and 320 px; the demo account's sign-in box, banner and settings at desktop and 320 px in dark mode; the public site at 320 px in dark mode; with `BETA=1`, the beta strip and label, `/beta`, the Terms, the Privacy Policy and "Send feedback" with an error, at desktop and 320 px dark), signed-out pages including every guide and a search, error/dialog/menu states, keyboard focus and announcements. Details: ACCESSIBILITY.md |
+| `system/accessibility*_test.rb` (10, in four files so the parallel jobs share them; the audit is in `accessibility_test_case.rb`) | axe-core WCAG 2.2 AA + best practices on every page type reached by crawling links (272 desktop/light, 259 at 320 px/dark with a reflow check, 110 as a crew member at 320 px, every help guide among them; the new Use stock, kits, restock, product grid, sales import (a Sales or usage import's page) and write-off screens are crawled too; the demo site's sign-in at desktop and 320 px; the demo account's sign-in box, banner and settings at desktop and 320 px in dark mode; the public site at 320 px in dark mode; with `BETA=1`, the beta strip and label, `/beta`, the Terms, the Privacy Policy and "Send feedback" with an error, at desktop and 320 px dark), signed-out pages including every guide and a search, error/dialog/menu states, keyboard focus and announcements. Details: ACCESSIBILITY.md |
 | `integration/ux_audit_test.rb` (12) | UX audit fixes: item picker search (untracked filter), Count this item for any item, low-or-out filter, browser time zones kept, help headings, paging arrays, moving the chosen lot, serial removal, full paths and sublocation totals in reports, showing a hidden custom field again, real alert counts with paging |
 | `system/tracked_stock_test.rb` (1) | Serial numbers scanned into a receipt (duplicates refused, count fills the quantity) |
 | `system/approvals_test.rb` | Select all / untick / mixed state, selection bar, confirm, bulk approval with a shared note |

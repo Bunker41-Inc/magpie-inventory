@@ -25,7 +25,7 @@ DARK = ENV["THEME"] == "dark"
 PHONE = { width: 390, height: 844, mobile: true }.freeze
 DESKTOP = { width: 1280, height: 800, mobile: false }.freeze
 
-# name, login, size, path (after /o/<slug>; "KESTREL" uses Kestrel Steel), optional step, and optionally
+# name, login, size, path (after /o/<slug>; "KESTREL" uses Kestrel Steel, "DEMO" the demo café), optional step, and optionally
 # { scroll: false } to keep where the page put itself (a count on a phone brings its counter to the top),
 # { camera: true } for a pretend camera filming one of the app's own labels, and { after: } to tidy up after the shot.
 SHOTS = [
@@ -54,7 +54,7 @@ SHOTS = [
   [ "clothing-grid", "clothing.owner@example.com", DESKTOP, "/items", ->(s) { s.visit(s.current_url.sub(%r{/items.*}, "/products/#{product_id(s)}")) } ],
   [ "clothing-sales", "clothing.owner@example.com", DESKTOP, "/imports", ->(s) { sales_preview(s) }, { scroll: false } ],
   [ "clothing-today", "clothing.staff@example.com", PHONE, "/" ],
-  [ "tools-item", "demo@example.com", PHONE, "HARDWARE/items", ->(s) { s.click_on("Cordless drill 18V", match: :first) } ],
+  [ "tools-item", "construction.owner@example.com", PHONE, "/items", ->(s) { s.click_on("Circular saw 7-1/4 in", match: :first) } ],
   # The industry pages added with ADR-085, from their example businesses (db/seeds/industry_examples.rb).
   [ "warehouse-today", "warehouse.staff@example.com", PHONE, "/" ],
   [ "warehouse-move", "warehouse.staff@example.com", PHONE, "/transfers/new", lambda { |s|
@@ -213,7 +213,7 @@ Dir.mktmpdir do |tmp|
       signed_in[session] = email
     end
     prefix = session.current_url[%r{/o/[^/]+}]
-    target = path.sub("KESTREL/", "/o/kestrel-steel/").sub("HARDWARE/", "/o/demo-hardware-co/")
+    target = path.sub("KESTREL/", "/o/kestrel-steel/").sub("DEMO/", "/o/daybreak-coffee/")
     target = "#{prefix}#{path}".sub(%r{/\z}, "/") unless target.start_with?("/o/")
     session.execute_script("try { Object.keys(localStorage).filter(k => /^magpie:(count|walk)-mode/.test(k)).forEach(k => localStorage.removeItem(k)) } catch {}")
     session.visit target
