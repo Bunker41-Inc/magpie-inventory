@@ -1,6 +1,8 @@
 package ca.bunker41.magpie.main
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -53,5 +55,32 @@ class SessionChangeTest {
         assertFalse(SessionChange.couldRestart("$base/go/home", base))
         assertFalse(SessionChange.couldRestart("https://example.com/o/x", base))
         assertFalse(SessionChange.couldRestart("not a url", base))
+    }
+
+    // The tab bar: hidden while every tab would open the sign-in page.
+
+    private fun showsTabs(path: String) = SessionChange.showsTabs(base + path, base)
+
+    @Test
+    fun `the tabs show once a tab lands in an organization`() {
+        assertEquals(true, showsTabs("/o/demo-hardware-co/"))
+        assertEquals(true, showsTabs("/o/demo-hardware-co/items"))
+    }
+
+    @Test
+    fun `the tabs hide while signing in`() {
+        assertEquals("signed out, every tab lands here", false, showsTabs("/users/sign_in"))
+        assertEquals(false, showsTabs("/users/two_factor"))
+        assertEquals(false, showsTabs("/users/sign_up"))
+        assertEquals(false, showsTabs("/users/password/new"))
+        assertEquals("signed in without an organization yet, every tab lands here", false, showsTabs("/organizations/new"))
+    }
+
+    @Test
+    fun `other pages leave the tabs as they are`() {
+        assertNull("offline, a tab can land on the offline page whether signed in or not", showsTabs("/offline"))
+        assertNull(showsTabs("/go/home"))
+        assertNull(SessionChange.showsTabs("https://example.com/users/sign_in", base))
+        assertNull(SessionChange.showsTabs(null, base))
     }
 }

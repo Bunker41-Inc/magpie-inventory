@@ -30,6 +30,16 @@ final class IPadSidebarTests: XCTestCase {
         XCTAssertFalse(controller.sidebar.isHidden)
     }
 
+    func testTheSidebarHidesWithTheTabsWhileSignedOut() throws {
+        guard #available(iOS 18.0, *) else { throw XCTSkip("the sidebar style needs iOS 18") }
+        let controller = UITabBarController()
+        IPadSidebar.configure(controller, idiom: .pad)
+        IPadSidebar.update(controller, width: 1194, tabsShown: false)
+        XCTAssertTrue(controller.sidebar.isHidden, "every tab would open the sign-in page")
+        IPadSidebar.update(controller, width: 1194, tabsShown: true)
+        XCTAssertFalse(controller.sidebar.isHidden)
+    }
+
     func testTheTabsCantBeHiddenOrMoved() throws {
         guard #available(iOS 18.0, *) else { throw XCTSkip("the sidebar style needs iOS 18") }
         let controller = UITabBarController()

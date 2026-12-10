@@ -178,6 +178,13 @@ Replay rules (native):
   Counts (`/go/counts`), More (`/go/more`: everything that isn't a tab, the same
   list as the web's More sheet, starting with Search). On iOS the first screen of
   each tab also has a search button in its title bar.
+* The tab bar (the sidebar on iPad) is hidden while signed out and before a
+  first organization, where every tab would open the same page. Each tab's
+  first screen reports where its `/go/...` address landed, after redirects;
+  `SessionChange.showsTabs` shows the bar for `/o/...`, hides it for the
+  sign-in pages and `/organizations/new`, and leaves it for anything else (the
+  offline page). The answer is kept for the next launch so the bar doesn't
+  flash; a new install starts without it.
 * Modal context for forms per path configuration. `/scan` is a modal (older
   builds' hand-off); `/scan?open=1` is pushed with pull-to-refresh off (rules
   see the query string).

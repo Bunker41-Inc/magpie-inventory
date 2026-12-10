@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.edit
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -27,7 +29,7 @@ import dev.hotwire.navigation.navigator.NavigatorConfiguration
 import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 import kotlinx.coroutines.launch
 
-class MainActivity : HotwireActivity(), TabRestarter, CameraPermissionHost {
+class MainActivity : HotwireActivity(), TabRestarter, TabBarHost, CameraPermissionHost {
     private lateinit var tabs: TabsController
     private lateinit var bottomNav: BottomNavigationView
     private var pendingDeepLink: String? = null
@@ -64,6 +66,7 @@ class MainActivity : HotwireActivity(), TabRestarter, CameraPermissionHost {
             onTabChanged = { backToHome.isEnabled = it != MagpieTab.HOME },
         )
         onBackPressedDispatcher.addCallback(backToHome)
+        tabs.tabsShown = preferences.getBoolean(KEY_TABS_SHOWN, false)
         val initialTab = savedInstanceState?.getString(STATE_TAB)?.let { runCatching { MagpieTab.valueOf(it) }.getOrNull() }
         tabs.start(initialTab ?: MagpieTab.HOME)
 
@@ -102,6 +105,23 @@ class MainActivity : HotwireActivity(), TabRestarter, CameraPermissionHost {
     override fun restartTabs() {
         tabs.select(MagpieTab.HOME)
         delegate.resetNavigators()
+    }
+
+    // ---- The tab bar while signed out ------------------------------------------------
+
+    /**
+     * Signed out, every tab would open the sign-in page, so the tab bar is hidden until a tab's
+     * first page lands in an organization ([SessionChange.showsTabs]). The answer is kept for the
+     * next launch so the bar doesn't flash in or out; a new install starts signed out, so without
+     * one it's hidden.
+     */
+    private val preferences by lazy { getSharedPreferences(PREFERENCES, MODE_PRIVATE) }
+
+    override fun tabRootLoaded(url: String) {
+        val shown = SessionChange.showsTabs(url, AppConfig.baseUrl) ?: return
+        if (shown == tabs.tabsShown) return
+        tabs.tabsShown = shown
+        preferences.edit { putBoolean(KEY_TABS_SHOWN, shown) }
     }
 
     // ---- Scan tab -------------------------------------------------------------
@@ -191,7 +211,8 @@ class MainActivity : HotwireActivity(), TabRestarter, CameraPermissionHost {
         banner?.dismiss()
         bannerKey = key
         banner = Snackbar.make(findViewById(R.id.root), text, Snackbar.LENGTH_INDEFINITE).apply {
-            anchorView = bottomNav
+            // Above the tab bar, unless it's hidden (signed out, when "Sign in" banners come).
+            if (bottomNav.isVisible) anchorView = bottomNav
             // Re-position when the bar is laid out/hidden (the first banner can appear before layout).
             isAnchorViewLayoutListenerEnabled = true
             setAction(action) { onAction() }
@@ -218,6 +239,8 @@ class MainActivity : HotwireActivity(), TabRestarter, CameraPermissionHost {
 
     private companion object {
         const val STATE_TAB = "selected_tab"
+        const val PREFERENCES = "magpie_tabs"
+        const val KEY_TABS_SHOWN = "tabs_shown"
 
         /** The Scan page, its camera opening at once, in the last organization used. */
         const val SCAN_PAGE = "/go/scan?open=1"
