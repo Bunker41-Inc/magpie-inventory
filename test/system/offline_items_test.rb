@@ -71,6 +71,42 @@ class OfflineItemsTest < ApplicationSystemTestCase
     assert_selector "h1", text: "You're offline"
   end
 
+  # The switch is checked as the page opens, while its screens may already be queuing work: a number typed on a count
+  # straight after signing in went into this person's outbox, the switch deleted it, and nothing was sent.
+  test "when someone else used this device, what it kept for them goes and this person's own queue stays" do
+    visit in_org(@org, "/items")
+    theirs, ours = "magpie-outbox:someone-else:#{@org.id}", "magpie-outbox:#{@user.id}:#{@org.id}"
+    page.evaluate_async_script(<<~JS, theirs, ours)
+      const [theirs, ours, done] = arguments
+      const open = (name) => new Promise(resolve => {
+        const request = indexedDB.open(name, 1)
+        request.onupgradeneeded = () => request.result.createObjectStore("operations", { keyPath: "id" }).createIndex("createdAt", "createdAt")
+        request.onsuccess = () => resolve(request.result)
+      })
+      open(theirs).then(db => { db.close(); return open(ours) }).then(db => {
+        const transaction = db.transaction("operations", "readwrite")
+        transaction.objectStore("operations").put({ id: "typed-just-now", status: "pending", createdAt: Date.now() })
+        transaction.oncomplete = () => { db.close(); done() }
+      })
+    JS
+    page.execute_script("localStorage.setItem('magpie.offline-user', 'someone-else')")
+    visit in_org(@org, "/items")
+    Timeout.timeout(5) { sleep 0.1 until page.evaluate_script("localStorage.getItem('magpie.offline-user')") == @user.id.to_s }
+
+    names = page.evaluate_async_script("indexedDB.databases().then(dbs => arguments[0](dbs.map(d => d.name)))")
+    assert_not_includes names, theirs
+    assert_includes names, ours
+    kept = page.evaluate_async_script(<<~JS, ours)
+      const [name, done] = arguments
+      const request = indexedDB.open(name)
+      request.onsuccess = () => {
+        const get = request.result.transaction("operations").objectStore("operations").get("typed-just-now")
+        get.onsuccess = () => { request.result.close(); done(!!get.result) }
+      }
+    JS
+    assert kept, "what this person had already queued is still there to send"
+  end
+
   test "an item renamed online shows its new name offline after the next sync" do
     visit in_org(@org, "/items")
     wait_for_device_copy(items: [ "Gloves", "Oat milk" ])

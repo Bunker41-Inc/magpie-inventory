@@ -91,7 +91,7 @@ class DemoSiteTest < ActionDispatch::IntegrationTest
 
   test "the nightly reset wipes everything and builds the example businesses and Kestrel Steel, with no support login" do
     Demo::Reset.call(kestrel_items: 600, out: StringIO.new)
-    assert_equal [ "Demo Hardware Co", "Corner Café", "Northside Plumbing", "Bloom Salon & Spa", "Thread & Co", "Harbour Supply Co.", "Ridgeline Builders",
+    assert_equal [ "Daybreak Coffee", "Corner Café", "Northside Plumbing", "Bloom Salon & Spa", "Thread & Co", "Harbour Supply Co.", "Ridgeline Builders",
                    "Eastside Auto & Body", "Maple & Main Gifts", "Summit Office", "Juniper Candle Co.", "Kestrel Steel" ], Organization.order(:id).pluck(:name)
     assert_not User.exists?(email: "support@example.com")
     Demo::BUSINESSES.flat_map(&:logins).each { |login| assert User.find_by!(email: login.email).valid_password?(Demo::PASSWORD), login.email }
