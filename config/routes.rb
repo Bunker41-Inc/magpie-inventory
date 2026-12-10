@@ -24,6 +24,10 @@ Rails.application.routes.draw do
     get "for/:industry" => "home#industry", as: :industry_page, constraints: { industry: Regexp.union(Marketing::INDUSTRIES.map(&:slug)) }
     get "features" => "home#features", as: :features
     get "compare" => "home#compare", as: :compare
+    get ":competitor" => "home#alternative", as: :alternative, constraints: { competitor: Regexp.union(Marketing::COMPETITORS.map(&:slug)) }
+    # Inventory guides for anyone, whatever they use (ADR-085).
+    get "learn" => "learn#index", as: :learn
+    get "learn/:slug" => "learn#show", as: :learn_article
     get "open-source" => "home#open_source", as: :open_source
     get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
     # What the product is and where everything is, for AI assistants (llmstxt.org, ADR-084).

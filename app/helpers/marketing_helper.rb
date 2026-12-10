@@ -56,8 +56,10 @@ module MarketingHelper
 
   # What a business type starts with (Organizations::Presets), for its page:
   # the big buttons on its frontline staff's Home, in its own words.
+  # Tool check-outs only when the type starts with that module on, as a new organization does.
   def marketing_crew_buttons(preset)
     preset.crew_jobs.map do |key|
+      next if key.in?(%w[checkout checkin]) && !preset.starter_features.include?("checkouts")
       case key
       when "count" then [ "Count", "clipboard-check" ]
       when "waste" then [ preset.write_off_profile[:label], "trash" ]

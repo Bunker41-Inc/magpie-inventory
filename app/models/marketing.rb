@@ -163,6 +163,145 @@ module Marketing
                     shot("checkouts", "Check-outs in Kestrel Steel's tool crib: tools out to people, several overdue."))
       ],
       also: [ "Serial numbers", "Labels with QR codes", "Consumables alongside tools", "Counts" ]
+    ),
+    # The six below came with ADR-085, each from its own example business (db/seeds/industry_examples.rb).
+    Industry.new(
+      slug: "warehouses", name: "Warehouses", short: "Receiving, aisles, shelves and shipping.",
+      icon: "box", use_case: "warehouse", demo: "warehouse",
+      headline: "Know what's on every shelf, and where everything goes.",
+      search_title: "Warehouse inventory app for receiving, put-away and counts",
+      search_description: "Shelves inside aisles inside the warehouse. Floor staff check in deliveries, move stock from receiving to its shelf and count an aisle at a time on their phones.",
+      intro: "See it in Harbour Supply Co.: receiving, an aisle of shelves, shipping, and floor staff on the simple screens.",
+      sections: [
+        Section.new("Floor staff get a few big buttons",
+                    "Count, Delivery arrived, Move stock and Find an item. That's their Home, on any phone, and nothing else gets in the way.",
+                    [ "Simple screens for floor staff", "Same app for the office", "Scan with the phone's camera" ],
+                    shot("warehouse-today", "The floor staff Home on a phone: Count, Delivery arrived, Move stock and Find an item.", phone: true)),
+        Section.new("From receiving to the shelf",
+                    "What came in waits at receiving. Move it to its aisle and shelf in one step, and the move is recorded with who did it and when.",
+                    [ "Places inside places: aisles, shelves, bins", "Lots and serial numbers move with the stock", "Every move recorded" ],
+                    shot("warehouse-move", "Move stock on a phone: 250 shipping boxes from Receiving to Aisle 1, Shelf B.", phone: true)),
+        Section.new("Count an aisle at a time",
+                    "Count a place, a category or chosen items, on a schedule, least recently counted first. Several people count at once, and stock received or moved during the count is accounted for.",
+                    [ "Count schedules and cycle counts", "Blind counts", "Accuracy by month" ],
+                    shot("counts", "The Counts page: a spot check in progress, 108 of 216 counted, then how counting is going: the last count 97.3 percent accurate and how recently everything was counted."))
+      ],
+      also: [ "Shelf labels with QR codes", "Lots and expiry dates", "Purchase orders and partial deliveries", "Minimums for each shelf", "Import from a spreadsheet" ]
+    ),
+    Industry.new(
+      slug: "construction", name: "Construction", short: "Tools and materials on trucks and job sites.",
+      icon: "helmet", use_case: "construction", demo: "construction",
+      headline: "Tools and materials on every truck and job site, and who has them.",
+      search_title: "Construction inventory and tool tracking app",
+      search_description: "Check tools out to your crew with a due date, log materials used against each job, and see stock in the yard, on every truck and at every job site.",
+      intro: "See it in Ridgeline Builders: a yard, a truck, a job site, and a field crew on the simple screens.",
+      sections: [
+        Section.new("The field crew get a few big buttons",
+                    "Count, Use on a job, Check out a tool, Return a tool and Find an item, on the phone in their pocket.",
+                    [ "Simple screens for the crew", "Owners see everything", "Buttons set by your business type" ],
+                    shot("construction-today", "The field crew Home on a phone: Count, Use on a job, Check out a tool, Return a tool and Find an item.", phone: true)),
+        Section.new("Tools out, with a due date",
+                    "Pick the tool, who's taking it and when it's due back. It shows as out until it's returned, overdue when it's late, and returns can record the condition it came back in.",
+                    [ "To your crew or subcontractors", "Overdue at a glance", "Serial numbers for single tools" ],
+                    shot("construction-checkout", "Check out on a phone: a rotary hammer drill from the yard, who's taking it, and due back in a week.", phone: true)),
+        Section.new("Materials used against the job",
+                    "Screws, anchors and lumber taken from the truck or the yard, with the job they went to. Bring back what wasn't used, and the usage report shows what went on each job.",
+                    [ "A job reference on each use", "Brought back unused", "Stock on trucks and job sites" ],
+                    shot("construction-use", "Use on a job on a phone: deck screws from Truck 1, for the job Lot 14 framing.", phone: true))
+      ],
+      also: [ "Usage by job reference", "Minimums for each truck", "Moves between the yard and job sites", "Labels with QR codes", "Counts" ]
+    ),
+    Industry.new(
+      slug: "auto-repair-shops", name: "Auto repair & body shops", short: "Parts on the repair order.",
+      icon: "car", use_case: "auto_repair", demo: "auto",
+      headline: "Every part on the repair order, and a parts room you can trust.",
+      search_title: "Auto repair shop parts inventory app",
+      search_description: "Technicians find parts by any part number and log them against the repair order. Check in parts deliveries as they arrive, and count the parts room on a phone.",
+      intro: "See it in Eastside Auto & Body: a parts room, the bays and a paint booth, and technicians on the simple screens.",
+      sections: [
+        Section.new("Technicians get a few big buttons",
+                    "Count, Use on a job, Delivery arrived and Find an item. That's their Home, on any phone.",
+                    [ "Simple screens for technicians", "Same app for the front office", "Check out shop tools too, if you turn it on" ],
+                    shot("auto-today", "The technician Home on a phone: Count, Use on a job, Delivery arrived and Find an item.", phone: true)),
+        Section.new("Parts on the repair order",
+                    "Search by name, barcode or any of a part's numbers, and add the RO number. Bring back what wasn't used, and the usage report shows what went on each job.",
+                    [ "Other part numbers in search", "A job reference on each part", "Brought back unused" ],
+                    shot("auto-use", "Use on a job on a phone: front brake pads from the parts room, for RO 2291.", phone: true)),
+        Section.new("Parts deliveries checked in",
+                    "Add each part and how many came. Today's deliveries are listed with who checked them in and when.",
+                    [ "Checked in on a phone", "Purchase orders, if you use them", "Lots and serial numbers on arrival" ],
+                    shot("auto-delivery", "Delivery arrived on a phone: front brake rotors and oil filters checked in to the parts room today.", phone: true))
+      ],
+      also: [ "Fluids in litres", "Kits for common jobs", "Minimums for the parts room", "Labels with QR codes", "Usage by job reference" ]
+    ),
+    Industry.new(
+      slug: "retail-stores", name: "Shops & retail stores", short: "The floor, the back room and the till.",
+      icon: "cart", use_case: "retail", demo: "retail",
+      headline: "Stock that matches the till, on the floor and in the back room.",
+      search_title: "Retail inventory app for small shops",
+      search_description: "Upload your till's sales to take them off stock, give store staff simple screens for deliveries, moves and damaged stock, and count by scanning barcodes.",
+      intro: "See it in Maple & Main Gifts: a sales floor, a back room, and store staff on the simple screens.",
+      sections: [
+        Section.new("Sales from your till, off stock",
+                    "Upload the till's items-sold report. Items are matched by SKU, barcode or name, you check the preview, and anything that didn't match is listed.",
+                    [ "Square, Shopify, Lightspeed, Clover or any CSV", "Preview before anything changes", "Returns go back in" ],
+                    shot("retail-sales", "A sales import preview: mugs and candles sold from the sales floor, and gift wrap that didn't match an item.")),
+        Section.new("Store staff on simple screens",
+                    "Count, Delivery arrived, Move stock, Damaged or missing and Find an item.",
+                    [ "Moves from the back room to the floor", "Scan with the phone's camera", "In your words, not inventory jargon" ],
+                    shot("retail-today", "The store staff Home on a phone: Count, Delivery arrived, Move stock, Damaged or missing and Find an item.", phone: true)),
+        Section.new("Damaged or missing, with a reason",
+                    "Pick the item, tap Damaged or Lost, and say how many and where. Every write-off is kept with who, when and why, and added up at cost.",
+                    [ "Damaged and lost report", "Valued at cost", "Waits for approval if you want it to" ],
+                    shot("retail-damaged", "Damaged or missing on a phone: a maple leaf mug, Damaged or Lost, how many and where.", phone: true))
+      ],
+      also: [ "Counts by scanning barcodes", "Minimums for the floor and the back room", "Purchase orders", "Sizes and colours", "Import from a spreadsheet or Shopify" ]
+    ),
+    Industry.new(
+      slug: "office-supplies", name: "Office supplies", short: "A supply closet that doesn't run out.",
+      icon: "file", use_case: "office_supplies", demo: "office",
+      headline: "Know what's in the supply closet before it runs out.",
+      search_title: "Office supply inventory tracking app",
+      search_description: "Staff log what they take on a simple screen, minimums show what's running low, and the shopping list says how much paper, toner or coffee to buy.",
+      intro: "See it in Summit Office: a supply closet with minimums, and staff on the simple screens.",
+      sections: [
+        Section.new("A shopping list from your minimums",
+                    "What's low or out, and how much to buy. Tick each item as it goes in the basket, then add what you bought in one go.",
+                    [ "Minimums for each item", "Low stock alerts by email", "Purchase orders when you need them" ],
+                    shot("office-shopping", "The shopping list: coffee pods, copy paper and toner under their minimums, with how many to buy.")),
+        Section.new("Staff take what they need",
+                    "Pick the item, how many and from where. It comes off stock straight away, so the shopping list stays right.",
+                    [ "Scan, search or tap the item", "Brought back unused", "Every change recorded" ],
+                    shot("office-use", "Use stock on a phone: a toner cartridge from the supply closet.", phone: true)),
+        Section.new("A Home with four buttons",
+                    "Count, Use stock, Delivery arrived and Find an item. No costs, reports or settings in the way.",
+                    [ "Simple screens for staff", "Managers see everything", "Several offices, if you have them" ],
+                    shot("office-today", "The staff Home on a phone: Count, Use stock, Delivery arrived and Find an item.", phone: true))
+      ],
+      also: [ "Check-outs for laptops and shared equipment", "Counts", "Several offices", "Labels with QR codes", "Exports" ]
+    ),
+    Industry.new(
+      slug: "small-business", name: "Small businesses", short: "Start with what's on your shelves.",
+      icon: "building-store", use_case: "small_business", demo: "small",
+      headline: "Inventory for a small business, starting with what's on your shelves.",
+      search_title: "Simple inventory app for small businesses",
+      search_description: "Start from your spreadsheet or your first count, keep products and supplies in one list, and give staff simple screens on the phones they already have.",
+      intro: "See it in Juniper Candle Co.: products and supplies in one list, a spreadsheet to bring in, and staff on the simple screens.",
+      sections: [
+        Section.new("Bring your spreadsheet",
+                    "Upload it as it is. Columns are matched for you, places are found or made, and you check the totals before anything is added.",
+                    [ "Problem rows to download and fix", "Sortly, Trakr and Shopify exports too", "Nothing added until you say so" ],
+                    shot("small-import", "A spreadsheet import preview: three new items, no problems, and 384 to add, worth $389.40.")),
+        Section.new("Or let your first count build the list",
+                    "Scan what's on the shelves. Barcodes it doesn't know keep their counts until you name them, so the count builds your item list.",
+                    [ "Scan with the phone's camera", "Counts keep working without signal", "Several people count at once" ],
+                    shot("count-scan-phone", "Counting on a phone with the scanner open: a part's barcode under the red line in the counter's camera window, the scan counted and saved, and +1 and SCAN under it.", phone: true)),
+        Section.new("Staff on simple screens",
+                    "Count, Delivery arrived, Move stock, Damaged or lost and Find an item, on the phones they already have.",
+                    [ "Roles decide what each person can do", "Costs hidden from roles that don't need them", "In your words, not inventory jargon" ],
+                    shot("small-today", "The staff Home on a phone: Count, Delivery arrived, Move stock, Damaged or lost and Find an item.", phone: true))
+      ],
+      also: [ "Products and supplies in one list", "Low stock alerts", "Sales from your till", "A shopping list, or purchase orders", "Labels with QR codes" ]
     )
   ].freeze
 
@@ -450,6 +589,60 @@ module Marketing
     ] ]
   ].freeze
 
+  # Each of them on a page of its own, for people already looking for something else (ADR-085): /sortly-alternative and
+  # /trakr-alternative. Every claim comes from COMPARISON (column is theirs in its rows) and the moving guides (help).
+  Competitor = Data.define(:name, :slug, :site, :column, :adds, :ahead, :headline, :lede, :search_description, :help, :steps, :faq)
+  COMPETITORS = [
+    Competitor.new(
+      name: "Sortly", slug: "sortly-alternative", site: "https://www.sortly.com/", column: 1,
+      adds: [ "Counts of any size", "Blind counts", "Your first count before you have a list", "Approvals for stock changes", "Lots and expiry dates",
+              "Serial numbers", "Check-outs with due dates", "Every site at once" ],
+      ahead: "an Android app, QuickBooks Online, Slack and Teams alerts, and scheduled report emails.",
+      headline: "A Sortly alternative with lots, serial numbers and check-outs built in",
+      lede: "Sortly and #{Brand.name} both keep track of stock from a phone. #{Brand.name} adds lots and expiry dates, serial numbers and check-outs with due dates, where Sortly uses date fields, unique codes and folders instead, and counts with no set limit on lines. Here's how they compare, including where Sortly is ahead.",
+      search_description: "#{Brand.name} compared with Sortly: counts of any size, lots, serial numbers and check-outs built in, and where Sortly is ahead. Sortly exports import as they are.",
+      help: "moving-from-sortly",
+      steps: [
+        [ "Export from Sortly", "Export your items to a CSV or Excel file. One export with all your folders is easiest." ],
+        [ "Upload it as it is", "#{Brand.name} recognizes a Sortly export and matches its columns. Folders become places: a row in Shop and Shelf A lands in Shop › Shelf A." ],
+        [ "Check the totals, then import", "Nothing is added until you've seen the totals and the rows with problems." ]
+      ],
+      faq: [
+        [ "Can I bring my Sortly items across?",
+          "Yes. Export your items from Sortly and upload the file as it is. #{Brand.name} recognizes it, matches the columns, turns folders into places, and shows the totals before anything is added." ],
+        [ "Can several people count at the same time?",
+          "Yes. Everyone's counts land in one count, each person's numbers are kept, and stock only changes after you review the differences." ],
+        [ "Does it track lots, expiry dates and serial numbers?",
+          "Yes. Lot numbers, expiry dates and serial numbers are checked in as stock arrives, the first lot to expire is picked first, and single tools and units are tracked through moves, check-outs and counts." ]
+      ]
+    ),
+    Competitor.new(
+      name: "Trakr", slug: "trakr-alternative", site: "https://trakrsuite.com/", column: 2,
+      adds: [ "Purchase orders and approvals", "Lots and expiry dates", "Blind counts and recounts", "Every counter's numbers kept", "Reports across every site",
+              "Webhooks", "Two-step sign-in" ],
+      ahead: "an Android app, QuickBooks Online, a label designer with direct printing, and RFID and scanner sleds.",
+      headline: "A Trakr alternative with purchase orders, approvals and blind counts",
+      lede: "Trakr and #{Brand.name} both count stock with a phone, even without signal. #{Brand.name} adds purchase orders with approvals, blind counts and recounts, keeps every counter's numbers instead of only the newest, and reports across every site at once. Here's how they compare, including where Trakr is ahead.",
+      search_description: "#{Brand.name} compared with Trakr: purchase orders and approvals, blind counts and recounts, every counter's numbers kept, and where Trakr is ahead.",
+      help: "moving-from-trakr",
+      steps: [
+        [ "Export from Trakr", "Export your products to Excel from Trakr's product catalog, one file for each location if you have several." ],
+        [ "Upload it as it is", "#{Brand.name} recognizes a Trakr export and matches its columns. Storage paths become places, and count types become packs." ],
+        [ "Count to get your quantities", "Trakr's product export has no quantities, so start a count and scan what's there, or import a file of quantities." ]
+      ],
+      faq: [
+        [ "Can I bring my Trakr products across?",
+          "Yes. Export your products to Excel from Trakr's product catalog and upload the file as it is. Storage paths become places and count types become packs. The export has no quantities, so a first count gets them in." ],
+        [ "Does counting work without signal?",
+          "Yes. Counts are saved on the device and sent when the connection is back." ],
+        [ "Can I approve purchase orders before they go out?",
+          "Yes. Purchase orders can wait for an approver, above a limit if you like, and deliveries can arrive in parts: what's short stays open or is closed short." ]
+      ]
+    )
+  ].freeze
+
+  def self.competitor(slug) = COMPETITORS.find { |c| c.slug == slug.to_s }
+
   def self.find(slug) = INDUSTRIES.find { |industry| industry.slug == slug.to_s }
 
   # The iPhone and iPad app's App Store listing (ADR-055), for search engines' structured data.
@@ -477,6 +670,9 @@ module Marketing
                     "AGPL. Use it here, or install it on your own server with Docker.", dashboard, nil),
       ShareCard.new("beta", "The beta", "Free during the beta.", "Every feature, no credit card.", count, nil),
       *INDUSTRIES.map { |i| ShareCard.new("for-#{i.slug}", "For #{i.name.downcase}", i.headline, nil, shots.fetch(i.sections.first.shot.name), nil) },
+      *COMPETITORS.map { |c| ShareCard.new(c.slug, "Compared with #{c.name}", c.headline, nil, shots.fetch(c.name == "Sortly" ? "checkouts" : "purchase-orders"), nil) },
+      ShareCard.new("learn", "Learn", "Inventory, done well.", "Plain guides to counting, reordering and looking after stock.", nil, "list"),
+      *LearnArticle.all.map { |a| ShareCard.new("learn-#{a.slug}", "Inventory guide", a.title, a.summary, nil, a.icon) },
       ShareCard.new("help", "Help", "Step-by-step guides to every part of #{Brand.name}.", nil, nil, "help"),
       *HelpArticle::CHAPTERS.map { |c| ShareCard.new("help-#{c.key}", "Help", c.title, c.blurb, nil, c.icon) },
       ShareCard.new("releases", "What's new", "Every version of #{Brand.name}, newest first.", nil, nil, "sparkles"),

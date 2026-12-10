@@ -130,7 +130,8 @@ class AccessibilityTest < ApplicationSystemTestCase
     viewport(320, 800)
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
     findings = {}
-    [ "/", "/features", "/compare", "/open-source", *Marketing::INDUSTRIES.map { |i| "/for/#{i.slug}" } ].each do |path|
+    [ "/", "/features", "/compare", "/open-source", *Marketing::INDUSTRIES.map { |i| "/for/#{i.slug}" },
+      *Marketing::COMPETITORS.map { |c| "/#{c.slug}" }, "/learn", *LearnArticle.all.map { |a| "/learn/#{a.slug}" } ].each do |path|
       visit path
       violations = axe_violations
       findings[path] = violations if violations.any?
@@ -181,6 +182,7 @@ class AccessibilityTest < ApplicationSystemTestCase
     check = ->(name) { (v = axe_violations).any? && findings[name] = v }
 
     [ "/", "/features", "/compare", "/open-source", *Marketing::INDUSTRIES.map { |i| "/for/#{i.slug}" },
+      *Marketing::COMPETITORS.map { |c| "/#{c.slug}" }, "/learn", *LearnArticle.all.map { |a| "/learn/#{a.slug}" },
       "/users/sign_in", "/users/sign_up", "/users/password/new", "/users/confirmation/new", "/users/unlock/new",
       "/users/password/edit?reset_password_token=#{reset_token}", "/legal/terms", "/legal/privacy", "/help", "/help?q=count", *HelpArticle.all.map { |g| "/help/#{g.slug}" },
       "/invitations/#{@invitation_token}", "/invitations/not-a-token", "/join/#{@invite_link.token}", "/join/not-a-token",

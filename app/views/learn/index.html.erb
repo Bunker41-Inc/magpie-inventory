@@ -1,0 +1,33 @@
+<% content_for :title, "Inventory guides: counting, reordering and more" %>
+<% content_for :description, "Plain guides to running inventory well, whatever you use: how to do a stock count, cycle counting, blind counts, reorder points, tool tracking, van stock and waste." %>
+<% content_for :share_card, "learn" %>
+<% marketing_breadcrumbs([ "Learn", learn_url ]) %>
+<% marketing_structured_data("@type": "CollectionPage", name: "Inventory guides", url: learn_url, inLanguage: "en-CA",
+                             isPartOf: { "@type": "WebSite", "@id": marketing_id("website"), name: Brand.name, url: root_url },
+                             mainEntity: { "@type": "ItemList", itemListElement: @articles.each_with_index.map { |a, n| { "@type": "ListItem", position: n + 1, url: learn_article_url(a.slug), name: a.title } } }) %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-10">
+    <p class="eyebrow">Learn</p>
+    <h1 class="display-xl mt-3 max-w-4xl">Inventory, done well</h1>
+    <p class="lede mt-5 max-w-3xl">How to count, reorder and look after stock, in plain words. Each guide works whatever you use today, from a clipboard to a spreadsheet, and ends with how <%= Brand.name %> does it.</p>
+  </div>
+</section>
+
+<section aria-label="Guides" class="max-w-6xl mx-auto px-4 sm:px-6">
+  <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <% @articles.each do |article| %>
+      <li>
+        <%= link_to learn_article_path(article.slug), class: "card p-6 h-full flex flex-col lift group" do %>
+          <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(article.icon) %></span>
+          <span class="mt-4 block text-[17px] font-semibold group-hover:text-accent-ink"><%= article.title %></span>
+          <span class="mt-2 block text-[15px] text-muted leading-relaxed"><%= article.summary %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <p class="mt-8 text-[14px] text-muted">Already using <%= Brand.name %>? The <%= link_to "help guides", help_path, class: "link" %> show every screen, step by step.</p>
+</section>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>
