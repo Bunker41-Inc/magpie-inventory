@@ -1,12 +1,12 @@
-<% content_for :title, "Open source inventory software" %>
+<% content_for :title, "Open source inventory software you can self-host" %>
 <% content_for :description, "#{Brand.name} is open source under the AGPL: inventory counting for teams with stock in more than one place. Use it here and we run it for you, or install it on your own server with Docker, free." %>
-<% content_for :og_image, "dashboard" %>
+<% content_for :share_card, "open-source" %>
+<% marketing_breadcrumbs([ "Open source", open_source_url ]) %>
 <% repo = Brand.source_url %>
-<%= marketing_json_ld({
-      "@context": "https://schema.org",
+<% marketing_structured_data(
       "@type": "SoftwareSourceCode", name: Brand.name, codeRepository: repo, license: "https://www.gnu.org/licenses/agpl-3.0.html",
-      programmingLanguage: "Ruby", runtimePlatform: "Ruby on Rails", description: content_for(:description), url: open_source_url
-    }) %>
+      programmingLanguage: "Ruby", runtimePlatform: "Ruby on Rails", description: content_for(:description), url: open_source_url,
+      targetProduct: { "@type": "SoftwareApplication", "@id": marketing_id("app"), name: Brand.name }) %>
 
 <section class="relative isolate overflow-hidden">
   <div class="hero-backdrop" aria-hidden="true"></div>

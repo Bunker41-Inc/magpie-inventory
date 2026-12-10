@@ -6,6 +6,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="<%= Brand.name %>">
     <meta name="apple-mobile-web-app-title" content="<%= Brand.short_name %>">
+    <%# Signing up and signing in are linked to from chats and emails too: the public site's description and card. %>
+    <% if PublicSite.enabled? && !native_app? %>
+      <% description = content_for?(:description) ? content_for(:description) : Marketing::DESCRIPTION %>
+      <meta name="description" content="<%= description %>">
+      <%= render "layouts/share_meta", title: document_title, description: %>
+    <% end %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= render "layouts/icons" %>

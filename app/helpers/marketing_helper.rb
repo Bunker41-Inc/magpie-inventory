@@ -90,4 +90,34 @@ module MarketingHelper
   def marketing_json_ld(data)
     tag.script(data.to_json.html_safe, type: "application/ld+json") # rubocop:disable Rails/OutputSafety
   end
+
+  # Structured data for search engines and AI assistants (ADR-084), in the public site's <head>; the same views inside
+  # the app (help, what's new) add nothing.
+  def marketing_structured_data(data) = content_for(:structured_data, marketing_json_ld({ "@context": "https://schema.org", **data }))
+
+  # Where a page sits, for search results: Home, then each [name, url].
+  def marketing_breadcrumbs(*crumbs)
+    items = [ [ "Home", root_url ], *crumbs ].each_with_index.map do |(name, url), index|
+      { "@type": "ListItem", position: index + 1, name:, item: url }
+    end
+    marketing_structured_data("@type": "BreadcrumbList", itemListElement: items)
+  end
+
+  # The site, its maker and the product, named once on the home page and pointed at from the other pages.
+  def marketing_id(thing) = "#{root_url}##{thing}"
+
+  # The product, for search engines: what it is, where it runs, what it costs and where to get it.
+  def marketing_software_application
+    {
+      "@type": "SoftwareApplication", "@id": marketing_id("app"), name: Brand.name, url: root_url,
+      applicationCategory: "BusinessApplication", applicationSubCategory: "Inventory management",
+      operatingSystem: "Web browser, iOS, iPadOS", description: Marketing::DESCRIPTION,
+      image: image_url("share/home.png"), screenshot: [ image_url("marketing/dashboard.webp"), image_url("marketing/count-phone.webp") ],
+      featureList: Marketing::FEATURES.map(&:title), softwareVersion: Changelog.version, releaseNotes: releases_url,
+      license: "https://www.gnu.org/licenses/agpl-3.0.html", installUrl: Marketing::APP_STORE_URL,
+      sameAs: [ Marketing::APP_STORE_URL, Brand.source_url ],
+      **(Beta.enabled? ? { isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD", description: "Free during the beta" } } : {}),
+      publisher: { "@id": marketing_id("organization") }
+    }
+  end
 end
