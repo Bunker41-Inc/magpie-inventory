@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 import { clearDeviceData } from "lib/pwa"
-import { announce } from "lib/accessibility"
 
 // How long signing out waits to count what's still waiting to be sent, and to clear the device, before going on.
 const PATIENCE = 2000
@@ -11,7 +10,8 @@ const within = (promise, otherwise) => Promise.race([promise, new Promise(resolv
 // waiting to sync, the person is warned first — nothing disappears silently.
 // It always goes ahead: a device that can't say what's waiting asks anyway,
 // and clearing that takes too long carries on as the page leaves. All this can
-// take a few seconds, so the button says "Signing out…" from the tap.
+// take a few seconds, so a sheet over the page says "Signing out…" from the tap
+// (a button's own words changing went unnoticed under the finger that tapped it).
 export default class extends Controller {
   static targets = ["label"]
 
@@ -57,22 +57,50 @@ export default class extends Controller {
     }
   }
 
-  // As data-turbo-submits-with does for other buttons, but from the tap: Turbo's starts only once the form is sent.
+  // The sheet, modal so nothing behind it can be tapped meanwhile; the button's words change too, as
+  // data-turbo-submits-with does for other buttons once their form is sent.
   showBusy() {
     const label = this.label
     if (!label || this.originalLabel !== undefined) return
     this.originalLabel = label.textContent
     label.textContent = "Signing out…"
     this.button?.setAttribute("aria-busy", "true")
-    announce("Signing out…")
+    this.sheet = this.buildSheet()
+    document.body.append(this.sheet)
+    this.sheet.showModal()
   }
 
   // Staying on the page (no to the question), or the page going into Turbo's cache for Back.
   restore() {
+    this.sheet?.close()
+    this.sheet?.remove()
+    this.sheet = null
     if (this.originalLabel === undefined) return
     this.label.textContent = this.originalLabel
     this.originalLabel = undefined
     this.button?.removeAttribute("aria-busy")
+  }
+
+  buildSheet() {
+    const sheet = document.createElement("dialog")
+    sheet.className = "sheet"
+    sheet.dataset.signingOut = ""
+    sheet.setAttribute("aria-labelledby", "signing-out-title")
+    sheet.setAttribute("aria-describedby", "signing-out-text")
+    sheet.innerHTML = `
+      <div class="w-full h-full flex items-center justify-center p-6">
+        <div class="sheet-panel w-full max-w-xs bg-surface rounded-2xl shadow-pop px-6 py-7 flex flex-col items-center gap-3 text-center">
+          <svg class="size-10 animate-spin text-accent" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.2" stroke-width="2.5"></circle>
+            <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+          <h2 id="signing-out-title" class="text-[19px] font-semibold text-ink">Signing out…</h2>
+          <p id="signing-out-text" class="text-[15px] text-muted">Clearing what this device keeps for working offline. This takes a few seconds.</p>
+        </div>
+      </div>`
+    // Escape would close it while signing out carries on.
+    sheet.addEventListener("cancel", event => event.preventDefault())
+    return sheet
   }
 
   get button() {
