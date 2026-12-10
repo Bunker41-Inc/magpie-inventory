@@ -6,7 +6,9 @@ assistive-technology user has tested the app yet (see §5).
 
 ## 1. How it is checked
 
-`test/system/accessibility_test.rb` runs on every CI build (about 50 seconds):
+The audit runs on every CI build: `test/system/accessibility_test_case.rb` holds it, and four files use it so CI's
+parallel system-test jobs share the work (`accessibility_test.rb`, every screen at desktop width;
+`accessibility_phone_dark_test.rb`; `accessibility_crew_test.rb`; `accessibility_pages_and_states_test.rb`):
 
 | Check | What it covers |
 |---|---|
@@ -106,7 +108,7 @@ Most screens are the web app, so the results above apply. Native screens reviewe
 
 ## 6. Working on it
 
-* Run `bin/rails test test/system/accessibility_test.rb`; read `tmp/accessibility/*.txt` for every finding.
+* Run `bin/rails test test/system/accessibility*_test.rb`; read `tmp/accessibility/*.txt` for every finding.
 * Use the colour tokens; check new token values for 4.5:1 on `canvas`, `surface`, `surface-raised`, `fill` and
   `hover` in both themes. Form fields use `border-line-field` (3:1), not `border-line`.
 * Don't hide button text with `hidden`; use `sr-only sm:not-sr-only`. Don't fade content with opacity.

@@ -101,11 +101,11 @@ jobs:
       #   options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
 
     steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips
-
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Install packages
+        run: .github/install-packages
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -120,8 +120,16 @@ jobs:
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test
 
-  system-test:
+  # The browser tests run one browser at a time (test/application_system_test_case.rb), so they're spread over four
+  # machines instead, balanced by the recorded timings (script/system_test_shard.rb). The repository is public, so the
+  # extra machines cost nothing.
+  system-test-part:
+    name: system-test ${{ matrix.part }} of 4
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [ 1, 2, 3, 4 ]
 
     services:
       postgres:
@@ -140,11 +148,11 @@ jobs:
       #   options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
 
     steps:
-      - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libpq-dev libvips
-
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Install packages
+        run: .github/install-packages
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -157,12 +165,24 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
           # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           # REDIS_URL: redis://localhost:6379/0
-        run: bin/rails db:test:prepare test:system
+        # Naming files skips test:prepare (it builds the CSS), so it runs first.
+        run: |
+          bin/rails db:test:prepare test:prepare
+          bin/rails test $(ruby script/system_test_shard.rb ${{ matrix.part }} 4)
 
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.part }}
           path: ${{ github.workspace }}/tmp/screenshots
           if-no-files-found: ignore
+
+  # The check the rulesets require for merging (docs/RELEASING.md): it passes only when every part did.
+  system-test:
+    if: ${{ always() }}
+    needs: system-test-part
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every part of the browser tests passed
+        run: test "${{ needs.system-test-part.result }}" = "success"
