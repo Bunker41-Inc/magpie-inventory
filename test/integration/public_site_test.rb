@@ -152,7 +152,7 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     data = JSON.parse(css_select("script[type='application/ld+json']").first.text)
     faq = data["@graph"].find { |node| node["@type"] == "FAQPage" }
     assert_equal Marketing.faq.map(&:first), faq["mainEntity"].map { |q| q["name"] }
-    assert_equal "SoftwareApplication", data["@graph"].first["@type"]
+    assert_includes data["@graph"].pluck("@type"), "SoftwareApplication"
     assert_select "details summary", text: /Do I need a barcode scanner\?/
     assert_select "details summary", text: /How much does it cost/, count: 0
     assert_select "meta[name='twitter:card'][content=summary_large_image]"
@@ -174,9 +174,15 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
         place_names(preset.places).each { |name| assert_select "li", text: /#{Regexp.escape(name)}/ }
         preset.categories.each { |category| assert_select "li", text: category }
         assert_select "h3", text: /#{Regexp.escape(preset.crew_name)}/
-        assert_select "ul.grid li", preset.crew_jobs.size
+        # Tool check-outs are a module: only listed where a new organization of that type starts with it on.
+        tools = preset.starter_features.include?("checkouts") ? 0 : (preset.crew_jobs & %w[checkout checkin]).size
+        assert_select "ul.grid li", preset.crew_jobs.size - tools
       end
     end
+    get industry_page_path("construction")
+    assert_select "section[aria-labelledby=preset-heading] li", text: "Check out a tool"
+    get industry_page_path("auto-repair-shops")
+    assert_select "section[aria-labelledby=preset-heading] li", text: "Check out a tool", count: 0
     get industry_page_path("cafes-restaurants")
     assert_select "section[aria-labelledby=preset-heading] li", text: "Log waste"
     get industry_page_path("plumbing-hvac-electrical")

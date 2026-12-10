@@ -1,6 +1,7 @@
-<% content_for :title, "#{Brand.name}, Sortly and Trakr compared" %>
+<% content_for :title, "#{Brand.name} vs Sortly vs Trakr: inventory apps compared" %>
 <% content_for :description, "How #{Brand.name} compares with Sortly and Trakr on counting, sites, ordering, tracking and platform, including where they're ahead. From their public websites, checked November 2026." %>
-<% content_for :og_image, "reorder" %>
+<% content_for :share_card, "compare" %>
+<% marketing_breadcrumbs([ "Compare", compare_url ]) %>
 <% names = [ Brand.name, "Sortly", "Trakr" ] %>
 
 <section class="relative isolate overflow-hidden">
@@ -15,17 +16,15 @@
 <section aria-labelledby="glance-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-10">
   <h2 id="glance-heading" class="sr-only">At a glance</h2>
   <div class="grid md:grid-cols-2 gap-4">
-    <% [ [ "Sortly", [ "Counts of any size", "Blind counts", "Your first count before you have a list", "Approvals for stock changes", "Lots and expiry dates", "Serial numbers", "Check-outs with due dates", "Every site at once" ],
-           "an Android app, QuickBooks Online, Slack and Teams alerts, and scheduled report emails." ],
-         [ "Trakr", [ "Purchase orders and approvals", "Lots and expiry dates", "Blind counts and recounts", "Every counter's numbers kept", "Reports across every site", "Webhooks", "Two-step sign-in" ],
-           "an Android app, QuickBooks Online, a label designer with direct printing, and RFID and scanner sleds." ] ].each do |name, adds, theirs| %>
+    <% Marketing::COMPETITORS.each do |competitor| %>
       <div class="card p-6 sm:p-8 flex flex-col">
-        <h3 class="text-xl font-semibold">Compared with <%= name %></h3>
+        <h3 class="text-xl font-semibold">Compared with <%= competitor.name %></h3>
         <p class="mt-4 text-[15px] font-semibold"><%= Brand.name %> adds:</p>
         <ul class="mt-2 grid sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[15px]">
-          <% adds.each do |point| %><li class="flex items-start gap-2"><%= icon("check", class: "size-5 text-success shrink-0") %><%= point %></li><% end %>
+          <% competitor.adds.each do |point| %><li class="flex items-start gap-2"><%= icon("check", class: "size-5 text-success shrink-0") %><%= point %></li><% end %>
         </ul>
-        <p class="mt-5 pt-4 border-t border-line text-[15px] text-muted"><strong class="font-semibold text-ink"><%= name %> has:</strong> <%= theirs %></p>
+        <p class="mt-5 pt-4 border-t border-line text-[15px] text-muted"><strong class="font-semibold text-ink"><%= competitor.name %> has:</strong> <%= competitor.ahead %></p>
+        <p class="mt-4 text-[15px]"><%= link_to "#{Brand.name} and #{competitor.name}, side by side", alternative_path(competitor.slug), class: "link" %></p>
       </div>
     <% end %>
   </div>

@@ -4,6 +4,11 @@ module HelpHelper
   SHOTS_DIR = Rails.root.join("app/assets/images/help")
   SIZES = Concurrent::Map.new
 
+  # A guide as Markdown with full addresses, for AI assistants and other tools (ADR-084).
+  def help_markdown(article)
+    article.markdown(image: ->(name) { image_url("help/#{name}.webp") }, link: ->(path) { "#{request.base_url}#{path}" })
+  end
+
   def help_document(article)
     article.document(figure: method(:help_figure), href: ->(path) { "#{request.script_name}#{path}" })
   end

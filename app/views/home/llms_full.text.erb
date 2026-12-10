@@ -1,0 +1,37 @@
+<%# Everything in llms.txt's guides, in full, for AI assistants (ADR-084): what the product is, every feature, the
+    questions and answers, every inventory guide (ADR-085) and every help guide as Markdown. %>
+<%= render "llms_intro" %>
+Pages: <%= llms_url %> lists every page with a line about it.
+
+## Every feature
+
+<% Marketing::FEATURE_GROUPS.each do |group, _icon, features| -%>
+### <%= group %>
+
+<% features.each do |name, about| -%>
+- **<%= name %>**: <%= about %>
+<% end -%>
+
+<% end -%>
+## Questions and answers
+
+<% Marketing.faq.each do |question, answer| -%>
+### <%= question %>
+
+<%= answer %>
+
+<% end -%>
+<% LearnArticle.all.each do |article| -%>
+---
+
+Source: <%= learn_article_url(article.slug) %>
+
+<%= article.markdown(link: ->(path) { "#{request.base_url}#{path}" }) %>
+<% end -%>
+<% HelpArticle.all.each do |guide| -%>
+---
+
+Source: <%= help_article_url(guide.slug) %>
+
+<%= help_markdown(guide) %>
+<% end -%>

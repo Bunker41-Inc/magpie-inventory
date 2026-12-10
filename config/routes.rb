@@ -24,12 +24,21 @@ Rails.application.routes.draw do
     get "for/:industry" => "home#industry", as: :industry_page, constraints: { industry: Regexp.union(Marketing::INDUSTRIES.map(&:slug)) }
     get "features" => "home#features", as: :features
     get "compare" => "home#compare", as: :compare
+    get ":competitor" => "home#alternative", as: :alternative, constraints: { competitor: Regexp.union(Marketing::COMPETITORS.map(&:slug)) }
+    # Inventory guides for anyone, whatever they use (ADR-085).
+    get "learn" => "learn#index", as: :learn
+    get "learn/:slug" => "learn#show", as: :learn_article
     get "open-source" => "home#open_source", as: :open_source
     get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
+    # What the product is and where everything is, for AI assistants (llmstxt.org, ADR-084).
+    get "llms.txt" => "home#llms", as: :llms, defaults: { format: :text }
+    get "llms-full.txt" => "home#llms_full", as: :llms_full, defaults: { format: :text }
   end
   # The free beta (ADR-037); only exists with BETA=1.
   constraints(->(_) { Beta.enabled? }) { get "beta" => "home#beta", as: :beta }
   get "robots.txt" => "home#robots", defaults: { format: :text }
+  # The link-preview pictures' page, for script/share_cards.rb (ADR-084).
+  get "share-cards/:key" => "share_cards#show", as: :share_card if Rails.env.local?
   get "users/two_factor" => "users/two_factor#show", as: :users_two_factor
   post "users/two_factor" => "users/two_factor#create"
   resource :two_factor_settings, only: %i[new create destroy], path: "account/two_factor"

@@ -1635,6 +1635,67 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   screenshots are deleted; the head's are added to the screenshot script (`scanning-barcode-box-phone`,
   `camera-blocked-phone`) for capturing.
 
+## ADR-084 Found in search, in AI answers and in link previews
+* **Context.** The owner wants many more people to find Magpie. The public site (ADR-036, ADR-038) had titles,
+  descriptions, a sitemap and structured data on the home page, but a link to any page previewed as a raw screenshot
+  (WebP, the wrong shape; phone shots were tall) with no size or description of the picture, and titles with an
+  apostrophe came out as `What&#39;s new` (the title was escaped twice). Only the home and open source pages had
+  structured data; the industry pages were titled in the business's words ("Cafés & restaurants") rather than what
+  people search for, and their descriptions repeated themselves. AI assistants (ChatGPT, Claude, Perplexity, Google's
+  AI answers) had nothing written for them.
+* **Link previews.** Every public page names a card (`content_for :share_card`, the home page's when unset):
+  `Marketing.share_cards` lists 25, one per page or kind of page (home, features, compare, open source, the beta, each
+  business, help and each help chapter, what's new, the legal pages). Each is a 1200 × 630 PNG under 300 KB (WhatsApp
+  skips larger), drawn by `share_cards/show` with the app's own styles, logo and real screenshots, and captured by
+  `bin/rails runner script/share_cards.rb` into `app/assets/images/share`. Re-run it when a card's words or the
+  marketing screenshots change. The page and its route exist only in development and test. `layouts/_share_meta`
+  writes the canonical address and the Open Graph and X tags (title, description, image with its size and alt text),
+  for the public site and, on magpieinventory.com, for signing up and signing in; never inside the apps.
+* **Search engines.** Titles lead with what people search for and stay near 60 characters: the home page is an
+  "Inventory app for teams with stock in more than one place", compare is a "Sortly and Trakr alternative", and each
+  business has a `search_title` and `search_description` (`Marketing::Industry`) while its heading keeps its own
+  words. Structured data goes in the public layout's `<head>` (`marketing_structured_data`), so the same views inside
+  the app add none: the home page names the maker (`Organization`), the site (`WebSite`, for the site name in results),
+  the product (`SoftwareApplication`: platforms, version, release notes, the App Store listing, the source, and price 0
+  only while the beta runs) and its questions (`FAQPage`); every other page has breadcrumbs, and each guide is a
+  `TechArticle`. The sitemap adds the guides' front page and the date of the last version.
+* **AI assistants.** `/llms.txt` (llmstxt.org) says what Magpie is and links every page, business and guide with a line
+  about each; `/llms-full.txt` adds every feature and every guide in full. Both are built from the site's own words
+  (`Marketing`, the guides), so they say what the pages say. Each guide is also Markdown at `/help/<guide>.md`
+  (`HelpArticle#markdown`), linked from the guide's `<head>`, with screenshots and links as full addresses. robots.txt
+  already lets every crawler read the public site; it stays as it was.
+* **Not done here.** No ratings or reviews in the structured data (there aren't any), no Google Play link until the app
+  is public there, no change to the visible pages' words beyond titles. Registering the site with Google Search
+  Console and Bing Webmaster Tools (Bing's index also feeds ChatGPT search and Copilot) is the owner's to do.
+
+## ADR-085 More pages people search for: every business type, each competitor, and inventory guides
+* **Context.** After ADR-084 the site was easier to read for search engines, AI assistants and link previews, but it
+  still had few pages to find: six of the 14 business types had a page, one page compared Magpie with both Sortly and
+  Trakr, and nothing answered the questions small businesses search before they've heard of any product ("how to do a
+  stock count", "cycle counting").
+* **Industry pages.** Six more in `Marketing::INDUSTRIES`, for the business types without one: warehouses,
+  construction, auto repair and body shops, shops and retail stores, office supplies, and small businesses. (Café and
+  restaurant share a page, facilities is the maintenance stores page, and general inventory isn't a kind of business.)
+  Each has its own example business in `db/seeds/industry_examples.rb` and `Demo::BUSINESSES`, so its screenshots
+  (`script/marketing_screenshots.rb`, light and dark) and its demo show that business, not another. A page's "Ready on
+  day one" box lists the tool check-out buttons only when the type starts with check-outs on, as a new organization
+  does (`marketing_crew_buttons`); before this the tools and equipment page listed them though that type starts without it.
+* **Competitor pages.** `/sortly-alternative` and `/trakr-alternative` (`Marketing::COMPETITORS`, `home/alternative`):
+  what Magpie adds, where they're ahead, every row of `COMPARISON` for the two of us, how to move across (from the
+  moving guides), questions with `FAQPage` data, and the same sources and dates as `/compare`. Every claim comes from
+  the existing research; nothing new is said about them, and no prices. `/compare` is now titled
+  "Magpie vs Sortly vs Trakr", so it doesn't compete with the new pages for "alternative", and links to both.
+* **Inventory guides.** `/learn` and `/learn/<guide>` (`LearnArticle`, Markdown in `app/content/learn`, rendered by
+  `SimpleMarkdown` like the help guides): eleven guides to counting, cycle counting, blind counts, accuracy, reorder
+  points, spreadsheets, FIFO and FEFO, tools, vans, waste and several locations. Each is useful whatever the reader
+  uses today, and ends with "Doing it in Magpie", which says only what the help guides say and links them. No
+  statistics, studies, quotes or legal rules; numbers only in made-up worked examples. Each is an `Article` in
+  structured data with the date it was last checked, Markdown at `/learn/<guide>.md`, in `llms.txt`,
+  `llms-full.txt` and the sitemap, and has its own link-preview card. They're the public site's, so only with
+  `PUBLIC_SITE`; the help guides stay the product's manual, inside the app too.
+* **Header and footer.** Industries opens as two columns; Learn is in the header; the footer has Compare and switch
+  (with both alternatives) and Learn columns.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

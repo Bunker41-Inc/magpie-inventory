@@ -22,7 +22,19 @@ module Demo
                  [ Login.new("owner", "Owner", "salon.owner@example.com"), Login.new("stylist", "Stylist", "salon.stylist@example.com") ]),
     Business.new("clothing", "Thread & Co", "Clothing & shoes", "shirt",
                  [ Login.new("owner", "Owner", "clothing.owner@example.com"), Login.new("staff", "Store staff", "clothing.staff@example.com") ]),
-    Business.new("hardware", "Demo Hardware Co", "Tools & equipment", "wrench", [ Login.new("owner", "Owner", "demo@example.com") ])
+    Business.new("hardware", "Demo Hardware Co", "Tools & equipment", "wrench", [ Login.new("owner", "Owner", "demo@example.com") ]),
+    Business.new("warehouse", "Harbour Supply Co.", "Warehouse", "box",
+                 [ Login.new("owner", "Owner", "warehouse.owner@example.com"), Login.new("staff", "Floor staff", "warehouse.staff@example.com") ]),
+    Business.new("construction", "Ridgeline Builders", "Construction", "helmet",
+                 [ Login.new("owner", "Owner", "construction.owner@example.com"), Login.new("crew", "Field crew", "construction.crew@example.com") ]),
+    Business.new("auto", "Eastside Auto & Body", "Auto repair & body", "car",
+                 [ Login.new("owner", "Owner", "auto.owner@example.com"), Login.new("tech", "Technician", "auto.tech@example.com") ]),
+    Business.new("retail", "Maple & Main Gifts", "Retail", "cart",
+                 [ Login.new("owner", "Owner", "retail.owner@example.com"), Login.new("staff", "Store staff", "retail.staff@example.com") ]),
+    Business.new("office", "Summit Office", "Office supplies", "file",
+                 [ Login.new("owner", "Owner", "office.owner@example.com"), Login.new("staff", "Staff", "office.staff@example.com") ]),
+    Business.new("small", "Juniper Candle Co.", "Small business", "building-store",
+                 [ Login.new("owner", "Owner", "small.owner@example.com"), Login.new("staff", "Staff", "small.staff@example.com") ])
   ].freeze
 
   module_function

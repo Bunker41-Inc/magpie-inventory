@@ -1,4 +1,6 @@
 <% content_for :title, "The beta" %>
+<% content_for :share_card, "beta" %>
+<% marketing_breadcrumbs([ "The beta", beta_url ]) %>
 <% content_for :description, "#{Brand.name} is free during its beta: every feature, no credit card, at least #{pluralize(Beta.notice_days, 'day')}' notice before anything costs money, and your data stays yours." %>
 <% points = [
      [ "sparkles", "Free, with every feature", "No credit card and no limits on items, places or people. Sign up and use all of it, on the web or your phone." ],

@@ -1,6 +1,7 @@
-<% content_for :title, "Every feature" %>
+<% content_for :title, "Every feature: counting, sites, ordering, check-outs and scanning" %>
 <% content_for :description, "Everything #{Brand.name} does: counting, items, places and sites, stock changes, ordering and receiving, lots and serials, check-outs and kits, frontline staff screens, scanning, reports, imports and security." %>
-<% content_for :og_image, "count-phone" %>
+<% content_for :share_card, "features" %>
+<% marketing_breadcrumbs([ "Features", features_url ]) %>
 <% total = Marketing::FEATURE_GROUPS.sum { |_, _, items| items.size } %>
 
 <section class="relative isolate overflow-hidden">

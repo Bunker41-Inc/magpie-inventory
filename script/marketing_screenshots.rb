@@ -14,6 +14,7 @@ require "selenium-webdriver"
 require "fileutils"
 require "tmpdir"
 require "base64"
+require "uri"
 
 BASE_URL = ENV.fetch("BASE_URL", "http://localhost:3000")
 PASSWORD = "demo password 123"
@@ -54,6 +55,34 @@ SHOTS = [
   [ "clothing-sales", "clothing.owner@example.com", DESKTOP, "/imports", ->(s) { sales_preview(s) }, { scroll: false } ],
   [ "clothing-today", "clothing.staff@example.com", PHONE, "/" ],
   [ "tools-item", "demo@example.com", PHONE, "HARDWARE/items", ->(s) { s.click_on("Cordless drill 18V", match: :first) } ],
+  # The industry pages added with ADR-085, from their example businesses (db/seeds/industry_examples.rb).
+  [ "warehouse-today", "warehouse.staff@example.com", PHONE, "/" ],
+  [ "warehouse-move", "warehouse.staff@example.com", PHONE, "/transfers/new", lambda { |s|
+    pick(s, "box", "Shipping box")
+    prefill(s, "from_location_id" => /Receiving/)
+    prefill(s, "to_location_id" => /Shelf B/)
+    s.find("#transfer_quantity").set("250")
+  } ],
+  [ "construction-today", "construction.crew@example.com", PHONE, "/" ],
+  [ "construction-checkout", "construction.crew@example.com", PHONE, "/checkouts/new", ->(s) { pick(s, "hammer", "Rotary hammer drill") } ],
+  [ "construction-use", "construction.crew@example.com", PHONE, "/use", lambda { |s|
+    pick(s, "screws", "Deck screws")
+    s.fill_in "job_reference", with: "Lot 14 framing"
+  } ],
+  [ "auto-today", "auto.tech@example.com", PHONE, "/" ],
+  [ "auto-use", "auto.tech@example.com", PHONE, "/use", lambda { |s|
+    pick(s, "D1210", "Front brake pads")
+    s.fill_in "job_reference", with: "RO 2291"
+  } ],
+  [ "auto-delivery", "auto.tech@example.com", PHONE, "/deliveries" ],
+  [ "retail-today", "retail.staff@example.com", PHONE, "/" ],
+  [ "retail-damaged", "retail.staff@example.com", PHONE, "/waste", ->(s) { pick(s, "mug", "Maple leaf mug") } ],
+  [ "retail-sales", "retail.owner@example.com", DESKTOP, "/imports", ->(s) { sales_preview(s) }, { scroll: false } ],
+  [ "office-today", "office.staff@example.com", PHONE, "/" ],
+  [ "office-use", "office.staff@example.com", PHONE, "/use", ->(s) { pick(s, "toner", "Toner cartridge 58A") } ],
+  [ "office-shopping", "office.owner@example.com", DESKTOP, "/shopping-list" ],
+  [ "small-today", "small.staff@example.com", PHONE, "/" ],
+  [ "small-import", "small.owner@example.com", DESKTOP, "/imports", ->(s) { sales_preview(s, /juniper-stock/) }, { scroll: false } ],
   # The counter's scanner (ADR-070): one press of SCAN reads the label in its window and counts it. Undone afterwards,
   # so the demo's numbers (which other shots describe) stay as they were.
   [ "count-scan-phone", "demo@example.com", PHONE, "KESTREL/counts", ->(s) { scan_with_the_counter(s) },
@@ -103,11 +132,23 @@ def scan_with_the_counter(session)
   session.execute_script("document.querySelector(\"[data-count-session-target='tally']\").scrollIntoView({ block: 'start' })")
 end
 
-# A sales import (ADR-068) opens on its columns; the preview is below them.
-def sales_preview(session)
-  session.first("a.row-link", text: /square-items/).click
+# A sales import (ADR-068), or any import, opens on its columns; the preview is below them.
+def sales_preview(session, file = /square-items/)
+  session.first("a.row-link", text: file).click
   session.assert_selector("main section.mt-8")
   session.execute_script("document.querySelector('main section.mt-8').scrollIntoView()")
+end
+
+# An item chosen on a screen that starts by asking which one (stock_operations/_pick_item).
+def pick(session, query, name)
+  session.find("input[name=q]").send_keys(query)
+  session.find("a", text: name, match: :first).click
+end
+
+# Choices made by the page's own address, as following a link to it would: { "select id" => option text }.
+def prefill(session, choices)
+  params = choices.to_h { |field, text| [ field, session.find("##{field}").find("option", text:)[:value] ] }
+  session.visit("#{session.current_url}#{session.current_url.include?('?') ? '&' : '?'}#{URI.encode_www_form(params)}")
 end
 
 def product_id(session)

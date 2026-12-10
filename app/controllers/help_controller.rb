@@ -13,7 +13,14 @@ class HelpController < ApplicationController
 
   def show
     @article = HelpArticle.find(params[:slug])
-    @document = helpers.help_document(@article)
+    respond_to do |format|
+      format.html { @document = helpers.help_document(@article) }
+      # The guide as Markdown, for AI assistants and other tools (ADR-084).
+      format.md do
+        expires_in 1.hour, public: true
+        render plain: helpers.help_markdown(@article), content_type: "text/markdown"
+      end
+    end
   end
 
   private

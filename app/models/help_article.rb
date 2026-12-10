@@ -103,6 +103,21 @@ class HelpArticle
   def haystack = @haystack ||= [ title, summary, keywords.join(" "), learn.join(" "), text ].join(" ").downcase
 
   def document(**) = SimpleMarkdown.parse(body, **)
+
+  # The guide as Markdown for AI assistants and other tools (/help/<slug>.md, llms-full.txt; ADR-084): its title and
+  # summary, then the text with each screenshot (image: its name to a full address) and each link to another page
+  # (link: a path to a full address) made absolute.
+  def markdown(image:, link:)
+    text = body.lines.map do |line|
+      if (figure = line.match(SimpleMarkdown::FIGURE))
+        alt, name, = figure.captures
+        "![#{alt}](#{image.(name)})\n"
+      else
+        line.gsub(%r{\]\((/[^)\s]*)\)}) { "](#{link.(Regexp.last_match(1))})" }
+      end
+    end
+    "# #{title}\n\n#{"> #{summary}\n\n" if summary.present?}#{text.join.strip}\n"
+  end
   def html = document.html
 
   private

@@ -1,0 +1,72 @@
+<%# What the product is and where everything is, for AI assistants (llmstxt.org, ADR-084). Built from the public
+    site's own words (Marketing, the help guides), so it says what the pages say. %>
+<%= render "llms_intro" %>
+## The product
+
+- [<%= Brand.name %>](<%= root_url %>): <%= Marketing::DESCRIPTION %>
+- [Every feature](<%= features_url %>): <%= Marketing::FEATURE_GROUPS.map { |name, *| name.downcase }.join(", ").upcase_first %>.
+- [Compared with Sortly and Trakr](<%= compare_url %>): Counting, sites, ordering, tracking and platform side by side, including where they're ahead.
+<% Marketing::COMPETITORS.each do |competitor| -%>
+- [<%= competitor.name %> alternative](<%= alternative_url(competitor.slug) %>): <%= competitor.search_description %>
+<% end -%>
+- [Open source](<%= open_source_url %>): AGPL. Use it as the hosted service, or install it on your own server with Docker.
+<% if Beta.enabled? -%>
+- [The beta](<%= beta_url %>): Free during the beta, with every feature and no credit card.
+<% end -%>
+- [The iPhone and iPad app](<%= Marketing::APP_STORE_URL %>): On the App Store.
+
+## By kind of business
+
+<% Marketing::INDUSTRIES.each do |industry| -%>
+- [<%= industry.search_title %>](<%= industry_page_url(industry.slug) %>): <%= industry.search_description %>
+<% end -%>
+
+## What it does
+
+<% Marketing::FEATURES.each do |feature| -%>
+### <%= feature.title %>
+
+<%= feature.body %>
+
+<% feature.points.each do |point| -%>
+- <%= point %>
+<% end -%>
+
+<% end -%>
+## Questions and answers
+
+<% Marketing.faq.each do |question, answer| -%>
+### <%= question %>
+
+<%= answer %>
+
+<% end -%>
+## Inventory guides
+
+How to count, reorder and look after stock, whatever you use, each ending with how <%= Brand.name %> does it. Each is also available as Markdown: add .md to its address.
+
+<% LearnArticle.all.each do |article| -%>
+- [<%= article.title %>](<%= learn_article_url(article.slug) %>): <%= article.summary %>
+<% end -%>
+
+## Help guides
+
+Step-by-step guides to every part of <%= Brand.name %>. Each is also available as Markdown: add .md to its address. All of them are in one file at <%= llms_full_url %>.
+
+<% HelpArticle.by_chapter.each do |chapter, guides| -%>
+### <%= chapter.title %>
+
+<% guides.each do |guide| -%>
+- [<%= guide.title %>](<%= help_article_url(guide.slug) %>): <%= guide.summary %>
+<% end -%>
+
+<% end -%>
+## Optional
+
+- [What's new](<%= releases_url %>): Every version, newest first, and what changed in it.
+- [Every guide in one file](<%= llms_full_url %>)
+- [Source code](<%= Brand.source_url %>)
+<% if Legal.pages? -%>
+- [Terms of Service](<%= legal_url("terms") %>)
+- [Privacy Policy](<%= legal_url("privacy") %>)
+<% end -%>

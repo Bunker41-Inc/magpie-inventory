@@ -1,9 +1,10 @@
 <% i = @industry %>
 <% business = Demo::BUSINESSES.find { |b| b.key == i.demo } %>
 <% preset = Organizations::Presets.fetch(i.use_case) %>
-<% content_for :title, i.name %>
-<% content_for :description, "#{i.headline} #{i.short}" %>
-<% content_for :og_image, i.sections.first.shot.name %>
+<% content_for :title, i.search_title %>
+<% content_for :description, i.search_description %>
+<% content_for :share_card, "for-#{i.slug}" %>
+<% marketing_breadcrumbs([ i.name, industry_page_url(i.slug) ]) %>
 <% demo = marketing_demo_url(i.demo) %>
 <% shots = i.sections.map(&:shot) %>
 <% desktop = shots.find { |shot| !shot.phone } %>

@@ -1,17 +1,16 @@
-<% content_for :title, "Inventory counting for teams with stock in more than one place" %>
+<% content_for :title, "Inventory app for teams with stock in more than one place" %>
 <% content_for :description, "Your first count is your setup: count together with a phone or scanner, even offline, and trust the number at every site. Move stock between sites before you buy. Open source." %>
 <% demo = marketing_demo_url %>
 <% faq = Marketing.faq %>
-<%= marketing_json_ld({
-      "@context": "https://schema.org",
-      "@graph": [
-        { "@type": "SoftwareApplication", name: Brand.name, applicationCategory: "BusinessApplication", operatingSystem: "Web browser",
-          url: root_url, image: image_url("marketing/dashboard.webp"), description: content_for(:description),
-          license: "https://www.gnu.org/licenses/agpl-3.0.html",
-          publisher: { "@type": "Organization", name: Brand.legal_entity, url: Brand.maker_url.presence || root_url } },
-        { "@type": "FAQPage", mainEntity: faq.map { |q, a| { "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } } } }
-      ]
-    }) %>
+<%# Who makes it, the site (so search results name it), the product and the questions below (ADR-038, ADR-084). %>
+<% marketing_structured_data("@graph": [
+      { "@type": "Organization", "@id": marketing_id("organization"), name: Brand.legal_entity, url: Brand.maker_url.presence || root_url,
+        email: Brand.support_email },
+      { "@type": "WebSite", "@id": marketing_id("website"), name: Brand.name, alternateName: "#{Brand.name} Inventory", url: root_url,
+        inLanguage: "en-CA", publisher: { "@id": marketing_id("organization") } },
+      marketing_software_application,
+      { "@type": "FAQPage", mainEntity: faq.map { |q, a| { "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } } } }
+    ]) %>
 
 <%# Hero: what Magpie does and the app itself, side by side on a computer so both are in view without scrolling; on a
     phone the app follows the buttons, with what's included under it. %>

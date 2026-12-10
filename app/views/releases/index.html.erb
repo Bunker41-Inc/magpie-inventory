@@ -1,5 +1,7 @@
 <% content_for :title, "What's new" %>
-<% content_for :description, "What changed in each version of #{Brand.name}." %>
+<% content_for :description, "Every version of #{Brand.name}, newest first: what's new, what changed and what was fixed, in plain words." %>
+<% content_for :share_card, "releases" %>
+<% marketing_breadcrumbs([ "What's new", releases_url ]) %>
 <div class="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6">
   <h1 class="text-[30px] sm:text-4xl font-bold tracking-tight">What's new</h1>
   <p class="mt-2 text-muted">What changed in each version of <%= Brand.name %>. You're using version <strong class="font-semibold text-ink"><%= @version %></strong>.</p>
