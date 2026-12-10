@@ -53,6 +53,32 @@ class SignOutTest < ApplicationSystemTestCase
     other&.close
   end
 
+  test "the button says Signing out from the tap, and Sign out again when you stay" do
+    sign_in_as @user
+    visit in_org(@org, "/items")
+    hold("stock:#{@user.id}:#{@org.slug}", like: :old_tab)
+    other = open_new_window
+    within_window(other) do
+      # A plain button (the header's, on pages outside an organization). Clearing the device waits on the old tab for
+      # a couple of seconds before going ahead, and the button says so meanwhile.
+      sign_in_as @user
+      visit "/organizations/new"
+      first("form[data-controller='sign-out'] button").click
+      assert_selector "form[data-controller='sign-out'] button[aria-busy='true']", text: "Signing out…"
+      assert_current_path "/users/sign_in", wait: 6
+
+      # The account page's row, with its icon. The device can't be checked now, so it asks; saying no stays.
+      sign_in_as @user
+      visit "/account"
+      dismiss_confirm(wait: 6) { first("form[data-controller='sign-out'] button").click }
+      assert_selector "form[data-controller='sign-out'] button:not([aria-busy])", text: "Sign out"
+      assert_no_selector "form[data-controller='sign-out'] button", text: "Signing out…"
+      assert_current_path "/account"
+    end
+  ensure
+    other&.close
+  end
+
   private
 
   # Opens this device's outbox for stock changes in the current tab and keeps it open: as Magpie does now (lib/idb,
