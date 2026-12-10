@@ -3,7 +3,7 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.3.3 (2026-12-10)
 
 * Photos load faster. Your browser keeps each one for a year instead of five minutes, so a list's photos appear
   straight away after the first visit. An item photo's two sizes are made in the background as it's added, rather than
