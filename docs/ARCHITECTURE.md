@@ -96,7 +96,7 @@ database level (triggers reject UPDATE/DELETE on `stock_transactions`,
   (`config.active_storage.draw_routes = false`). Files are streamed through
   `AttachmentsController`, which verifies that the attached record belongs to
   the current organization, or is it (its logo), 404 otherwise, and sends
-  `nosniff`, a sandboxing CSP and `private` cache headers. A logo is served
+  `nosniff`, a sandboxing CSP and a year's `private, immutable` cache (a file's address never changes, ADR-087). A logo is served
   under its own organization's path (the switcher shows every organization the
   user belongs to), and file requests don't update the user's last-used
   organization. A profile photo (`User#avatar`) is served to its owner, and

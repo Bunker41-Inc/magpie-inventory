@@ -1715,6 +1715,30 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** generated images (Magpie uses no AI services, and they read as fake); photos of branded products (logos in the
   screenshots); keeping hardware and finding photos for it (few free photos without a brand on the tool).
 
+## ADR-087 Photos load fast: kept on the device, sized at upload, fewer queries
+* **Context.** With a photo on every demo item (ADR-086), a list's photos took about half a second to appear. They
+  were small (160 px WebP thumbnails, 3.7 KB on average; 800 px for an item's page, about 20 KB), so the time went on
+  serving them. Every file goes through `AttachmentsController`, which checks the person may see it: production's logs
+  showed 11 queries and about 50 ms per thumbnail, 150 to 270 ms when a list asked for 18 at once on the one small
+  server, and up to 750 ms when an item's page made its 800 px size on first view. The browser kept each file five
+  minutes (`private, max-age=300`), then fetched them all again.
+* **Kept a year on the device.** Files are sent with `private, max-age=31536000, immutable`. What's at an address
+  never changes (a new photo, logo or file is a new blob with a new signed id, and a variant's name is in the
+  address), so a long cache can't show something stale. `private` keeps it out of shared caches. The trade-off,
+  accepted: someone who loses access keeps what their browser had already loaded; anything else is checked as before,
+  and a refused file is a 404 with no long cache.
+* **Sized at upload.** An item photo's two sizes are `preprocessed: true`: Active Storage makes them in a background
+  job (`ActiveStorage::TransformJob`) as the photo is added. A size not made yet (a photo added before this, or its
+  job still waiting) is made on request as before. Logos and profile photos keep making theirs on first view: one
+  small image each, rarely on a list.
+* **Fewer queries.** A thumbnail already made takes 8 queries instead of 11: the four every signed-in request makes
+  (person, session, organization, membership), the file, its attachment and item, and the thumbnail's file in one
+  joined query where Active Storage took three; the file is no longer loaded twice. Merging the file with its
+  attachment would mean copying how Rails reads signed ids, so it stays a separate query. `photo_serving_test` counts
+  them.
+* **Rejected:** public file addresses or a CDN (ADR-046 and the original design: every file is checked); serving files
+  outside Rails (the check needs the session and the organization).
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
