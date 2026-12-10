@@ -38,9 +38,11 @@ class Item < ApplicationRecord
   # Only items that never held stock can be deleted; their unapplied requests go too.
   has_many :adjustment_requests, dependent: :delete_all
 
+  # Both sizes are made in the background as a photo is added (ActiveStorage::TransformJob), so nobody waits for one
+  # the first time a list or an item's page shows it (ADR-087).
   has_many_attached :photos do |photo|
-    photo.variant :thumb, resize_to_fill: [ 160, 160 ], format: :webp, preprocessed: false
-    photo.variant :medium, resize_to_limit: [ 800, 800 ], format: :webp, preprocessed: false
+    photo.variant :thumb, resize_to_fill: [ 160, 160 ], format: :webp, preprocessed: true
+    photo.variant :medium, resize_to_limit: [ 800, 800 ], format: :webp, preprocessed: true
   end
   has_many_attached :attachments
 
