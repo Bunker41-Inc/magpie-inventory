@@ -4,15 +4,11 @@
   <head>
     <title><%= document_title %></title>
     <%= viewport_meta_tag %>
-    <% description = content_for?(:description) ? content_for(:description) : "Inventory for teams with stock in more than one place: count together, move before you buy, and give frontline staff simple screens." %>
+    <% description = content_for?(:description) ? content_for(:description) : Marketing::DESCRIPTION %>
     <meta name="description" content="<%= description %>">
-    <link rel="canonical" href="<%= request.base_url + request.path %>">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="<%= Brand.name %>">
-    <meta property="og:title" content="<%= content_for?(:title) ? "#{content_for(:title)} · #{Brand.name}" : Brand.name %>">
-    <meta property="og:description" content="<%= description %>">
-    <meta property="og:image" content="<%= image_url("marketing/#{content_for?(:og_image) ? content_for(:og_image) : 'dashboard'}.webp") %>">
-    <meta name="twitter:card" content="summary_large_image">
+    <%= render "layouts/share_meta", title: document_title, description: %>
+    <% if content_for?(:alternate_markdown) %><link rel="alternate" type="text/markdown" href="<%= content_for(:alternate_markdown) %>"><% end %>
+    <%= yield :structured_data %>
     <% if Demo.enabled? %><meta name="robots" content="noindex"><% end %>
     <meta name="application-name" content="<%= Brand.name %>">
     <%= csrf_meta_tags %>

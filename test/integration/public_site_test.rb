@@ -152,7 +152,7 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     data = JSON.parse(css_select("script[type='application/ld+json']").first.text)
     faq = data["@graph"].find { |node| node["@type"] == "FAQPage" }
     assert_equal Marketing.faq.map(&:first), faq["mainEntity"].map { |q| q["name"] }
-    assert_equal "SoftwareApplication", data["@graph"].first["@type"]
+    assert_includes data["@graph"].pluck("@type"), "SoftwareApplication"
     assert_select "details summary", text: /Do I need a barcode scanner\?/
     assert_select "details summary", text: /How much does it cost/, count: 0
     assert_select "meta[name='twitter:card'][content=summary_large_image]"

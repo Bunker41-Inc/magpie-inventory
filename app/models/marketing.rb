@@ -6,15 +6,24 @@
 module Marketing
   Shot = Data.define(:name, :alt, :phone)
   Section = Data.define(:title, :body, :points, :shot)
-  Industry = Data.define(:slug, :name, :short, :icon, :use_case, :demo, :headline, :intro, :sections, :also)
+  # search_title and search_description are what search results and link previews show: the words people search for
+  # ("restaurant inventory app"), where the page's own heading says it in the business's words.
+  Industry = Data.define(:slug, :name, :short, :icon, :use_case, :demo, :headline, :search_title, :search_description, :intro,
+                         :sections, :also)
 
   def self.shot(name, alt, phone: false) = Shot.new(name, alt, phone)
+
+  # What a public page says about the product in search results and link previews when it doesn't say more itself.
+  DESCRIPTION = "Inventory for teams with stock in more than one place: count together, move before you buy, and give " \
+                "frontline staff simple screens.".freeze
 
   INDUSTRIES = [
     Industry.new(
       slug: "maintenance-stores", name: "Maintenance stores & parts rooms", short: "Thousands of parts across stores, yards and service trucks.",
       icon: "building-warehouse", use_case: "warehouse", demo: "kestrel",
       headline: "Every part, at every site, with numbers you can trust.",
+      search_title: "Maintenance store and parts room inventory software",
+      search_description: "Count parts a shelf at a time, together on phones, even offline. Move parts between stores, yards and service trucks before you buy, then order, approve and receive.",
       intro: "See it in Kestrel Steel, a demo heavy-equipment parts store with 30,000 parts, a tool crib, field service trucks and two months of history.",
       sections: [
         Section.new("Count a shelf at a time, all year",
@@ -44,6 +53,8 @@ module Marketing
       slug: "cafes-restaurants", name: "Cafés & restaurants", short: "Daily counts, waste and deliveries.",
       icon: "coffee", use_case: "cafe", demo: "cafe",
       headline: "Daily counts, waste and deliveries, on the phones your staff already have.",
+      search_title: "Restaurant and café inventory app for counts and waste",
+      search_description: "Daily counts, waste and deliveries on the phones your staff already have. Crew see only today's jobs, and the first lot to expire is used first.",
       intro: "See it in Corner Café: an owner who sees everything, and crew who see only their day's jobs.",
       sections: [
         Section.new("A Home your crew understand",
@@ -65,6 +76,8 @@ module Marketing
       slug: "plumbing-hvac-electrical", name: "Plumbing, HVAC & electrical", short: "Parts on the van, parts on the job.",
       icon: "truck", use_case: "trades", demo: "plumbing",
       headline: "Every van stocked, every part on the job.",
+      search_title: "Van stock app for plumbing, HVAC and electrical",
+      search_description: "Every van stocked and every part on the job: technicians log parts used against the job, restock the van in one pass, and use kits for the jobs they do every week.",
       intro: "See it in Northside Plumbing: a shop, two vans, and technicians on the simple screens.",
       sections: [
         Section.new("Technicians get a few big buttons",
@@ -90,6 +103,8 @@ module Marketing
       slug: "salons-spas", name: "Salons & spas", short: "Back-bar use and retail stock.",
       icon: "scissors", use_case: "salon_spa", demo: "salon",
       headline: "Back-bar products used per service, and retail stock that matches the till.",
+      search_title: "Salon and spa inventory for back bar and retail",
+      search_description: "Back-bar products used per service with service recipes, stylists on simple screens, and retail stock that matches the till with sales uploaded from it.",
       intro: "See it in Bloom Salon & Spa: a back bar, a retail shelf, and stylists on the simple screens.",
       sections: [
         Section.new("Stylists see their day",
@@ -111,6 +126,8 @@ module Marketing
       slug: "clothing-shoe-stores", name: "Clothing & shoe stores", short: "Every size and colour, at every store.",
       icon: "shirt", use_case: "apparel", demo: "clothing",
       headline: "Every size and colour, at every store.",
+      search_title: "Clothing and shoe store inventory by size and colour",
+      search_description: "Every size and colour at every store, as a grid. Upload your till's sales to take them off stock, and give store staff simple screens.",
       intro: "See it in Thread & Co: a store and stockroom, with a tee in four sizes and three colours.",
       sections: [
         Section.new("Sizes and colours as a grid",
@@ -132,6 +149,8 @@ module Marketing
       slug: "tools-equipment", name: "Tools & equipment", short: "Who has what, and where it is.",
       icon: "wrench", use_case: "tools_equipment", demo: "hardware",
       headline: "Know where every tool is, and who has it.",
+      search_title: "Tool tracking app: where every tool is and who has it",
+      search_description: "Every tool and piece of equipment, in the shop or on a truck. Check tools out to people with due dates, and see who has what until it's back.",
       intro: "See it in Demo Hardware Co, and in Kestrel Steel's tool crib.",
       sections: [
         Section.new("Every tool, wherever it is",
@@ -432,4 +451,38 @@ module Marketing
   ].freeze
 
   def self.find(slug) = INDUSTRIES.find { |industry| industry.slug == slug.to_s }
+
+  # The iPhone and iPad app's App Store listing (ADR-055), for search engines' structured data.
+  APP_STORE_URL = "https://apps.apple.com/app/id6742420624".freeze
+
+  # The picture a link to a public page shows in a chat, a post or an email (ADR-084): 1200 × 630, made from the real
+  # app by script/share_cards.rb into app/assets/images/share/<key>.png. Each has a screenshot (shot) or a large icon.
+  ShareCard = Data.define(:key, :eyebrow, :title, :body, :shot, :icon) do
+    def alt = [ eyebrow, title, body ].compact.join(". ").gsub("..", ".")
+  end
+
+  def self.share_cards
+    shots = (INDUSTRIES.flat_map { |i| i.sections.map(&:shot) } + FEATURES.map(&:shot)).index_by(&:name)
+    dashboard = shot("dashboard", "The dashboard")
+    count = shot("count-phone", "A count on a phone", phone: true)
+    reorder = shot("reorder", "What to reorder")
+    [
+      ShareCard.new("home", nil, "Know what you have at every site, and trust the number.",
+                    "Count together on any phone, even with no signal.", dashboard, nil),
+      ShareCard.new("features", "Every feature", "Counting, sites, ordering, check-outs and scanning.",
+                    "Simple screens for frontline staff, and reports for you.", count, nil),
+      ShareCard.new("compare", "Compared", "#{Brand.name}, Sortly and Trakr, side by side.",
+                    "Counting, sites, ordering and tracking, including where they're ahead.", reorder, nil),
+      ShareCard.new("open-source", "Open source", "Inventory software you can run yourself.",
+                    "AGPL. Use it here, or install it on your own server with Docker.", dashboard, nil),
+      ShareCard.new("beta", "The beta", "Free during the beta.", "Every feature, no credit card.", count, nil),
+      *INDUSTRIES.map { |i| ShareCard.new("for-#{i.slug}", "For #{i.name.downcase}", i.headline, nil, shots.fetch(i.sections.first.shot.name), nil) },
+      ShareCard.new("help", "Help", "Step-by-step guides to every part of #{Brand.name}.", nil, nil, "help"),
+      *HelpArticle::CHAPTERS.map { |c| ShareCard.new("help-#{c.key}", "Help", c.title, c.blurb, nil, c.icon) },
+      ShareCard.new("releases", "What's new", "Every version of #{Brand.name}, newest first.", nil, nil, "sparkles"),
+      ShareCard.new("legal", "Terms and privacy", "How #{Brand.name} works with you and your data.", nil, nil, "shield")
+    ]
+  end
+
+  def self.share_card(key) = share_cards.find { |card| card.key == key.to_s }
 end

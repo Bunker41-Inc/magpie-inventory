@@ -30,6 +30,18 @@ class HomeController < ApplicationController
     expires_in 1.hour, public: true
   end
 
+  # What the product is and where everything is, for AI assistants (llmstxt.org, ADR-084); the full one adds every
+  # feature and every guide.
+  def llms
+    expires_in 1.hour, public: true
+    render formats: :text, content_type: "text/plain"
+  end
+
+  def llms_full
+    expires_in 1.hour, public: true
+    render formats: :text, content_type: "text/plain"
+  end
+
   # The public site points search engines at its sitemap. The demo site (ADR-035) and copies without the public site
   # ask not to be indexed.
   def robots

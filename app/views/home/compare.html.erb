@@ -1,6 +1,7 @@
-<% content_for :title, "#{Brand.name}, Sortly and Trakr compared" %>
+<% content_for :title, "Sortly and Trakr alternative: #{Brand.name} compared side by side" %>
 <% content_for :description, "How #{Brand.name} compares with Sortly and Trakr on counting, sites, ordering, tracking and platform, including where they're ahead. From their public websites, checked November 2026." %>
-<% content_for :og_image, "reorder" %>
+<% content_for :share_card, "compare" %>
+<% marketing_breadcrumbs([ "Compare", compare_url ]) %>
 <% names = [ Brand.name, "Sortly", "Trakr" ] %>
 
 <section class="relative isolate overflow-hidden">

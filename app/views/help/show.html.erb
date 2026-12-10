@@ -1,7 +1,15 @@
 <% guide = @article %>
 <% content_for :title, guide.title %>
 <% content_for :description, guide.summary %>
-<% content_for :og_image, "count-phone" %>
+<% content_for :share_card, "help-#{guide.chapter.key}" %>
+<% content_for :alternate_markdown, help_article_url(guide.slug, format: :md) %>
+<% marketing_breadcrumbs([ "Help", help_url ], [ guide.title, help_article_url(guide.slug) ]) %>
+<% marketing_structured_data("@type": "TechArticle", headline: guide.title, description: guide.summary, url: help_article_url(guide.slug),
+                             articleSection: guide.chapter.title, keywords: guide.keywords.join(", ").presence, inLanguage: "en-CA",
+                             image: image_url("share/help-#{guide.chapter.key}.png"),
+                             about: { "@type": "SoftwareApplication", "@id": marketing_id("app"), name: Brand.name },
+                             isPartOf: { "@type": "WebSite", "@id": marketing_id("website"), name: Brand.name, url: root_url },
+                             publisher: { "@type": "Organization", "@id": marketing_id("organization"), name: Brand.legal_entity }) %>
 <% toc = @document.toc %>
 
 <div class="@container w-full <%= help_in_app? ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12' %>" data-controller="lightbox">
