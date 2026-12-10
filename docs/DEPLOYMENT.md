@@ -287,8 +287,9 @@ deletion. Backups still contain that data until they age out. The Privacy Policy
 * With `ACTIVE_STORAGE_SERVICE=local`, Active Storage files live in `/mnt/magpie_data/storage` on the server (the
   container's `/rails/storage`). They're only served through `AttachmentsController`, which checks that the
   signed-in person may see them; there's no public URL.
-* They're backed up nightly with the database (§4). Image variants (WebP thumbnails) are generated on demand with
-  libvips, which is in the image, and stored with them.
+* They're backed up nightly with the database (§4). Image variants (WebP thumbnails) are made with libvips, which is
+  in the image, and stored with them: an item photo's two sizes in a background job as it's added, logos and profile
+  photos' on first view (ADR-087).
 * More than one web host needs shared storage: an S3-compatible **private** bucket (`ACTIVE_STORAGE_SERVICE=amazon`
   and the `S3_*` variables, §2) with public access blocked, an IAM policy limited to `s3:GetObject`, `s3:PutObject`,
   `s3:DeleteObject` and `s3:ListBucket` on that bucket, and versioning or provider backups, since Active Storage
