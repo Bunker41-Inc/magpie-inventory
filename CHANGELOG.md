@@ -3,8 +3,10 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.3.1 (2026-12-10)
 
+* Signing out shows **Signing out…** over the page straight away, with a spinner, while Magpie clears what the device
+  keeps for working offline. Until now the page looked the same for those few seconds, as if the tap hadn't worked.
 * The iPhone, iPad and Android apps hide the tab bar (the sidebar on an iPad) while you're signed out, and while you
   make your first organization. Every tab opened the sign-in page, so tapping one seemed to do nothing. The bar comes
   back as soon as you're signed in. It needs the next build of each app.
