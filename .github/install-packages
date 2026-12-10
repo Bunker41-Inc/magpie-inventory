@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# The Ubuntu packages CI's test jobs need (.github/workflows/ci.yml).
+set -euo pipefail
+
+# actions/runner-images#15501 (open 2026-12-10): some ubuntu-26.04 runners on image 20261207.23.1 start with an empty
+# ubuntu.sources, so apt sees no Ubuntu package at all ("Unable to locate package libvips"). Put the usual sources
+# back. Remove this once that issue is fixed.
+sources=/etc/apt/sources.list.d/ubuntu.sources
+if [ ! -s "$sources" ]; then
+  echo "::warning::$sources was empty on this runner (actions/runner-images#15501); writing the Ubuntu sources"
+  codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+  sudo tee "$sources" >/dev/null <<SOURCES
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu
+Suites: $codename $codename-updates $codename-backports
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu
+Suites: $codename-security
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+SOURCES
+fi
+
+sudo apt-get update
+sudo apt-get install --no-install-recommends -y libpq-dev libvips
