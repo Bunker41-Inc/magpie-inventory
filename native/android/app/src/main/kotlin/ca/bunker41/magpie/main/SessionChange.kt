@@ -46,6 +46,23 @@ object SessionChange {
         return path.startsWith("/o/") || path == "/users/sign_in"
     }
 
+    /**
+     * Whether the tab bar belongs on screen, from where a tab's first page landed after its
+     * `/go/...` address redirected. In an organization it does. Signing in, or making a first
+     * organization, it doesn't: every tab would land on that same page. Null for anything else
+     * (the offline page, another site) leaves the bar as it is.
+     */
+    fun showsTabs(firstPage: String?, baseUrl: String): Boolean? {
+        val uri = parse(firstPage) ?: return null
+        if (!uri.host.equals(parse(baseUrl)?.host, ignoreCase = true)) return null
+        val path = uri.path.orEmpty()
+        return when {
+            path.startsWith("/o/") -> true
+            signInPaths.any { path.startsWith(it) } -> false
+            else -> null
+        }
+    }
+
     private fun parse(url: String?): URI? =
         url?.let { runCatching { URI(it) }.getOrNull() }?.takeIf { !it.host.isNullOrEmpty() }
 }
@@ -53,6 +70,12 @@ object SessionChange {
 /** The activity that starts every tab again on Home, as at launch. */
 interface TabRestarter {
     fun restartTabs()
+}
+
+/** The activity that hides the tab bar while signed out ([SessionChange.showsTabs]). */
+interface TabBarHost {
+    /** Where a tab's first page landed, after any redirect. */
+    fun tabRootLoaded(url: String)
 }
 
 /**

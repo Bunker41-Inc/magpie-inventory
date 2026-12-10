@@ -38,4 +38,29 @@ final class SessionChangeTests: XCTestCase {
         XCTAssertFalse(SessionChange.restartsTabs(from: URL(string: "http://10.0.0.122:3000/users/sign_in"),
                                                   to: URL(string: "https://example.com/o/x")!, baseURL: base))
     }
+
+    // The tab bar: hidden while every tab would open the sign-in page.
+
+    private func showsTabs(_ path: String) -> Bool? {
+        SessionChange.showsTabs(firstPage: URL(string: "http://10.0.0.122:3000\(path)")!, baseURL: base)
+    }
+
+    func testTheTabsShowOnceATabLandsInAnOrganization() {
+        XCTAssertEqual(showsTabs("/o/demo-hardware-co/"), true)
+        XCTAssertEqual(showsTabs("/o/demo-hardware-co/items"), true)
+    }
+
+    func testTheTabsHideWhileSigningIn() {
+        XCTAssertEqual(showsTabs("/users/sign_in"), false, "signed out, every tab lands here")
+        XCTAssertEqual(showsTabs("/users/two_factor"), false)
+        XCTAssertEqual(showsTabs("/users/sign_up"), false)
+        XCTAssertEqual(showsTabs("/users/password/new"), false)
+        XCTAssertEqual(showsTabs("/organizations/new"), false, "signed in without an organization yet, every tab lands here")
+    }
+
+    func testOtherPagesLeaveTheTabsAsTheyAre() {
+        XCTAssertNil(showsTabs("/offline"), "offline, a tab can land on the offline page whether signed in or not")
+        XCTAssertNil(showsTabs("/go/home"))
+        XCTAssertNil(SessionChange.showsTabs(firstPage: URL(string: "https://example.com/users/sign_in")!, baseURL: base))
+    }
 }

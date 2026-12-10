@@ -3,6 +3,12 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## Unreleased
+
+* The iPhone, iPad and Android apps hide the tab bar (the sidebar on an iPad) while you're signed out, and while you
+  make your first organization. Every tab opened the sign-in page, so tapping one seemed to do nothing. The bar comes
+  back as soon as you're signed in. It needs the next build of each app.
+
 ## 2.3.0 (2026-12-09)
 
 Magpie 2.3 is easier to find. The public site has a page for every kind of business, a page each comparing Magpie with

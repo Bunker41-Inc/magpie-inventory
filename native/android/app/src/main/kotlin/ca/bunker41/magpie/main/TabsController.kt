@@ -35,6 +35,13 @@ class TabsController(
     var selected: MagpieTab = MagpieTab.HOME
         private set
 
+    /** Off while signed out ([SessionChange.showsTabs]): every tab would open the sign-in page. */
+    var tabsShown = true
+        set(value) {
+            field = value
+            updateVisibility()
+        }
+
     private var keyboardVisible = false
     private var destinationIsModal = false
     private val observedControllers = Collections.newSetFromMap(WeakHashMap<NavController, Boolean>())
@@ -126,7 +133,7 @@ class TabsController(
     }
 
     private fun updateVisibility() {
-        bottomNav.isVisible = !keyboardVisible && !destinationIsModal
+        bottomNav.isVisible = tabsShown && !keyboardVisible && !destinationIsModal
     }
 
     private companion object {

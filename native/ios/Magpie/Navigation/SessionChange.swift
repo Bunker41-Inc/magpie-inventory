@@ -23,6 +23,16 @@ enum SessionChange {
         return signedIn || signedOut
     }
 
+    /// Whether the tab bar belongs on screen, from where a tab's first page landed after its `/go/...` address
+    /// redirected. In an organization it does. Signing in, or making a first organization, it doesn't: every tab
+    /// would land on that same page. `nil` for anything else (the offline page, another site) leaves the bar as it is.
+    static func showsTabs(firstPage url: URL, baseURL: URL) -> Bool? {
+        guard url.host == baseURL.host else { return nil }
+        if url.path.hasPrefix("/o/") { return true }
+        if matches(url, signInPaths) { return false }
+        return nil
+    }
+
     private static func matches(_ url: URL, _ prefixes: [String]) -> Bool {
         prefixes.contains { url.path.hasPrefix($0) }
     }

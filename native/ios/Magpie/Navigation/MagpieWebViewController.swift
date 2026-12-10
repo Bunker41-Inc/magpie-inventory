@@ -2,11 +2,15 @@
 import UIKit
 
 /// Every web screen. Its background matches the pages' (Hotwire's default is white, which
-/// flashed on every push, brightest in dark mode), and the first screen of each tab has a
-/// search button in its title bar.
+/// flashed on every push, brightest in dark mode), the first screen of each tab has a
+/// search button in its title bar, and says where its page landed, for the tab bar.
 final class MagpieWebViewController: HotwireWebViewController {
     /// Set by the scene delegate: opens search in the current tab.
     static var openSearch: (() -> Void)?
+
+    /// Set by the scene delegate: where a tab's first page landed, after any redirect, so the tab bar can hide
+    /// while signed out (`SessionChange.showsTabs`).
+    static var tabRootRendered: ((URL) -> Void)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -24,6 +28,7 @@ final class MagpieWebViewController: HotwireWebViewController {
         super.visitableDidRender()
         renderedURL = visitableView.webView?.url
         updateSearchButton()
+        if isTabRoot, let renderedURL { Self.tabRootRendered?(renderedURL) }
     }
 
     /// Where this screen's page ended up, after any redirect. (While another screen is on top,
@@ -45,10 +50,14 @@ final class MagpieWebViewController: HotwireWebViewController {
         }
     }
 
-    /// A tab's first screen (not a modal), on an organization's page: not while signing in.
+    /// A tab's first screen, not a modal.
+    private var isTabRoot: Bool {
+        guard let navigationController else { return false }
+        return navigationController.presentingViewController == nil && navigationController.viewControllers.first === self
+    }
+
+    /// A tab's first screen, on an organization's page: not while signing in.
     private var showsSearch: Bool {
-        guard let navigationController, navigationController.presentingViewController == nil,
-              navigationController.viewControllers.first === self else { return false }
-        return (renderedURL ?? currentVisitableURL).path.hasPrefix("/o/")
+        isTabRoot && (renderedURL ?? currentVisitableURL).path.hasPrefix("/o/")
     }
 }

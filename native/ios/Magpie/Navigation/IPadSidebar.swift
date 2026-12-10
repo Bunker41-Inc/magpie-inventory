@@ -28,11 +28,12 @@ enum IPadSidebar {
         }
     }
 
-    /// Shows or hides the sidebar for the window's width. Someone can still open or close it themselves; the next
-    /// rotation or resize sets it again.
-    static func update(_ controller: UITabBarController, width: CGFloat) {
+    /// Shows or hides the sidebar for the window's width, and hides it while the tabs are (signed out, when every
+    /// tab would open the sign-in page). Someone can still open or close it themselves; the next rotation or resize
+    /// sets it again.
+    static func update(_ controller: UITabBarController, width: CGFloat, tabsShown: Bool = true) {
         guard #available(iOS 18.0, *), controller.mode == .tabSidebar else { return }
-        let hidden = !showsSidebar(atWidth: width)
+        let hidden = !tabsShown || !showsSidebar(atWidth: width)
         if controller.sidebar.isHidden != hidden { controller.sidebar.isHidden = hidden }
     }
 }
