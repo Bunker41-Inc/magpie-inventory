@@ -44,7 +44,7 @@
   <div class="card overflow-hidden divide-line">
     <%= link_to security_account_path, class: "row-link" do %><%= icon("shield", class: "size-5 text-muted") %><span class="flex-1">Password &amp; signed-in devices</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
     <%= link_to organizations_path, class: "row-link" do %><%= icon("building", class: "size-5 text-muted") %><span class="flex-1">Your organizations</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
-    <%= button_to destroy_user_session_path, method: :delete, class: "row-link w-full text-left", form: { class: "block", data: { controller: "sign-out", action: "submit->sign-out#clear" } } do %><%= icon("log-out", class: "size-5 text-muted") %><span class="flex-1">Sign out</span><% end %>
+    <%= button_to destroy_user_session_path, method: :delete, class: "row-link w-full text-left", form: { class: "block", data: { controller: "sign-out", action: "submit->sign-out#clear" } } do %><%= icon("log-out", class: "size-5 text-muted") %><span class="flex-1" data-sign-out-target="label">Sign out</span><% end %>
   </div>
 
   <details class="card card-pad">

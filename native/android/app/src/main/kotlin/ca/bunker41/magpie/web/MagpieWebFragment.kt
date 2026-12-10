@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import ca.bunker41.magpie.MagpieApplication
 import ca.bunker41.magpie.R
+import ca.bunker41.magpie.main.TabBarHost
 import dev.hotwire.core.turbo.errors.HttpError
 import dev.hotwire.core.turbo.errors.VisitError
 import dev.hotwire.core.turbo.errors.WebError
@@ -18,12 +19,30 @@ import dev.hotwire.navigation.fragments.HotwireWebFragment
  * Default destination for every web screen: Hotwire's web fragment with native loading and
  * error screens (offline error with Retry), and the camera for the pages' scanner heads
  * (getUserMedia) once the app has the CAMERA permission, which the activity asks for
- * ([CameraPermission]): a screen can be replaced while Android's dialog is up.
+ * ([CameraPermission]): a screen can be replaced while Android's dialog is up. A tab's first
+ * screen says where its page landed, for the tab bar ([TabBarHost]).
  */
 @HotwireDestinationDeepLink(uri = "hotwire://fragment/web")
 class MagpieWebFragment : HotwireWebFragment() {
     override fun createWebChromeClient(): HotwireWebChromeClient =
         MagpieWebChromeClient(navigator.session, (requireActivity() as CameraPermissionHost).cameraPermission)
+
+    override fun onColdBootPageCompleted(location: String) {
+        super.onColdBootPageCompleted(location)
+        reportTabRoot()
+    }
+
+    override fun onVisitCompleted(location: String, completedOffline: Boolean) {
+        super.onVisitCompleted(location, completedOffline)
+        reportTabRoot()
+    }
+
+    /** A tab's first screen (not a modal): where its page landed, after any redirect (signed out, sign-in). */
+    private fun reportTabRoot() {
+        if (navigator.currentDestination !== this || !navigator.isAtStartDestination()) return
+        val url = navigator.session.webView.url ?: return
+        (activity as? TabBarHost)?.tabRootLoaded(url)
+    }
 
     @SuppressLint("InflateParams")
     override fun createProgressView(location: String): View =

@@ -27,7 +27,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         IPadSidebar.configure(tabBarController)
         tabBarController.load(tabs)
         IPadSidebar.fixTabs(tabBarController)
-        IPadSidebar.update(tabBarController, width: windowScene.coordinateSpace.bounds.width)
+        applyTabsShown(animated: false)
         let interceptor = ScanTabInterceptor(tabBarController: tabBarController, tabs: tabs) { [weak self] in
             self?.presentScanner()
         }
@@ -38,6 +38,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             guard let self else { return }
             tabBarController.activeNavigator.route(baseURL.appendingPathComponent("go/search"))
         }
+        MagpieWebViewController.tabRootRendered = { [weak self] url in self?.tabRootRendered(url) }
 
         AppServices.shared.sync.onAttention = { [weak self] entries in
             let count = entries.count
@@ -75,7 +76,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                      interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
                      traitCollection previousTraitCollection: UITraitCollection) {
         guard !AppConfig.isRunningTests else { return }
-        IPadSidebar.update(tabBarController, width: windowScene.coordinateSpace.bounds.width)
+        IPadSidebar.update(tabBarController, width: windowScene.coordinateSpace.bounds.width, tabsShown: tabsShown)
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
@@ -102,6 +103,33 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
         tabBarController.load(tabs)
         IPadSidebar.fixTabs(tabBarController)
+        applyTabsShown(animated: false)
+    }
+
+    // MARK: The tab bar while signed out
+
+    /// Signed out, every tab would open the sign-in page, so the tab bar (the sidebar on iPad) is hidden until a
+    /// tab's first page lands in an organization (`SessionChange.showsTabs`). The answer is kept for the next
+    /// launch so the bar doesn't flash in or out; a new install starts signed out, so without one it's hidden.
+    private static let tabsShownKey = "tabsShown"
+    private var tabsShown = UserDefaults.standard.object(forKey: SceneDelegate.tabsShownKey) as? Bool ?? false
+
+    private func tabRootRendered(_ url: URL) {
+        guard let shown = SessionChange.showsTabs(firstPage: url, baseURL: baseURL), shown != tabsShown else { return }
+        tabsShown = shown
+        UserDefaults.standard.set(shown, forKey: Self.tabsShownKey)
+        applyTabsShown(animated: true)
+    }
+
+    private func applyTabsShown(animated: Bool) {
+        if #available(iOS 18.0, *) {
+            tabBarController.setTabBarHidden(!tabsShown, animated: animated)
+        } else {
+            tabBarController.tabBar.isHidden = !tabsShown
+        }
+        if let width = window?.windowScene?.coordinateSpace.bounds.width {
+            IPadSidebar.update(tabBarController, width: width, tabsShown: tabsShown)
+        }
     }
 
     // MARK: Deep links
