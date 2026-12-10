@@ -53,6 +53,42 @@ class SignOutTest < ApplicationSystemTestCase
     other&.close
   end
 
+  test "a sheet says Signing out from the tap until the page leaves, and goes away when you stay" do
+    # A plain button (the header's, on pages outside an organization). Sending the form is held back here, so the
+    # sheet stays to be read; it's sent once the device is checked and cleared.
+    sign_in_as @user
+    visit "/organizations/new"
+    page.execute_script("HTMLFormElement.prototype.requestSubmit = function () { window.signOutSent = true }")
+    first("form[data-controller='sign-out'] button").click
+    within("dialog[data-signing-out][open][aria-labelledby='signing-out-title']") do
+      assert_selector "h2", text: "Signing out…"
+      assert_text "Clearing what this device keeps for working offline"
+    end
+    assert_selector "form[data-controller='sign-out'] button[aria-busy='true']", text: "Signing out…"
+    page.document.synchronize(6) { raise Capybara::ExpectationNotMet, "not sent" unless page.evaluate_script("window.signOutSent") }
+
+    # The account page's row, with its icon. With the device's data held by an old tab it can't be checked, so it
+    # asks; saying no stays, and the sheet goes away.
+    visit in_org(@org, "/items")
+    hold("stock:#{@user.id}:#{@org.slug}", like: :old_tab)
+    other = open_new_window
+    within_window(other) do
+      sign_in_as @user
+      visit "/account"
+      first("form[data-controller='sign-out'] button").click
+      assert_current_path "/users/sign_in", wait: 6
+      sign_in_as @user
+      visit "/account"
+      dismiss_confirm(wait: 6) { first("form[data-controller='sign-out'] button").click }
+      assert_no_selector "dialog[data-signing-out]"
+      assert_selector "form[data-controller='sign-out'] button:not([aria-busy])", text: "Sign out"
+      assert_no_selector "form[data-controller='sign-out'] button", text: "Signing out…"
+      assert_current_path "/account"
+    end
+  ensure
+    other&.close
+  end
+
   private
 
   # Opens this device's outbox for stock changes in the current tab and keeps it open: as Magpie does now (lib/idb,
