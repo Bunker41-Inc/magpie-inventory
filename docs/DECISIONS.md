@@ -1668,6 +1668,34 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   is public there, no change to the visible pages' words beyond titles. Registering the site with Google Search
   Console and Bing Webmaster Tools (Bing's index also feeds ChatGPT search and Copilot) is the owner's to do.
 
+## ADR-085 More pages people search for: every business type, each competitor, and inventory guides
+* **Context.** After ADR-084 the site was easier to read for search engines, AI assistants and link previews, but it
+  still had few pages to find: six of the 14 business types had a page, one page compared Magpie with both Sortly and
+  Trakr, and nothing answered the questions small businesses search before they've heard of any product ("how to do a
+  stock count", "cycle counting").
+* **Industry pages.** Six more in `Marketing::INDUSTRIES`, for the business types without one: warehouses,
+  construction, auto repair and body shops, shops and retail stores, office supplies, and small businesses. (Café and
+  restaurant share a page, facilities is the maintenance stores page, and general inventory isn't a kind of business.)
+  Each has its own example business in `db/seeds/industry_examples.rb` and `Demo::BUSINESSES`, so its screenshots
+  (`script/marketing_screenshots.rb`, light and dark) and its demo show that business, not another. A page's "Ready on
+  day one" box lists the tool check-out buttons only when the type starts with check-outs on, as a new organization
+  does (`marketing_crew_buttons`); before this the tools and equipment page listed them though that type starts without it.
+* **Competitor pages.** `/sortly-alternative` and `/trakr-alternative` (`Marketing::COMPETITORS`, `home/alternative`):
+  what Magpie adds, where they're ahead, every row of `COMPARISON` for the two of us, how to move across (from the
+  moving guides), questions with `FAQPage` data, and the same sources and dates as `/compare`. Every claim comes from
+  the existing research; nothing new is said about them, and no prices. `/compare` is now titled
+  "Magpie vs Sortly vs Trakr", so it doesn't compete with the new pages for "alternative", and links to both.
+* **Inventory guides.** `/learn` and `/learn/<guide>` (`LearnArticle`, Markdown in `app/content/learn`, rendered by
+  `SimpleMarkdown` like the help guides): eleven guides to counting, cycle counting, blind counts, accuracy, reorder
+  points, spreadsheets, FIFO and FEFO, tools, vans, waste and several locations. Each is useful whatever the reader
+  uses today, and ends with "Doing it in Magpie", which says only what the help guides say and links them. No
+  statistics, studies, quotes or legal rules; numbers only in made-up worked examples. Each is an `Article` in
+  structured data with the date it was last checked, Markdown at `/learn/<guide>.md`, in `llms.txt`,
+  `llms-full.txt` and the sitemap, and has its own link-preview card. They're the public site's, so only with
+  `PUBLIC_SITE`; the help guides stay the product's manual, inside the app too.
+* **Header and footer.** Industries opens as two columns; Learn is in the header; the footer has Compare and switch
+  (with both alternatives) and Learn columns.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

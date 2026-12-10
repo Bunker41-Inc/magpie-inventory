@@ -1,0 +1,67 @@
+<% article = @article %>
+<% content_for :title, article.search_title %>
+<% content_for :description, article.summary %>
+<% content_for :share_card, "learn-#{article.slug}" %>
+<% content_for :alternate_markdown, learn_article_url(article.slug, format: :md) %>
+<% marketing_breadcrumbs([ "Learn", learn_url ], [ article.title, learn_article_url(article.slug) ]) %>
+<% marketing_structured_data("@type": "Article", headline: article.title, description: article.summary, url: learn_article_url(article.slug),
+                             keywords: article.keywords.join(", ").presence, inLanguage: "en-CA", image: image_url("share/learn-#{article.slug}.png"),
+                             dateModified: article.updated&.iso8601,
+                             author: { "@type": "Organization", "@id": marketing_id("organization"), name: Brand.legal_entity },
+                             publisher: { "@type": "Organization", "@id": marketing_id("organization"), name: Brand.legal_entity },
+                             isPartOf: { "@type": "WebSite", "@id": marketing_id("website"), name: Brand.name, url: root_url }) %>
+<% toc = @document.toc %>
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-14">
+    <article aria-labelledby="article-title" class="min-w-0 max-w-3xl">
+      <header>
+        <nav aria-label="Breadcrumb">
+          <ol class="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+            <li><%= link_to "Learn", learn_path, class: "hover:text-ink" %></li>
+            <li aria-hidden="true"><%= icon("chevron-right", class: "size-3.5 text-faint") %></li>
+            <li aria-current="page"><%= article.title %></li>
+          </ol>
+        </nav>
+        <h1 id="article-title" class="display-lg mt-3"><%= article.title %></h1>
+        <p class="lede mt-4"><%= article.summary %></p>
+        <% if article.updated %><p class="mt-3 text-[13px] text-muted">Checked <time datetime="<%= article.updated.iso8601 %>"><%= article.updated.strftime("%B %-d, %Y") %></time></p><% end %>
+      </header>
+
+      <% if toc.size > 1 %>
+        <details class="lg:hidden mt-6 card group">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-3 px-4 min-h-12 font-medium">
+            <span>On this page</span><%= icon("chevron-down", class: "size-4 text-faint transition-transform group-open:rotate-180") %>
+          </summary>
+          <nav aria-label="On this page" class="border-t border-line px-3 py-3 text-[14px]"><%= render "help/toc", toc: %></nav>
+        </details>
+      <% end %>
+
+      <div class="guide mt-10"><%= @document.html %></div>
+
+      <section aria-labelledby="related-heading" class="mt-12">
+        <h2 id="related-heading" class="text-xl font-semibold">More guides</h2>
+        <ul class="mt-4 grid sm:grid-cols-3 gap-3">
+          <% article.related.each do |other| %>
+            <li>
+              <%= link_to learn_article_path(other.slug), class: "card p-4 h-full flex flex-col gap-2 lift group text-[14px]" do %>
+                <span class="text-accent-ink" aria-hidden="true"><%= icon(other.icon) %></span>
+                <span class="font-semibold group-hover:text-accent-ink"><%= other.title %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="mt-4 text-[14px]"><%= link_to "Every guide", learn_path, class: "link" %></p>
+      </section>
+    </article>
+
+    <% if toc.size > 1 %>
+      <nav aria-label="On this page" class="hidden lg:block sticky top-24 self-start max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain text-[14px]">
+        <p class="mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-faint">On this page</p>
+        <%= render "help/toc", toc:, spy: true %>
+      </nav>
+    <% end %>
+  </div>
+</div>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>

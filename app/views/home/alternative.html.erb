@@ -1,0 +1,111 @@
+<% c = @competitor %>
+<% content_for :title, "#{c.name} alternative: #{Brand.name} compared with #{c.name}" %>
+<% content_for :description, c.search_description %>
+<% content_for :share_card, c.slug %>
+<% marketing_breadcrumbs([ "Compare", compare_url ], [ "#{c.name} alternative", alternative_url(c.slug) ]) %>
+<% names = [ Brand.name, c.name ] %>
+<% faq = c.faq + Marketing.faq.select { |question, _| question.in?([ "Is there an app to download?", "How much does it cost?" ]) } %>
+<% marketing_structured_data("@type": "FAQPage", mainEntity: faq.map { |question, answer| { "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } } }) %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-4">
+    <p class="eyebrow"><%= c.name %> alternative</p>
+    <h1 class="display-xl mt-3 max-w-4xl"><%= c.headline %></h1>
+    <p class="lede mt-5 max-w-3xl"><%= c.lede %></p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <%= marketing_start_link(nil, class: "btn-primary btn-lg") %>
+      <%= link_to "Moving from #{c.name}", help_article_path(c.help), class: "btn-outline btn-lg" %>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="glance-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-12">
+  <h2 id="glance-heading" class="sr-only">At a glance</h2>
+  <div class="grid md:grid-cols-[1.4fr_1fr] gap-4">
+    <div class="card p-6 sm:p-8">
+      <h3 class="text-xl font-semibold"><%= Brand.name %> adds</h3>
+      <ul class="mt-4 grid sm:grid-cols-2 gap-x-4 gap-y-2 text-[15px]">
+        <% c.adds.each do |point| %><li class="flex items-start gap-2"><%= icon("check", class: "size-5 text-success shrink-0") %><%= point %></li><% end %>
+      </ul>
+    </div>
+    <div class="card p-6 sm:p-8">
+      <h3 class="text-xl font-semibold">Where <%= c.name %> is ahead</h3>
+      <p class="mt-4 text-[15px] text-muted"><%= c.name %> has <%= c.ahead %></p>
+      <p class="mt-4 text-[14px] text-muted">If one of those is what you need most, <%= c.name %> may suit you better today.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="table-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20">
+  <h2 id="table-heading" class="display-lg"><%= Brand.name %> and <%= c.name %>, side by side</h2>
+  <p class="mt-3 text-[14px] text-muted">
+    <span class="inline-flex items-center gap-1"><span class="text-success" aria-hidden="true"><%= icon("check", class: "size-4") %></span> Yes</span> ·
+    <span class="inline-flex items-center gap-1"><span class="text-warning" aria-hidden="true"><%= icon("minus", class: "size-4") %></span> Partly</span> ·
+    <span class="inline-flex items-center gap-1"><span class="text-danger" aria-hidden="true"><%= icon("x", class: "size-4") %></span> No</span> ·
+    <span>— Not in their public documentation</span>
+  </p>
+  <% Marketing::COMPARISON.each do |group, rows| %>
+    <%= scroll_table(label: "#{group}: #{names.join(' and ')}", wrapper_class: "mt-5") do %>
+      <table class="table max-sm:table-fixed max-sm:w-full max-sm:text-[14px] max-sm:[&_th]:px-2.5 max-sm:[&_td]:px-2.5 max-sm:[&_:is(th,td)]:break-words">
+        <caption class="sr-only"><%= group %></caption>
+        <thead>
+          <tr>
+            <%# Narrower than /compare's three columns, so both fit on a phone without scrolling. %>
+            <th scope="col" class="pinned sm:min-w-48"><%= group %></th>
+            <% names.each do |name| %><th scope="col" class="sm:min-w-40 sm:w-1/3"><%= name %></th><% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.each do |feature, *cells| %>
+            <tr>
+              <th scope="row" class="pinned font-medium text-left align-top"><%= feature %></th>
+              <% [ cells.first, cells[c.column] ].each do |cell| %><td class="align-top"><%= render "home/compare_cell", cell: %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+  <p class="mt-5 text-[14px]"><%= link_to "#{Brand.name}, Sortly and Trakr together", compare_path, class: "link" %> · <%= link_to "Every feature", features_path, class: "link" %></p>
+</section>
+
+<section aria-labelledby="switch-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20">
+  <div class="rounded-3xl bg-surface shadow-card p-6 sm:p-10">
+    <p class="eyebrow mb-3">Switching</p>
+    <h2 id="switch-heading" class="display-lg">Moving from <%= c.name %></h2>
+    <ol class="mt-8 grid md:grid-cols-3 gap-6">
+      <% c.steps.each_with_index do |(title, body), n| %>
+        <li>
+          <span class="size-9 rounded-full bg-accent-soft text-accent-ink flex items-center justify-center font-semibold" aria-hidden="true"><%= n + 1 %></span>
+          <h3 class="mt-3 font-semibold"><%= title %></h3>
+          <p class="mt-1 text-[15px] text-muted"><%= body %></p>
+        </li>
+      <% end %>
+    </ol>
+    <%= link_to "Read the full guide", help_article_path(c.help), class: "btn-secondary mt-8", aria: { label: "Read the full guide to moving from #{c.name}" } %>
+  </div>
+</section>
+
+<section aria-labelledby="faq-heading" class="max-w-3xl mx-auto px-4 sm:px-6 mt-20">
+  <h2 id="faq-heading" class="display-lg">Questions</h2>
+  <div class="mt-6 divide-y divide-line border-y border-line">
+    <% faq.each do |question, answer| %>
+      <details class="group py-1">
+        <summary class="list-none cursor-pointer flex items-center justify-between gap-4 min-h-14 font-medium"><%= question %><%= icon("chevron-down", class: "size-5 text-faint shrink-0 transition-transform group-open:rotate-180") %></summary>
+        <p class="pb-5 text-[15px] text-muted"><%= answer %></p>
+      </details>
+    <% end %>
+  </div>
+</section>
+
+<section aria-labelledby="sources-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-16">
+  <h2 id="sources-heading" class="text-[15px] font-semibold">How this was put together</h2>
+  <p class="mt-2 text-[14px] text-muted max-w-3xl">
+    From <%= c.name %>'s public website and help centre, <%= link_to URI(c.site).host.delete_prefix("www."), c.site, class: "link", rel: "noopener nofollow", target: "_blank" %>, on <%= Marketing::COMPARED_ON[c.name] %>. Where its own pages disagreed, we went by the help centre. The open source row is from its terms of service, read on <%= Marketing::TERMS_READ_ON %>.
+    Products change, and plans can differ: if anything here is wrong or out of date, email <%= mail_to Brand.support_email, nil, class: "link" %> and we'll correct it.
+    <%= c.name %> is a trademark of its owner; <%= Brand.name %> isn't affiliated with it.
+  </p>
+</section>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>
