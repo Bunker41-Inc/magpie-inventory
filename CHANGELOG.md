@@ -3,6 +3,30 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.0 (2026-12-09)
+
+Magpie 2.3 is easier to find. The public site has a page for every kind of business, a page each comparing Magpie with
+Sortly and Trakr, and eleven plain guides to running inventory well. Links to it preview with a proper picture, and
+search engines and AI assistants get what they need to describe it.
+
+* Six more pages for kinds of business: warehouses, construction, auto repair and body shops, shops and retail stores,
+  office supplies, and small businesses, each with screenshots from its own example business. A business type's page
+  lists the tool check-out buttons under what you start with only when that type starts with check-outs on.
+* `/sortly-alternative` and `/trakr-alternative`: what Magpie adds, where each of them is ahead, every row of the
+  comparison for the two, and how to move across. `/compare` links to both.
+* `/learn`: guides to doing a stock count, cycle counting, blind counts, measuring accuracy, setting reorder points,
+  moving off a spreadsheet, FIFO and FEFO, tracking tools, keeping vans stocked, tracking food waste and managing
+  several locations. Each works whatever you use today and ends with how Magpie does it.
+* A link to any public page shows a picture made for it, 1200 × 630, with the page's title and description, in chats,
+  posts and emails. Titles with an apostrophe no longer show as `What&#39;s new`.
+* Titles and descriptions say what people search for ("Restaurant and café inventory app for counts and waste"), and
+  pages carry structured data: the product and its App Store listing, questions and answers, breadcrumbs, and articles
+  for the guides.
+* `/llms.txt` and `/llms-full.txt` describe Magpie for AI assistants, and every help guide and inventory guide is also
+  Markdown: add `.md` to its address.
+* The header has Learn, and Industries opens as two columns; the footer adds Compare and switch, and Learn.
+* Addressable is updated to 2.10.0 for its security advisories (used only by the test tools).
+
 ## 2.2.2 (2026-12-09)
 
 * A number typed straight after opening a count, before the count's list had finished loading, is asked about when
