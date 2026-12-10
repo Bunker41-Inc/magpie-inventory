@@ -3,6 +3,13 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## Unreleased
+
+* The demo account is now a café, Daybreak Coffee, with a photo on every item: coffee, milk by lot and expiry date,
+  pastries, cups and lids by the case, and an espresso machine, grinders and coffee urns with service dates. It used to
+  be a hardware store with grey boxes where the photos go. It's rebuilt every night as before, at the same address.
+* The tools and equipment page's phone screenshot shows Ridgeline Builders' circular saw.
+
 ## 2.3.1 (2026-12-10)
 
 * Signing out shows **Signing out…** over the page straight away, with a spinner, while Magpie clears what the device

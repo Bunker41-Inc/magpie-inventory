@@ -37,10 +37,11 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     assert @user.demo?
     assert @user.valid_password?("demo123")
     assert @user.confirmed?
-    assert_equal [ "Demo Hardware Co" ], @user.organizations.pluck(:name)
+    assert_equal [ "Daybreak Coffee" ], @user.organizations.pluck(:name)
     assert_equal "owner", @user.membership_for(@org).role.key
-    assert_equal Organizations::SampleData::ITEMS.size, @org.items.count
+    assert_equal Demo::Cafe::ITEMS.size, @org.items.count
     assert_equal 2, @org.stock_counts.count, "one finished count and one under way"
+    assert @org.items.all? { |item| item.photos.attached? }, "a photo on every item, for the screens and their screenshots"
     assert_not @org.demo?, "not labelled a sample workspace: nobody here has real organizations to keep apart"
 
     ENV.delete("DEMO_ACCOUNT")
@@ -58,7 +59,7 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     assert_not Organization.exists?(@org.id)
     assert_equal @org.slug, rebuilt.slug, "open pages and the apps carry on at the same address"
     assert_not rebuilt.items.exists?(name: "Something rude")
-    assert_equal Organizations::SampleData::ITEMS.size, rebuilt.items.count
+    assert_equal Demo::Cafe::ITEMS.size, rebuilt.items.count
     @user.reload
     assert_equal [ "Demo User", nil, {}, 0 ], [ @user.name, @user.time_zone, @user.preferences, @user.failed_attempts ]
     assert_equal password_hash, @user.encrypted_password, "a new hash would sign everyone out"
@@ -69,6 +70,13 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     @user.update_column(:encrypted_password, User.new(password: "something else entirely").encrypted_password)
     Demo::Account.reset!
     assert @user.reload.valid_password?("demo123"), "a changed password is put back"
+  end
+
+  test "the business it used to be makes way for the café, at the café's own address" do
+    @org.update_columns(name: "Demo Hardware Co", slug: "demo-hardware-co")
+    rebuilt = Demo::Account.reset!
+    assert_not Organization.exists?(@org.id)
+    assert_equal [ "Daybreak Coffee", "daybreak-coffee" ], [ rebuilt.name, rebuilt.slug ]
   end
 
   test "an organization a real person also belongs to is never deleted, and a regular account at that address is never taken over" do
@@ -115,6 +123,7 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
   test "what could lock others out, reach real people, spend money or show an upload to everyone is refused" do
     sign_in @user
     item = @org.items.first
+    photos = item.photos.blobs.pluck(:id)
     refused = [
       -> { patch password_account_path, params: { user: { current_password: "demo123", password: "a brand new password", password_confirmation: "a brand new password" } } },
       -> { patch account_path, params: { user: { name: "Someone else", email: "someone@real.example" } } },
@@ -144,7 +153,7 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     assert_empty @org.invite_links
     assert_nil @org.reload.deletion_scheduled_at
     assert_equal [ @org.id ], @user.organizations.pluck(:id)
-    assert_not item.reload.photos.attached?
+    assert_equal photos, item.reload.photos.blobs.pluck(:id), "the photo it came with, and no other"
     assert_empty @org.imports
   end
 
@@ -188,7 +197,7 @@ class DemoAccountTest < ActionDispatch::IntegrationTest
     post items_path(org), params: { idempotency_key: SecureRandom.uuid, item: { name: "Ladder" } }
     assert @org.items.exists?(name: "Ladder")
     patch settings_organization_path(org), params: { organization: { name: "Something rude", currency: "CAD" } }
-    assert_equal [ "Demo Hardware Co", "CAD" ], @org.reload.slice(:name, :currency).values
+    assert_equal [ "Daybreak Coffee", "CAD" ], @org.reload.slice(:name, :currency).values
     get settings_organization_path(org)
     assert_select "input[name='organization[name]'][disabled]"
   end

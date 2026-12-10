@@ -29,7 +29,7 @@ DESKTOP = { width: 1280, height: 800, mobile: false }.freeze
 DEMO = "demo@example.com"
 
 # Each shot: name (-phone ones at phone size), login, path ("KESTREL/…" and
-# "HARDWARE/…" are demo@example.com's organizations; otherwise after the
+# "DEMO/…" (the demo café) are demo@example.com's organizations; otherwise after the
 # login's own /o/<slug>, unless tenant: false), and optionally crop (a CSS
 # selector, or several for a box around them all; the whole screen when left
 # out), max (the tallest crop, in CSS pixels), tall (a window as tall as the
@@ -47,10 +47,10 @@ SHOTS = [
   { name: "overview-more-phone", path: "KESTREL/",
     step: ->(s) { s.find("nav[aria-label='Primary'] a[href='#more']").click; s.assert_selector("#more-menu .sheet-panel", visible: true) } },
   { name: "getting-started-home", login: "plumbing.owner@example.com", path: "/", crop: "main" },
-  { name: "getting-started-count-phone", path: "HARDWARE/counts", step: ->(s) { s.click_on("Full count", match: :first) },
+  { name: "getting-started-count-phone", path: "DEMO/counts", step: ->(s) { s.click_on("Full count", match: :first) },
     crop: [ "[data-count-session-target='progress']", "[data-count-session-target='tally']" ] }, # one at a time, as a phone opens it
-  { name: "getting-started-finished", path: "HARDWARE/counts", crop: "main",
-    step: ->(s) { s.click_on("Shop count", match: :first); s.find("a", text: /\ADifferences/).click } },
+  { name: "getting-started-finished", path: "DEMO/counts", crop: "main",
+    step: ->(s) { s.click_on("Food count", match: :first); s.find("a", text: /\ADifferences/).click } },
   { name: "setup-organization", path: "/organizations/new", tenant: false, crop: "main" },
   { name: "setup-settings", path: "KESTREL/settings/organization", crop: "main" },
   { name: "setup-add-location", path: "KESTREL/locations/new", crop: "main", step: ->(s) { s.find("summary", text: /Adding several/).click } },
@@ -133,7 +133,7 @@ SHOTS = [
   { name: "reorder-minimums", path: "KESTREL/items/#{ID["adapter"]}", crop: "#minimums" }, # an adapter low on one van
   { name: "reorder-stock-health", path: "KESTREL/", crop: "section[aria-labelledby='stock-health']" },
   { name: "reorder-suggestions", path: "KESTREL/purchase_orders/reorder", crop: "main" },
-  { name: "reorder-shopping-list-phone", path: "HARDWARE/shopping-list", crop: "main" }, # no purchase orders at Demo Hardware Co
+  { name: "reorder-shopping-list-phone", path: "DEMO/shopping-list", crop: "main" }, # no purchase orders at the demo café
   { name: "forecast-usage", path: "KESTREL/items/#{ID["running_out"]}", crop: "#usage", needs: "running_out" }, # a fast mover running out this month
   { name: "forecast-suggested-minimums", path: "KESTREL/suggested_minimums", crop: "main", max: 1100 },
   { name: "forecast-runs-out", path: "KESTREL/items?runs_out=30&sort=runs_out", crop: "main", max: 900, # what runs out this month, soonest first
@@ -185,7 +185,7 @@ SHOTS = [
       s.assert_selector ".lookup-tape", text: "We don't recognize"
       s.assert_selector ".lookup-earlier", visible: true
     } },
-  { name: "scanning-upc-ean", path: "HARDWARE/scan?code=012345678905", crop: "section.card:has(#item_barcode_form)" },
+  { name: "scanning-upc-ean", path: "DEMO/scan?code=012345678905", crop: "section.card:has(#item_barcode_form)" },
   { name: "labels-location", path: "KESTREL/locations/#{ID["aisle_03"]}", crop: "main", step: ->(s) { s.click_on("Labels", match: :first) } },
   { name: "labels-new", path: "KESTREL/labels/new?#{ID["label_items"]}", crop: "main" },
   { name: "labels-barcode-preview", path: "KESTREL/labels/new?#{ID["label_items"]}", crop: "main aside > .card",
@@ -230,8 +230,8 @@ SHOTS = [
       s.assert_text("Camera access is blocked")
       s.assert_selector("button", text: /scan from a photo/i)
     } },
-  { name: "sync-saved-phone", path: "HARDWARE/counts", step: ->(s) { s.click_on("Full count", match: :first); s.click_on("List") } }, # the status at the top
-  { name: "sync-offline-phone", path: "HARDWARE/counts", offline: true, step: ->(s) { s.click_on("Full count", match: :first) } }
+  { name: "sync-saved-phone", path: "DEMO/counts", step: ->(s) { s.click_on("Full count", match: :first); s.click_on("List") } }, # the status at the top
+  { name: "sync-offline-phone", path: "DEMO/counts", offline: true, step: ->(s) { s.click_on("Full count", match: :first) } }
 ].freeze
 
 # Camera prompts are answered yes. The "camera" session also has a pretend
@@ -365,7 +365,7 @@ Dir.mktmpdir do |tmp|
       signed_in[session] = login
     end
     path = shot.fetch(:path)
-    target = path.sub("KESTREL/", "/o/kestrel-steel/").sub("HARDWARE/", "/o/demo-hardware-co/")
+    target = path.sub("KESTREL/", "/o/kestrel-steel/").sub("DEMO/", "/o/daybreak-coffee/")
     unless target.start_with?("/o/") || shot[:tenant] == false
       session.visit "/" unless session.current_url[%r{/o/[^/]+}]
       target = "#{session.current_url[%r{/o/[^/]+}]}#{path}"
