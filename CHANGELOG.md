@@ -3,6 +3,19 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.8 (2026-12-11)
+
+* Hand scanners (USB or Bluetooth scanners that type like a keyboard, and rugged phones' built-in scanners set to type)
+  are steadier. With the cursor in a number box, such as a count line's quantity, a scan no longer types the barcode
+  in as the number: the box keeps its number and the scan counts or chooses the item. A `/` in a code no longer jumps
+  to Search, a held-down key is never taken for a scan, and Android keyboards that send keys as "Unidentified" are
+  read. A screen with a form that has unsaved changes isn't left for a scan. Your account has a Hand scanner section
+  to test a scanner and, per device, set what each code ends with, a prefix or suffix to remove, how fast it types
+  and the shortest code. The scanners on screen say "Ready for your hand scanner" once one has been used. Every
+  scanner's scans now go through one path, so a scan delivered twice is counted once, and the same code scanned twice
+  still counts twice. No change to the iPhone or Android apps is needed. No physical scanner has been checked yet:
+  docs/HAND_SCANNERS.md has the list to try (ADR-091).
+
 ## 2.3.7 (2026-12-11)
 
 * The public site has three more city pages: North Bay, Barrie and Ottawa, at `/inventory-software/<city>`. Each has
