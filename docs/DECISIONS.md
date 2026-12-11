@@ -1797,6 +1797,33 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Order.** The Soo first, then along the highways: Sudbury, North Bay, Barrie, Toronto, Ottawa. Footer, sitemap,
   llms.txt and the "Elsewhere in Ontario" links follow `CITIES`.
 
+## ADR-091 One scan path for every scanner; keyboard-mode scanners hardened
+* **Context.** The owner asked for universal USB and Bluetooth (HID) scanner support across web, the installed web
+  app and both native apps, built so a manufacturer's scanner can be added later as an adapter, without changing the
+  native builds now (2026-12-11). Keyboard-mode scanners already worked (`keyboard_scanner_controller`, through the
+  scan path of ADR-081 and ADR-083), with fixed rules and gaps: a scan with the cursor in a count line's quantity box
+  was typed in and saved as the quantity (0123456789012 counted as 123,456,789,012); a `/` in a code jumped to Search;
+  Android keyboards that send
+  `Unidentified` keys weren't read; scans carried no source, id or time; nothing could be set up or tested.
+* **One shape, one path.** Every source makes the same event (`lib/scan_events`: `code`, `source`, `symbology`,
+  `deviceId`, `mode`, `at`, `id`) and sends it through the existing path (`scanner:external` → `scanner_controller` →
+  `scanner:scanned` / `scanner:handed` → each screen's existing handler, or `POST /scan`). No second path. The same
+  code twice is two scans; one scan (one `id`) is routed, counted and received once (`firstTime`). Offline saving is
+  unchanged: the outbox and idempotency keys already make a replay apply once.
+* **Keyboard-mode scanners.** Heard in the capture phase, before the focused field or button. A scan is fast (average
+  gap under 45 ms), at least 4 characters, ending in Enter or Tab or a pause; a held key or a modifier is never one.
+  With the cursor in a number box, the box is put back and the scan is the page's (or, on a page with no scan mode, a
+  toast says what was scanned); in a text box it types, as before. Mid-scan keys don't reach page shortcuts. A page
+  with an unsaved form isn't left for a scan.
+* **Per device, testable.** Your account → Hand scanner: ending, prefix, suffix, time between characters, shortest
+  code, kept in `localStorage`, and a test box that says what a scan came in as and what to change. The scanners on
+  screen say "Ready for your hand scanner" once one has scanned on the device.
+* **Adapters later.** Zebra, Socket Mobile, IPC, Honeywell, KOAMTAC, Datalogic and Opticon SDKs would be native
+  adapters calling `window.MagpieScanner.receive` (or sending `scanner:external`); proprietary code stays out of the
+  open-source core. None is built. No native change was needed for keyboard-mode scanners.
+* **Not claimed.** No physical scanner has been tried; docs/HAND_SCANNERS.md has the checklist. Until a row is filled
+  in, nothing says a model works.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

@@ -36,6 +36,7 @@
       <%= icon("scan", class: "size-5") %><span class="font-mono font-bold text-[17px] tracking-[0.24em]">SCAN</span>
     </button>
   <% end %>
+  <%= render "shared/hand_ready" if tape %>
   <% if target %>
     <%# What the scanner says: nothing read, the camera blocked. %>
     <%= tag.p class: "mt-2 text-center text-[14px] text-muted empty:hidden", role: "status", data: { target => "status" } %>

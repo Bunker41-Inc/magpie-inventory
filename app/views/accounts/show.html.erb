@@ -41,6 +41,61 @@
     </div>
   </div>
 
+  <%# This device's hand scanner (ADR-091): kept on the device, since that's what a scanner is paired with
+      (lib/hand_scanner, hand_scanner_setup_controller). Most scanners need none of it. This page's layout (auth) has no
+      keyboard scanner on <body>, so the card has its own, for the test box. %>
+  <section class="card card-pad space-y-4" aria-labelledby="hand-scanner-heading"
+           data-controller="hand-scanner-setup keyboard-scanner"
+           data-action="keydown->keyboard-scanner#key:capture beforeinput->keyboard-scanner#input:capture visibilitychange@document->keyboard-scanner#reset hand-scanner:settings@window->keyboard-scanner#reload">
+    <div>
+      <h2 id="hand-scanner-heading" class="font-semibold">Hand scanner</h2>
+      <p class="mt-1 text-[14px] text-muted">For a USB or Bluetooth barcode scanner that types what it scans, like a keyboard. Most work as they come: test yours here, and change the settings only if its scans aren't picked up. They're kept on this device.</p>
+    </div>
+    <div class="field" data-hand-scan="test">
+      <label for="hand-scanner-test" class="label">Test your scanner</label>
+      <input id="hand-scanner-test" type="text" class="input font-mono" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="Click here, then scan a barcode" data-hand-scanner-setup-target="test" data-action="hand-scanner:tested->hand-scanner-setup#tested">
+      <p class="mt-2 text-[14px] empty:hidden" role="status" data-hand-scanner-setup-target="result"></p>
+    </div>
+    <form class="space-y-4" data-hand-scanner-setup-target="form" data-action="submit->hand-scanner-setup#save">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="field">
+          <label for="hand-scanner-ending" class="label">Each code ends with</label>
+          <select id="hand-scanner-ending" name="ending" class="input">
+            <option value="enter-or-tab">Enter or Tab</option>
+            <option value="enter">Enter</option>
+            <option value="tab">Tab</option>
+            <option value="pause">Nothing (a short pause)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hand-scanner-gap" class="label">Time between characters</label>
+          <input id="hand-scanner-gap" name="gap" type="number" min="10" max="150" step="1" class="input" aria-describedby="hand-scanner-gap-hint">
+          <p class="hint" id="hand-scanner-gap-hint">Milliseconds, on average. Raise it if a Bluetooth scanner's codes come out typed instead of scanned.</p>
+        </div>
+        <div class="field">
+          <label for="hand-scanner-prefix" class="label">Prefix to remove</label>
+          <input id="hand-scanner-prefix" name="prefix" type="text" maxlength="20" class="input font-mono" autocomplete="off" aria-describedby="hand-scanner-affix-hint">
+        </div>
+        <div class="field">
+          <label for="hand-scanner-suffix" class="label">Suffix to remove</label>
+          <input id="hand-scanner-suffix" name="suffix" type="text" maxlength="20" class="input font-mono" autocomplete="off" aria-describedby="hand-scanner-affix-hint">
+          <p class="hint" id="hand-scanner-affix-hint">Characters your scanner adds before or after every code, if it's set up to.</p>
+        </div>
+        <div class="field">
+          <label for="hand-scanner-shortest" class="label">Shortest code</label>
+          <input id="hand-scanner-shortest" name="shortest" type="number" min="2" max="40" step="1" class="input" aria-describedby="hand-scanner-shortest-hint">
+          <p class="hint" id="hand-scanner-shortest-hint">Characters. Anything shorter is taken as typing.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="submit" class="btn-primary">Save scanner settings</button>
+        <button type="button" class="btn-outline" data-action="hand-scanner-setup#reset">Use the usual settings</button>
+        <span class="text-[14px] text-muted" role="status" data-hand-scanner-setup-target="saved"></span>
+      </div>
+    </form>
+  </section>
+
   <div class="card overflow-hidden divide-line">
     <%= link_to security_account_path, class: "row-link" do %><%= icon("shield", class: "size-5 text-muted") %><span class="flex-1">Password &amp; signed-in devices</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>
     <%= link_to organizations_path, class: "row-link" do %><%= icon("building", class: "size-5 text-muted") %><span class="flex-1">Your organizations</span><%= icon("chevron-right", class: "size-4 text-faint") %><% end %>

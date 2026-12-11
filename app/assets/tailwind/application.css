@@ -526,6 +526,11 @@ a.lookup-main:hover .lookup-name { text-decoration: underline; }
 .inline-device .head-trigger { height: 3rem; border-radius: 1rem; }
 [data-scan="closed"] .inline-tape[data-filled] { display: grid; }
 .inline-tape .lookup-idle { min-height: 2.75rem; }
+/* A hand scanner used on this device (shared/_hand_ready, ADR-091). */
+.hand-ready { display: none; align-items: center; justify-content: center; gap: 0.375rem; margin-top: 0.5rem; font-size: 13px; color: var(--muted); }
+html[data-hand-scanner] .hand-ready { display: flex; }
+.hand-ready-type, html[data-hand-scanner-typing] .hand-ready-scan { display: none; }
+html[data-hand-scanner-typing] .hand-ready-type { display: inline; }
 .inline-tape .lookup-main { min-height: 3rem; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.375rem 0.625rem 0.375rem 0.75rem; }
 .inline-tape .lookup-thumb { width: 2rem; height: 2rem; }
 .inline-tape .lookup-thumb > svg { width: 1rem; height: 1rem; }

@@ -144,7 +144,8 @@ See DATA_MODEL.md §Stock. Summary:
 
 Server-rendered ERB + Turbo + Stimulus + Tailwind 4 (tailwindcss-rails),
 importmap. No SPA. JavaScript exists for: barcode scanning (ZXing + native
-BarcodeDetector), keyboard-wedge scanner capture, offline count queue
+BarcodeDetector), keyboard-wedge scanner capture (one scan path for every source:
+docs/HAND_SCANNERS.md), offline count queue
 (IndexedDB + service worker), dialogs/sheets, autosave, and small UI behaviours.
 
 ## 7. Offline & native

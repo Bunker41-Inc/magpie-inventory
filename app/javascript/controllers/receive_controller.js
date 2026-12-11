@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { scanFeedback } from "lib/feedback"
+import { firstTime } from "lib/scan_events"
 import { el } from "lib/offline_count"
 import { tapeRow, tapeIdle, tapeIcons } from "lib/scan_tape"
 
@@ -50,8 +51,9 @@ export default class extends Controller {
   }
 
   scanned(event) {
-    const { code, mode, context, via } = event.detail || {}
+    const { code, mode, context, via, id } = event.detail || {}
     if (mode !== "receive" || !code) return
+    if (!firstTime(id, "receive")) return // the same scan twice (lib/scan_events); the same code twice is two
     const field = this.fieldFor(context)
     if (!field) {
       const none = this.serialsTargets.length === 0

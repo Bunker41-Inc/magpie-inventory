@@ -48,6 +48,29 @@ class OfflineCountingTest < ApplicationSystemTestCase
     assert_equal 4, @count.lines.sole.reload.counted_quantity
   end
 
+  test "a hand scanner counts with no connection, and each scan is sent once when it's back (ADR-091)" do
+    open_count_by_tapping
+    go_offline
+    page.execute_script("location.reload()")
+    assert_text "No signal. I'm keeping what you record on this device"
+
+    3.times do
+      page.execute_script(<<~JS)
+        for (const ch of "GLOVE-1") document.body.dispatchEvent(new KeyboardEvent("keydown", { key: ch, bubbles: true }));
+        document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      JS
+    end
+    assert_input "input[aria-label^='Counted quantity of Gloves']", "3"
+    assert_selector "[data-count-session-target='sync']", text: "1 item waiting to send"
+    assert_nil @count.lines.sole.reload.counted_quantity
+
+    go_online
+    assert_selector "[data-count-session-target='sync']", text: "Saved", wait: 6
+    assert_equal 3, @count.lines.sole.reload.counted_quantity
+    sleep 1 # nothing sent a second time
+    assert_equal 3, @count.lines.sole.reload.counted_quantity
+  end
+
   test "opening the app with no connection lists the counts saved on the device, and one opens from there" do
     open_count_by_tapping
     go_offline
