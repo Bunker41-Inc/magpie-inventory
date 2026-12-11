@@ -653,6 +653,9 @@ module Marketing
   # Sault Ste. Marie, Ontario isn't taken for the one in Michigan.
   City = Data.define(:slug, :name, :place, :wikipedia, :search_title, :search_description, :headline, :lede, :visit,
                      :shot, :phone, :local_heading, :local, :industries, :faq)
+  # How help works in every city but Sault Ste. Marie.
+  HELP_BY_EMAIL = "Help is by email, from Bunker41 in Sault Ste. Marie: write to #{Brand.support_email}. Setting up is " \
+                  "choosing your kind of business, then bringing your spreadsheet or counting what's on the shelves.".freeze
   CITIES = [
     City.new(
       slug: "sault-ste-marie", name: "Sault Ste. Marie", place: "Sault Ste. Marie",
@@ -725,7 +728,82 @@ module Marketing
         [ "Can it handle thousands of parts with several part numbers each?",
           "Yes. Each item can have several barcodes and other part numbers, search finds any of them, and it stays fast with tens of thousands of items. The demo parts store has 30,000." ],
         [ "Can someone help us in Sudbury?",
-          "Help is by email, from Bunker41 in Sault Ste. Marie: write to #{Brand.support_email}. Setting up is choosing your kind of business, then bringing your spreadsheet or counting what's on the shelves." ]
+          HELP_BY_EMAIL ]
+      ]
+    ),
+    City.new(
+      slug: "north-bay", name: "North Bay", place: "North Bay",
+      wikipedia: "https://en.wikipedia.org/wiki/North_Bay,_Ontario",
+      search_title: "Inventory software in North Bay for service trucks and shops",
+      search_description: "Keep service trucks stocked for runs up Highway 11 and along 17, and see what's running low before parts take days to arrive. Made in Northern Ontario.",
+      headline: "Inventory for North Bay businesses that cover the North.",
+      lede: "Load every truck with what the jobs need before it leaves town, order before you run out when parts come from far away, and count on the phones your staff already have. #{Brand.name} is made in Northern Ontario, in Sault Ste. Marie.",
+      visit: false,
+      shot: shot("reorder", "What to reorder: two moves from the stores to field service trucks, then items to buy, grouped by vendor."),
+      phone: shot("trades-today", "The technician Home on a phone: Count, Use on a job, Restock my van, Check out a tool and Find an item.", phone: true),
+      local_heading: "Built for the Gateway to the North",
+      local: [
+        [ "truck", "Long runs on 11 and 17",
+          "Service trucks leave North Bay for a day or more. Each truck has its own minimums, so it goes out loaded with what the jobs need, and parts used on the road are logged against the job." ],
+        [ "cart", "Parts that take days to arrive",
+          "When parts come from the south, running out costs days. Items under their minimum show on Home and in a low stock email, and What to reorder groups them by vendor." ],
+        [ "barcode", "Serial numbers and lots on arrival",
+          "Parts with serial numbers are tracked one by one, and lot numbers and expiry dates are recorded as each delivery is checked in." ],
+        [ "wifi-off", "Lodges and camps on the lakes",
+          "Lodges and outfitters around Lake Nipissing run kitchens and camp stores where signal is weak. Counts save on the phone and send when you're back in range." ]
+      ],
+      industries: [
+        [ "maintenance-stores", "Equipment service shops with parts rooms and field trucks." ],
+        [ "plumbing-hvac-electrical", "Vans that head up the highway for the day." ],
+        [ "auto-repair-shops", "Truck and car repair, with parts on the repair order." ],
+        [ "warehouses", "Distribution for the region, aisle by aisle." ],
+        [ "cafes-restaurants", "Kitchens at restaurants, lodges and camps." ]
+      ],
+      faq: [
+        [ "Can we keep trucks stocked for long trips out of town?",
+          "Yes. Each truck is a place with its own minimums. Restock my van shows what to load from the shop, and technicians log the parts they use against the job." ],
+        [ "Will it tell us what to order before we run out?",
+          "Yes. Set a minimum for each item at each place. Anything below it shows on Home and in a low stock email, and What to reorder turns it into purchase orders grouped by vendor, with approval limits if you want them." ],
+        [ "Can someone help us in North Bay?",
+          HELP_BY_EMAIL ]
+      ]
+    ),
+    City.new(
+      slug: "barrie", name: "Barrie", place: "Barrie",
+      wikipedia: "https://en.wikipedia.org/wiki/Barrie",
+      search_title: "Inventory software in Barrie for trades, builders and shops",
+      search_description: "Know which job site, truck or person has each tool, log materials against the job, and count on any phone, even up the 400 with no signal. Made in Ontario.",
+      headline: "Inventory for Barrie's builders, trades and shops.",
+      lede: "Know where every tool and box of materials is, from the yard to the job site, log what each job used, and count on the phones your crews already have. #{Brand.name} is made in Ontario, by Bunker41 in Sault Ste. Marie.",
+      visit: false,
+      shot: shot("checkouts", "Check-outs: tools out to people, each with its due date, several overdue."),
+      phone: shot("construction-use", "Use on a job on a phone: deck screws from Truck 1, for the job Lot 14 framing.", phone: true),
+      local_heading: "Built for a city that's still growing",
+      local: [
+        [ "helmet", "New subdivisions, new job sites",
+          "Builders with sites across the city and out into Simcoe County keep tools and materials on trucks and sites. Each site is a place, so you can see what's where and move it in a tap." ],
+        [ "log-out", "Tools that walk",
+          "Check a tool out of the yard to whoever's taking it, with when it's due back. The overdue list shows who still has what before the next job starts." ],
+        [ "wifi-off", "Up the 400 to cottage country",
+          "Builds and renovations at cottages north of the city don't always have signal. Counts save on the phone as you go and send when you're back in range." ],
+        [ "building-store", "Shops on Dunlop and Bayfield",
+          "Downtown on Dunlop Street or out on Bayfield Street: counts, deliveries and damaged stock on staff phones, and your till's sales taken off stock." ]
+      ],
+      industries: [
+        [ "construction", "New homes and renovations, with tools and materials on every truck." ],
+        [ "tools-equipment", "Who has the saw, and when it's coming back." ],
+        [ "plumbing-hvac-electrical", "Vans in new subdivisions and out to the cottages." ],
+        [ "auto-repair-shops", "Garages and body shops, parts on every repair order." ],
+        [ "retail-stores", "Shops downtown and along Bayfield." ],
+        [ "cafes-restaurants", "Restaurants near the waterfront, with daily counts and waste." ]
+      ],
+      faq: [
+        [ "Can we see which site, truck or person has each tool?",
+          "Yes. The yard, each truck and each job site are places, and an item shows how many are at each. Tools checked out show who has them and when they're due back." ],
+        [ "Can we log the materials each job used?",
+          "Yes. Use on a job takes stock off the truck or site it came from, with the job's name or number, and a kit takes a whole set of parts off at once." ],
+        [ "Can someone help us in Barrie?",
+          HELP_BY_EMAIL ]
       ]
     ),
     City.new(
@@ -763,7 +841,44 @@ module Marketing
         [ "Can stock move between our locations instead of being bought?",
           "Yes. What to reorder looks at every location first and suggests moving what another site can spare. Only the rest becomes a purchase order, grouped by vendor." ],
         [ "Can someone help us in Toronto?",
-          "Help is by email, from Bunker41 in Sault Ste. Marie: write to #{Brand.support_email}. Setting up is choosing your kind of business, then bringing your spreadsheet or counting what's on the shelves." ]
+          HELP_BY_EMAIL ]
+      ]
+    ),
+    City.new(
+      slug: "ottawa", name: "Ottawa", place: "Ottawa",
+      wikipedia: "https://en.wikipedia.org/wiki/Ottawa",
+      search_title: "Inventory software in Ottawa for offices, labs and kitchens",
+      search_description: "Have purchases approved before money is spent, check test gear out to engineers, log kitchen waste and keep a record no one can edit. Made in Ontario.",
+      headline: "Inventory for Ottawa's offices, labs and kitchens.",
+      lede: "Have purchases approved before money is spent, know who has each piece of equipment, and keep a record of every change that can't be edited. #{Brand.name} is made in Ontario, by Bunker41 in Sault Ste. Marie.",
+      visit: false,
+      shot: shot("purchase-orders", "Purchase orders by status: one waiting for approval, others approved, ordered or partly received."),
+      phone: shot("office-use", "Use stock on a phone: a toner cartridge from the supply closet.", phone: true),
+      local_heading: "Built for Ottawa, from Orléans to Kanata",
+      local: [
+        [ "check-circle", "Sign-off before spending",
+          "Organizations that answer to a board or a funder can have purchase orders and stock changes wait for an approver, above a limit if you like." ],
+        [ "wrench", "Labs and test gear in Kanata",
+          "Tech companies keep components, spares and test equipment. Check gear out to an engineer with a due date, and track serial-numbered units one by one." ],
+        [ "history", "A record that can't be edited",
+          "Every change is recorded with who did it, when and why. Mistakes are reversed, not erased, so the history holds up when someone asks." ],
+        [ "utensils", "Kitchens in the ByWard Market",
+          "Waste logged with a tap and a reason, the first lot to expire used first, and a report of what was thrown out and what it cost." ]
+      ],
+      industries: [
+        [ "office-supplies", "Supply rooms at offices and associations." ],
+        [ "tools-equipment", "Test gear and equipment, and who has it." ],
+        [ "cafes-restaurants", "Kitchens in the Market, on Elgin and in Westboro." ],
+        [ "retail-stores", "Shops along Bank Street, from the Glebe to Centretown." ],
+        [ "construction", "Builders and renovators from Barrhaven to Orléans." ]
+      ],
+      faq: [
+        [ "Can purchases wait for a manager's approval?",
+          "Yes. Purchase orders and stock changes can wait for an approver, above a limit if you like, and every change is recorded with who did it, when and why." ],
+        [ "Can we check equipment out to staff and see who has it?",
+          "Yes. Check an item out to a person with a due date. Overdue items are easy to see, and serial-numbered equipment is tracked one by one." ],
+        [ "Can someone help us in Ottawa?",
+          HELP_BY_EMAIL ]
       ]
     )
   ].freeze

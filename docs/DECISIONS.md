@@ -1781,6 +1781,22 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   is the owner's to set up, as is Search Console. More cities are a new entry in `CITIES` with its own content, never
   a copy with the name changed.
 
+## ADR-090 Three more city pages: North Bay, Barrie and Ottawa
+* **Context.** The owner asked for pages like ADR-089's for Barrie, North Bay and Ottawa (2026-12-11).
+* **Pages.** `/inventory-software/north-bay`, `/barrie` and `/ottawa`, new entries in `Marketing::CITIES` with their
+  own content, never a copy with the name changed. North Bay: service trucks on Highways 11 and 17, ordering before
+  parts take days to arrive, serial numbers and lots on receiving, lodges around Lake Nipissing with weak signal.
+  Barrie: builders and trades in a growing city, tools checked out of the yard, cottage jobs up the 400, shops on
+  Dunlop and Bayfield. Ottawa: approvals before spending, test gear checked out in Kanata, a record that can't be
+  edited, kitchens in the ByWard Market. ADR-089's test still checks that no two cities share a headline, lede,
+  section or question.
+* **Only what's true.** Help is by email from Sault Ste. Marie for all three (`Marketing::HELP_BY_EMAIL`, now shared by
+  every city but the Soo); the test checks that only the Soo offers a visit. Each page shows screenshots whose
+  descriptions match what's in them; the café waste screenshots weren't used because the waste report capture is
+  empty and the waste capture shows only the search step.
+* **Order.** The Soo first, then along the highways: Sudbury, North Bay, Barrie, Toronto, Ottawa. Footer, sitemap,
+  llms.txt and the "Elsewhere in Ontario" links follow `CITIES`.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
