@@ -75,6 +75,64 @@ class HandScannersTest < ApplicationSystemTestCase
     assert_equal 1, line(count, @hats).reload.counted_quantity
   end
 
+  # The safety net for a scanner too slow to be taken for one: what it types reaches the box, and Enter saves.
+  test "a barcode typed into a quantity box isn't saved as the count; it can be counted as a scan instead" do
+    count = open_count
+    hats = find("input[aria-label^='Counted quantity of Hats']")
+    slowly hats, "0123456789012"
+    hats.send_keys(:enter)
+
+    assert_selector "[role='alert'][data-role='barcode-question']", text: "0123456789012 is the barcode of Hats, so it wasn't saved as the count."
+    assert_no_button "Save it as the count" # over the most a count can be, so it can't be one
+    assert_equal "", hats.value
+    sleep 1.5 # nor by the box's own save after typing stops
+    assert_nil line(count, @hats).reload.counted_quantity
+
+    click_on "Count it as a scan"
+    Timeout.timeout(5) { sleep 0.05 until line(count, @hats).reload.counted_quantity == 1 }
+    assert_no_selector "[data-role='barcode-question']"
+  end
+
+  test "a short code that could be a count is saved when that's what it is; other big numbers aren't asked about" do
+    @gloves.item_barcodes.create!(organization: @org, value: "4011")
+    count = open_count
+    gloves = find("input[aria-label^='Counted quantity of Gloves']")
+    slowly gloves, "250000" # typed at scanner speed, it would be a scan
+    gloves.send_keys(:enter)
+    Timeout.timeout(5) { sleep 0.05 until line(count, @gloves).reload.counted_quantity == 250_000 }
+    assert_no_selector "[data-role='barcode-question']"
+
+    hats = find("input[aria-label^='Counted quantity of Hats']")
+    slowly hats, "4011"
+    hats.send_keys(:enter)
+    assert_selector "[data-role='barcode-question']", text: "4011 is the barcode of Gloves, so it wasn't saved as the count."
+    assert_equal "", hats.value
+    click_on "Save it as the count"
+    Timeout.timeout(5) { sleep 0.05 until line(count, @hats).reload.counted_quantity == 4011 }
+    assert_equal "4011", hats.value
+    assert_no_selector "[data-role='barcode-question']"
+
+    slowly hats, "0042", clear: true
+    hats.send_keys(:enter)
+    assert_selector "[data-role='barcode-question']", text: "0042 looks like a barcode, not a count, so it wasn't saved."
+    assert_equal "4011", hats.value
+  end
+
+  test "one at a time, a barcode typed as the number is asked about too" do
+    count = open_count
+    click_on "One at a time"
+    assert_selector "[data-role='tally-item'] [data-role='name']", text: "Gloves"
+    find("button[aria-label='Type a number']").click
+    slowly find("input#tally-typed"), "0123456789012"
+    find("input#tally-typed").send_keys(:enter)
+
+    assert_selector "[data-role='barcode-question']", text: "0123456789012 is the barcode of Hats"
+    assert_nil line(count, @gloves).reload.counted_quantity
+    click_on "Count it as a scan"
+    Timeout.timeout(5) { sleep 0.05 until line(count, @hats).reload.counted_quantity == 1 }
+    assert_nil line(count, @gloves).reload.counted_quantity
+  end
+
   test "an Android keyboard's Unidentified keys with the text about to go in are read too" do
     count = open_count
     find("input[aria-label^='Counted quantity of Hats']").click
@@ -219,6 +277,13 @@ class HandScannersTest < ApplicationSystemTestCase
   # Real keys from the browser, as fast as it sends them, so the characters land in the box with the cursor.
   def scanner_types(code)
     page.driver.browser.action.send_keys(code).send_keys(:enter).perform
+  end
+
+  # Real keys, one at a time and slower than a scanner: a person, or a scanner too slow to be taken for one.
+  def slowly(box, text, clear: false)
+    box.click
+    box.send_keys([ :command, "a" ], :backspace) if clear
+    text.each_char { |char| box.send_keys(char); sleep 0.07 }
   end
 
   # A scan from any source, the way a native adapter hands one in (lib/scan_events).
