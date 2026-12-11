@@ -3,6 +3,11 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.4 (2026-12-10)
+
+* In the iPhone app, going back from an item to the list no longer loads every photo again: the app keeps the photos
+  it has shown and draws them from the phone. Signing out clears them, as before.
+
 ## 2.3.3 (2026-12-10)
 
 * Photos load faster. Your browser keeps each one for a year instead of five minutes, so a list's photos appear

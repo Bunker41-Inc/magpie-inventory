@@ -26,6 +26,13 @@
 // * On a weak signal, a stored page is answered with its copy too, once the
 //   server has taken SLOW_NETWORK_MS without answering (ADR-054). The server's
 //   answer still updates what's stored when it comes.
+// * Photos (an item's two sizes, a logo, a profile photo: /files/… with a
+//   variant) are answered from the device once they've been shown, without
+//   asking the server: what's at a photo's address never changes (ADR-087). The
+//   iPhone app's web view fetched every photo on a list again each time someone
+//   went back to it, though the server lets it keep them a year (ADR-088). At
+//   most MAX_PHOTOS are kept, the oldest going first. Full-size originals and
+//   other files aren't kept.
 // * Non-GET requests and JSON are never intercepted; the app's outbox handles
 //   retries with idempotency keys.
 // * The page asks the worker to wipe everything on sign-out or account change.
@@ -36,6 +43,10 @@
 const VERSION = "v1"
 const ASSETS = `assets-${VERSION}`
 const PAGES = `pages-${VERSION}`
+const PHOTOS = `photos-${VERSION}`
+const PHOTO_SIZES = ["thumb", "medium", "icon"]
+// About 4 KB a thumbnail and 20 KB an item page's size: a few megabytes at most.
+const MAX_PHOTOS = 600
 const OFFLINE_URL = "/offline"
 const MAX_PAGES = 20
 // How long a page waits for the server before the device's copy is shown instead. A weak signal (one bar, the door of
@@ -49,7 +60,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
-    const keep = [ASSETS, PAGES]
+    const keep = [ASSETS, PAGES, PHOTOS]
     for (const key of await caches.keys()) if (!keep.includes(key)) await caches.delete(key)
     await self.clients.claim()
   })())
@@ -73,6 +84,11 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.startsWith("/assets/")) {
     event.respondWith(cacheFirst(request))
+    return
+  }
+
+  if (isPhoto(url)) {
+    event.respondWith(photoFirst(event))
     return
   }
 
@@ -105,6 +121,32 @@ async function cacheFirst(request) {
   const response = await fetch(request)
   if (response.ok) cache.put(request, response.clone())
   return response
+}
+
+// /files/<signed id>?variant=thumb, under an organization (/o/acme/files/…) or not (your own profile photo).
+function isPhoto(url) {
+  return /^(\/o\/[^/]+)?\/files\/[^/]+$/.test(url.pathname) && PHOTO_SIZES.includes(url.searchParams.get("variant"))
+}
+
+// The device's copy, or the server's, kept once the page has it. Only a photo is kept: not a refusal, nor the sign-in
+// page a signed-out request is sent to.
+async function photoFirst(event) {
+  const request = event.request
+  const cache = await caches.open(PHOTOS)
+  const kept = await cache.match(request, { ignoreVary: true })
+  if (kept) return kept
+  const response = await fetch(request)
+  const photo = response.ok && !response.redirected && (response.headers.get("Content-Type") || "").startsWith("image/")
+  if (photo) event.waitUntil(keepPhoto(cache, request, response.clone()))
+  return response
+}
+
+async function keepPhoto(cache, request, response) {
+  try {
+    await cache.put(request, response)
+    const photos = await cache.keys()
+    for (const old of photos.slice(0, Math.max(0, photos.length - MAX_PHOTOS))) await cache.delete(old)
+  } catch {}
 }
 
 async function networkFirst(event, { fallback = true } = {}) {
