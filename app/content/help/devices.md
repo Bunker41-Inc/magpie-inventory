@@ -49,7 +49,7 @@ On an iPhone or iPad, get **Magpie** from the App Store and sign in as you would
 Magpie isn't on Google Play yet. On an Android phone or tablet, use it in the browser and add it to your home screen: you get every screen, the camera scanner and counting without a connection.
 
 ## Hand-held barcode scanners
-USB and Bluetooth barcode scanners that type what they scan, like a keyboard, should work with Magpie. So far a generic Bluetooth scanner has been tried, in a web browser and in the iPhone and Android apps; other models haven't been checked yet, so test yours first under **Hand scanner** in **Your account**. There's usually nothing to set up in Magpie. The scanner should finish each code with Enter or Tab, which most do out of the box. Connect a Bluetooth scanner to the phone, tablet or computer the way you'd connect a keyboard.
+USB and Bluetooth barcode scanners that type what they scan, like a keyboard, should work with Magpie. A generic Bluetooth scanner has been checked, in a web browser and in the iPhone and Android apps; USB scanners and other models haven't been checked yet, so test yours first under **Hand scanner** in **Your account**. There's usually nothing to set up in Magpie. The scanner should finish each code with Enter or Tab, which most do out of the box. Connect a Bluetooth scanner to the phone, tablet or computer the way you'd connect a keyboard.
 
 What a scan does depends on where you are:
 

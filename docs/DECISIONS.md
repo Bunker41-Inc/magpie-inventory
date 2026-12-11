@@ -1828,7 +1828,8 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   as a scan" and, when it could be a real count, "Save it as the count". Enter never answers it.
 * **Not claimed.** No physical scanner had been tried at release; docs/HAND_SCANNERS.md has the checklist. Until a
   row is filled in, nothing says a model works. 2026-12-11: the owner reports a generic Bluetooth scanner works on the
-  web and in the iPhone and Android apps (steps not recorded); the help says that much and no more.
+  web and in the iPhone and Android apps, every step of the checklist; the help says that much and no more. USB and
+  rugged devices are still untried.
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
