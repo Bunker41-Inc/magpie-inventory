@@ -397,7 +397,7 @@ module Marketing
       ([ "How much does it cost?",
          "Nothing during the beta, with every feature and no limits on items, places or people. When paid plans arrive for the hosted service, every owner gets at least #{Beta.notice_days} days' notice by email, and nothing is charged unless you choose a plan. Running it on your own server is free under the AGPL." ] if Beta.enabled?),
       [ "Do I need a barcode scanner?",
-        "No. When you count, the counter has a scanner built in: point the phone's camera, press SCAN, and it reads one barcode. Everywhere else any phone's camera scans barcodes and QR codes in the browser, and a hand scanner that types what it scans works too." ],
+        "No. When you count, the counter has a scanner built in: point the phone's camera, press SCAN, and it reads one barcode. Everywhere else any phone's camera scans barcodes and QR codes in the browser, and Magpie also takes scans from a hand scanner that types what it scans." ],
       [ "Is there an app to download?",
         "On iPhone and iPad, yes: Magpie is on the App Store. On Android and computers it runs in the browser and can be added to the home screen like an app; it isn't on Google Play yet." ],
       [ "What if there's no signal in the stockroom?",
@@ -496,7 +496,7 @@ module Marketing
       [ "Set up for your business", "Fourteen business types, each with its own places, categories and staff screens." ]
     ] ],
     [ "Scanning and labels", "scan", [
-      [ "Phone camera and hand scanners", "Scan in the browser, or with any scanner that types." ],
+      [ "Phone camera and hand scanners", "Scan in the browser, or with a hand scanner that types." ],
       [ "Barcode formats", "UPC, EAN, Code 128, QR and more; UPC-A and EAN-13 are treated as the same code." ],
       [ "Labels", "QR codes or barcodes on Avery sheets or label printer rolls, as PDFs." ]
     ] ],

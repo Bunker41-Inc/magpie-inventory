@@ -1802,9 +1802,10 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   app and both native apps, built so a manufacturer's scanner can be added later as an adapter, without changing the
   native builds now (2026-12-11). Keyboard-mode scanners already worked (`keyboard_scanner_controller`, through the
   scan path of ADR-081 and ADR-083), with fixed rules and gaps: a scan with the cursor in a count line's quantity box
-  was typed in and saved as the quantity (0123456789012 counted as 123,456,789,012); a `/` in a code jumped to Search;
-  Android keyboards that send
-  `Unidentified` keys weren't read; scans carried no source, id or time; nothing could be set up or tested.
+  was typed in and sent as the quantity (a long barcode was refused as over the 1,000,000 a count can be, but a short
+  numeric code was saved as the count, and the item wasn't counted); a `/` in a code jumped to Search; Android
+  keyboards that send `Unidentified` keys weren't read; scans carried no source, id or time; nothing could be set up or
+  tested.
 * **One shape, one path.** Every source makes the same event (`lib/scan_events`: `code`, `source`, `symbology`,
   `deviceId`, `mode`, `at`, `id`) and sends it through the existing path (`scanner:external` → `scanner_controller` →
   `scanner:scanned` / `scanner:handed` → each screen's existing handler, or `POST /scan`). No second path. The same
@@ -1821,6 +1822,10 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Adapters later.** Zebra, Socket Mobile, IPC, Honeywell, KOAMTAC, Datalogic and Opticon SDKs would be native
   adapters calling `window.MagpieScanner.receive` (or sending `scanner:external`); proprietary code stays out of the
   open-source core. None is built. No native change was needed for keyboard-mode scanners.
+* **Safety net in the count boxes** (2026-12-11, after 2.3.8). A scanner too slow to be told from typing still types
+  into the box with the cursor. A count box's number isn't saved when it's only digits (4 or more) and is the barcode
+  of something on the count, or over 1,000,000, or starts with 0: the box goes back, and a question offers "Count it
+  as a scan" and, when it could be a real count, "Save it as the count". Enter never answers it.
 * **Not claimed.** No physical scanner has been tried; docs/HAND_SCANNERS.md has the checklist. Until a row is filled
   in, nothing says a model works.
 

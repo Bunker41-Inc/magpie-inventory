@@ -3,6 +3,18 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.9 (2026-12-11)
+
+* On a count, a number that looks like a barcode isn't saved as how many there are. A hand scanner can type too slowly
+  to be told from a person, and then its code lands in the box with the cursor. A number that's only digits (four or
+  more) and is the barcode of something on the count, bigger than a count can be (1,000,000), or starts with 0 is
+  asked about instead: **Count it as a scan**, or **Save it as the count** when that really is how many. This works
+  in the list, one at a time and when counting in packs, offline too. Numbers typed with commas are never asked about.
+* The help, the Hand scanner section of Your account and the public site no longer say that hand scanners work with
+  Magpie, since no particular model has been checked yet: they say Magpie takes their scans, and to test yours first.
+* On a phone 320 px wide, an item's page could scroll sideways: the Update stock button didn't fit beside the photo.
+  On phones the item's buttons now have their own row under the photo. Tablets and computers are unchanged.
+
 ## 2.3.8 (2026-12-11)
 
 * Hand scanners (USB or Bluetooth scanners that type like a keyboard, and rugged phones' built-in scanners set to type)

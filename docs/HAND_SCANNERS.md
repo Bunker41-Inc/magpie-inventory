@@ -59,8 +59,15 @@ never a scan. Shift is ignored (scanners press it for capitals).
 
 A page with a form that has unsaved changes isn't left for a scan: a toast says so.
 
+**If a scan is taken for typing** (a scanner slower than the setting allows), its code lands in the box with the
+cursor. In a count's boxes (list, one at a time, packs), a number that's only digits (4 or more) and is the barcode of
+something on the count, over 1,000,000 (the most a count can be), or starting with 0 isn't saved: the box goes back
+and a question offers **Count it as a scan** or, when it could be a real count, **Save it as the count**
+(`count_session_controller#barcodeAsked`). Other forms' number boxes have no such check; they're saved with a button.
+
 **Android input methods.** Some Android keyboards send `Unidentified` as the key and the character as the text about
-to go in. In a number box (or with nothing focused), the controller reads that text from `beforeinput` too.
+to go in. In a number box, the controller reads that text from `beforeinput` too. With nothing focused there's no
+`beforeinput`, so such keys can't be read there.
 
 **Settings, per device** (Your account → Hand scanner, `localStorage["magpie:hand-scanner"]`): how a code ends
 (Enter or Tab, Enter, Tab, or a pause), a prefix and suffix to remove, the time between characters (10–150 ms) and the
@@ -97,6 +104,7 @@ inventory code changes.
 * iOS shows no on-screen keyboard while a Bluetooth keyboard (or scanner) is connected; tap the keyboard button in the
   shortcut bar to bring it back.
 * In a box that takes text, the scanner types its prefix and suffix too.
+* A scanner whose keys arrive as `Unidentified` (some Android setups) is only read with the cursor in a number box.
 * Nothing here has been tried on a physical scanner yet (below).
 
 ## 5. Physical hardware checklist

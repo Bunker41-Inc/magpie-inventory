@@ -37,6 +37,19 @@ class MobileLayoutTest < ApplicationSystemTestCase
     assert_text "Your account"
   end
 
+  # WCAG 1.4.10 at 320 px, with the text made wider than any font makes it: CI's Linux fonts are wider than a Mac's, and
+  # the item page's buttons once stuck out beside the photo there. Letter spacing widens text the same way everywhere.
+  test "the item page fits 320 px with wide text: its buttons get their own row under the photo" do
+    viewport(320, 800)
+    tool = create_item(@org, name: "Impact driver", item_type: "equipment")
+    stock!(tool, @org.locations.first, 1, actor: @owner)
+    visit in_org(@org, "/items/#{tool.id}")
+    assert_link "Update stock"
+    page.execute_script(%(const s = document.createElement("style"); s.textContent = "* { letter-spacing: 0.08em }"; document.head.append(s)))
+    overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    assert_operator overflow, :<=, 0, "the item page scrolls sideways at 320 px"
+  end
+
   # iOS zooms into a field with text under 16px when it's focused, and stays
   # zoomed with the layout off screen. On touch screens fields are 16px; the
   # viewport isn't locked, so pinch-to-zoom still works.
