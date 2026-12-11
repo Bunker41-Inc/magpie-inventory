@@ -1739,6 +1739,23 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Rejected:** public file addresses or a CDN (ADR-046 and the original design: every file is checked); serving files
   outside Rails (the check needs the session and the organization).
 
+## ADR-088 The service worker keeps photos, for the iPhone app
+* **Context.** After ADR-087, going back from an item to the list in the iPhone app (2.1.0, iOS 18.7) still fetched
+  every photo on the list from the server: production's logs showed all 18 thumbnails asked for again on each return,
+  with no request for the list page itself (Turbo redraws it from its saved copy). The server's answer was right
+  (`private, max-age=31536000, immutable`, checked through Puma and Thruster), and neither Chrome nor WebKit on a Mac
+  asked again doing the same thing with the service worker running. Something in the app's web view on iOS doesn't
+  reuse those copies; we couldn't tell what from outside it.
+* **Decision.** The service worker answers photos itself: `/files/…` with a variant (`thumb`, `medium`, `icon`), under
+  an organization or not, comes from its `photos-v1` cache once shown, and from the server the first time. Only a
+  photo is kept (a 200 image, not a refusal or the sign-in page a signed-out request is sent to), at most 600 of them,
+  the oldest going first: a few megabytes. Full-size originals and other files aren't kept. The worker is served by the
+  site, so the iPhone and Android apps get this on deploy, without a new build.
+* **Consequences.** As with ADR-087's year-long browser cache, someone who loses access keeps the photos already on
+  their device until they sign out; sign-out and a change of person wipe the worker's caches with the rest
+  (`clearDeviceData`). Screens drawn offline still show no photos (ADR-048). `photos_from_the_device_test` covers what's kept, that it's
+  answered without the server, and the wipe.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
