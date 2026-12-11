@@ -1826,8 +1826,10 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   into the box with the cursor. A count box's number isn't saved when it's only digits (4 or more) and is the barcode
   of something on the count, or over 1,000,000, or starts with 0: the box goes back, and a question offers "Count it
   as a scan" and, when it could be a real count, "Save it as the count". Enter never answers it.
-* **Not claimed.** No physical scanner has been tried; docs/HAND_SCANNERS.md has the checklist. Until a row is filled
-  in, nothing says a model works.
+* **Not claimed.** No physical scanner had been tried at release; docs/HAND_SCANNERS.md has the checklist. Until a
+  row is filled in, nothing says a model works. 2026-12-11: the owner reports a generic Bluetooth scanner works on the
+  web and in the iPhone and Android apps, every step of the checklist; the help says that much and no more. USB and
+  rugged devices are still untried.
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
