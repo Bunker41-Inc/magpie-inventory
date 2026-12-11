@@ -3,6 +3,14 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.6 (2026-12-11)
+
+* The public site has a page for each of Sault Ste. Marie, Sudbury and Toronto, at `/inventory-software/<city>`:
+  what Magpie does for the work that's common there, the business pages that fit, how to get help (in person in
+  Sault Ste. Marie, where Magpie is made; by email elsewhere) and each city's own questions. Every public page's
+  footer links them, and they're in the sitemap and llms.txt. Search engines and AI assistants are now told where
+  Magpie is made. Self-hosted copies don't have the public site, so nothing changes for them.
+
 ## 2.3.5 (2026-12-11)
 
 * Counting one item at a time on a phone, choosing another place under "Counting at" switched the screen to the list.
