@@ -4,9 +4,10 @@ How Magpie takes scans from every kind of scanner through one path (ADR-091), ho
 added later, and what has to be tried on real hardware before anyone says a scanner works.
 
 **Status.** Keyboard-mode (HID) scanners are handled in the shared web app, with no change to the iOS or Android
-builds. The automated tests drive the browser with keyboard events. **No physical scanner has been checked yet:**
-until a row in the checklist below is filled in, say "scanners that type like a keyboard should work", not that a model
-does.
+builds. The automated tests drive the browser with keyboard events. **One physical scanner has been tried so far**
+(2026-12-11): a generic Bluetooth scanner, which the owner reports works on the web and in the iPhone and Android apps
+(the rows below). Which of the steps were tried wasn't recorded. For anything else, say "scanners that type like a
+keyboard should work", not that a model does, until its row is filled in.
 
 ## 1. One path for every scan
 
@@ -136,10 +137,13 @@ use a count with at least two items, one with a barcode that starts with zeros (
 | Mac, macOS | Safari | Bluetooth HID | | | |
 | Windows PC | Edge or Chrome | USB HID | | | |
 | iPhone, iOS 17+ | Magpie app | Bluetooth HID | | | |
+| iPhone (iOS version not recorded) | Magpie app | Generic Bluetooth scanner (BLE) | Scans work; steps not recorded | Model not recorded | Owner, 2026-12-11 |
 | iPhone, iOS 17+ | Safari / installed web app | Bluetooth HID | | | |
 | iPad, iPadOS 17+ | Magpie app | Bluetooth HID | | | |
 | Android phone, 13+ | Chrome / installed web app | Bluetooth HID | | | |
 | Android phone, 13+ | Magpie app | USB-C (OTG) HID | | | |
+| Android phone (version not recorded) | Magpie app | Generic Bluetooth scanner (BLE) | Scans work; steps not recorded | Model not recorded | Owner, 2026-12-11 |
+| Not recorded | Web browser (which one not recorded) | Generic Bluetooth scanner (BLE) | Scans work; steps not recorded | Model not recorded | Owner, 2026-12-11 |
 | Zebra TC-series | Chrome / installed web app | built-in, DataWedge keystroke output | | | |
 | Zebra TC-series | Magpie app | built-in, DataWedge keystroke output | | | |
 | Honeywell CT-series | Chrome | built-in, keyboard wedge | | | |
