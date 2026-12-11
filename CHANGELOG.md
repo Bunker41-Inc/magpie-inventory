@@ -3,6 +3,14 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.7 (2026-12-11)
+
+* The public site has three more city pages: North Bay, Barrie and Ottawa, at `/inventory-software/<city>`. Each has
+  its own content: service trucks and ordering ahead in North Bay, builders, trades and tools in Barrie, approvals,
+  test gear and records that can't be edited in Ottawa. Help in all three is by email. The cities are listed along the
+  highways, from Sault Ste. Marie to Ottawa, in every public page's footer, the sitemap and llms.txt. Self-hosted
+  copies don't have the public site, so nothing changes for them.
+
 ## 2.3.6 (2026-12-11)
 
 * The public site has a page for each of Sault Ste. Marie, Sudbury and Toronto, at `/inventory-software/<city>`:
