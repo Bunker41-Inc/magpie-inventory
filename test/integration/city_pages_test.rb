@@ -36,7 +36,8 @@ class CityPagesTest < ActionDispatch::IntegrationTest
     assert_select "a[href^='mailto:#{Brand.support_email}'][href*='subject=A%20visit%20in%20Sault%20Ste.%20Marie']", "Ask for a visit"
     assert_select "summary", "Can someone help us set it up in person?"
 
-    %w[sudbury toronto].each do |slug|
+    assert_equal [ "sault-ste-marie" ], Marketing::CITIES.select(&:visit).map(&:slug)
+    Marketing::CITIES.reject(&:visit).map(&:slug).each do |slug|
       get city_page_path(slug)
       assert_select "h2", text: "We'll come to you", count: 0
       assert_select "a", text: "Ask for a visit", count: 0
@@ -99,7 +100,7 @@ class CityPagesTest < ActionDispatch::IntegrationTest
   end
 
   test "an unknown city isn't found, and without the public site there are no city pages" do
-    get "/inventory-software/ottawa"
+    get "/inventory-software/atlantis"
     assert_response :not_found
 
     ENV["PUBLIC_SITE"] = "0"
