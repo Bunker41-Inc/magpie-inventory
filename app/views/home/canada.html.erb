@@ -1,0 +1,117 @@
+<%# Canada's page (ADR-092): made in Sault Ste. Marie, data kept where Legal.data_location says, help by email
+    everywhere and in person only in Sault Ste. Marie, and the city pages. No customers, offices or figures that aren't so. %>
+<% stored = Legal.data_location %>
+<% content_for :title, "Inventory management software made in Canada" %>
+<% content_for :description, "Inventory software made in Sault Ste. Marie, Ontario#{", with your data stored in #{stored}" if stored}. Count together on any phone, even with no signal, and move stock between sites before you buy." %>
+<% content_for :share_card, "in-canada" %>
+<% marketing_breadcrumbs([ "Inventory software in Canada", canada_page_url ]) %>
+<% faq = Marketing.canada_faq %>
+<% marketing_structured_data("@graph": [
+     { "@type": "Service", "@id": "#{canada_page_url}#service", name: "Inventory software made in Canada", url: canada_page_url,
+       serviceType: "Inventory management software", provider: marketing_organization,
+       areaServed: { "@type": "Country", name: "Canada", sameAs: "https://en.wikipedia.org/wiki/Canada" },
+       **(Beta.enabled? ? { offers: { "@type": "Offer", price: "0", priceCurrency: "CAD", description: "Free during the beta" } } : {}) },
+     { "@type": "FAQPage", mainEntity: faq.map { |question, answer| { "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } } } }
+   ]) %>
+<% demo = marketing_demo_url %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-16 sm:pb-20 grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-14 items-center">
+    <div>
+      <p class="inline-flex items-center gap-2 rounded-full bg-accent-soft text-accent-ink px-3 py-1 text-[14px] font-medium"><%= icon("map-pin", class: "size-4") %> Canada</p>
+      <h1 class="mt-5 text-[clamp(2.2rem,1.3rem+3vw,3.6rem)] font-bold tracking-[-0.03em] leading-[1.05] text-balance">Inventory software made in Canada.</h1>
+      <p class="lede mt-5 max-w-xl"><%= Brand.name %> is made by Bunker41 in Sault Ste. Marie, Ontario, for teams with stock in more than one place: shops, kitchens, trades, parts rooms and job sites.<%= " Your data is stored in #{stored}." if stored %></p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <%= marketing_start_link(nil, class: "btn-primary btn-lg") %>
+        <% if demo %><%= link_to marketing_demo_label, demo, class: "btn-outline btn-lg" %><% end %>
+      </div>
+      <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-muted">
+        <li class="inline-flex items-center gap-1.5"><%= icon("map-pin", class: "size-4 text-accent-ink") %>Made in <%= Marketing::MADE_IN %></li>
+        <% if stored %><li class="inline-flex items-center gap-1.5"><%= icon("shield", class: "size-4 text-accent-ink") %>Data stored in <%= stored %></li><% end %>
+        <li class="inline-flex items-center gap-1.5"><%= icon("wifi-off", class: "size-4 text-accent-ink") %>Counts work without signal</li>
+      </ul>
+    </div>
+    <div class="relative glow" aria-hidden="true">
+      <div class="relative pr-[16%]">
+        <%= marketing_shot(Marketing::CITIES.first.shot, eager: true) %>
+        <%= marketing_shot(Marketing::CITIES.first.phone, eager: true, class_name: "absolute -bottom-8 right-0 w-[30%]") %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="canada-heading" class="max-w-6xl mx-auto px-4 sm:px-6">
+  <%= marketing_heading(id: "canada-heading", title: "Made here, for how work is done here", eyebrow: "Canada") %>
+  <div class="mt-8 grid sm:grid-cols-2 gap-4">
+    <div class="card p-6 sm:p-8">
+      <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("map-pin") %></span>
+      <h3 class="mt-4 text-lg font-semibold">Made in Sault Ste. Marie</h3>
+      <p class="mt-2 text-[15px] text-muted">Bunker41 Inc., a Canadian company, makes and runs <%= Brand.name %>. Help is by email from the people who build it, and in person in Sault Ste. Marie.</p>
+    </div>
+    <% if stored %>
+      <div class="card p-6 sm:p-8">
+        <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("shield") %></span>
+        <h3 class="mt-4 text-lg font-semibold">Your data stored in <%= stored %></h3>
+        <p class="mt-2 text-[15px] text-muted">As the <%= link_to "Privacy Policy", legal_path("privacy"), class: "link" %> says. Export everything whenever you like: every record, photo and file.</p>
+      </div>
+    <% end %>
+    <div class="card p-6 sm:p-8">
+      <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("wifi-off") %></span>
+      <h3 class="mt-4 text-lg font-semibold">Out of range is normal</h3>
+      <p class="mt-2 text-[15px] text-muted">Camps, job sites, trucks and back rooms don't always have signal. Counts save on the device as you go and send when you're back in range.</p>
+    </div>
+    <div class="card p-6 sm:p-8">
+      <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("tag") %></span>
+      <h3 class="mt-4 text-lg font-semibold">Canadian dollars, your units</h3>
+      <p class="mt-2 text-[15px] text-muted">Costs and values in Canadian dollars, picked from your device's time zone. Count in each, kilograms, litres or your own units, with cases and boxes.</p>
+    </div>
+    <div class="card p-6 sm:p-8">
+      <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("code") %></span>
+      <h3 class="mt-4 text-lg font-semibold">Open source</h3>
+      <p class="mt-2 text-[15px] text-muted">Under the AGPL: use it here and we run it for you, or <%= link_to "install it on your own server", open_source_path, class: "link" %> with Docker, free.</p>
+    </div>
+    <div class="card p-6 sm:p-8">
+      <span class="size-10 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("eye-off") %></span>
+      <h3 class="mt-4 text-lg font-semibold">No trackers</h3>
+      <p class="mt-2 text-[15px] text-muted">No analytics or advertising scripts, on this site or in the app.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="cities-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-24">
+  <%= marketing_heading(id: "cities-heading", title: "Across Ontario",
+                        lede: "What's common in each city, and how help works there: in person in Sault Ste. Marie, by email everywhere else.") %>
+  <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <% Marketing::CITIES.each do |city| %>
+      <%= link_to city_page_path(city.slug), class: "card p-5 flex items-start gap-3 lift" do %>
+        <span class="size-10 shrink-0 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("map-pin") %></span>
+        <span class="min-w-0"><span class="block font-semibold">Inventory software in <%= city.name %></span><span class="mt-1 block text-[14px] text-muted"><%= city.search_description %></span></span>
+      <% end %>
+    <% end %>
+  </div>
+</section>
+
+<section aria-labelledby="industries-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-24">
+  <%= marketing_heading(id: "industries-heading", title: "Set up for your kind of business",
+                        lede: "Choose yours when you sign up, and #{Brand.name} starts with places, categories and staff screens that fit.") %>
+  <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <% Marketing::INDUSTRIES.each do |industry| %>
+      <%= link_to industry_page_path(industry.slug), class: "card p-4 flex items-center gap-3 lift text-[14px] font-medium" do %><span class="size-9 shrink-0 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(industry.icon, class: "size-5") %></span><%= industry.name %><% end %>
+    <% end %>
+  </div>
+</section>
+
+<section aria-labelledby="faq-heading" class="max-w-3xl mx-auto px-4 sm:px-6 mt-20">
+  <h2 id="faq-heading" class="display-lg">Questions from Canadian businesses</h2>
+  <div class="mt-6 divide-y divide-line border-y border-line">
+    <% faq.each do |question, answer| %>
+      <details class="group py-1">
+        <summary class="list-none cursor-pointer flex items-center justify-between gap-4 min-h-14 font-medium"><%= question %><%= icon("chevron-down", class: "size-5 text-faint shrink-0 transition-transform group-open:rotate-180") %></summary>
+        <p class="pb-5 text-[15px] text-muted"><%= answer %></p>
+      </details>
+    <% end %>
+  </div>
+</section>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>

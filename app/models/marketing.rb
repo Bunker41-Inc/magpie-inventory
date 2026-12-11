@@ -894,6 +894,65 @@ module Marketing
 
   def self.find(slug) = INDUSTRIES.find { |industry| industry.slug == slug.to_s }
 
+  # A page for a job people search for before they know any product's name (ADR-092): "inventory count app", rather
+  # than a kind of business or a city. Every sentence is one the features list (FEATURE_GROUPS) or the help says.
+  Topic = Data.define(:slug, :eyebrow, :icon, :search_title, :search_description, :headline, :lede, :sections, :faq)
+  COUNT_APP = Topic.new(
+    slug: "inventory-count-app", eyebrow: "Inventory count app", icon: "clipboard-check",
+    search_title: "Inventory count app: count stock on any phone, even offline",
+    search_description: "Count stock together on phones or a hand scanner, scan barcodes with the camera, keep counting with no signal, and review every difference before stock changes.",
+    headline: "Count stock on the phones you already have.",
+    lede: "A counter that clicks, with a barcode scanner built in. Several people count at once, it keeps counting without signal, and stock only changes once you've reviewed what's different.",
+    sections: [
+      Section.new("A counter that clicks, with a scanner built in",
+                  "One item at a time on a hand tally clicker: +1 for each one you see, −1, ten at a time, or type the number. The camera is built into the counter: one press reads one barcode and counts it, and +1 counts the rest. In the iPhone app the volume buttons pull the trigger.",
+                  [ "+1, −1, ten at a time, or type it", "Or a hand scanner that types what it scans", "Count in packs: 3 cases of 12 is 36" ],
+                  shot("count-scan-phone", "Counting on a phone with the scanner open: a part's barcode under the red line in the counter's camera window, the scan counted and saved, and +1 and SCAN under it.", phone: true)),
+      Section.new("Count together, even with no signal",
+                  "Several people count at once, each person's counts kept and progress live for everyone. Every tap and scan is saved at once, and the last scan shows its saved tick with Undo beside it. Without signal, counts save on the device and send when the connection is back.",
+                  [ "Several people at once", "Every tap and scan saved", "Keeps counting with no signal" ],
+                  shot("count-phone", "Counting one item at a time on a phone: Axle shaft, item 1 of 216 with 108 to go, the count on rolling digits, +1, −1, ±10, SCAN, None here, Skip for now, and Saved.", phone: true)),
+      Section.new("Count what you choose, as often as you like",
+                  "Everything, a place, a category or chosen items, with no limit on lines. Schedules count a little daily, weekly or monthly, least recently counted first. Blind counts keep the expected number from counters, so they count what's there, and stock received or moved during a count is accounted for.",
+                  [ "Full counts, spot checks and cycle counts", "Blind counts", "Work doesn't stop while you count" ],
+                  shot("counts", "The Counts page: a spot check in progress, 108 of 216 counted, then how counting is going: the last count 97.3 percent accurate and how recently everything was counted.")),
+      Section.new("Review before stock changes",
+                  "Every difference is decided first, with recounts when something's off. Each count records how accurate it was, with a month-by-month trend for each site, and what a count found short can become purchase orders.",
+                  [ "Differences decided first", "Recounts", "Accuracy by site, month by month" ],
+                  shot("accuracy", "The accuracy trend report: overall accuracy 95.9 percent, month by month for the stores.")),
+      Section.new("Your first count builds your list",
+                  "Start before your item list exists: barcodes it doesn't know keep their counts until you name them. Or bring your spreadsheet first, and check the totals before anything is added. A count can also be downloaded as CSV or printed as a count sheet to write on.",
+                  [ "Unknown barcodes kept to name", "Spreadsheet import", "Printable count sheets and CSV" ],
+                  shot("small-import", "A spreadsheet import preview: three new items, no problems, and 384 to add, worth $389.40."))
+    ],
+    faq: [
+      [ "What is an inventory count app?",
+        "An app for counting the stock you have and comparing it with your records. In #{Brand.name} you count on a phone, tablet or computer: scan a barcode or find the item, count it, and every difference from what was expected waits for review before stock changes." ],
+      [ "Can several people count at the same time?",
+        "Yes. Several people count the same count at once, each person's counts are kept, and everyone sees the progress live." ],
+      [ "Does counting work without internet?",
+        "Yes. Counts are saved on the device as you go and sent when the connection is back." ],
+      [ "Can I use a barcode scanner?",
+        "You don't need one: the phone's camera is built into the counter, and one press of SCAN reads one barcode. #{Brand.name} also takes scans from a hand scanner that types what it scans, like a keyboard; a generic Bluetooth scanner has been checked in the browser and in the iPhone app." ],
+      [ "Can counters see the expected quantity?",
+        "Only if you want them to. In a blind count, counters don't see what's expected, so they count what's really there; whoever reviews the count sees the differences." ]
+    ]
+  )
+
+  def self.count_app_faq = [ *COUNT_APP.faq, *faq.select { |question, _| question.in?([ "How much does it cost?", "Is there an app to download?" ]) } ]
+
+  # Canada's page (ADR-092): made here, data kept here, and the city pages, for "Canadian inventory software".
+  def self.canada_faq
+    [
+      [ "Is #{Brand.name} Canadian?", "Yes. #{Brand.name} is made by Bunker41 Inc. in Sault Ste. Marie, Ontario." ],
+      ([ "Where is our data stored?", "In #{Legal.data_location}. You can also export everything whenever you like: every record, photo and file." ] if Legal.data_location),
+      [ "Can someone help us set up in person?",
+        "In Sault Ste. Marie, yes: email #{Brand.support_email} and we'll arrange a time to come to you. Everywhere else in Canada, help is by email from Bunker41." ],
+      [ "Are costs in Canadian dollars?", "Yes. Costs and values are in Canadian dollars, picked from your device's time zone." ],
+      *faq.select { |question, _| question.in?([ "How much does it cost?", "Is there an app to download?", "What if there's no signal in the stockroom?" ]) }
+    ].compact
+  end
+
   # The iPhone and iPad app's App Store listing (ADR-055), for search engines' structured data.
   APP_STORE_URL = "https://apps.apple.com/app/id6742420624".freeze
 
@@ -921,6 +980,8 @@ module Marketing
       *INDUSTRIES.map { |i| ShareCard.new("for-#{i.slug}", "For #{i.name.downcase}", i.headline, nil, shots.fetch(i.sections.first.shot.name), nil) },
       *COMPETITORS.map { |c| ShareCard.new(c.slug, "Compared with #{c.name}", c.headline, nil, shots.fetch(c.name == "Sortly" ? "checkouts" : "purchase-orders"), nil) },
       *CITIES.map { |c| ShareCard.new("in-#{c.slug}", "#{c.name}, Ontario", c.headline, nil, c.phone, nil) },
+      ShareCard.new("in-canada", "Made in Canada", "Inventory software made in Canada.", "Made in Sault Ste. Marie, Ontario.", dashboard, nil),
+      ShareCard.new(COUNT_APP.slug, COUNT_APP.eyebrow, COUNT_APP.headline, "Together, with a scanner built in, even with no signal.", count, nil),
       ShareCard.new("learn", "Learn", "Inventory, done well.", "Plain guides to counting, reordering and looking after stock.", nil, "list"),
       *LearnArticle.all.map { |a| ShareCard.new("learn-#{a.slug}", "Inventory guide", a.title, a.summary, nil, a.icon) },
       ShareCard.new("help", "Help", "Step-by-step guides to every part of #{Brand.name}.", nil, nil, "help"),
