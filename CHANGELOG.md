@@ -3,7 +3,7 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.3.5 (2026-12-11)
 
 * Counting one item at a time on a phone, choosing another place under "Counting at" switched the screen to the list.
   It now stays on one at a time, showing that place's items. The same happened when someone else changed
