@@ -52,7 +52,7 @@ Magpie reads the common barcode types, including UPC, EAN, Code 128, Code 39 and
 - **Scan from a photo**: when the camera can't start, the scanner offers it. Take a picture of the code, or choose one you already have, and Magpie reads the code from it, as if scanned. This works even when camera access is blocked.
 - **Type it**: on the Scan page, type the code under the scanner and tap **Look up**. In a barcode box, type the code into the box. On the stock screens, search for the item under the scanner.
 
-A hand-held barcode scanner works too, with no camera at all. See [Phones, tablets and computers](/help/devices#hand-held-barcode-scanners). On a counting screen you can also type how many you see on each line.
+A hand-held barcode scanner that types what it scans can be used instead, with no camera at all. See [Phones, tablets and computers](/help/devices#hand-held-barcode-scanners). On a counting screen you can also type how many you see on each line.
 
 ## When a code is unknown
 **We don't recognize** means no item or place in this organization has that code. Nothing was changed. You can:

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { postJSON, uuid } from "lib/http"
 import { scanFeedback } from "lib/feedback"
-import { firstTime } from "lib/scan_events"
+import { firstTime, handIn } from "lib/scan_events"
 import { Outbox } from "lib/outbox"
 import { KV } from "lib/kv"
 import { lookupCandidates, indexLines } from "lib/barcode_lookup"
@@ -31,6 +31,8 @@ const MODE_KEY = "magpie:count-mode"
 // times as many or a third as many. The same rule flags a line for whoever reviews the count (Counts::FarOff).
 const FAR_GAP = 5
 const FAR_RATIO = 3
+// The most one count can be (Counts::RecordEntry::MAX_QUANTITY): the server refuses anything bigger.
+const MAX_COUNT = 1000000
 // How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
 const RIB = 16
 
@@ -250,6 +252,7 @@ export default class extends Controller {
     const value = input.value.trim().replace(/,/g, "")
     if (value === "" || value === input.dataset.committed) return
     if (!/^\d+(\.\d+)?$/.test(value)) { this.say("Enter a number like 12 or 2.5", false); scanFeedback(false, row); return }
+    if (this.barcodeAsked(input.value.trim(), input, row)) return
     input.dataset.committed = value
     this.enqueue({ line_id: row.dataset.lineId, quantity: value, mode: "set", source: "manual" }, { row })
     this.checkFarOff(row.dataset.lineId, value)
@@ -319,6 +322,69 @@ export default class extends Controller {
     }
   }
 
+  // ---- a barcode in a count box (ADR-091) ----------------------------------------
+
+  // A number in a count box that looks like a barcode rather than how many: a hand scanner the page didn't take for one
+  // (a slow Bluetooth scanner, say) types its code into the box with the cursor. Only digits, at least 4, and the
+  // barcode of something on this count, or too big to be a count, or starting with 0 (nobody counts "0042").
+  // A number typed with commas (250,000) is never asked about.
+  barcodeLike(raw) {
+    if (!/^\d{4,}$/.test(raw)) return null
+    const known = this.linesForCode(raw)[0]
+    if (!known && Number(raw) <= MAX_COUNT && !raw.startsWith("0")) return null
+    return { name: known?.item_name, fits: Number(raw) <= MAX_COUNT }
+  }
+
+  // True when the number is asked about instead of saved: the box goes back to what it had, and a question under it
+  // offers to count the code as a scan, or, when it could be a count, to save it after all. Nothing a scanner types
+  // can answer it: Enter doesn't, and focus stays where it was.
+  barcodeAsked(raw, input, after, { packs = false, lineId = null, box = "" } = {}) {
+    const like = this.barcodeLike(raw)
+    if (!like || input.dataset.barcodeOk === raw) {
+      delete input.dataset.barcodeOk
+      if (this.barcodeAsk?.input === input) this.dropBarcodeQuestion()
+      return false
+    }
+    clearTimeout(this.commitTimer)
+    input.value = input.dataset.committed ?? input.defaultValue
+    this.dropBarcodeQuestion()
+    const said = like.name ? `${raw} is the barcode of ${like.name}, so it wasn't saved as the count.`
+      : `${raw} looks like a barcode, not a count, so it wasn't saved.`
+    const question = el("div", { class: `px-4 py-3 bg-warning-soft text-left ${box}`, role: "alert", "data-role": "barcode-question" },
+      el("p", { class: "text-[15px] font-medium text-warning break-words" }, said),
+      el("div", { class: "mt-2 flex flex-wrap gap-2" },
+        el("button", { type: "button", class: "btn-primary btn-sm", "data-action": "count-session#barcodeScan" }, "Count it as a scan"),
+        like.fits && !packs && el("button", { type: "button", class: "btn-secondary btn-sm", "data-action": "count-session#barcodeSave" }, "Save it as the count")))
+    after.after(question)
+    this.barcodeAsk = { raw, input, lineId }
+    scanFeedback(false, input.closest("[data-line-id]"))
+    return true
+  }
+
+  // Counted as if scanned: through the scan path, so it finds the item the code belongs to (or asks about a new one).
+  barcodeScan() {
+    const ask = this.barcodeAsk
+    this.dropBarcodeQuestion()
+    if (ask) handIn({ code: ask.raw, source: "hand" })
+  }
+
+  // It really is that many: saved the way it was entered. One at a time, only while that item is still showing.
+  barcodeSave() {
+    const ask = this.barcodeAsk
+    this.dropBarcodeQuestion()
+    if (!ask?.input.isConnected) return
+    const form = ask.input.closest("[data-role='type']")
+    if (form && String(this.tallyLine?.id) !== String(ask.lineId)) return
+    ask.input.value = ask.raw
+    ask.input.dataset.barcodeOk = ask.raw
+    form ? form.requestSubmit() : this.commit({ target: ask.input })
+  }
+
+  dropBarcodeQuestion() {
+    this.element.querySelectorAll("[data-role='barcode-question']").forEach(question => question.remove())
+    this.barcodeAsk = null
+  }
+
   // ---- packs (ADR-026) ----------------------------------------------------------
 
   // Sum of packs × size plus loose units; null when nothing is entered, NaN when something isn't a number.
@@ -347,6 +413,9 @@ export default class extends Controller {
     const total = this.packSum(panel)
     if (total === null) { this.say("Enter how many packs you counted", false); return }
     if (Number.isNaN(total)) { this.say("Enter numbers like 12 or 2.5", false); scanFeedback(false, row); return }
+    for (const box of panel.querySelectorAll("input[data-pack-id]")) {
+      if (this.barcodeAsked(box.value.trim(), box, panel, { packs: true })) return
+    }
     const packs = {}
     for (const input of panel.querySelectorAll("input[data-pack-id]")) {
       const value = input.value.trim().replace(/,/g, "")
@@ -689,6 +758,7 @@ export default class extends Controller {
     const part = role => this.tallyItem.querySelector(`[data-role='${role}']`)
     const newLine = !this.tallyLine || String(this.tallyLine.id) !== String(line.id)
     if (newLine) this.tallyUnit = "each"
+    if (newLine && this.barcodeAsk?.lineId) this.dropBarcodeQuestion() // asked about the item before
     this.tallyLine = line
     this.tallyItem.hidden = false
     this.tallyDone.hidden = true
@@ -848,6 +918,7 @@ export default class extends Controller {
     const value = input.value.trim().replace(/,/g, "")
     if (!line || value === "") return
     if (!/^\d+(\.\d+)?$/.test(value)) { this.say("Enter a number like 12 or 2.5", false); input.focus(); return }
+    if (this.barcodeAsked(input.value.trim(), input, event.target, { lineId: line.id, box: "rounded-xl mt-3" })) { input.focus(); return }
     const before = this.tallyShown ?? 0
     this.tallyShown = parseFloat(value)
     this.drawNumber()
