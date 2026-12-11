@@ -4,8 +4,7 @@
 <% faq = Marketing.faq %>
 <%# Who makes it, the site (so search results name it), the product and the questions below (ADR-038, ADR-084). %>
 <% marketing_structured_data("@graph": [
-      { "@type": "Organization", "@id": marketing_id("organization"), name: Brand.legal_entity, url: Brand.maker_url.presence || root_url,
-        email: Brand.support_email },
+      marketing_organization,
       { "@type": "WebSite", "@id": marketing_id("website"), name: Brand.name, alternateName: "#{Brand.name} Inventory", url: root_url,
         inLanguage: "en-CA", publisher: { "@id": marketing_id("organization") } },
       marketing_software_application,

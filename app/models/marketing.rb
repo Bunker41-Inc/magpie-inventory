@@ -643,6 +643,140 @@ module Marketing
 
   def self.competitor(slug) = COMPETITORS.find { |c| c.slug == slug.to_s }
 
+  # Where Magpie is made (ADR-089).
+  MADE_IN = "Sault Ste. Marie, Ontario".freeze
+
+  # A page for each city people search with (ADR-089): /inventory-software/<city>. Each says what's true there rather
+  # than the same page with another name: the work that's common in that city, the business pages that fit it, how
+  # help works (in person only in Sault Ste. Marie, by email elsewhere) and its own questions. No local customers,
+  # offices or figures that aren't so. place and wikipedia name the city for search engines and AI assistants, so
+  # Sault Ste. Marie, Ontario isn't taken for the one in Michigan.
+  City = Data.define(:slug, :name, :place, :wikipedia, :search_title, :search_description, :headline, :lede, :visit,
+                     :shot, :phone, :local_heading, :local, :industries, :faq)
+  CITIES = [
+    City.new(
+      slug: "sault-ste-marie", name: "Sault Ste. Marie", place: "Sault Ste. Marie",
+      wikipedia: "https://en.wikipedia.org/wiki/Sault_Ste._Marie,_Ontario",
+      search_title: "Inventory software in Sault Ste. Marie, made in the Soo",
+      search_description: "Inventory software made in Sault Ste. Marie for shops, trades and parts rooms. Count together on any phone, even with no signal, with help in person to set it up.",
+      headline: "Inventory software made in Sault Ste. Marie.",
+      lede: "Keep count of stock in shops, kitchens, trucks, camps and parts rooms, on the phones your staff already have. #{Brand.name} is made in the Soo, and we'll come to you to help set it up.",
+      visit: true,
+      shot: shot("dashboard", "Home for Kestrel Steel: big buttons to carry on counting, move, receive and use stock, what needs you (approvals waiting, a late delivery, overdue check-outs), stock health and 30,000 items."),
+      phone: shot("count-scan-phone", "Counting on a phone with the scanner open: a part's barcode under the red line in the counter's camera window, the scan counted and saved, and +1 and SCAN under it.", phone: true),
+      local_heading: "Built for how the Soo works",
+      local: [
+        [ "building-warehouse", "Parts rooms and tool cribs",
+          "Industrial maintenance shops and contractors keep thousands of parts and tools. Count a shelf at a time all year, and check tools out to people with a due date." ],
+        [ "wifi-off", "Up Highway 17, out of range",
+          "Camps, job sites and trucks outside town don't always have signal. Counts save on the phone as you go and send when you're back in range." ],
+        [ "building-store", "Shops and restaurants",
+          "Downtown on Queen Street or out on Great Northern Road: daily counts, waste and deliveries on staff phones, and your till's sales taken off stock." ],
+        [ "truck", "Trades with vans",
+          "Plumbers, electricians and HVAC technicians log parts against the job and restock the van in one pass, each van with its own minimums." ]
+      ],
+      industries: [
+        [ "maintenance-stores", "Industrial maintenance and equipment shops with big parts rooms." ],
+        [ "construction", "Builders with a yard, trucks and job sites across Algoma." ],
+        [ "plumbing-hvac-electrical", "Vans out across the Soo and up the highway." ],
+        [ "cafes-restaurants", "Kitchens with daily counts, waste and deliveries." ],
+        [ "retail-stores", "Shops with a sales floor, a back room and a till." ]
+      ],
+      faq: [
+        [ "Is #{Brand.name} made in Sault Ste. Marie?",
+          "Yes. #{Brand.name} is made by Bunker41 Inc. in Sault Ste. Marie, Ontario." ],
+        [ "Can someone help us set it up in person?",
+          "Yes, in Sault Ste. Marie. Email #{Brand.support_email} and we'll arrange a time to come to your shop, yard or kitchen, set up your places and items with you, and run your first count with your staff." ],
+        [ "Does counting work at camp or up the highway with no signal?",
+          "Yes. Counts are saved on the phone as you go and sent when the connection is back." ]
+      ]
+    ),
+    City.new(
+      slug: "sudbury", name: "Sudbury", place: "Greater Sudbury",
+      wikipedia: "https://en.wikipedia.org/wiki/Greater_Sudbury",
+      search_title: "Inventory software in Sudbury for parts, tools and trucks",
+      search_description: "Count parts on a phone with no signal, underground or out of town. Check tools out to crews and keep every service truck stocked. Made in Northern Ontario.",
+      headline: "Inventory for Sudbury's parts rooms, tool cribs and service trucks.",
+      lede: "Count thousands of parts on a phone, even where there's no signal, see who has which tool, and keep every truck stocked across a spread-out city. #{Brand.name} is made in Northern Ontario, in Sault Ste. Marie.",
+      visit: false,
+      shot: shot("counts", "The Counts page: a spot check in progress, 108 of 216 counted, then how counting is going: the last count 97.3 percent accurate and how recently everything was counted."),
+      phone: shot("trades-restock", "Restock my van on a phone: three items under the van's minimums, with how many to move from the shop.", phone: true),
+      local_heading: "Built for how Sudbury works",
+      local: [
+        [ "building-warehouse", "Parts rooms for mining supply and service",
+          "Thousands of parts, each with several part numbers, and search finds any of them. Count a shelf, an aisle or everything, and every count records how accurate it was." ],
+        [ "wifi-off", "Underground, or inside a steel building",
+          "No signal doesn't stop a count. It saves on the phone as you go and sends when the connection is back, and several people can count at once." ],
+        [ "log-out", "Tools out to crews and contractors",
+          "Check a tool out to a person with a due date. What's overdue is easy to see, and serial-numbered tools are tracked one by one." ],
+        [ "truck", "Trucks across a big city",
+          "Each service truck has its own minimums. Restock my van lists what's short and where there's spare, and moves it in a tap." ]
+      ],
+      industries: [
+        [ "maintenance-stores", "Mining supply and service shops with big parts rooms." ],
+        [ "tools-equipment", "Tool cribs, and who has what." ],
+        [ "plumbing-hvac-electrical", "Vans out from Lively to Val Caron." ],
+        [ "construction", "Builders with a yard, trucks and job sites." ],
+        [ "auto-repair-shops", "Garages and body shops logging parts against the repair order." ]
+      ],
+      faq: [
+        [ "Does counting work underground or with no signal?",
+          "Yes. Counts are saved on the phone as you go and sent when the connection is back. Several people can count the same place at once, and every person's counts are kept." ],
+        [ "Can it handle thousands of parts with several part numbers each?",
+          "Yes. Each item can have several barcodes and other part numbers, search finds any of them, and it stays fast with tens of thousands of items. The demo parts store has 30,000." ],
+        [ "Can someone help us in Sudbury?",
+          "Help is by email, from Bunker41 in Sault Ste. Marie: write to #{Brand.support_email}. Setting up is choosing your kind of business, then bringing your spreadsheet or counting what's on the shelves." ]
+      ]
+    ),
+    City.new(
+      slug: "toronto", name: "Toronto", place: "Toronto",
+      wikipedia: "https://en.wikipedia.org/wiki/Toronto",
+      search_title: "Inventory software for Toronto businesses with several sites",
+      search_description: "See stock at every Toronto location at once, move what one site can spare before you buy, and count together on any phone, even in a basement with no signal.",
+      headline: "Inventory for Toronto businesses with more than one location.",
+      lede: "See stock at every site at once, move what one location can spare before you buy, and give staff simple screens on the phones they already have. #{Brand.name} is made in Ontario, by Bunker41 in Sault Ste. Marie.",
+      visit: false,
+      shot: shot("reorder", "What to reorder: two moves from the stores to field service trucks, then items to buy, grouped by vendor."),
+      phone: shot("cafe-today", "The crew Home on a phone: a count to do, buttons for Count, Log waste, Delivery arrived, Move stock and Find an item, and oat milk to use first.", phone: true),
+      local_heading: "Built for businesses across the city",
+      local: [
+        [ "map-pin", "Every location at once",
+          "Home and reports cover every site across the city, each with its own minimums. People can be kept to the locations they work at." ],
+        [ "arrow-right-left", "Move before you buy",
+          "What to reorder looks at every location first. Stock another site can spare is moved, and only the rest becomes a purchase order." ],
+        [ "wifi-off", "Basement stockrooms",
+          "Counts keep working with no signal, saved on the phone and sent when you're back upstairs." ],
+        [ "users", "Staff on simple screens",
+          "Crew get a Home with big buttons for their everyday jobs, in your business's words, and costs stay hidden from roles that don't need them." ]
+      ],
+      industries: [
+        [ "cafes-restaurants", "Several kitchens, with daily counts, waste and deliveries." ],
+        [ "retail-stores", "Shops with a sales floor, a back room and a till." ],
+        [ "clothing-shoe-stores", "Every size and colour at every store." ],
+        [ "warehouses", "Receiving, aisles and shelves, anywhere in the GTA." ],
+        [ "salons-spas", "Back-bar products and retail stock at each salon." ],
+        [ "plumbing-hvac-electrical", "Vans out across the GTA." ]
+      ],
+      faq: [
+        [ "Can we see every location's stock at once?",
+          "Yes. Home and reports cover every site at once, each location keeps its own minimums, and people can be kept to the locations they work at." ],
+        [ "Can stock move between our locations instead of being bought?",
+          "Yes. What to reorder looks at every location first and suggests moving what another site can spare. Only the rest becomes a purchase order, grouped by vendor." ],
+        [ "Can someone help us in Toronto?",
+          "Help is by email, from Bunker41 in Sault Ste. Marie: write to #{Brand.support_email}. Setting up is choosing your kind of business, then bringing your spreadsheet or counting what's on the shelves." ]
+      ]
+    )
+  ].freeze
+
+  def self.city(slug) = CITIES.find { |c| c.slug == slug.to_s }
+
+  # A city page's questions: its own, then where the data is kept (as the Privacy Policy says, when it says), the price
+  # and the app.
+  def self.city_faq(city)
+    stored = [ "Where is our data stored?", "In #{Legal.data_location}. You can also export everything whenever you like: every record, photo and file." ] if Legal.data_location
+    [ *city.faq, stored, *faq.select { |question, _| question.in?([ "How much does it cost?", "Is there an app to download?" ]) } ].compact
+  end
+
   def self.find(slug) = INDUSTRIES.find { |industry| industry.slug == slug.to_s }
 
   # The iPhone and iPad app's App Store listing (ADR-055), for search engines' structured data.
@@ -671,6 +805,7 @@ module Marketing
       ShareCard.new("beta", "The beta", "Free during the beta.", "Every feature, no credit card.", count, nil),
       *INDUSTRIES.map { |i| ShareCard.new("for-#{i.slug}", "For #{i.name.downcase}", i.headline, nil, shots.fetch(i.sections.first.shot.name), nil) },
       *COMPETITORS.map { |c| ShareCard.new(c.slug, "Compared with #{c.name}", c.headline, nil, shots.fetch(c.name == "Sortly" ? "checkouts" : "purchase-orders"), nil) },
+      *CITIES.map { |c| ShareCard.new("in-#{c.slug}", "#{c.name}, Ontario", c.headline, nil, c.phone, nil) },
       ShareCard.new("learn", "Learn", "Inventory, done well.", "Plain guides to counting, reordering and looking after stock.", nil, "list"),
       *LearnArticle.all.map { |a| ShareCard.new("learn-#{a.slug}", "Inventory guide", a.title, a.summary, nil, a.icon) },
       ShareCard.new("help", "Help", "Step-by-step guides to every part of #{Brand.name}.", nil, nil, "help"),

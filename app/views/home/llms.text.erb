@@ -21,6 +21,14 @@
 - [<%= industry.search_title %>](<%= industry_page_url(industry.slug) %>): <%= industry.search_description %>
 <% end -%>
 
+## In Ontario
+
+<%= Brand.name %> is made by <%= Brand.legal_entity %> in <%= Marketing::MADE_IN %>, Canada<%= ", and its data is stored in #{Legal.data_location}" if Legal.data_location %>. Help in person is offered in Sault Ste. Marie; everywhere else, help is by email.
+
+<% Marketing::CITIES.each do |city| -%>
+- [<%= city.search_title %>](<%= city_page_url(city.slug) %>): <%= city.search_description %>
+<% end -%>
+
 ## What it does
 
 <% Marketing::FEATURES.each do |feature| -%>

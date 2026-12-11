@@ -108,6 +108,27 @@ module MarketingHelper
   # The site, its maker and the product, named once on the home page and pointed at from the other pages.
   def marketing_id(thing) = "#{root_url}##{thing}"
 
+  # Who makes it and where (ADR-089): named in full on the home page and the city pages.
+  def marketing_organization
+    town, province = Marketing::MADE_IN.split(", ")
+    { "@type": "Organization", "@id": marketing_id("organization"), name: Brand.legal_entity, url: Brand.maker_url.presence || root_url,
+      email: Brand.support_email,
+      address: { "@type": "PostalAddress", addressLocality: town, addressRegion: province, addressCountry: "CA" } }
+  end
+
+  # A city's page, for search engines and AI assistants (ADR-089): the product offered in that city, by whom, and the
+  # city named beyond doubt (its Wikipedia article), with the price only while the beta runs.
+  def marketing_city_service(city)
+    {
+      "@type": "Service", "@id": "#{city_page_url(city.slug)}#service", name: city.search_title, url: city_page_url(city.slug),
+      serviceType: "Inventory management software", description: city.search_description,
+      provider: marketing_organization,
+      areaServed: { "@type": "City", name: city.place, sameAs: city.wikipedia,
+                    containedInPlace: { "@type": "AdministrativeArea", name: "Ontario", sameAs: "https://en.wikipedia.org/wiki/Ontario" } },
+      **(Beta.enabled? ? { offers: { "@type": "Offer", price: "0", priceCurrency: "CAD", description: "Free during the beta" } } : {})
+    }
+  end
+
   # The product, for search engines: what it is, where it runs, what it costs and where to get it.
   def marketing_software_application
     {
