@@ -133,7 +133,7 @@
 
 <section aria-labelledby="cities-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-16">
   <h2 id="cities-heading" class="text-xl font-semibold">Elsewhere in Ontario</h2>
-  <div class="mt-4 grid sm:grid-cols-2 gap-3">
+  <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
     <% (Marketing::CITIES - [ c ]).each do |other| %>
       <%= link_to city_page_path(other.slug), class: "card p-4 flex items-center gap-3 lift text-[14px] font-medium" do %><span class="size-9 shrink-0 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("map-pin", class: "size-5") %></span>Inventory software in <%= other.name %><% end %>
     <% end %>

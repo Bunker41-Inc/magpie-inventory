@@ -40,8 +40,11 @@ class PhotosFromTheDeviceTest < ApplicationSystemTestCase
     assert_equal 3, kept_photos
 
     visit "/account"
+    # Signing out asks first when it can't count the unsent changes within 2 seconds, as a busy CI runner sometimes
+    # can't, and then clearing the device can take 2 more. That question is sign_out_test's; here it's answered yes.
+    page.execute_script("window.confirm = () => true")
     first("form[data-controller='sign-out'] button").click
-    assert_current_path "/users/sign_in"
+    assert_current_path "/users/sign_in", wait: 6
     assert_equal 0, kept_photos
 
     # Signed out, a photo's address leads to the sign-in page, which isn't kept as the photo.
