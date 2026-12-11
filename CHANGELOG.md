@@ -3,6 +3,14 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.10 (2026-12-11)
+
+* The help on hand scanners says which one has been checked: a generic Bluetooth scanner, in a web browser and in the
+  iPhone and Android apps, where everything works, including a scan with the cursor in a count's box and scanning
+  after leaving the app and coming back. USB scanners, rugged phones' built-in scanners and other models haven't been
+  checked yet, so the help still asks you to test yours under Hand scanner in Your account first. No change to how
+  Magpie works.
+
 ## 2.3.9 (2026-12-11)
 
 * On a count, a number that looks like a barcode isn't saved as how many there are. A hand scanner can type too slowly
