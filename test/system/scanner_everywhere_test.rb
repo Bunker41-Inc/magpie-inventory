@@ -199,7 +199,9 @@ class ScannerEverywhereTest < ApplicationSystemTestCase
     tab_bar_scan
     within("[data-role='list-scanner']") { assert_selector ".head-tape-row", text: "Tape", wait: 5 }
 
+    wait_for_scrolling_to_stop # the list glides to the line scanned
     click_on "One at a time"
+    assert_selector "button[aria-pressed='true']", text: "One at a time"
     assert_selector "[data-role='tally-item'] [data-scan='closed']"
     tab_bar_scan
     assert_selector "[data-role='tally-item'] [data-scan='open']"
@@ -345,6 +347,18 @@ class ScannerEverywhereTest < ApplicationSystemTestCase
   end
 
   def tab_bar_scan = find("nav[aria-label='Primary'] button[aria-label='Scan a barcode']").click
+
+  # A scan on the list scrolls smoothly to its line (count-session#scrollToLine). A click while the page is still
+  # moving can land beside its button, as a tap would, so wait for it to come to rest first.
+  def wait_for_scrolling_to_stop
+    Timeout.timeout(3) do
+      last = nil
+      until (now = page.evaluate_script("window.scrollY")) == last
+        last = now
+        sleep 0.1
+      end
+    end
+  end
 
   # A USB scanner: a fast burst of keys ending in Enter, with nothing focused.
   def hand_scan(code)
