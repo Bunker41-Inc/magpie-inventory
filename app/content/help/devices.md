@@ -58,7 +58,7 @@ What a scan does depends on where you are:
 - On the **Scan** page, it shows what the code is under the scanner, as **SCAN** does.
 - Anywhere else, Magpie looks the code up and opens the item or place it belongs to. If nothing has that code, the **Scan** page opens and says so, and people who can add items get **Create an item with this barcode**.
 
-Every trigger pull counts, even the same code twice in a row, so scanning five identical boxes counts five. A code needs at least four characters to be picked up when the cursor isn't in a box. See [Scanning barcodes](/help/scanning).
+Every trigger pull counts, even the same code twice in a row, so scanning five identical boxes counts five. With the cursor in a number box, such as a count line's quantity, the scan counts the item and the box keeps its number. A code needs at least four characters to be picked up when the cursor isn't in a text box. To check a scanner, or change what it ends codes with, how fast it types, or a prefix or suffix it adds, use **Hand scanner** in **Your account**. See [Scanning barcodes](/help/scanning).
 
 ## Light and dark
 Magpie comes in a light and a dark theme. Choose in **Your account** under **Appearance**:

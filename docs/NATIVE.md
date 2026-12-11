@@ -57,6 +57,15 @@ a hidden element rendered only for native requests inside an organization.
   item, continuous on a count (the counter's head and the list's) and when
   receiving.
 
+### Other scanners: adapters (ADR-091)
+
+A manufacturer's scanner (Zebra DataWedge intents or SDK, Socket Mobile, Infinite Peripherals, Honeywell, …) would be
+an adapter, none built yet: native code that reads it and hands each code to the page with
+`window.MagpieScanner.receive({ code, symbology, source, deviceId })` (or `scanner:external` with that detail),
+from a bridge component's web half or script run in the web view once `body[data-scanner-ready]` is set. The page
+routes it as any scan. Proprietary SDKs stay out of the open-source core. Keyboard-mode scanners need no native
+code at all. See docs/HAND_SCANNERS.md.
+
 ### `scan-head` (iOS)
 
 The counter's scanner head (ADR-070): a camera window inside the one-at-a-time counter, read one code per pull of the

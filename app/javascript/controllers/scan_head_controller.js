@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { normalizeFormat, DETECTOR_FORMATS } from "lib/barcode_formats"
 import { scanFeedback } from "lib/feedback"
+import { scanDetail } from "lib/scan_events"
 import { appHas, webCameraInApp, webCameraRefused } from "lib/camera_choice"
 
 // The scanner head (ADR-070): a window onto the camera behind a shutter, and a SCAN trigger. Nothing is read until the
@@ -195,7 +196,7 @@ export default class extends Controller {
     this.say("Nothing read. Hold the red line across the barcode, then press SCAN again.")
   }
 
-  read(code, symbology) {
+  read(code, symbology, handedIn = {}) {
     if (this.state !== "reading" || !code) return
     clearTimeout(this.readTimer)
     if (this.answered) {
@@ -203,11 +204,11 @@ export default class extends Controller {
       this.set("looking")
       this.code = code
       this.readTimer = setTimeout(() => { if (this.state === "looking") this.set("open") }, ANSWER_FOR_MS)
-      this.send(code, symbology, "head")
+      this.send(code, symbology, "head", handedIn)
       return
     }
     this.set("read")
-    this.send(code, symbology, "head")
+    this.send(code, symbology, "head", handedIn)
     // count-session has answered by now when it knew the code here: amber (and its own buzz) if it didn't count it.
     if (this.state === "read") scanFeedback(true, null)
     this.flash()
@@ -215,9 +216,11 @@ export default class extends Controller {
 
   // Out from the head to the page: the window hears it (count-session, the stock screens' offline chooser), and so does
   // whatever the head is in (a barcode box).
-  send(code, symbology, via) {
+  // One shape for every scan (lib/scan_events); a hand scanner's keeps the id it came with.
+  send(code, symbology, via, handedIn = {}) {
+    const source = handedIn.source || { head: "camera", photo: "photo", hand: "hand" }[via] || via
     this.element.dispatchEvent(new CustomEvent("scanner:scanned", { bubbles: true,
-      detail: { code, symbology: normalizeFormat(symbology), mode: this.modeValue, via } }))
+      detail: scanDetail({ ...handedIn, code, symbology: normalizeFormat(symbology), mode: this.modeValue, via, source }) }))
   }
 
   flash() {
@@ -244,16 +247,17 @@ export default class extends Controller {
   // A hand scanner's code, or an older app's full-screen scanner's (scanner_controller), for this head's mode: shown
   // here, as if read. With the camera open the light answers it as it does a read; otherwise the page beeps.
   handed(event) {
-    const { code, symbology, mode } = event.detail || {}
+    const { code, symbology, mode, id, at, deviceId, source } = event.detail || {}
     if (event.defaultPrevented || !code || mode !== this.modeValue) return
     if (!this.askedApp && !this.element.offsetParent) return
     event.preventDefault()
     this.askedApp = false
+    const handedIn = { id, at, deviceId, source }
     if (this.state === "open") {
       this.reading()
-      this.read(code, symbology)
+      this.read(code, symbology, handedIn)
     } else {
-      this.send(code, symbology, "hand")
+      this.send(code, symbology, "hand", handedIn)
     }
   }
 
