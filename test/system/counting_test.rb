@@ -330,4 +330,44 @@ class CountingSystemTest < ApplicationSystemTestCase
   ensure
     page.execute_script("localStorage.removeItem('magpie:count-mode')") rescue nil
   end
+
+  test "one item at a time on a phone stays one at a time when the place changes or the page refreshes" do
+    back = create_location(@org, name: "Back room")
+    tape = create_item(@org, name: "Tape")
+    stock!(tape, back, 3, actor: @owner)
+    count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+    viewport(390, 844)
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 5)
+    visit in_org(@org, "/counts/#{count.id}")
+    assert_selector "button[aria-pressed='true']", text: "One at a time" # a touch screen starts here
+
+    # Another place is the same page with ?location_id=, which Turbo morphs in as a refresh of the server's copy.
+    select "Back room", from: "Counting at"
+    assert_current_path(/location_id=#{back.id}/)
+    assert_selector "h2", text: "Tape"
+    assert_text "Item 1 of 1"
+    assert_selector "button[aria-pressed='true']", text: "One at a time"
+    assert_no_selector "input[aria-label^='Counted quantity of']" # the list stays put away
+    2.times { find("button", exact_text: "+1").click }
+    assert_selector "[data-role='wheels'][data-value='2']"
+
+    # The count changed for everyone (Counts::Broadcaster.count_updated): the same morph, the counter as it was.
+    page.execute_script("document.body.dataset.beforeRefresh = ''; Turbo.session.refresh(document.baseURI)")
+    assert_no_selector "body[data-before-refresh]" # morphed away
+    assert_selector "#count-tally [data-role='sync']", text: "Saved"
+    assert_selector "h2", text: "Tape"
+    assert_selector "[data-role='wheels'][data-value='2']"
+    assert_no_selector "input[aria-label^='Counted quantity of']"
+
+    # Done at one place, the next starts at its first item.
+    click_on "Next item"
+    assert_text "Everything here is counted"
+    select "Shelf", from: "Counting at"
+    assert_selector "h2", text: "Gloves"
+    assert_selector "button[aria-pressed='true']", text: "One at a time"
+  ensure
+    page.execute_script("localStorage.removeItem('magpie:count-mode')") rescue nil
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false) rescue nil
+    reset_viewport
+  end
 end
