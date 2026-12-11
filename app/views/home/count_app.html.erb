@@ -1,0 +1,74 @@
+<%# The inventory count app (Marketing::COUNT_APP, ADR-092): for people searching for the job, not a kind of business.
+    Every sentence comes from the features list or the help. %>
+<% t = Marketing::COUNT_APP %>
+<% content_for :title, t.search_title %>
+<% content_for :description, t.search_description %>
+<% content_for :share_card, t.slug %>
+<% marketing_breadcrumbs([ t.eyebrow, count_app_url ]) %>
+<% faq = Marketing.count_app_faq %>
+<% marketing_structured_data("@graph": [
+     marketing_software_application,
+     { "@type": "FAQPage", mainEntity: faq.map { |question, answer| { "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } } } }
+   ]) %>
+<% demo = marketing_demo_url %>
+<% phones = t.sections.map(&:shot).select(&:phone) %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-16 sm:pb-20 grid lg:grid-cols-[1fr_1fr] gap-12 lg:gap-14 items-center">
+    <div>
+      <p class="inline-flex items-center gap-2 rounded-full bg-accent-soft text-accent-ink px-3 py-1 text-[14px] font-medium"><%= icon(t.icon, class: "size-4") %> <%= t.eyebrow %></p>
+      <h1 class="mt-5 text-[clamp(2.2rem,1.3rem+3vw,3.6rem)] font-bold tracking-[-0.03em] leading-[1.05] text-balance"><%= t.headline %></h1>
+      <p class="lede mt-5 max-w-xl"><%= t.lede %></p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <%= marketing_start_link(nil, class: "btn-primary btn-lg") %>
+        <% if demo %><%= link_to marketing_demo_label, demo, class: "btn-outline btn-lg" %><% end %>
+      </div>
+      <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-muted">
+        <li class="inline-flex items-center gap-1.5"><%= icon("users", class: "size-4 text-accent-ink") %>Several people at once</li>
+        <li class="inline-flex items-center gap-1.5"><%= icon("wifi-off", class: "size-4 text-accent-ink") %>Counts work without signal</li>
+        <li class="inline-flex items-center gap-1.5"><%= icon("scan", class: "size-4 text-accent-ink") %>Scanner built in</li>
+      </ul>
+    </div>
+    <div class="relative glow" aria-hidden="true">
+      <div class="relative max-w-md mx-auto flex justify-center gap-5">
+        <%= marketing_shot(phones.first, eager: true, class_name: "w-1/2 max-w-56 mt-10") %>
+        <%= marketing_shot(phones.second, eager: true, class_name: "w-1/2 max-w-56") %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="How counting works" class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 sm:mt-12 space-y-24 sm:space-y-32">
+  <% t.sections.each_with_index do |section, n| %>
+    <%= render "home/feature", feature: section, flip: n.odd?, heading: :h2 %>
+  <% end %>
+</section>
+
+<section aria-labelledby="guides-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-28">
+  <div class="border-t border-line pt-10 grid md:grid-cols-[1fr_2fr] gap-6">
+    <h2 id="guides-heading" class="text-xl font-semibold">Counting well, whatever you use</h2>
+    <div>
+      <ul class="grid sm:grid-cols-2 gap-3">
+        <% %w[how-to-do-a-stock-count inventory-count-sheet cycle-counting blind-counts inventory-accuracy].filter_map { |slug| LearnArticle.find(slug) }.each do |article| %>
+          <li><%= link_to learn_article_path(article.slug), class: "card p-4 flex items-start gap-3 lift text-[14px]" do %><span class="size-9 shrink-0 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(article.icon, class: "size-5") %></span><span class="min-w-0"><span class="block font-medium"><%= article.title %></span></span><% end %></li>
+        <% end %>
+      </ul>
+      <p class="mt-5 text-[14px]"><%= link_to "Every counting feature", features_path(anchor: "counting"), class: "link" %> · <%= link_to "Counting, in the help", help_article_path("counting"), class: "link" %> · <%= link_to "Compared with Sortly and Trakr", compare_path, class: "link" %></p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="faq-heading" class="max-w-3xl mx-auto px-4 sm:px-6 mt-20">
+  <h2 id="faq-heading" class="display-lg">Questions about counting</h2>
+  <div class="mt-6 divide-y divide-line border-y border-line">
+    <% faq.each do |question, answer| %>
+      <details class="group py-1">
+        <summary class="list-none cursor-pointer flex items-center justify-between gap-4 min-h-14 font-medium"><%= question %><%= icon("chevron-down", class: "size-5 text-faint shrink-0 transition-transform group-open:rotate-180") %></summary>
+        <p class="pb-5 text-[15px] text-muted"><%= answer %></p>
+      </details>
+    <% end %>
+  </div>
+</section>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>

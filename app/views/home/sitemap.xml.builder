@@ -3,11 +3,13 @@ xml.instruct! :xml, version: "1.0", encoding: "UTF-8"
 xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
   xml.url { xml.loc root_url }
   xml.url { xml.loc features_url }
+  xml.url { xml.loc count_app_url }
   xml.url { xml.loc compare_url }
   Marketing::COMPETITORS.each { |competitor| xml.url { xml.loc alternative_url(competitor.slug) } }
   xml.url { xml.loc open_source_url }
   xml.url { xml.loc beta_url } if Beta.enabled?
   Marketing::INDUSTRIES.each { |industry| xml.url { xml.loc industry_page_url(industry.slug) } }
+  xml.url { xml.loc canada_page_url }
   Marketing::CITIES.each { |city| xml.url { xml.loc city_page_url(city.slug) } }
   xml.url { xml.loc learn_url }
   LearnArticle.all.each do |article|

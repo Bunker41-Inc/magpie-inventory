@@ -1831,6 +1831,32 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   web and in the iPhone and Android apps, every step of the checklist; the help says that much and no more. USB and
   rugged devices are still untried.
 
+## ADR-092 Pages for what people search before they know a product's name
+* **Context.** The owner wants Magpie found by people searching "best inventory software", "inventory count app",
+  "inventory management software" and the like (2026-12-11). Those searches are led by review sites, directories and
+  "best of" lists, and the site had no page or title using the words people search with: the home page's title was
+  "Inventory app for teams with stock in more than one place".
+* **Titles.** The home page is "Inventory management software and stock count app", with a description that starts
+  "Inventory management software for teams"; its heading keeps the product's own words. Open source is "Free, open
+  source inventory software you can self-host".
+* **Inventory count app.** `/inventory-count-app` (`Marketing::COUNT_APP`, `home/count_app`) for the job rather than a
+  kind of business or a city: the counter, counting together and without signal, what to count, review, and the
+  first count building the list, each sentence from the Counting features (`FEATURE_GROUPS`) and the help. Its
+  questions say a hand scanner that types works and that a generic Bluetooth scanner has been checked (ADR-091); the
+  price answer appears only while the beta runs, and Android is in the browser, not on Google Play.
+* **Canada.** `/inventory-software/canada` (`home/canada`): made in Sault Ste. Marie by Bunker41, data stored in Canada
+  only when the Privacy Policy says so (`Legal.data_location`), help in person only in Sault Ste. Marie, Canadian
+  dollars, open source, no trackers, and links to every city and business page. Its `Service` has `areaServed` the
+  `Country` Canada. The footer's cities sentence starts with it.
+* **Count sheet.** A guide, "Inventory count sheet" (ADR-085 rules), with a free CSV template at
+  `/templates/inventory-count-sheet.csv` whose Counted column is empty; "Doing it in Magpie" says only what the
+  counting help says (Printable count sheet and Download CSV under More actions).
+* **Wiring.** Both pages are in the sitemap, llms.txt, the footer, the accessibility crawls, and have link-preview
+  cards (`inventory-count-app`, `in-canada`, `learn-inventory-count-sheet`).
+* **Not done here.** Being listed where those searches lead (Capterra, GetApp, Software Advice, G2, Product Hunt,
+  AlternativeTo, open source directories), Google Search Console and Bing Webmaster Tools, and a Google Business
+  Profile are the owner's. Reviews come only from real customers. More competitor pages need their own research.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
