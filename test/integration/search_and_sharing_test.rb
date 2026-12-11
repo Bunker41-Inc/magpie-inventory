@@ -237,6 +237,7 @@ class SearchAndSharingTest < ActionDispatch::IntegrationTest
       [ root_path, "home" ], [ features_path, "features" ], [ compare_path, "compare" ], [ open_source_path, "open-source" ],
       *Marketing::INDUSTRIES.map { |industry| [ industry_page_path(industry.slug), "for-#{industry.slug}" ] },
       *Marketing::COMPETITORS.map { |competitor| [ alternative_path(competitor.slug), competitor.slug ] },
+      *Marketing::CITIES.map { |city| [ city_page_path(city.slug), "in-#{city.slug}" ] },
       [ learn_path, "learn" ], *LearnArticle.all.map { |article| [ learn_article_path(article.slug), "learn-#{article.slug}" ] },
       [ help_path, "help" ], *guides, [ releases_path, "releases" ],
       [ legal_path("terms"), "legal" ], [ legal_path("privacy"), "legal" ], [ new_user_registration_path, "home" ]

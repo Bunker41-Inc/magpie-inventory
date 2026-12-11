@@ -1756,6 +1756,31 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   (`clearDeviceData`). Screens drawn offline still show no photos (ADR-048). `photos_from_the_device_test` covers what's kept, that it's
   answered without the server, and the wipe.
 
+## ADR-089 A page for each city: Sault Ste. Marie, Sudbury and Toronto
+* **Context.** The owner wants Magpie found by businesses searching with a city's name ("inventory software Sudbury"),
+  in search results and in AI answers, starting with Sault Ste. Marie, Sudbury and Toronto. Bunker41 Inc. is in Sault
+  Ste. Marie (confirmed by the owner, 2026-12-11), and the owner offers help in person there only. Search engines treat
+  pages that differ only by a city's name as doorway pages, and Magpie has no local customers to show yet.
+* **Pages.** `/inventory-software/sault-ste-marie`, `/sudbury` and `/toronto` (`Marketing::CITIES`, `home/city`), on
+  the public site only (`PUBLIC_SITE`). Each has its own headline, the work that's common there mapped to features
+  that exist (parts rooms and tool cribs, no signal at camp, underground or in a basement, vans, several locations),
+  the business pages that fit the city, how help works, a "Made in Ontario" strip and its own questions. A test checks
+  that no headline, lede, section or question is shared between two cities.
+* **Only what's true.** "Made in Sault Ste. Marie, Ontario" (`Marketing::MADE_IN`) on every page. Only the Sault Ste.
+  Marie page offers a visit (an email to support with the subject filled in); the others say help is by email from
+  Sault Ste. Marie. "Data stored in Canada" appears only when the Privacy Policy says so (`Legal.data_location`).
+  Canadian dollars come from the currency guess (`Money.currency_for`). No customers, offices, figures or testimonials;
+  local references are streets, highways and areas everyone there knows.
+* **Search engines and AI assistants.** Titles near 60 characters lead with "Inventory software" and the city. Each
+  page has breadcrumbs, a `FAQPage`, and a `Service` whose `areaServed` is the `City` with its Wikipedia article as
+  `sameAs` (so Sault Ste. Marie, Ontario isn't taken for the one in Michigan), its provider Bunker41 with its town, and
+  a price of 0 only while the beta runs. The home page's `Organization` now carries the same address. llms.txt gets an
+  "In Ontario" section, and its intro says where Magpie is made. The cities are in the sitemap, linked from every
+  public page's footer, and each has a link-preview card (`in-<city>`).
+* **Not done here.** A Google Business Profile for Bunker41 in Sault Ste. Marie, the strongest signal for local search,
+  is the owner's to set up, as is Search Console. More cities are a new entry in `CITIES` with its own content, never
+  a copy with the name changed.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|
