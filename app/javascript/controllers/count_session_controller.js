@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { postJSON, uuid } from "lib/http"
 import { scanFeedback } from "lib/feedback"
+import { firstTime } from "lib/scan_events"
 import { Outbox } from "lib/outbox"
 import { KV } from "lib/kv"
 import { lookupCandidates, indexLines } from "lib/barcode_lookup"
@@ -183,8 +184,9 @@ export default class extends Controller {
   // ---- inputs --------------------------------------------------------------
 
   scanned(event) {
-    const { code, symbology, mode } = event.detail || {}
+    const { code, symbology, mode, id } = event.detail || {}
     if (mode !== "count" || !code) return
+    if (!firstTime(id, "count")) return // the same scan twice (lib/scan_events); the same code twice is two
     if (this.finishedShown) { this.say("Counting is finished on this device.", false); return }
     const quantity = this.hasScanQuantityTarget ? (this.scanQuantityTarget.value || "1") : "1"
     if (event.detail?.via === "head") this.headScanAt = Date.now()

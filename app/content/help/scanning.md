@@ -70,12 +70,23 @@ More fixes are in [The camera won't scan](/help/troubleshooting-camera).
 > Note: Offline, the Scan page still opens on a device that has been online since signing in, and looks codes up in the device's copy of your items and places: what it finds says **on this device**. Anything else, such as a serial number, needs a connection, and the strip says so. The stock screens' scanner finds the item on the device too ([Working without a connection](/help/working-offline)), and receiving adds serial numbers with no connection. A barcode box's scanner fills in the box offline too, and a hand scanner's code on a screen without a scanner opens the Scan page, which looks it up on the device. Counting keeps working offline and sends when you're back ([Counting without a connection](/help/counting-offline)).
 
 ## Use a hand scanner
-USB and Bluetooth scanners that act as a keyboard work on any screen, with nothing to set up in Magpie. The scanner needs to send Enter (or Tab) after each code, which most do out of the box, and codes need at least four characters.
+USB and Bluetooth scanners that act as a keyboard work on any screen, and so do the built-in scanners of rugged Android phones set to type what they scan. Most need nothing set up in Magpie: the scanner sends Enter (or Tab) after each code, which most do out of the box, and codes need at least four characters. Once you've scanned with one, the scanners on screen say **Ready for your hand scanner**.
 
-- **When the cursor is in a text box** (a search box, **Add a barcode**, a quantity), the scanner types into it like a keyboard. On **Search**, the cursor starts in the box, so a scan searches for the code.
-- **Anywhere else**, Magpie treats it as a scan for the screen you're on, the same as that screen's own scanner, and its strip shows it: on a count you're counting, it counts; where a screen asks for an item (**Update stock**, **Log waste**, **Use on a job**), it chooses the item; when receiving an order, it adds a serial number; on the **Scan** page, it shows what the code is. On other screens it looks the code up and opens the item or place, or the **Scan** page when nothing has that code.
+- **When the cursor is in a text box** (a search box, **Add a barcode**, a serial number box, notes), the scanner types into it like a keyboard. On **Search**, the cursor starts in the box, so a scan searches for the code.
+- **When the cursor is in a number box**, like a count line's quantity, a barcode is never the number: the box keeps what it had, and the scan counts or chooses the item as it would anywhere else on the screen. On a screen that doesn't take scans, Magpie says what was scanned and leaves the box alone.
+- **Anywhere else**, Magpie treats it as a scan for the screen you're on, the same as that screen's own scanner, and its strip shows it: on a count you're counting, it counts; where a screen asks for an item (**Update stock**, **Log waste**, **Use on a job**), it chooses the item; when receiving an order, it adds a serial number; on the **Scan** page, it shows what the code is. On other screens it looks the code up and opens the item or place, or the **Scan** page when nothing has that code. If you've started filling in a form, Magpie stays on it and says so.
 
-Each trigger pull is one scan, so scanning five identical items counts five.
+Each trigger pull is one scan, so scanning five identical items counts five. Scans count without a connection too, and are sent once when it's back.
+
+### Test or set up your scanner
+In **Your account**, under **Hand scanner**, click in **Test your scanner** and scan something. Magpie says whether it read a scan, shows the code exactly as it came in (leading zeros included), and how fast the characters came. If it says the scan reads as typing, or ended with the wrong key, it says what to change:
+
+- **Each code ends with**: Enter or Tab (the usual), only one of them, or nothing, for a scanner set to send nothing after a code.
+- **Time between characters**: some Bluetooth scanners type more slowly; raise it to what the test suggests.
+- **Prefix to remove** and **Suffix to remove**: characters your scanner is set to add before or after every code.
+- **Shortest code**: codes shorter than this are taken as typing.
+
+These are kept on the device, since that's what the scanner is paired with. If a scanner types the wrong symbols, set its keyboard language to match the device's, using the setup barcodes in its manual.
 
 > Tip: On the receiving screen, a scan goes into the **Serial numbers, one per line** box you last clicked in or chose **Scan** beside, or the only one on the order. Each scan adds one serial number on its own line, the scanner's strip says which item it went to, and Magpie stays on the receiving screen.
 

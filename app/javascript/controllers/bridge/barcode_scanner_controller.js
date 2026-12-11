@@ -1,4 +1,5 @@
 import { BridgeComponent } from "@hotwired/hotwire-native-bridge"
+import { scanDetail } from "lib/scan_events"
 
 // Web half of the native "barcode-scanner" component (VisionKit/AVFoundation
 // on iOS, ML Kit + CameraX on Android). Only connects inside the native apps
@@ -34,7 +35,7 @@ export default class extends BridgeComponent {
       if (!code) return
       // Same normalized result the web scanner produces; workflows don't care where it came from.
       const event = continuous ? "scanner:scanned" : "scanner:external"
-      window.dispatchEvent(new CustomEvent(event, { detail: { code, symbology, mode } }))
+      window.dispatchEvent(new CustomEvent(event, { detail: scanDetail({ code, symbology, mode, source: "native" }) }))
     })
   }
 }
