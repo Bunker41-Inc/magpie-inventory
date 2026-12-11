@@ -3,6 +3,13 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## Unreleased
+
+* Counting one item at a time on a phone, choosing another place under "Counting at" switched the screen to the list.
+  It now stays on one at a time, showing that place's items. The same happened when someone else changed
+  the count while you were counting, for example by sorting out a barcode Magpie didn't know. The counter now stays as
+  it was, with the number you were on.
+
 ## 2.3.4 (2026-12-10)
 
 * In the iPhone app, going back from an item to the list no longer loads every photo again: the app keeps the photos

@@ -120,8 +120,9 @@
     <% if @counter && @count.in_progress? %>
       <%# After where to count, so it's in view above the counter, and above "Start scanning" when nothing is on the list
           yet. On a phone the counter is then scrolled to the top of the screen, so the number, the plunger and Next all
-          fit (count-session#placeTally). %>
-      <div class="max-w-xl mx-auto mb-4 scroll-mt-2" data-count-session-target="tally" hidden><p class="card card-pad text-center text-muted">Getting the count ready…</p></div>
+          fit (count-session#placeTally). Its id lets a refresh's morph find it, to leave it as it is (count-session
+          #keepCounterThroughMorph). %>
+      <div id="count-tally" class="max-w-xl mx-auto mb-4 scroll-mt-2" data-count-session-target="tally" hidden><p class="card card-pad text-center text-muted">Getting the count ready…</p></div>
       <template data-count-session-target="tallyTemplate"><%= render "stock_counts/tally", count: @count, remaining: @remaining, approver: @approver %></template>
     <% end %>
 

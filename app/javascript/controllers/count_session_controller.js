@@ -63,6 +63,10 @@ export default class extends Controller {
     this.outbox = new Outbox(`${this.userValue}:${this.orgValue}`)
     this.kv = new KV(`${this.userValue}:${this.orgValue}`)
     this.setupMode()
+    this.keepCounter = event => this.keepCounterThroughMorph(event)
+    this.afterMorph = () => this.morphed()
+    this.element.addEventListener("turbo:before-morph-element", this.keepCounter)
+    document.addEventListener("turbo:morph", this.afterMorph)
     this.loadSnapshot()
     this.checkFinishedOffline()
     this.flush()
@@ -72,6 +76,8 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.element.removeEventListener("turbo:before-morph-element", this.keepCounter)
+    document.removeEventListener("turbo:morph", this.afterMorph)
     this.audio?.close?.()
     clearInterval(this.timer); clearTimeout(this.retryTimer); clearTimeout(this.foundCodesTimer); clearTimeout(this.commitTimer); clearTimeout(this.announceTimer)
     if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveSnapshot() }
@@ -613,7 +619,7 @@ export default class extends Controller {
     if (this.mode === "list" && this.lines && this.offlineView()) this.renderOffline() // taps made one at a time, offline
   }
 
-  applyMode() {
+  applyMode({ keepNumber = false } = {}) {
     const tally = this.mode === "tally"
     // One at a time shows the save status in the clicker, so the toolbar's copy steps aside (CSS) unless it has
     // something to explain.
@@ -627,7 +633,27 @@ export default class extends Controller {
       const { listText, tallyText } = this.lastTarget.dataset
       if ([listText, tallyText].includes(this.lastTarget.textContent.trim())) this.lastTarget.textContent = tally ? tallyText : listText
     }
-    this.renderTally()
+    this.renderTally({ keepNumber })
+  }
+
+  // Turbo refreshes this page by morphing it into the server's copy: another place picked under "Counting at" (same
+  // address, so Turbo counts it as a refresh), or the count changed for everyone (Counts::Broadcaster.count_updated).
+  // That copy opens on the list with the counter empty. The counter is kept as it is, unless the new page has none (the
+  // count has finished)...
+  keepCounterThroughMorph(event) {
+    if (this.tallyItem && event.target === this.tallyTarget && event.detail?.newElement) event.preventDefault()
+  }
+
+  // ...and what the server's copy can't know is put back: one at a time or the list, the click sound, the save status.
+  morphed() {
+    this.syncShown = null
+    this.refreshSyncState()
+    this.drawSound()
+    if (!this.mode || !this.hasTallyTarget) return
+    if (this.tallyItem && !this.tallyTarget.contains(this.tallyItem)) this.tallyItem = this.tallyDone = this.tallyLine = null // replaced after all: drawn again
+    if (this.tallyId === "end" && this.tallyPlace !== this.placeParam()) this.tallyId = null // done there: this place's first
+    if (this.hasModeBarTarget) this.modeBarTarget.hidden = false
+    this.applyMode({ keepNumber: true })
   }
 
   // The lines as this device knows them: the snapshot with what's still waiting to be sent on top.
@@ -639,7 +665,8 @@ export default class extends Controller {
   async renderTally({ focus = false, keepNumber = false } = {}) {
     if (this.mode !== "tally" || !this.hasTallyTarget || !this.lines) return
     const lines = await this.deviceLines()
-    this.tallyOrder = walkOrder(lines, this.placeParam())
+    this.tallyPlace = this.placeParam()
+    this.tallyOrder = walkOrder(lines, this.tallyPlace)
     if (!this.tallyItem) {
       this.tallyTarget.replaceChildren(this.tallyTemplateTarget.content.cloneNode(true))
       this.tallyItem = this.tallyTarget.querySelector("[data-role='tally-item']")
