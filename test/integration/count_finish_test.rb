@@ -63,8 +63,11 @@ class CountFinishTest < ActionDispatch::IntegrationTest
     colleague = create_user
     membership = add_member(@org, colleague, "manager")
     count.update_columns(started_at: 4.hours.ago)
-    count!(count, @owner, @gloves, 8, at: 220.minutes.ago)
-    count!(count, @owner, @gloves, 7, at: 1.minute.ago)
+    # Whole seconds, as an offline entry's time is sent: two calls to "ago" can fall either side of a second, and the
+    # receipt rounds up, so 219 minutes and a second would read "3 h 40 min".
+    now = Time.current.change(usec: 0)
+    count!(count, @owner, @gloves, 8, at: now - 220.minutes)
+    count!(count, @owner, @gloves, 7, at: now - 1.minute)
     count!(count, membership, @tape, 1)
     sign_in @user
     post submit_stock_count_path(count, **org)
