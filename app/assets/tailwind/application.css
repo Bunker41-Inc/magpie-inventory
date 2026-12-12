@@ -902,6 +902,10 @@ body[data-offline-shell] [data-offline-view-target="content"]:not([data-offline-
 }
 
 /* The hero's backdrop: a dot grid fading out, and a soft teal light. */
+/* The App Store and Google Play badges (home/_store_badges): the stores' artwork as it comes, dimmed a touch under the
+   mouse; the focus ring follows its rounded corners. */
+.store-badge { display: inline-flex; border-radius: 0.5rem; transition: opacity 150ms ease-out; }
+.store-badge:hover { opacity: 0.85; }
 .hero-backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .hero-backdrop::before {
   content: ""; position: absolute; inset: 0;

@@ -1,0 +1,11 @@
+<%# The app stores' own badges (ADR-093), unchanged as Apple and Google require: Apple's SVG from its marketing toolbox
+    and Google Play's PNG with its transparent margin trimmed, both served from here. Side by side at the same height,
+    40 px (Apple's smallest on screen; 44 on a touch screen, for a finger), with space around them. Locals: class_name %>
+<div class="flex flex-wrap items-center gap-3 <%= local_assigns[:class_name] %>">
+  <%= link_to Marketing::APP_STORE_URL, class: "store-badge" do %>
+    <%= image_tag "stores/app-store.svg", alt: "Download on the App Store", width: 120, height: 40, class: "h-10 pointer-coarse:h-11 w-auto" %>
+  <% end %>
+  <%= link_to Marketing::PLAY_STORE_URL, class: "store-badge" do %>
+    <%= image_tag "stores/google-play.png", alt: "Get it on Google Play", width: 134, height: 40, class: "h-10 pointer-coarse:h-11 w-auto" %>
+  <% end %>
+</div>

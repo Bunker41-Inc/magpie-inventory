@@ -1,6 +1,6 @@
 ---
 title: "Phones, tablets and computers"
-summary: "Use Magpie in the browser on any device, add it to your home screen, scan with a hand-held scanner, and choose light or dark."
+summary: "Use Magpie in the browser on any device or in the iPhone and Android apps, add it to your home screen, scan with a hand-held scanner, and choose light or dark."
 chapter: start
 position: 7
 learn:
@@ -10,7 +10,7 @@ learn:
   - How to choose light or dark, and what Magpie does for accessibility.
 keywords: [device, devices, phone, iphone, android, ipad, tablet, computer, laptop, desktop, browser, app, download, app store, google play, install, home screen, pwa, hand scanner, bluetooth scanner, usb scanner, keyboard wedge, dark mode, light mode, theme, appearance, accessibility, screen reader, keyboard]
 ---
-Magpie runs in the web browser, so the same account works on a phone in the stockroom, a tablet on the receiving bench and a computer in the office. There's nothing to install.
+Magpie runs in the web browser, so the same account works on a phone in the stockroom, a tablet on the receiving bench and a computer in the office. There's nothing you have to install, and there are apps for iPhone, iPad and Android if you'd like one.
 
 ## Use Magpie in a browser
 Open your Magpie address in any up-to-date browser and sign in with your email and password. You see the same organizations and the same stock on every device, and a change made on one shows up on the others. On a count, several people's progress updates live.
@@ -44,9 +44,7 @@ On Android and on a computer, touch and hold the Magpie icon (or right-click it)
 The exact words depend on the browser and its version. Everything works the same as in the browser, including the camera and counting without a connection. See [Counting without a connection](/help/counting-offline).
 
 ## Apps for iPhone and Android
-On an iPhone or iPad, get **Magpie** from the App Store and sign in as you would in the browser. It has the same screens, with the phone's own scanner and changes kept on the phone until there's a connection.
-
-Magpie isn't on Google Play yet. On an Android phone or tablet, use it in the browser and add it to your home screen: you get every screen, the camera scanner and counting without a connection.
+On an iPhone or iPad, get **Magpie** from the [App Store](https://apps.apple.com/app/id6742420624). On an Android phone or tablet, get it from [Google Play](https://play.google.com/store/apps/details?id=ca.bunker41.magpie). Sign in as you would in the browser. The apps have the same screens, with the phone's scanner and changes kept on the phone until there's a connection. The apps from the stores sign in to the hosted service at magpieinventory.com. With Magpie on your own server, use the browser and add it to your home screen.
 
 ## Hand-held barcode scanners
 USB and Bluetooth barcode scanners that type what they scan, like a keyboard, should work with Magpie. A generic Bluetooth scanner has been checked, in a web browser and in the iPhone and Android apps; USB scanners and other models haven't been checked yet, so test yours first under **Hand scanner** in **Your account**. There's usually nothing to set up in Magpie. The scanner should finish each code with Enter or Tab, which most do out of the box. Connect a Bluetooth scanner to the phone, tablet or computer the way you'd connect a keyboard.

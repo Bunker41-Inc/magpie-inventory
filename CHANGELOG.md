@@ -3,6 +3,15 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.12 (2026-12-12)
+
+* The Android app is on Google Play, beside the iPhone and iPad app on the App Store. The public site has both stores'
+  badges under the home page's buttons, under the inventory count app page's buttons and in every page's footer. The
+  answer to "Is there an app to download?", the comparison with Sortly and Trakr, and Help › Devices now say Google
+  Play for Android, where they used to say Android was in the browser. Help › Devices also says the store apps sign in
+  to magpieinventory.com, so a copy of Magpie on your own server is used in the browser. Self-hosted copies don't
+  have the public site, so only the help changes for them.
+
 ## 2.3.11 (2026-12-12)
 
 * Every button on the counter now shows when it's pressed, counting one item at a time and receiving one line at a
