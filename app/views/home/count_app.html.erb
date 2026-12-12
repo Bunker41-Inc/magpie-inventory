@@ -24,6 +24,7 @@
         <%= marketing_start_link(nil, class: "btn-primary btn-lg") %>
         <% if demo %><%= link_to marketing_demo_label, demo, class: "btn-outline btn-lg" %><% end %>
       </div>
+      <%= render "home/store_badges", class_name: "mt-5" %>
       <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-muted">
         <li class="inline-flex items-center gap-1.5"><%= icon("users", class: "size-4 text-accent-ink") %>Several people at once</li>
         <li class="inline-flex items-center gap-1.5"><%= icon("wifi-off", class: "size-4 text-accent-ink") %>Counts work without signal</li>

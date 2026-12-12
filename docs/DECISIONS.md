@@ -1671,7 +1671,7 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   (`HelpArticle#markdown`), linked from the guide's `<head>`, with screenshots and links as full addresses. robots.txt
   already lets every crawler read the public site; it stays as it was.
 * **Not done here.** No ratings or reviews in the structured data (there aren't any), no Google Play link until the app
-  is public there, no change to the visible pages' words beyond titles. Registering the site with Google Search
+  is public there (it is, and it's linked: ADR-093), no change to the visible pages' words beyond titles. Registering the site with Google Search
   Console and Bing Webmaster Tools (Bing's index also feeds ChatGPT search and Copilot) is the owner's to do.
 
 ## ADR-085 More pages people search for: every business type, each competitor, and inventory guides
@@ -1862,6 +1862,30 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * **Not done here.** Being listed where those searches lead (Capterra, GetApp, Software Advice, G2, Product Hunt,
   AlternativeTo, open source directories), Google Search Console and Bing Webmaster Tools, and a Google Business
   Profile are the owner's. Reviews come only from real customers. More competitor pages need their own research.
+* Amended by ADR-093: the Android app is on Google Play, and the count app page's question says so.
+
+## ADR-093 The App Store and Google Play badges on the public site
+* **Context.** The Android app is live on Google Play as of 2026-12-12 (`ca.bunker41.magpie`), beside the iPhone and
+  iPad app on the App Store (ADR-055). The public site only linked the App Store from its structured data and
+  llms.txt, and said in several places that Android was in the browser, not on Google Play.
+* **Decision.** Both stores' own badges ("Download on the App Store", "Get it on Google Play") are under the home
+  page's buttons, under the inventory count app page's buttons and in every public page's footer (`home/_store_badges`,
+  `Marketing::APP_STORE_URL` and `PLAY_STORE_URL`). They're the stores' artwork as Apple and Google require, unchanged:
+  Apple's SVG from its marketing toolbox, Google Play's PNG with only its transparent margin trimmed, both served from
+  Magpie (no request to Apple or Google until someone taps one). They're the same height side by side, 40 px (Apple's
+  smallest on screen) and 44 px on touch screens, with space around them, and the black versions in both themes (each
+  has a grey edge that shows on dark). The public site isn't in the native apps (they use the plainer layout), so
+  the badges aren't either.
+* **Words that changed with them.** The question "Is there an app to download?" says the App Store for iPhone and
+  iPad and Google Play for Android. In the comparison the apps row moves from "Where they're ahead" to Platform, a
+  yes for all three, and Sortly's and Trakr's pages no longer list an Android app among where they're ahead. The
+  structured data's `operatingSystem` adds Android and `sameAs` the Google Play listing, llms.txt links it, and Help ›
+  Devices links both stores and says the store apps sign in to the hosted service, so a copy on your own server is
+  used in the browser.
+* **Rejected:** buttons drawn in Magpie's style (both stores require their own badge artwork); a badge chosen by the
+  visitor's device (a phone shows both anyway, and a computer visitor may be choosing for their staff's phones);
+  Apple's Smart App Banner on every public page (it would sit above sign-up on iPhones, and visitors are mostly
+  deciding, not installing).
 
 ## Reversible product assumptions
 | Assumption | Default | Where to change |

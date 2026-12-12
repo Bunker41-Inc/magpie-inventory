@@ -16,6 +16,30 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=description]"
   end
 
+  test "the App Store and Google Play badges: under the home page's buttons, on the counting app page and in every footer" do
+    [ root_path, count_app_path, features_path ].each do |path|
+      get path
+      assert_select "a.store-badge[href=?] img[src*='stores/app-store'][alt=?]", Marketing::APP_STORE_URL, "Download on the App Store"
+      assert_select "a.store-badge[href=?] img[src*='stores/google-play'][alt=?]", Marketing::PLAY_STORE_URL, "Get it on Google Play"
+      assert_select "footer a.store-badge", 2
+    end
+    get root_path
+    assert_select "main a.store-badge", 2
+    get count_app_path
+    assert_select "main a.store-badge", 2
+  end
+
+  test "the Android app is on Google Play, wherever the site says where to get the apps" do
+    assert_match "Google Play for Android", Marketing.faq.to_h.fetch("Is there an app to download?")
+    apps = Marketing::COMPARISON.to_h.fetch("Platform").find { |row, *| row == "Apps in the App Store and Google Play" }
+    assert_equal :yes, apps[1].first
+    Marketing::COMPETITORS.each { |competitor| assert_no_match(/Android/, competitor.ahead) }
+    get help_article_path("devices")
+    assert_select "a[href=?]", Marketing::PLAY_STORE_URL, text: "Google Play"
+    assert_select "a[href=?]", Marketing::APP_STORE_URL, text: "App Store"
+    assert_no_match(/isn't on Google Play/, response.body)
+  end
+
   test "each business's page has its own screenshots and signs up as that business type" do
     Marketing::INDUSTRIES.each do |industry|
       get industry_page_path(industry.slug)
