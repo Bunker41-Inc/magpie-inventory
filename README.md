@@ -85,9 +85,9 @@ bin/rails inventory:verify     # rebuild every balance from the ledger and compa
 
 ## Status
 
-The web app is live at [magpieinventory.com](https://magpieinventory.com), in beta, since 2026-12-01. The iOS and
-Android apps aren't released yet: both build and pass their unit tests, and the iOS app has run on an iPhone against a
-development server, but neither has been submitted to the app stores.
+The web app is live at [magpieinventory.com](https://magpieinventory.com), in beta, since 2026-12-01. The iPhone and
+iPad app is on the [App Store](https://apps.apple.com/app/id6742420624) and the Android app on
+[Google Play](https://play.google.com/store/apps/details?id=ca.bunker41.magpie).
 
 ## License
 

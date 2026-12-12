@@ -399,7 +399,7 @@ module Marketing
       [ "Do I need a barcode scanner?",
         "No. When you count, the counter has a scanner built in: point the phone's camera, press SCAN, and it reads one barcode. Everywhere else any phone's camera scans barcodes and QR codes in the browser, and Magpie also takes scans from a hand scanner that types what it scans." ],
       [ "Is there an app to download?",
-        "On iPhone and iPad, yes: Magpie is on the App Store. On Android and computers it runs in the browser and can be added to the home screen like an app; it isn't on Google Play yet." ],
+        "Yes: Magpie is on the App Store for iPhone and iPad, and on Google Play for Android. On a computer it runs in the browser, and it can be installed or added to the home screen like an app." ],
       [ "What if there's no signal in the stockroom?",
         "Counting keeps working: counts are saved on the device and sent when the connection is back." ],
       [ "Can I bring the list I already have?",
@@ -570,6 +570,7 @@ module Marketing
       [ "Check-outs to people with due dates", [ :yes ], [ :no, "A workaround with folders" ], [ :unknown ] ]
     ] ],
     [ "Platform", [
+      [ "Apps in the App Store and Google Play", [ :yes, "iPhone, iPad and Android" ], [ :yes ], [ :yes ] ],
       [ "API", [ :yes ], [ :yes ], [ :partial, "One key, 60 requests a minute" ] ],
       [ "Webhooks", [ :yes ], [ :yes ], [ :no ] ],
       [ "Two-step sign-in", [ :yes ], [ :unknown ], [ :no ] ],
@@ -579,7 +580,6 @@ module Marketing
       [ "Open source", [ :yes, "AGPL-3.0, code published" ], [ :no, "Its terms forbid copying or changing it" ], [ :no, "Its terms forbid reverse engineering it" ] ]
     ] ],
     [ "Where they're ahead", [
-      [ "Apps in the App Store and Google Play", [ :partial, "iPhone and iPad on the App Store; Android in the browser for now" ], [ :yes ], [ :yes ] ],
       [ "QuickBooks Online", [ :no, "Not yet" ], [ :yes ], [ :yes ] ],
       [ "Label designer and direct printing to label printers", [ :partial, "Printable labels" ], [ :partial, "Printable labels" ], [ :yes ] ],
       [ "RFID and scanner sleds", [ :no ], [ :unknown ], [ :yes ] ],
@@ -597,7 +597,7 @@ module Marketing
       name: "Sortly", slug: "sortly-alternative", site: "https://www.sortly.com/", column: 1,
       adds: [ "Counts of any size", "Blind counts", "Your first count before you have a list", "Approvals for stock changes", "Lots and expiry dates",
               "Serial numbers", "Check-outs with due dates", "Every site at once" ],
-      ahead: "an Android app, QuickBooks Online, Slack and Teams alerts, and scheduled report emails.",
+      ahead: "QuickBooks Online, Slack and Teams alerts, and scheduled report emails.",
       headline: "A Sortly alternative with lots, serial numbers and check-outs built in",
       lede: "Sortly and #{Brand.name} both keep track of stock from a phone. #{Brand.name} adds lots and expiry dates, serial numbers and check-outs with due dates, where Sortly uses date fields, unique codes and folders instead, and counts with no set limit on lines. Here's how they compare, including where Sortly is ahead.",
       search_description: "#{Brand.name} compared with Sortly: counts of any size, lots, serial numbers and check-outs built in, and where Sortly is ahead. Sortly exports import as they are.",
@@ -620,7 +620,7 @@ module Marketing
       name: "Trakr", slug: "trakr-alternative", site: "https://trakrsuite.com/", column: 2,
       adds: [ "Purchase orders and approvals", "Lots and expiry dates", "Blind counts and recounts", "Every counter's numbers kept", "Reports across every site",
               "Webhooks", "Two-step sign-in" ],
-      ahead: "an Android app, QuickBooks Online, a label designer with direct printing, and RFID and scanner sleds.",
+      ahead: "QuickBooks Online, a label designer with direct printing, and RFID and scanner sleds.",
       headline: "A Trakr alternative with purchase orders, approvals and blind counts",
       lede: "Trakr and #{Brand.name} both count stock with a phone, even without signal. #{Brand.name} adds purchase orders with approvals, blind counts and recounts, keeps every counter's numbers instead of only the newest, and reports across every site at once. Here's how they compare, including where Trakr is ahead.",
       search_description: "#{Brand.name} compared with Trakr: purchase orders and approvals, blind counts and recounts, every counter's numbers kept, and where Trakr is ahead.",
@@ -953,8 +953,10 @@ module Marketing
     ].compact
   end
 
-  # The iPhone and iPad app's App Store listing (ADR-055), for search engines' structured data.
+  # The iPhone and iPad app's App Store listing (ADR-055) and the Android app's Google Play listing: the store badges
+  # (home/_store_badges, ADR-093), search engines' structured data and llms.txt.
   APP_STORE_URL = "https://apps.apple.com/app/id6742420624".freeze
+  PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=ca.bunker41.magpie".freeze
 
   # The picture a link to a public page shows in a chat, a post or an email (ADR-084): 1200 × 630, made from the real
   # app by script/share_cards.rb into app/assets/images/share/<key>.png. Each has a screenshot (shot) or a large icon.

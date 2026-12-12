@@ -134,11 +134,11 @@ module MarketingHelper
     {
       "@type": "SoftwareApplication", "@id": marketing_id("app"), name: Brand.name, url: root_url,
       applicationCategory: "BusinessApplication", applicationSubCategory: "Inventory management",
-      operatingSystem: "Web browser, iOS, iPadOS", description: Marketing::DESCRIPTION,
+      operatingSystem: "Web browser, iOS, iPadOS, Android", description: Marketing::DESCRIPTION,
       image: image_url("share/home.png"), screenshot: [ image_url("marketing/dashboard.webp"), image_url("marketing/count-phone.webp") ],
       featureList: Marketing::FEATURES.map(&:title), softwareVersion: Changelog.version, releaseNotes: releases_url,
       license: "https://www.gnu.org/licenses/agpl-3.0.html", installUrl: Marketing::APP_STORE_URL,
-      sameAs: [ Marketing::APP_STORE_URL, Brand.source_url ],
+      sameAs: [ Marketing::APP_STORE_URL, Marketing::PLAY_STORE_URL, Brand.source_url ],
       **(Beta.enabled? ? { isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "CAD", description: "Free during the beta" } } : {}),
       publisher: { "@id": marketing_id("organization") }
     }
