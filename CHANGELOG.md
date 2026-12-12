@@ -3,6 +3,22 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.11 (2026-12-12)
+
+* Every button on the counter now shows when it's pressed, counting one item at a time and receiving one line at a
+  time. Before, a tap often looked as if nothing had happened: iPhone Safari and the apps' screens skipped the press
+  that was drawn, and a quick tap was over before it showed. Now a press always shows for a moment, however quick the
+  tap. The +1 plunger sinks and darkens with its teal cap pushed in, −1 and the keyboard key sink, ±10 and Next sink
+  with a teal flash, and SCAN, the scanner's cover and the each-or-box switch press too. At zero, −1 and −10 are faded
+  and don't press, since there's nothing to take off. Screen readers read them as dimmed, and the keyboard can still
+  reach them. No change to the iPhone or Android apps is needed.
+* The public site has a page on counting with a phone, at `/inventory-count-app`: the counter, counting together and
+  without signal, what to count, review, and the first count building the list. It also has a page for Canada, at
+  `/inventory-software/canada`, on where Magpie is made and where its data is kept, with links to every city and
+  business page. And there's an "Inventory count sheet" guide with a free CSV template. The home page is now titled
+  "Inventory management software and stock count app". Self-hosted copies don't have the public site, so nothing
+  changes for them.
+
 ## 2.3.10 (2026-12-11)
 
 * The help on hand scanners says which one has been checked: a generic Bluetooth scanner, in a web browser and in the
