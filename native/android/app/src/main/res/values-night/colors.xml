@@ -31,4 +31,8 @@
     <color name="md_inverse_surface">#DDE4E2</color>
     <color name="md_inverse_on_surface">#2B3230</color>
     <color name="md_inverse_primary">#00675E</color>
+
+    <!-- The tab bar in the dark, as the web's: Night Shift's surface with its line (values/colors.xml). -->
+    <color name="tab_bar_background">#141922</color>
+    <color name="tab_bar_line">#263041</color>
 </resources>
