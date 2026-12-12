@@ -85,7 +85,7 @@
           <%= render "shared/brand_lockup", decorative: true %>
           <p class="mt-3 text-muted"><%= Brand.tagline %></p>
           <%# Where it's made, and the city pages (ADR-089). %>
-          <p class="mt-3 text-[13px] text-muted">Made in <%= Marketing::MADE_IN %>. Inventory software in <%= to_sentence(Marketing::CITIES.map { |city| link_to city.name, city_page_path(city.slug), class: "link" }, last_word_connector: " and ") %>.</p>
+          <p class="mt-3 text-[13px] text-muted">Made in <%= Marketing::MADE_IN %>. <%= link_to "Inventory software in Canada", canada_page_path, class: "link" %>: <%= to_sentence(Marketing::CITIES.map { |city| link_to city.name, city_page_path(city.slug), class: "link" }, last_word_connector: " and ") %>.</p>
           <% unless user_signed_in? %>
             <%= link_to "Start free", marketing_signup_path, class: "btn-primary btn-sm mt-5" %>
             <% if Beta.enabled? %><p class="mt-3 text-[13px] text-muted">Free during the beta. <%= link_to "What the beta means", beta_path, class: "link" %></p><% end %>
@@ -95,6 +95,7 @@
           <h2 class="font-semibold mb-3">Product</h2>
           <ul class="space-y-2">
             <li><%= link_to "Every feature", features_path, class: "text-muted hover:text-ink" %></li>
+            <li><%= link_to "Inventory count app", count_app_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Open source", open_source_path, class: "text-muted hover:text-ink" %></li>
             <% if Beta.enabled? %><li><%= link_to "The beta", beta_path, class: "text-muted hover:text-ink" %></li><% end %>
             <% if (demo = marketing_demo_url) %><li><%= link_to marketing_demo_label, demo, class: "text-muted hover:text-ink" %></li><% end %>

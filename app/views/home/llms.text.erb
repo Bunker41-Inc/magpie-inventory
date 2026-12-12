@@ -5,6 +5,7 @@
 
 - [<%= Brand.name %>](<%= root_url %>): <%= Marketing::DESCRIPTION %>
 - [Every feature](<%= features_url %>): <%= Marketing::FEATURE_GROUPS.map { |name, *| name.downcase }.join(", ").upcase_first %>.
+- [<%= Marketing::COUNT_APP.search_title %>](<%= count_app_url %>): <%= Marketing::COUNT_APP.search_description %>
 - [Compared with Sortly and Trakr](<%= compare_url %>): Counting, sites, ordering, tracking and platform side by side, including where they're ahead.
 <% Marketing::COMPETITORS.each do |competitor| -%>
 - [<%= competitor.name %> alternative](<%= alternative_url(competitor.slug) %>): <%= competitor.search_description %>
@@ -20,6 +21,10 @@
 <% Marketing::INDUSTRIES.each do |industry| -%>
 - [<%= industry.search_title %>](<%= industry_page_url(industry.slug) %>): <%= industry.search_description %>
 <% end -%>
+
+## In Canada
+
+- [Inventory software made in Canada](<%= canada_page_url %>): Made in Sault Ste. Marie, Ontario<%= ", with data stored in #{Legal.data_location}" if Legal.data_location %>; help by email everywhere and in person in Sault Ste. Marie.
 
 ## In Ontario
 

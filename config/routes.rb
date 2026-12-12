@@ -25,6 +25,9 @@ Rails.application.routes.draw do
     get "features" => "home#features", as: :features
     get "compare" => "home#compare", as: :compare
     get ":competitor" => "home#alternative", as: :alternative, constraints: { competitor: Regexp.union(Marketing::COMPETITORS.map(&:slug)) }
+    # The job and the country people search for (Marketing::COUNT_APP, ADR-092).
+    get "inventory-count-app" => "home#count_app", as: :count_app
+    get "inventory-software/canada" => "home#canada", as: :canada_page
     # A page for each city people search with (Marketing::CITIES, ADR-089).
     get "inventory-software/:city" => "home#city", as: :city_page, constraints: { city: Regexp.union(Marketing::CITIES.map(&:slug)) }
     # Inventory guides for anyone, whatever they use (ADR-085).

@@ -30,7 +30,7 @@ Most counting mistakes are made before anyone counts. A few days ahead:
 - **Tidy the shelves.** Put stray items back, combine part-open boxes, and move anything damaged, returned or not yours into a clearly marked area.
 - **Label shelves and bins** so counters know exactly where they are, and label items that are easy to confuse.
 - **Agree on units.** Decide whether a case of 12 is counted as 1 or as 12, and write it down. Mixed units cause some of the biggest differences.
-- **Print or prepare count sheets** listing items in the order they sit on the shelves, so counters walk each area once.
+- **Print or prepare count sheets** listing items in the order they sit on the shelves, so counters walk each area once. There's a [free count sheet template](/learn/inventory-count-sheet) to start from.
 
 ## Split the building into areas
 

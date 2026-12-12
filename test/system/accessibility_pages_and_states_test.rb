@@ -54,7 +54,7 @@ class AccessibilityPagesAndStatesTest < AccessibilityTestCase
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
     findings = {}
     [ "/", "/features", "/compare", "/open-source", *Marketing::INDUSTRIES.map { |i| "/for/#{i.slug}" },
-      *Marketing::COMPETITORS.map { |c| "/#{c.slug}" }, *Marketing::CITIES.map { |c| "/inventory-software/#{c.slug}" }, "/learn", *LearnArticle.all.map { |a| "/learn/#{a.slug}" } ].each do |path|
+      *Marketing::COMPETITORS.map { |c| "/#{c.slug}" }, *Marketing::CITIES.map { |c| "/inventory-software/#{c.slug}" }, "/inventory-software/canada", "/inventory-count-app", "/learn", *LearnArticle.all.map { |a| "/learn/#{a.slug}" } ].each do |path|
       visit path
       violations = axe_violations
       findings[path] = violations if violations.any?
@@ -105,7 +105,7 @@ class AccessibilityPagesAndStatesTest < AccessibilityTestCase
     check = ->(name) { (v = axe_violations).any? && findings[name] = v }
 
     [ "/", "/features", "/compare", "/open-source", *Marketing::INDUSTRIES.map { |i| "/for/#{i.slug}" },
-      *Marketing::COMPETITORS.map { |c| "/#{c.slug}" }, *Marketing::CITIES.map { |c| "/inventory-software/#{c.slug}" }, "/learn", *LearnArticle.all.map { |a| "/learn/#{a.slug}" },
+      *Marketing::COMPETITORS.map { |c| "/#{c.slug}" }, *Marketing::CITIES.map { |c| "/inventory-software/#{c.slug}" }, "/inventory-software/canada", "/inventory-count-app", "/learn", *LearnArticle.all.map { |a| "/learn/#{a.slug}" },
       "/users/sign_in", "/users/sign_up", "/users/password/new", "/users/confirmation/new", "/users/unlock/new",
       "/users/password/edit?reset_password_token=#{reset_token}", "/legal/terms", "/legal/privacy", "/help", "/help?q=count", *HelpArticle.all.map { |g| "/help/#{g.slug}" },
       "/invitations/#{@invitation_token}", "/invitations/not-a-token", "/join/#{@invite_link.token}", "/join/not-a-token",

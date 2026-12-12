@@ -8,7 +8,7 @@ import { lookupCandidates, indexLines } from "lib/barcode_lookup"
 import { visitFromScript } from "lib/native_in_place"
 import { PER_PAGE, currentLines, linesFor, lineRow, emptyState, el, packMultiplier, walkOrder, quantityText } from "lib/offline_count"
 import { warmScanner, serverReached } from "lib/pwa"
-import { SOUND_KEY, buzz, click, soundOn } from "lib/tactile"
+import { SOUND_KEY, buzz, click, soundOn, takeOffAt } from "lib/tactile"
 import { drawWheels } from "lib/wheels"
 import { shortTime } from "lib/time_zone"
 import { announce } from "lib/accessibility"
@@ -841,6 +841,7 @@ export default class extends Controller {
     const value = this.tallyShown ?? 0
     wheels.dataset.value = this.tallyShown === null ? "" : this.format(value)
     drawWheels(wheels, value, this.format(value), this.tallyShown !== null)
+    takeOffAt(this.tallyItem.querySelectorAll("[data-take-off]"), this.tallyShown)
     const packs = this.tallyLine?.serialized ? [] : (this.tallyLine?.packs || [])
     const biggest = [...packs].sort((a, b) => parseFloat(b.quantity) - parseFloat(a.quantity))[0]
     const breakdown = this.tallyItem.querySelector("[data-role='breakdown']")
