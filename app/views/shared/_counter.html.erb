@@ -24,14 +24,14 @@
   </div>
 
   <div class="grid grid-cols-[4rem_1fr_4rem] gap-2 items-center">
-    <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="counter#minusTen">−10</button>
+    <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="counter#minusTen" data-counter-target="takeOff">−10</button>
     <div class="thumbwheel" data-counter-target="ribs" aria-hidden="true"
          data-action="pointerdown->counter#wheelGrab pointermove->counter#wheelDrag pointerup->counter#wheelLetGo pointercancel->counter#wheelCancel"></div>
     <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="counter#plusTen">+10</button>
   </div>
 
   <div class="mt-1 flex items-center justify-center gap-6">
-    <button type="button" class="knob chrome" data-action="counter#minus" aria-label="One less"><%= icon("minus", class: "size-6") %></button>
+    <button type="button" class="knob chrome" data-action="counter#minus" data-counter-target="takeOff" aria-label="One less"><%= icon("minus", class: "size-6") %></button>
     <button type="button" class="plunger chrome" data-action="counter#plus">
       <span class="plunger-cap font-display font-bold text-[30px]">+1</span>
     </button>

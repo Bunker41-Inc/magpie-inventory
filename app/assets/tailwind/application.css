@@ -334,17 +334,35 @@
 .wheels-text { min-height: var(--wheel-h); display: flex; align-items: center; padding-inline: 0.75rem;
   font: 700 2.75rem/1 ui-monospace, "SF Mono", Menlo, monospace; color: #ffffff; }
 .chrome { background: radial-gradient(circle at 38% 30%, #ffffff 0%, #d4dae2 38%, #8b95a3 78%, #5d6775 100%); }
+/* Every button on the clicker has four states: at rest (standing up on its shadow), under the mouse (a touch
+   brighter), pressed (down to the body, its face darker and shaded, lib/press.js holding .is-pressed long enough to
+   see on a quick tap), and won't-go (−1 and −10 at zero: flat and faded, aria-disabled so it stays in the tab order).
+   It goes down fast and comes back up a little slower, so the eye catches the return. */
 .plunger { width: 7.5rem; height: 7.5rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
   box-shadow: 0 8px 0 #4a5361, 0 14px 22px -4px rgb(0 0 0 / 0.4), inset 0 -6px 10px rgb(0 0 0 / 0.25);
-  transition: transform 70ms ease-out, box-shadow 70ms ease-out; }
-.plunger:active { transform: translateY(6px); box-shadow: 0 2px 0 #4a5361, 0 6px 12px -4px rgb(0 0 0 / 0.4), inset 0 -6px 10px rgb(0 0 0 / 0.25); }
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, filter 140ms ease-out; }
+.plunger:active, .plunger.is-pressed { transform: translateY(7px); filter: brightness(0.9);
+  box-shadow: 0 1px 0 #4a5361, 0 3px 6px -2px rgb(0 0 0 / 0.4), inset 0 -2px 6px rgb(0 0 0 / 0.3), inset 0 4px 10px rgb(0 0 0 / 0.25);
+  transition-duration: 40ms; }
 .plunger-cap { width: 5rem; height: 5rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; text-align: center;
   background: radial-gradient(circle at 40% 30%, #138a7c 0%, #00675e 72%); color: #ffffff; line-height: 1.05;
-  box-shadow: inset 0 3px 4px rgb(255 255 255 / 0.45), inset 0 -4px 8px rgb(0 0 0 / 0.35); text-shadow: 0 1px 0 rgb(0 0 0 / 0.3); }
+  box-shadow: inset 0 3px 4px rgb(255 255 255 / 0.45), inset 0 -4px 8px rgb(0 0 0 / 0.35); text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out; }
+/* The cap sinks into the ring: its top light goes and a shadow falls across it. */
+.plunger:active .plunger-cap, .plunger.is-pressed .plunger-cap { transform: scale(0.96);
+  box-shadow: inset 0 4px 8px rgb(0 0 0 / 0.45), inset 0 -1px 2px rgb(255 255 255 / 0.2); transition-duration: 40ms; }
 .knob { width: 3.25rem; height: 3.25rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; color: #0e1116;
-  box-shadow: 0 3px 0 #4a5361, 0 6px 10px -2px rgb(0 0 0 / 0.3); transition: transform 70ms ease-out; }
-.knob:active { transform: scale(0.94); }
+  box-shadow: 0 4px 0 #4a5361, 0 7px 10px -2px rgb(0 0 0 / 0.3);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, filter 140ms ease-out, opacity 140ms ease-out; }
+.knob:active, .knob.is-pressed { transform: translateY(3px); filter: brightness(0.88);
+  box-shadow: 0 1px 0 #4a5361, 0 2px 4px -1px rgb(0 0 0 / 0.3), inset 0 3px 6px rgb(0 0 0 / 0.3); transition-duration: 40ms; }
 .knob[aria-pressed="true"] { box-shadow: 0 1px 0 #4a5361, inset 0 2px 4px rgb(0 0 0 / 0.35), 0 0 0 3px var(--accent); }
+.plunger:focus-visible, .knob:focus-visible { outline-width: 3px; outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .plunger:not(.is-pressed):not(:active):hover, .knob:not(.is-pressed):not(:active):not([aria-disabled="true"]):hover { filter: brightness(1.06); }
+  .head-trigger:not(.is-pressed):not(:active):hover { filter: brightness(1.2); }
+  .slide-switch > button:not([aria-pressed="true"]):hover { color: #ffffff; }
+}
 .thumbwheel { height: 2.75rem; border-radius: 0.625rem; background-color: #1b2028;
   background-image: repeating-linear-gradient(90deg, #0b0e13 0, #0b0e13 2px, #3a4352 3px, #59636f 5px, #3a4352 7px, #0b0e13 8px);
   background-position: var(--ribs, 0px) 0; transition: background-position 300ms cubic-bezier(0.25, 1.5, 0.4, 1);
@@ -368,10 +386,23 @@
 .slide-switch > button { position: relative; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 0.6875rem;
   font: 700 0.8125rem/1.15 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.04em; color: #c9d0da; }
 .slide-switch > button[aria-pressed="true"] { color: #0e1116; }
+.slide-switch > button { transition: background-color 140ms ease-out, transform 140ms ease-out; }
+.slide-switch > button:active, .slide-switch > button.is-pressed { background-color: rgb(127 137 150 / 0.28); transform: scale(0.96);
+  transition-duration: 40ms; }
 /* A key with travel: it presses down. */
-.btn-key { box-shadow: 0 5px 0 var(--key-edge), 0 10px 16px -6px hsl(var(--shadow-color) / 0.35); transition: transform 70ms ease-out, box-shadow 70ms ease-out; }
-.btn-key:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--key-edge), 0 4px 8px -6px hsl(var(--shadow-color) / 0.35); }
+.btn-key { box-shadow: 0 5px 0 var(--key-edge), 0 10px 16px -6px hsl(var(--shadow-color) / 0.35);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, filter 140ms ease-out, background-color 150ms, opacity 140ms ease-out; }
+.btn-key:active, .btn-key.is-pressed { transform: translateY(4px); filter: brightness(0.92);
+  box-shadow: 0 1px 0 var(--key-edge), 0 2px 4px -2px hsl(var(--shadow-color) / 0.35), inset 0 2px 4px rgb(0 0 0 / 0.15);
+  transition-duration: 40ms; }
 .btn-secondary.btn-key { --key-edge: var(--line-strong); }
+/* A grey key flashes teal while it's down: darker grey alone barely shows on the graphite body in dark mode. */
+.btn-secondary.btn-key:not([aria-disabled="true"]):active, .btn-secondary.btn-key.is-pressed {
+  background-color: var(--accent-soft); color: var(--accent-ink); filter: none; }
+/* Won't go: nothing to take off at zero. */
+.knob[aria-disabled="true"], .btn-key[aria-disabled="true"] { opacity: 0.4; filter: saturate(0.4); cursor: not-allowed; transform: translateY(3px); }
+.knob[aria-disabled="true"] { box-shadow: 0 1px 0 #4a5361; }
+.btn-key[aria-disabled="true"] { box-shadow: 0 1px 0 var(--key-edge); }
 .tally-key, .plunger, .knob, .btn-key, .slide-switch > button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 
 /* The scanner head (ADR-070, ADR-083, scan_head_controller): a window onto the camera behind a shutter, and the SCAN
@@ -428,9 +459,11 @@
   justify-content: center; gap: 0.625rem; background-color: #1d232c;
   background-image: repeating-linear-gradient(90deg, transparent 0, transparent 5px, rgb(255 255 255 / 0.07) 6px, transparent 8px),
     linear-gradient(180deg, #343c48 0%, #161b22 100%);
-  box-shadow: 0 5px 0 #0b0e13, 0 10px 16px -6px rgb(0 0 0 / 0.45); transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+  box-shadow: 0 5px 0 #0b0e13, 0 10px 16px -6px rgb(0 0 0 / 0.45);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, filter 140ms ease-out;
   touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.head-trigger:active, .head-trigger.is-pressed { transform: translateY(4px); box-shadow: 0 1px 0 #0b0e13, inset 0 3px 8px rgb(0 0 0 / 0.7); }
+.head-trigger:active, .head-trigger.is-pressed { transform: translateY(4px); filter: brightness(0.85);
+  box-shadow: 0 1px 0 #0b0e13, inset 0 3px 8px rgb(0 0 0 / 0.7); transition-duration: 40ms; }
 .head-led { position: absolute; left: 1rem; top: 50%; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border-radius: 9999px;
   background: #59636f; --laser: #ff3b30; }
 [data-scan]:not([data-scan="closed"]):not([data-scan="opening"]) .head-led { background: var(--laser); box-shadow: 0 0 6px var(--laser); }
@@ -471,6 +504,12 @@
   padding-left: 0.625rem; font-size: 0.8125rem; text-align: left; touch-action: manipulation; }
 .head-tape-undo { min-height: 2rem; padding: 0 0.625rem; border-radius: 0.5rem; border: 1px solid var(--line-strong); color: var(--accent-ink);
   font: 700 0.6875rem/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; touch-action: manipulation; }
+/* The smaller pieces on the head show a press too: the shutter and photo button darken, a tape row tints. */
+.head-shutter:active, .head-shutter.is-pressed { filter: brightness(0.9); }
+.head-photo:active, .head-photo.is-pressed { background-color: rgb(0 0 0 / 0.08); }
+.head-tape-jump, .head-tape-undo { transition: background-color 140ms ease-out; }
+.head-tape-jump { border-radius: 0.625rem; }
+.head-tape-jump:active, .head-tape-jump.is-pressed, .head-tape-undo:active, .head-tape-undo.is-pressed { background-color: var(--fill-strong); transition-duration: 40ms; }
 .head-tape-qty { font: 700 0.9375rem/1 ui-monospace, "SF Mono", Menlo, monospace; text-align: right; font-variant-numeric: tabular-nums; }
 .head-tape-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .head-tape-state { font: 700 0.6875rem/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }

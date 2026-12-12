@@ -5,11 +5,13 @@ import { setupPWA } from "lib/pwa"
 import { setupAccessibility } from "lib/accessibility"
 import { setupNativeInPlace } from "lib/native_in_place"
 import { setupLongSelects } from "lib/long_selects"
+import { setupPress } from "lib/press"
 
 setupPWA()
 setupAccessibility()
 setupNativeInPlace()
 setupLongSelects()
+setupPress()
 
 // <html data-theme> is the account's Appearance setting. Turbo swaps the body
 // on each visit but keeps <html>, so carry the new page's theme over; otherwise

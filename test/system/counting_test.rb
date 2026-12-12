@@ -298,6 +298,62 @@ class CountingSystemTest < ApplicationSystemTestCase
     page.execute_script("localStorage.removeItem('magpie:count-mode'); localStorage.removeItem('magpie:count-sound')") rescue nil
   end
 
+  test "one item at a time: every press of the clicker shows, even a quick tap, and −1 waits at zero" do
+    count = Counts::Create.new(organization: @org, actor: @owner, scope_kind: "everything").tap(&:save).count
+    visit in_org(@org, "/counts/#{count.id}")
+    assert_selector "[data-count-session-target='sync']", text: "Saved"
+    click_on "One at a time"
+    assert_selector "h2", text: "Gloves"
+    # Each press, with how long it showed (lib/press.js holds .is-pressed long enough to see on a quick tap).
+    page.execute_script(<<~JS)
+      window.presses = []
+      const started = new Map()
+      new MutationObserver(records => records.forEach(({ target }) => {
+        if (target.classList.contains("is-pressed")) { if (!started.has(target)) started.set(target, performance.now()) }
+        else if (started.has(target)) { window.presses.push([target.dataset.role, performance.now() - started.get(target)]); started.delete(target) }
+      })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] })
+    JS
+    presses = ->(role) { page.evaluate_script("window.presses").select { |pressed, _| pressed == role }.map(&:last) }
+
+    # Nothing to take off yet: −1 and −10 are faded and stay up when tapped.
+    assert_selector "button[aria-label='One less'][aria-disabled='true']"
+    assert_selector "button[data-role='minus-ten'][aria-disabled='true']"
+    find("button[aria-label='One less']").click
+    assert_text "Not counted yet"
+
+    # Held down, the plunger stays down; let go, it comes back up and counts.
+    plunger = find("button.plunger")
+    page.driver.browser.action.move_to(plunger.native).click_and_hold.perform
+    assert_selector "button.plunger.is-pressed"
+    page.driver.browser.action.release.perform
+    assert_no_selector "button.plunger.is-pressed"
+    assert_selector "[data-role='wheels'][data-value='1']"
+    assert_no_selector "button[aria-label='One less'][aria-disabled]"
+
+    # A quick tap still shows as a press.
+    plunger.click
+    assert_selector "[data-role='wheels'][data-value='2']"
+    Timeout.timeout(5) { sleep 0.05 until presses.("plus").size == 2 }
+    assert_operator presses.("plus").last, :>=, 100
+
+    # So does a key: Space on −1.
+    find("button[aria-label='One less']").send_keys(:space)
+    assert_selector "[data-role='wheels'][data-value='1']"
+    Timeout.timeout(5) { sleep 0.05 until presses.("minus").size == 1 }
+
+    # Back at zero, −1 is faded again.
+    find("button[aria-label='One less']").click
+    assert_selector "[data-role='wheels'][data-value='0']"
+    assert_selector "button[aria-label='One less'][aria-disabled='true']"
+    assert_selector "button[data-role='minus-ten'][aria-disabled='true']"
+    Timeout.timeout(5) { sleep 0.05 until presses.("minus").size == 2 }
+    gloves = count.lines.find_by!(item: @item)
+    Timeout.timeout(5) { sleep 0.05 until gloves.reload.entries.count == 4 }
+    assert_equal 0, gloves.counted_quantity
+  ensure
+    page.execute_script("localStorage.removeItem('magpie:count-mode')") rescue nil
+  end
+
   test "one item at a time: skipping leaves an item to count, and None here counts it as zero" do
     tape = create_item(@org, name: "Tape")
     stock!(tape, @shelf, 3, actor: @owner)
