@@ -48,7 +48,7 @@
       <button type="button" class="btn-icon btn-outline h-12" data-action="count-session#tallyTypeClose" aria-label="Close"><%= icon("x") %></button>
       <%# With the scanner open the ±10 row steps aside to make room; ten at a time is here instead. %>
       <div class="head-show-scanning w-full grid-cols-2 gap-2">
-        <button type="button" class="btn-secondary btn-key h-11 font-mono text-[14px]" data-action="count-session#tallyMinusTen">−10</button>
+        <button type="button" class="btn-secondary btn-key h-11 font-mono text-[14px]" data-action="count-session#tallyMinusTen" data-take-off>−10</button>
         <button type="button" class="btn-secondary btn-key h-11 font-mono text-[14px]" data-action="count-session#tallyPlusTen">+10</button>
       </div>
     </form>
@@ -59,14 +59,14 @@
 
     <%# Drag the ribs for one at a time (pointer only: the keys, plunger and typing do the same), or ten at a time. %>
     <div class="head-hide-scanning grid grid-cols-[4rem_1fr_4rem] gap-2 items-center">
-      <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyMinusTen" data-role="minus-ten">−10</button>
+      <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyMinusTen" data-role="minus-ten" data-take-off>−10</button>
       <div class="thumbwheel" data-role="ribs" aria-hidden="true"
            data-action="pointerdown->count-session#wheelGrab pointermove->count-session#wheelDrag pointerup->count-session#wheelLetGo pointercancel->count-session#wheelCancel"></div>
       <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyPlusTen" data-role="plus-ten">+10</button>
     </div>
 
     <div class="mt-1 flex items-center justify-center gap-6">
-      <button type="button" class="knob chrome" data-action="count-session#tallyMinus" data-role="minus" aria-label="One less"><%= icon("minus", class: "size-6") %></button>
+      <button type="button" class="knob chrome" data-action="count-session#tallyMinus" data-role="minus" data-take-off aria-label="One less"><%= icon("minus", class: "size-6") %></button>
       <button type="button" class="plunger chrome" data-action="count-session#tallyPlus" data-role="plus">
         <span class="plunger-cap font-display font-bold text-[30px]" data-role="plus-label">+1</span>
       </button>

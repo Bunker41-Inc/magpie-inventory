@@ -37,3 +37,13 @@ export function click() {
     tone.stop(at + 0.05)
   } catch {}
 }
+
+// Nothing to take off at zero: −1 and −10 look it (flat and faded, lib/press.js leaves them up). aria-disabled rather
+// than disabled, so the key a keyboard is on keeps its place and a screen reader still finds it, read as dimmed.
+export function takeOffAt(buttons, value) {
+  const none = !(value > 0)
+  for (const button of buttons) {
+    if (none) button.setAttribute("aria-disabled", "true")
+    else button.removeAttribute("aria-disabled")
+  }
+}

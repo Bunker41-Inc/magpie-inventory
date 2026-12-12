@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { buzz } from "lib/tactile"
+import { buzz, takeOffAt } from "lib/tactile"
 import { drawWheels } from "lib/wheels"
 
 // How far the thumbwheel turns for each step: dragging it past one more of these counts one more.
@@ -15,7 +15,7 @@ const format = n => String(Math.round(n * 10000) / 10000)
 // page's business: it hears "counter:change" ({ value, delta, mode: "add" | "set" }) and sets the number back through
 // the value. Counting keeps its own copy (count-session), which also handles packs and an entry per tap.
 export default class extends Controller {
-  static targets = ["wheels", "announce", "note", "type", "typeInput", "typeKey", "ribs"]
+  static targets = ["wheels", "announce", "note", "type", "typeInput", "typeKey", "ribs", "takeOff"]
   static values = { value: String, max: String, maxText: String }
 
   connect() {
@@ -132,6 +132,7 @@ export default class extends Controller {
   drawNumber(value) {
     this.wheelsTarget.dataset.value = value === null ? "" : format(value)
     drawWheels(this.wheelsTarget, value ?? 0, format(value ?? 0), value !== null)
+    takeOffAt(this.takeOffTargets, value)
   }
 
   turnRibs(px, { dragging = false } = {}) {

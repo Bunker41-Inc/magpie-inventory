@@ -35,8 +35,10 @@ class OneAtATimeTest < ApplicationSystemTestCase
     assert_text "Still expected 10 ea"
     assert_no_selector "td", text: "Gloves" # the other line is put away
     assert_accessible "receiving, one at a time"
+    assert_selector "button[aria-label='One less'][aria-disabled='true']" # nothing to take off yet
     3.times { find("button", exact_text: "+1").click }
     assert_selector "[data-counter-target='wheels'][data-value='3']"
+    assert_no_selector "button[aria-label='One less'][aria-disabled]"
     assert_equal "3", find("input[name='quantities[#{tape_line.id}]']", visible: false).value
     click_on "Next item"
 

@@ -997,6 +997,12 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   company's brand; a label preview drawn as label-maker tape (labels print on sheets, and the preview shows what
   prints).
 * Superseded by ADR-071 for picking: pick lists were removed, so one line at a time is on receiving only.
+* Amended 2026-12-12: every button on the clicker shows its press. CSS `:active` alone left most taps unseen
+  (iPhone Safari and the apps' web views often skip it, and a quick tap ended before a press had shown), so
+  `lib/press.js` marks a button pressed while a finger, mouse or key is down and holds it at least 110 ms. The plunger
+  and knobs sink and darken, a grey key flashes teal, and SCAN and the each-or-pack switch press too; it goes down
+  fast and comes back up a little slower. −1 and −10 are faded and stay up at zero (`aria-disabled`, so they keep
+  their place in the tab order).
 
 ## ADR-059 iPhone widgets read a snapshot the app keeps
 * **Context.** Direction D's plan gave the iPhone app widgets for stock health, changes waiting to send and what's
