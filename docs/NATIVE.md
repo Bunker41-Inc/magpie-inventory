@@ -194,6 +194,13 @@ Replay rules (native):
   sign-in pages and `/organizations/new`, and leaves it for anything else (the
   offline page). The answer is kept for the next launch so the bar doesn't
   flash; a new install starts without it.
+* On Android the tab bar looks like the web's: white (dark: `#141922`) with a
+  hairline on top (`tab_bar_background`), not Material's tinted surface. It runs
+  down behind the system's navigation buttons, edge to edge, so they sit on it.
+  While it shows, `TabsController` turns off the translucent scrim Android puts
+  behind 3-button navigation (`isNavigationBarContrastEnforced`), which would
+  otherwise paint a second, whiter band. When the bar is hidden (signed out,
+  keyboard up, a modal), the scrim comes back because the page is behind the buttons.
 * Modal context for forms per path configuration. `/scan` is a modal (older
   builds' hand-off); `/scan?open=1` is pushed with pull-to-refresh off (rules
   see the query string).

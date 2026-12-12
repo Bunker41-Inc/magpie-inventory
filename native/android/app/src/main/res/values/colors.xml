@@ -37,6 +37,11 @@
     <color name="md_inverse_on_surface">#ECF2F0</color>
     <color name="md_inverse_primary">#3DDBC3</color>
 
+    <!-- The tab bar, as the web's (shared/_tabbar): the surface with a hairline on top, down behind the system's
+         buttons. Not Material's surface container, a green-grey off design D's palette. Dark in values-night. -->
+    <color name="tab_bar_background">#FFFFFF</color>
+    <color name="tab_bar_line">#E3E7ED</color>
+
     <color name="scanner_scrim">#99000000</color>
     <color name="scanner_frame">#FFFFFFFF</color>
     <color name="scanner_accept">#FF2DD4BF</color>
