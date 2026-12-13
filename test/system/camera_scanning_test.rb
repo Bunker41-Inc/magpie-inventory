@@ -108,6 +108,37 @@ class CameraScanningTest < ApplicationSystemTestCase
 
   def camera_on_in_the_window? = evaluate_script("[...document.querySelectorAll('.head-video')].some(video => video.srcObject?.active)")
 
+  # The head's window grows as it opens and shrinks as it closes (250 ms), moving SCAN with it. A click while it moves
+  # lands where SCAN was a moment ago, so wait for the window to settle first.
+  def once_the_head_settles(head)
+    Timeout.timeout(5) do
+      sleep 0.05 until evaluate_script(%(document.querySelector("#{head} .head-window").getAnimations().length === 0))
+    end
+  end
+
+  # This test has failed now and then on CI (2026-12-09, 2026-12-12): SCAN pressed after coming back left the head
+  # closed, with no camera error. If it happens again, the failure says what the press reached, whether the head is
+  # still the element it was, and whether the page had gone to the device's copy.
+  def watch_the_press(head)
+    execute_script(<<~JS)
+      const head = document.querySelector("#{head} [data-controller~='scan-head']")
+      head.watchedForTheTest = true
+      window.pressedForTheTest = []
+      document.addEventListener("pointerdown", event => window.pressedForTheTest.push(event.target.closest("button")?.className || event.target.tagName), { capture: true })
+      window.headForTheTest = "#{head}"
+    JS
+  end
+
+  def what_the_press_did
+    evaluate_script(<<~JS)
+      (() => {
+        const head = document.querySelector(`${window.headForTheTest} [data-controller~='scan-head']`)
+        return JSON.stringify({ pressed: window.pressedForTheTest, sameHead: !!head?.watchedForTheTest, scan: head?.dataset.scan,
+                                offlineCopy: "offlineCopy" in document.body.dataset, said: head?.innerText.replace(/\\s+/g, " ").trim() })
+      })()
+    JS
+  end
+
   def switch_apps(away:)
     execute_script(<<~JS)
       Object.defineProperty(document, "hidden", { configurable: true, get: () => #{away} })
@@ -211,6 +242,7 @@ class CameraScanningTest < ApplicationSystemTestCase
     find("summary", text: "Have barcodes? Scan them").click
     click_on "Scan to count"
     assert_selector "[data-role='list-scanner'] [data-scan='open']", wait: 10
+    once_the_head_settles "[data-role='list-scanner']"
     find("[data-role='list-scanner'] .head-trigger").click
     Timeout.timeout(10) { sleep 0.1 until count.lines.sole.reload.counted_quantity.to_i.positive? }
     within("[data-role='list-scanner']") { assert_selector ".head-tape-state[data-state='saved']", wait: 10 }
@@ -220,9 +252,12 @@ class CameraScanningTest < ApplicationSystemTestCase
     assert_selector "[data-role='list-scanner'] [data-scan='closed']"
 
     switch_apps(away: false)
+    once_the_head_settles "[data-role='list-scanner']"
+    watch_the_press "[data-role='list-scanner']"
     find("[data-role='list-scanner'] .head-trigger").click
-    assert_selector "[data-role='list-scanner'] [data-scan='open']", wait: 10
+    assert has_selector?("[data-role='list-scanner'] [data-scan='open']", wait: 10), -> { what_the_press_did }
     assert camera_on_in_the_window?
+    once_the_head_settles "[data-role='list-scanner']"
     find("[data-role='list-scanner'] .head-trigger").click
     Timeout.timeout(10) { sleep 0.1 until count.lines.sole.reload.counted_quantity.to_i > 1 } # and still reads
   end
