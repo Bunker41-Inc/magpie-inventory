@@ -341,8 +341,11 @@ class ScannerEverywhereTest < ApplicationSystemTestCase
     find(".head-trigger").click
   end
 
+  # The list's scanner glides into view as it opens (count-session#keepListHeadInView), and the list to the line after
+  # each scan, so SCAN is pressed once the page is still.
   def scan_list(code)
     page.execute_script("window.__code = #{code.to_json}")
+    wait_for_scrolling_to_stop
     find("[data-role='list-scanner'] .head-trigger").click
   end
 
