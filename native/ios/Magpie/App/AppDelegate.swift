@@ -43,6 +43,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             OfflineQueueComponent.self,
             PrintComponent.self,
             ScanHeadComponent.self,
+            SwipeBackComponent.self,
         ])
         Hotwire.config.defaultViewController = { url in MagpieWebViewController(url: url) }
         Hotwire.config.makeCustomWebView = { configuration in

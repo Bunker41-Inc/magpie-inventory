@@ -23,6 +23,33 @@ final class MagpieWebViewController: HotwireWebViewController {
         updateSearchButton()
     }
 
+    // Not in viewWillAppear: coming back to this screen with a swipe, turning the swipe off would cancel it.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        Self.setSwipeBackFromContent(swipesBackFromContent, in: navigationController)
+    }
+
+    // The navigation controller is shared, so the next screen gets the swipe back.
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        Self.setSwipeBackFromContent(true, in: navigationController)
+    }
+
+    /// Off while this screen's page has a control that's dragged sideways, the counter's thumbwheel
+    /// (SwipeBackComponent). Only the swipe from anywhere on the screen: the edge swipe and back button still work.
+    var swipesBackFromContent = true {
+        didSet {
+            guard viewIfLoaded?.window != nil, navigationController?.topViewController === self else { return }
+            Self.setSwipeBackFromContent(swipesBackFromContent, in: navigationController)
+        }
+    }
+
+    /// The swipe back from anywhere on the screen, which iOS 26 added. Earlier versions only have the edge swipe.
+    static func setSwipeBackFromContent(_ enabled: Bool, in navigationController: UINavigationController?) {
+        guard #available(iOS 26, *) else { return }
+        navigationController?.interactiveContentPopGestureRecognizer?.isEnabled = enabled
+    }
+
     // After each page renders: a tab's first visit can be redirected to sign in.
     override func visitableDidRender() {
         super.visitableDidRender()

@@ -75,7 +75,7 @@ class OneAtATimeTest < ApplicationSystemTestCase
     assert_text "Still expected 10 ea"
     click_on "Next item" # the tape is left to do
     assert_text "Still expected 4 ea"
-    wheel = find("[data-counter-target='ribs']")
+    wheel = find("[data-counter-target='ribs'][data-controller~='bridge--swipe-back']")
     page.driver.browser.action.move_to(wheel.native).click_and_hold.move_by(48, 0).release.perform
     assert_no_selector "[data-counter-target='wheels'][data-value='0']"
     assert_equal find("[data-counter-target='wheels']")["data-value"], find("input[name='quantities[#{gloves_line.id}]']", visible: false).value
