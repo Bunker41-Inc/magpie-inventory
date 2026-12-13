@@ -3,6 +3,20 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.13 (2026-12-13)
+
+* Quick taps on the counter's + and − keys no longer zoom the page. A double tap anywhere never zooms now, in the apps
+  and in browsers. In the iPhone and Android apps a pinch doesn't zoom either, as on any app screen; browsers and the
+  installed web app still pinch-zoom. The apps' text doesn't yet follow the phone's text size, so to enlarge it in the
+  apps use the phone's own zoom (Zoom on iPhone, Magnification on Android). This works in the apps already installed,
+  with no update needed.
+* In the iPhone app, dragging the counter's thumbwheel to the right no longer goes back to the previous screen. Since
+  iOS 26 a swipe to the right anywhere on a screen goes back, and it took the thumbwheel's drag. Screens with a
+  thumbwheel now turn that swipe off; the swipe from the left edge and the back button still go back. This needs the
+  next iPhone app update, 2.1.2.
+* The Android app 2.1.2, on Google Play since 2026-12-12: the bottom bar runs to the edge of the screen in one piece,
+  with Android's buttons sitting on it, and matches Magpie on the web in light and dark mode.
+
 ## 2.3.12 (2026-12-12)
 
 * The Android app is on Google Play, beside the iPhone and iPad app on the App Store. The public site has both stores'
