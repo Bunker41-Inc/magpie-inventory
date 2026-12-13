@@ -259,6 +259,8 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    /* Quick taps on a key never zoom the page (a double tap would); pinching still zooms in browsers. */
+    touch-action: manipulation;
   }
   body {
     @apply bg-canvas text-ink font-sans antialiased;

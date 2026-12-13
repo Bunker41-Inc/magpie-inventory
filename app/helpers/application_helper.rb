@@ -3,8 +3,11 @@ module ApplicationHelper
   # pads itself with env(safe-area-inset-*). In the native apps the web view
   # runs under the native title and tab bars, and with cover WebKit leaves the
   # page's top under the title bar; without it, WebKit keeps content clear.
+  # The native apps don't zoom either (ADR-094): a pinch, or quick taps on the
+  # counter's keys, zoomed the screen like a web page. Browsers still zoom.
   def viewport_meta_tag
-    tag.meta(name: "viewport", content: [ "width=device-width,initial-scale=1", ("viewport-fit=cover" unless native_app?) ].compact.join(","))
+    tag.meta(name: "viewport", content: [ "width=device-width,initial-scale=1",
+                                           (native_app? ? "maximum-scale=1,user-scalable=no" : "viewport-fit=cover") ].join(","))
   end
 
   # In the native apps the <title> is the title bar text: the page's own short

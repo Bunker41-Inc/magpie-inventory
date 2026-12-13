@@ -92,6 +92,8 @@ Most screens are the web app, so the results above apply. Native screens reviewe
 * **Gap:** Android doesn't announce scan results to TalkBack (iOS does, through its banner).
 * Web content uses fixed pixel font sizes, so it doesn't follow iOS Dynamic Type or Android font scaling inside the
   apps (page zoom still works in browsers).
+* **Gap:** the apps' pages don't pinch-zoom (ADR-094), so with the fixed sizes above, enlarging text in the apps
+  takes the system's zoom (iOS Zoom, Android magnification).
 
 ## 5. Not covered: needs people
 

@@ -1887,6 +1887,24 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   Apple's Smart App Banner on every public page (it would sit above sign-up on iPhones, and visitors are mostly
   deciding, not installing).
 
+## ADR-094 The apps don't zoom, and the counter's thumbwheel doesn't swipe back
+* **Context.** In the apps, dragging the counter's thumbwheel to the right sometimes slid the screen away and went back:
+  since iOS 26 a swipe to the right anywhere on a screen goes back, not only from the left edge, and the thumbwheel
+  lets sideways drags through to it (`touch-action: pan-y`, so an up-and-down swipe still scrolls). Quick taps on the
+  counter's keys sometimes zoomed the screen (a double tap that landed off a key, which has `touch-action:
+  manipulation` itself), and a pinch zoomed it like a web page, neither of which an app screen does.
+* **Decision.** The apps' pages don't zoom: their viewport adds `maximum-scale=1,user-scalable=no`, which both apps'
+  web views honour. Every page, in browsers too, has `touch-action: manipulation`, so a double tap anywhere never
+  zooms; a pinch still zooms in browsers and the installed web app, where it's the way to enlarge a page. A
+  thumbwheel tells the iPhone app it's on the page (`swipe-back` bridge component, docs/NATIVE.md), and that screen
+  turns off the swipe from anywhere; the swipe from the left edge and the back button still go back.
+* **Accessibility.** The apps' web content uses fixed pixel sizes and doesn't follow Dynamic Type or Android font
+  scaling (docs/ACCESSIBILITY.md §4), so the pinch was one way to enlarge it. The systems' own zoom (iOS Zoom,
+  Android magnification) still works. Following the system text size in the apps is the better fix and stays open.
+* **Rejected:** turning the swipe from anywhere off on every screen (it's how iOS goes back now, and only the
+  thumbwheel fights it); turning it off on count pages by address (the counter is on other screens too, and the page
+  knows when it has one); turning off zoom in browsers too (axe's `meta-viewport` rule, and WCAG 1.4.4).
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

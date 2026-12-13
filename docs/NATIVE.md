@@ -28,7 +28,8 @@ web view. Native code never sees or stores a password.
 ## 2. Bridge components (`@hotwired/hotwire-native-bridge` 1.2.x)
 
 The web halves live in `app/javascript/controllers/bridge/`. They are attached to
-a hidden element rendered only for native requests inside an organization.
+a hidden element rendered only for native requests inside an organization, except
+`swipe-back`, which goes on the control it's for.
 
 ### `barcode-scanner`
 
@@ -138,6 +139,19 @@ before 2.1.0 build 33) never shows a button that does nothing. A popover on iPad
 | Direction | Event | Data |
 |---|---|---|
 | web → native | `print` | `{ title }`: the print job's name (else "Magpie") |
+
+### `swipe-back` (iOS, ADR-094)
+Since iOS 26 a swipe to the right anywhere on a screen goes back (`interactiveContentPopGestureRecognizer`), and it
+took over the counter's thumbwheel, which is dragged sideways. `bridge--swipe-back` sits on each thumbwheel
+(`stock_counts/_tally`, `shared/_counter`) rather than on the hidden element: it sends `off` when the first one
+connects and `on` when the last one goes. `MagpieWebViewController` keeps that screen's choice and applies it when the
+screen has appeared (not before, or coming back to it with a swipe would cancel the swipe), and turns the swipe back
+on as the screen goes, for the next screen in the same navigation controller. The swipe from the left edge and the
+back button still go back. iOS before 26 and Android have only the edge swipe, which the thumbwheel is clear of.
+
+| Direction | Event | Data |
+|---|---|---|
+| web → native | `off`, `on` | `{}` |
 
 ### `offline-queue`
 
