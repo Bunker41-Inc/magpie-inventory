@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The tab bar's background (activity_main's bottom_nav): a 1dp hairline on top of the surface, as the web's tab bar
+     (border-t border-line over bg-surface). It fills the bar's bottom padding too, so it runs down behind the
+     system's navigation buttons (TabsController#applyWindowInsets). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/tab_bar_line" />
+    <item android:top="1dp" android:drawable="@color/tab_bar_background" />
+</layer-list>

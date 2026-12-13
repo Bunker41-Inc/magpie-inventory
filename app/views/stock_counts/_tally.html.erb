@@ -60,7 +60,7 @@
     <%# Drag the ribs for one at a time (pointer only: the keys, plunger and typing do the same), or ten at a time. %>
     <div class="head-hide-scanning grid grid-cols-[4rem_1fr_4rem] gap-2 items-center">
       <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyMinusTen" data-role="minus-ten" data-take-off>−10</button>
-      <div class="thumbwheel" data-role="ribs" aria-hidden="true"
+      <div class="thumbwheel" data-role="ribs" aria-hidden="true" data-controller="bridge--swipe-back"
            data-action="pointerdown->count-session#wheelGrab pointermove->count-session#wheelDrag pointerup->count-session#wheelLetGo pointercancel->count-session#wheelCancel"></div>
       <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="count-session#tallyPlusTen" data-role="plus-ten">+10</button>
     </div>

@@ -1,5 +1,6 @@
 package ca.bunker41.magpie.main
 
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.ViewCompat
@@ -134,6 +135,13 @@ class TabsController(
 
     private fun updateVisibility() {
         bottomNav.isVisible = tabsShown && !keyboardVisible && !destinationIsModal
+        // The tab bar runs down behind the system's navigation buttons, so they sit on it, as Android's edge-to-edge
+        // guidance and the web's tab bar do. With 3-button navigation Android otherwise lays a translucent white scrim
+        // behind them, a second, whiter band under the bar. While the bar is hidden (signed out, the keyboard up, a
+        // modal) the page is behind the buttons instead, so the scrim comes back for them.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            activity.window.isNavigationBarContrastEnforced = !bottomNav.isVisible
+        }
     }
 
     private companion object {

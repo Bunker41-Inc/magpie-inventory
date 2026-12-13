@@ -28,7 +28,8 @@ web view. Native code never sees or stores a password.
 ## 2. Bridge components (`@hotwired/hotwire-native-bridge` 1.2.x)
 
 The web halves live in `app/javascript/controllers/bridge/`. They are attached to
-a hidden element rendered only for native requests inside an organization.
+a hidden element rendered only for native requests inside an organization, except
+`swipe-back`, which goes on the control it's for.
 
 ### `barcode-scanner`
 
@@ -139,6 +140,19 @@ before 2.1.0 build 33) never shows a button that does nothing. A popover on iPad
 |---|---|---|
 | web → native | `print` | `{ title }`: the print job's name (else "Magpie") |
 
+### `swipe-back` (iOS, ADR-094)
+Since iOS 26 a swipe to the right anywhere on a screen goes back (`interactiveContentPopGestureRecognizer`), and it
+took over the counter's thumbwheel, which is dragged sideways. `bridge--swipe-back` sits on each thumbwheel
+(`stock_counts/_tally`, `shared/_counter`) rather than on the hidden element: it sends `off` when the first one
+connects and `on` when the last one goes. `MagpieWebViewController` keeps that screen's choice and applies it when the
+screen has appeared (not before, or coming back to it with a swipe would cancel the swipe), and turns the swipe back
+on as the screen goes, for the next screen in the same navigation controller. The swipe from the left edge and the
+back button still go back. iOS before 26 and Android have only the edge swipe, which the thumbwheel is clear of.
+
+| Direction | Event | Data |
+|---|---|---|
+| web → native | `off`, `on` | `{}` |
+
 ### `offline-queue`
 
 Durable native copy of pending offline operations, replayed even when the web
@@ -194,6 +208,13 @@ Replay rules (native):
   sign-in pages and `/organizations/new`, and leaves it for anything else (the
   offline page). The answer is kept for the next launch so the bar doesn't
   flash; a new install starts without it.
+* On Android the tab bar looks like the web's: white (dark: `#141922`) with a
+  hairline on top (`tab_bar_background`), not Material's tinted surface. It runs
+  down behind the system's navigation buttons, edge to edge, so they sit on it.
+  While it shows, `TabsController` turns off the translucent scrim Android puts
+  behind 3-button navigation (`isNavigationBarContrastEnforced`), which would
+  otherwise paint a second, whiter band. When the bar is hidden (signed out,
+  keyboard up, a modal), the scrim comes back because the page is behind the buttons.
 * Modal context for forms per path configuration. `/scan` is a modal (older
   builds' hand-off); `/scan?open=1` is pushed with pull-to-refresh off (rules
   see the query string).

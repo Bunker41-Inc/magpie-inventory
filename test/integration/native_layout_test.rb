@@ -4,13 +4,14 @@ require "test_helper"
 class NativeLayoutTest < ActionDispatch::IntegrationTest
   NATIVE = { "User-Agent" => "Magpie iOS/1.0.0; Hotwire Native iOS; Turbo Native iOS; bridge-components: [barcode-scanner]" }.freeze
   WEB_VIEWPORT = "width=device-width,initial-scale=1,viewport-fit=cover".freeze
-  NATIVE_VIEWPORT = "width=device-width,initial-scale=1".freeze
+  NATIVE_VIEWPORT = "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no".freeze
 
   setup { @org, @user, = setup_org }
 
   # With viewport-fit=cover, WebKit leaves the top of the page under the
-  # native title bar instead of keeping content clear of it.
-  test "the installed web app draws under the status bar; the native apps keep content below their title bar" do
+  # native title bar instead of keeping content clear of it. The apps don't
+  # zoom (ADR-094); browsers do.
+  test "the installed web app draws under the status bar; the native apps keep content below their title bar and don't zoom" do
     get new_user_session_path
     assert_select "meta[name=viewport][content=?]", WEB_VIEWPORT
     get new_user_session_path, headers: NATIVE

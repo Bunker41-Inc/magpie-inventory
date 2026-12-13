@@ -25,7 +25,7 @@
 
   <div class="grid grid-cols-[4rem_1fr_4rem] gap-2 items-center">
     <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="counter#minusTen" data-counter-target="takeOff">−10</button>
-    <div class="thumbwheel" data-counter-target="ribs" aria-hidden="true"
+    <div class="thumbwheel" data-counter-target="ribs" aria-hidden="true" data-controller="bridge--swipe-back"
          data-action="pointerdown->counter#wheelGrab pointermove->counter#wheelDrag pointerup->counter#wheelLetGo pointercancel->counter#wheelCancel"></div>
     <button type="button" class="btn-secondary btn-key h-11 px-0 font-mono text-[14px]" data-action="counter#plusTen">+10</button>
   </div>

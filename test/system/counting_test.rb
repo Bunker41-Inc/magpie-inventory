@@ -253,8 +253,9 @@ class CountingSystemTest < ApplicationSystemTestCase
     tape_line = count.lines.find_by!(item: tape)
     Timeout.timeout(5) { sleep 0.05 until tape_line.reload.counted_quantity == 14 && tape_line.entries.count == 5 }
     assert_equal({ box.id.to_s => "1" }, tape_line.entries.order(:id).first.packs)
-    # Dragging the thumbwheel: one for each rib (16 px) that passes, sent as one entry when it's let go.
-    wheel = find("[data-role='ribs']")
+    # Dragging the thumbwheel: one for each rib (16 px) that passes, sent as one entry when it's let go. In the iPhone
+    # app it turns off iOS's swipe back from anywhere, which took the drag (ADR-094).
+    wheel = find("[data-role='ribs'][data-controller~='bridge--swipe-back']")
     page.driver.browser.action.move_to(wheel.native).click_and_hold.move_by(48, 0).release.perform
     assert_selector "[data-role='wheels'][data-value='17']"
     page.driver.browser.action.move_to(wheel.native).click_and_hold.move_by(-32, 0).release.perform
