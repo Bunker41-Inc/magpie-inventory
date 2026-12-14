@@ -41,7 +41,7 @@ class AccessibilityTestCase < ApplicationSystemTestCase
       key = pattern(url)
       next if seen.key?(key)
       seen[key] = url
-      visit url
+      load_page(url)
       yield key if block_given?
       violations = axe_violations
       findings["#{key}  (#{url.sub(%r{\Ahttps?://[^/]+}, '')})"] = violations if violations.any?
@@ -49,6 +49,17 @@ class AccessibilityTestCase < ApplicationSystemTestCase
     end
     [ findings, seen ]
   end
+
+  # A page that doesn't load at all shows Chrome's own error page, which axe then reports as a page with no main
+  # landmark (once on CI, for /users/sign_in). One more try; a page that still doesn't load fails with Chrome's reason.
+  def load_page(url)
+    visit url
+    return unless browser_error_page?
+    visit url
+    flunk "#{url} didn't load: #{page.evaluate_script("document.querySelector('.error-code')?.textContent")}" if browser_error_page?
+  end
+
+  def browser_error_page? = page.evaluate_script("location.protocol") == "chrome-error:"
 
   def links
     hrefs = page.evaluate_script(<<~JS)
