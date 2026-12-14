@@ -3,6 +3,14 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.14 (2026-12-14)
+
+* The features page on the public site says count freshness is on Counts, where it is. It used to say Home.
+* The iPhone app 2.1.2, with 2.3.13's thumbwheel fix, is uploaded to App Store Connect. It reaches the App Store once
+  Apple has reviewed it.
+* Nothing else changes in how Magpie works. Some automated tests that failed now and then were made reliable, and the
+  docs on testing, the iPhone and Android apps and hand scanners were brought up to date.
+
 ## 2.3.13 (2026-12-13)
 
 * Quick taps on the counter's + and − keys no longer zoom the page. A double tap anywhere never zooms now, in the apps
