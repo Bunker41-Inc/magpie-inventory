@@ -445,7 +445,7 @@ module Marketing
       [ "Review before stock changes", "Every difference decided first, recounts when something's off." ],
       [ "Schedules and cycle counts", "Daily, weekly or monthly, least recently counted first." ],
       [ "Accuracy", "Recorded for every count, and a month-by-month trend by site." ],
-      [ "Count freshness", "What's been counted lately and what hasn't, on Home." ],
+      [ "Count freshness", "What's been counted lately and what hasn't, on Counts." ],
       [ "Count in packs", "Count \"3 cases of 12\" and get 36." ],
       [ "From a count to an order", "Turn what a count found short into purchase orders." ]
     ] ],

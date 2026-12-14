@@ -143,6 +143,12 @@ class ItemSearchTest < ActiveSupport::TestCase
       { organization_id: @org.id, number: 1000 + n, code: "T#{n.to_s.rjust(6, '0')}", name: "#{kinds[n % 15].capitalize} #{nouns[(n / 15) % 20]} #{n}",
         sku: "SK-#{n}", part_numbers: [ "PN-#{n * 7}" ], created_at: now, updated_at: now }
     end)
+    # Both search indexes keep new entries in a pending list until it fills, and earlier tests' rolled-back items stay in
+    # it, so its size depends on the test order, and a full one can make an organization-wide scan look cheaper. A
+    # server's lists are emptied by autovacuum; here they're emptied by hand so the plan is the same every run.
+    %w[index_items_on_search_vector index_items_on_search_text_trgm].each do |index|
+      Item.connection.execute("SELECT gin_clean_pending_list('#{index}'::regclass)")
+    end
     Item.connection.execute("ANALYZE items")
 
     explained = Item.transaction do
