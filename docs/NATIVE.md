@@ -2,7 +2,8 @@
 
 The iOS and Android apps are thin native shells around the Rails app. Rails
 renders nearly every screen; native code exists only where the device adds real
-value: camera scanning, haptics, durable offline storage, push and lifecycle.
+value: camera scanning, haptics, durable offline storage, Bluetooth label printing,
+widgets and lifecycle. Push isn't built yet.
 **No inventory business logic lives in Swift or Kotlin.**
 
 ```
@@ -247,5 +248,12 @@ Replay rules (native):
 ## 4. Build & test
 
 See `native/ios/README.md` and `native/android/README.md` for exact commands.
-The apps build and pass their unit tests on the simulator and emulator; they haven't
-been tested on physical devices or submitted to the stores.
+The apps build and pass their unit tests: 70 on iOS and 66 on Android (2026-12-14).
+
+Both are in the stores. The iPhone and iPad app is version 2 of the existing App Store
+listing (ADR-055), and the Android app has been on Google Play since 2026-12-12. Both
+run on phones. On a physical device, only hand scanners have been tried and written
+down: one generic Bluetooth scanner, in the iPhone and Android apps and a browser
+(docs/HAND_SCANNERS.md). The cameras, sending the offline queue in the background
+(BGTaskScheduler, WorkManager), Universal Links and App Links, and Phomemo printing
+haven't been written down as tried on a device (docs/TESTING.md §7).
