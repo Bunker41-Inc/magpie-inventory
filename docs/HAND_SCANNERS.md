@@ -107,7 +107,8 @@ inventory code changes.
   shortcut bar to bring it back.
 * In a box that takes text, the scanner types its prefix and suffix too.
 * A scanner whose keys arrive as `Unidentified` (some Android setups) is only read with the cursor in a number box.
-* Nothing here has been tried on a physical scanner yet (below).
+* Only one physical scanner has been tried: a generic Bluetooth scanner (2026-12-11, the checklist below). USB
+  scanners and rugged devices haven't been.
 
 ## 5. Physical hardware checklist
 

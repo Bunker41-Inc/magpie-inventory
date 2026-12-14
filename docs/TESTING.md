@@ -1,6 +1,6 @@
 # Testing
 
-> Status: living document. Last run 2026-11-25.
+> Status: living document. Last run 2026-12-14.
 
 ## 1. Definition of done
 
@@ -44,19 +44,19 @@ cd native/ios && xcodegen generate && xcodebuild -scheme Magpie \
 cd native/android && ./gradlew testDebugUnitTest assembleDebug
 ```
 
-## 3. Latest results (2026-11-25)
+## 3. Latest results (2026-12-14)
 
 | Suite | Result |
 |---|---|
-| `bin/rails test` | **566 runs, 7345 assertions, 0 failures, 0 errors** |
-| `bin/rails test:system` | **71 runs, 0 failures on CI** (includes the accessibility audit, ~2.5 min in all). One browser at a time: `ApplicationSystemTestCase` sets `parallelize(workers: 1)`, since past 50 tests Rails would start ten Chromes at once. Chrome 158 + Capybara 3.40 need the storage-reset workaround in `test/application_system_test_case.rb` |
-| RuboCop | 538 files, no offenses |
+| `bin/rails test` | **898 runs, 13304 assertions, 0 failures, 0 errors** (CI, develop `609915a`) |
+| `bin/rails test:system` | **188 runs, 1483 assertions, 0 failures on CI**, split across four machines by recorded timings (`script/system_test_shard.rb`); includes the accessibility audit. One browser at a time: `ApplicationSystemTestCase` sets `parallelize(workers: 1)`, since past 50 tests Rails would start ten Chromes at once. Chrome 158 + Capybara 3.40 need the storage-reset workaround in `test/application_system_test_case.rb` |
+| RuboCop | 652 files, no offenses |
 | Brakeman 8.1.1 | 0 warnings (3 reviewed false positives in `config/brakeman.ignore`) on Ruby 3.4.13 |
-| bundler-audit | No vulnerabilities (Puma 8.0.4) |
-| `inventory:verify` (dev DB incl. 100k-item benchmark org) | All ledgers consistent |
-| iOS (`xcodebuild test`) | TEST SUCCEEDED, 41 tests (5 for the widgets' snapshot, ADR-059) |
-| Android (`testDebugUnitTest assembleDebug`) | 49 tests, 0 failures; debug APK builds |
-| Production image | Built `linux/amd64`; booted on an empty database (migrations ran, seeds skipped); sign-up, organization setup, item form, favorites, ledger post + idempotent replay, append-only trigger, Solid Queue jobs and Devise email rendering all checked |
+| bundler-audit | No vulnerabilities (Puma 8.1.4) |
+| `inventory:verify` (dev DB: 12 organizations, the largest with 30,000 items) | All ledgers consistent |
+| iOS (`xcodebuild test`) | TEST SUCCEEDED, 70 tests, 0 failures |
+| Android (`testDebugUnitTest assembleDebug`) | 66 tests, 0 failures; debug APK builds |
+| Production image (2026-11-25; production has run the image since 2026-12-01) | Built `linux/amd64`; booted on an empty database (migrations ran, seeds skipped); sign-up, organization setup, item form, favorites, ledger post + idempotent replay, append-only trigger, Solid Queue jobs and Devise email rendering all checked |
 
 ## 4. What the suites cover
 
@@ -158,7 +158,7 @@ cd native/android && ./gradlew testDebugUnitTest assembleDebug
 | G — serialized tool checkout/return/history | `workflows_test.rb` |
 | H — PO approval + partial receipts | `workflows_test.rb`, `workflow_pages_test.rb` |
 | I — tenant isolation | `tenant_isolation_test.rb`, `api_test.rb`, `tenant_streams_channel_test.rb` |
-| J — native shells | iOS/Android unit tests + simulator/emulator builds pass; camera scanning, background replay and push **not verified on devices** |
+| J — native shells | iOS/Android unit tests + simulator/emulator builds pass; both apps are in the stores and run on phones; a generic Bluetooth hand scanner tried in both (docs/HAND_SCANNERS.md); camera scanning and background replay **not written down as verified on devices**; push not built |
 
 ## 6. Performance benchmark
 
@@ -184,7 +184,9 @@ Query times are database time for the query objects, not full page renders.
 ## 7. Not covered by automated tests
 
 * Live camera decoding on phones (web) and on devices (native).
-* Native background replay, push notifications, Universal/App Links on real devices.
+* Native background replay and Universal/App Links on real devices. Push notifications aren't built.
+* Phomemo label printing with a real printer (ADR-063).
+* Hand scanners other than one generic Bluetooth scanner (docs/HAND_SCANNERS.md §5).
 * Stripe Checkout/portal against a Stripe sandbox (webhook handling is tested with signed payloads).
 * Purchase order charge totals (tax/shipping/discount arithmetic).
 * Screen-reader and other assistive-technology testing by people (ACCESSIBILITY.md §5).

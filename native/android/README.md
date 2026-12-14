@@ -360,7 +360,7 @@ Last run 2026-11-11 on macOS (Apple Silicon), JDK 21.0.13, Gradle 9.8.2 wrapper.
 | Check | Result |
 |---|---|
 | `./gradlew assembleDebug` (also with `--rerun-tasks --no-build-cache`) | BUILD SUCCESSFUL |
-| `./gradlew testDebugUnitTest` | 49 tests, 0 failures, 0 errors, 0 skipped (7 classes) |
+| `./gradlew testDebugUnitTest` | 66 tests, 0 failures, 0 errors, 0 skipped (11 classes), run again 2026-12-14 with `assembleDebug` |
 | Mutation spot-check | Breaking the debounce boundary and the 401 branch made the matching tests fail (then reverted) |
 | `./gradlew lintDebug` | 0 errors, 17 warnings (targetSdk/compileSdk 36 by design, dependency bumps that need compileSdk 37, cosmetic) |
 | `./gradlew assembleRelease` (R8 + resource shrinking, unsigned) | BUILD SUCCESSFUL |
