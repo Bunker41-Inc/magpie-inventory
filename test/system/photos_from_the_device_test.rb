@@ -23,7 +23,7 @@ class PhotosFromTheDeviceTest < ApplicationSystemTestCase
   test "a list's photos are kept on the device and shown from there, without asking the server" do
     visit list
     wait_for_thumbs(3)
-    page.document.synchronize { raise Capybara::ExpectationNotMet, "photos not kept" unless kept_photos == 3 }
+    wait_for_kept_photos(3)
 
     thumbs = page.evaluate_script("[...new Set([...document.querySelectorAll('img[src*=\"variant=thumb\"]')].map(i => i.src))]")
     answers = nil
@@ -35,6 +35,7 @@ class PhotosFromTheDeviceTest < ApplicationSystemTestCase
   test "a full-size photo isn't kept, and signing out takes the kept ones off the device" do
     visit list
     wait_for_thumbs(3)
+    wait_for_kept_photos(3)
     original = file_path(@items[0].photos.first.blob.signed_id, script_name: "/o/#{@org.slug}")
     assert_equal "200 image/png", fetch(original)
     assert_equal 3, kept_photos
@@ -61,6 +62,11 @@ class PhotosFromTheDeviceTest < ApplicationSystemTestCase
   def wait_for_thumbs(count)
     script = "[...document.querySelectorAll('img[src*=\"variant=thumb\"]')].filter(i => i.checkVisibility() && i.complete && i.naturalWidth > 0).length"
     page.document.synchronize { raise Capybara::ExpectationNotMet, "thumbnails not shown" unless page.evaluate_script(script) >= count }
+  end
+
+  # The worker answers a photo first and keeps it afterwards, so a photo can be on screen before it's kept.
+  def wait_for_kept_photos(count)
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "photos not kept" unless kept_photos == count }
   end
 
   def kept_photos = page.evaluate_async_script("caches.open('photos-v1').then(c => c.keys()).then(k => arguments[0](k.length), () => arguments[0](-1))")
