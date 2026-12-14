@@ -60,6 +60,8 @@ class EverydayStockWorkTest < ApplicationSystemTestCase
     post_stock(@org, @owner, [ ledger_line(milk, @shop, 6, "receipt", lot: old), ledger_line(milk, @shop, 12, "receipt", lot: fresh) ])
     visit in_org(@org, "/waste?item_id=#{milk.id}&location_id=#{@shop.id}&lot_id=#{fresh.id}")
     assert_field "quantity", with: "1"
+    # The page shows 1 before its script starts, and a lot chosen before then changes nothing.
+    wait_for_controller "place-stock"
     select "B13", from: "Which lot?"
     assert_field "quantity", with: "6"
     select "B14", from: "Which lot?"
@@ -80,5 +82,12 @@ class EverydayStockWorkTest < ApplicationSystemTestCase
     find("input[type=search]").fill_in with: "zzqx"
     assert_text "No items match “zzqx”."
     assert_no_link "Hammer drill"
+  end
+
+  private
+
+  def wait_for_controller(name)
+    script = "!!window.Stimulus?.getControllerForElementAndIdentifier(document.querySelector(\"[data-controller~='#{name}']\"), '#{name}')"
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "#{name} not started" unless page.evaluate_script(script) }
   end
 end
