@@ -1,0 +1,12 @@
+<h1 style="font-size:20px;margin:0 0 8px">Sponsorship inquiry from <%= @inquiry.organization %></h1>
+<% if @inquiry.message %><div style="white-space:pre-wrap;border-left:3px solid #c9d0da;padding:4px 0 4px 12px;margin:12px 0 20px"><%= @inquiry.message %></div><% end %>
+<table cellpadding="0" cellspacing="0" style="font-size:14px;line-height:1.5">
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">From</td><td><%= @inquiry.name %> &lt;<%= @inquiry.email %>&gt;</td></tr>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Job title</td><td><%= @inquiry.job_title || "Not given" %></td></tr>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Organization</td><td><%= @inquiry.organization %></td></tr>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Website</td><td><%= @inquiry.website || "Not given" %></td></tr>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Level</td><td><%= @inquiry.level_name %></td></tr>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Interested in</td><td><%= @inquiry.interest_names.to_sentence.presence || "Not given" %></td></tr>
+  <tr><td style="color:#666;padding:2px 16px 2px 0;vertical-align:top">Sent</td><td><%= l(@sent_at, format: :long) %> (<%= @sent_at.zone %>)</td></tr>
+</table>
+<p style="color:#666;font-size:13px;margin-top:20px">Sent with the form on <%= Brand.name %>'s sponsors page. The website is as they typed it: check it before opening it. Reply to this email to answer <%= @inquiry.name %> directly.</p>

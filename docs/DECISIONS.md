@@ -1940,6 +1940,35 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * Linked from the open source page, the footer, the sitemap and llms.txt; it shares the open source page's link
   preview. Rechecking means reading the listed pages again and changing `OPEN_SOURCE_COMPARED_ON`.
 
+## ADR-097 Founding sponsors
+* **Context.** Magpie is open source and free to run, and the hosted service is free during the beta. Paying the
+  people who build and maintain it, testing on real hardware, and the servers behind it need money that doesn't come
+  from locking features away. Hardware makers, platforms and technology companies have reasons to want open inventory
+  software to grow, and nothing on the site asked them.
+* **Decision.** `/sponsors` (public site only) is a corporate sponsorship program, not a donation appeal, an
+  investment or a checkout. Four yearly levels in Canadian dollars (Sponsorship::TIERS: Community Sponsor $1,000,
+  Supporting Partner $5,000, Technology Partner $10,000, Founding Patron $25,000), each including the one before,
+  and custom partnerships for larger, multi-year, equipment or infrastructure support. The page says plainly that
+  sponsorship gives no equity, ownership, exclusivity or control over technical direction; that integration work is
+  agreed in writing and isn't guaranteed; that Bunker41 Inc. administers the money; and that there's no foundation or
+  charity, so it isn't a charitable donation. It's set up so it could move to an independent foundation later.
+* **Today and planned are never mixed.** "More than an inventory application" (Sponsorship::CAPABILITIES) puts what
+  the product does now beside what's planned; the roadmap (Sponsorship::ROADMAP) is the next twelve months by theme,
+  without dates, each item marked "Planned" or "Groundwork in place". Every "today" is in the product or its docs,
+  every "planned" is in REMAINING_WORK, and hardware is only said to work once tried on a real device (so far one
+  generic Bluetooth scanner, docs/HAND_SCANNERS.md). Offline counting is listed as done, not as future work.
+* **The inquiry form** (SponsorshipInquiry) is emailed to the support address with the sender as Reply-To, like Send
+  feedback (ADR-037), and isn't stored. Nothing is emailed to the address typed in: a public form mustn't be a way to
+  email strangers. Spam: a field people can't see, a signed time the form was shown (sent within 3 seconds, it's a
+  bot; open over a day, it's shown again to check), and 5 inquiries an hour per address. Bots are shown the thank-you
+  page, so they don't adapt. Mistakes are listed above the form with focus there, each linking to (and focusing) its
+  field, and said again under the field. The Privacy Policy names the inquiries.
+* **Sponsors** are listed only from `config/sponsors.yml`, once an agreement is signed and the sponsor has agreed to
+  how it's named; the list starts empty and the page shows no placeholders. `sponsors/_wall` shows them by level,
+  highest first, linking with `rel="sponsored"`.
+* Linked from the menu, the footer, a line on the home page's open source section, the sitemap, llms.txt, the README
+  and GitHub's Sponsor button (`.github/FUNDING.yml`). Its own link preview (the `sponsors` share card).
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

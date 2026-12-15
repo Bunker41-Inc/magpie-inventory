@@ -100,6 +100,14 @@ The web app is live at [magpieinventory.com](https://magpieinventory.com), in be
 iPad app is on the [App Store](https://apps.apple.com/app/id6742420624) and the Android app on
 [Google Play](https://play.google.com/store/apps/details?id=ca.bunker41.magpie).
 
+## Sponsoring Magpie
+
+Magpie is developed and maintained by Bunker41 Inc., in Sault Ste. Marie, Ontario. Hardware makers, platforms and
+technology companies that want open inventory software to grow can become founding sponsors: the levels, what
+sponsorship supports, what's planned and how to start are at
+[magpieinventory.com/sponsors](https://magpieinventory.com/sponsors). Sponsorship provides no equity, exclusivity or
+control over the project, and it isn't a charitable donation.
+
 ## License
 
 Copyright © 2026 Bunker41 Inc.

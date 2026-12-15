@@ -1,0 +1,15 @@
+Sponsorship inquiry from <%= @inquiry.organization %>
+<% if @inquiry.message %>
+
+<%= @inquiry.message %>
+<% end %>
+
+From: <%= @inquiry.name %> <<%= @inquiry.email %>>
+Job title: <%= @inquiry.job_title || "Not given" %>
+Organization: <%= @inquiry.organization %>
+Website: <%= @inquiry.website || "Not given" %>
+Level: <%= @inquiry.level_name %>
+Interested in: <%= @inquiry.interest_names.to_sentence.presence || "Not given" %>
+Sent: <%= l(@sent_at, format: :long) %> (<%= @sent_at.zone %>)
+
+Sent with the form on <%= Brand.name %>'s sponsors page. The website is as they typed it: check it before opening it. Reply to this email to answer <%= @inquiry.name %> directly.
