@@ -9,8 +9,8 @@ class AccessibilityPhoneDarkTest < AccessibilityTestCase
     findings, visited = crawl(in_org(@org, "/"), extra: [ "/account", in_org(@org, "/counts/#{@review_count.id}/review?filter=all"),
                                                        in_org(@org, "/notifications?tab=attention&group=#{@alert_group.key}"),
                                                        in_org(@org, "/scan") ]) do |key|
-      overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-      overflowing << "#{key} (#{overflow}px)" if overflow.positive?
+      overflow = sideways_overflow
+      overflowing << "#{key} (#{overflow})" if overflow
     end
     report("phone-dark", findings, visited)
     assert_includes visited.keys, "/o/:org/scan"
