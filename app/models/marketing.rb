@@ -523,7 +523,7 @@ module Marketing
       [ "Open source", "AGPL-3.0: read the code, or run your own copy on your own server." ]
     ] ],
     [ "Any device", "layout-grid", [
-      [ "Phones, tablets and computers", "The iPhone and iPad app, or the browser on anything else, installed to the home screen like an app." ],
+      [ "Phones, tablets and computers", "The iPhone, iPad and Android apps, or the browser on anything else, installed to the home screen like an app." ],
       [ "Light and dark", "Follows the device, or choose." ],
       [ "Accessible", "Every screen checked automatically against WCAG 2.2 AA, in light and dark." ]
     ] ]
@@ -586,6 +586,59 @@ module Marketing
       [ "Scheduled report emails", [ :no, "Not yet" ], [ :yes ], [ :unknown ] ],
       [ "Slack and Teams alerts", [ :no ], [ :yes ], [ :unknown ] ],
       [ "Sign in with Google or Apple", [ :no ], [ :unknown ], [ :yes, "On the web" ] ]
+    ] ]
+  ].freeze
+
+  # Open source inventory software side by side, for /open-source-inventory-software (ADR-096). From each project's
+  # own website, documentation, README and store listings, read on OPEN_SOURCE_COMPARED_ON; licences from each
+  # repository. The same answers as COMPARISON: :unknown is "not in their public documentation". Odoo is its open
+  # source edition, Community; where only Enterprise has something, the note says so.
+  OPEN_SOURCE_COMPARED_ON = "December 14, 2026"
+  OpenSourceProject = Data.define(:name, :fits, :site, :sources)
+  OPEN_SOURCE_PROJECTS = [
+    OpenSourceProject.new("InvenTree", "Parts management and stock control, with part tracking and plugins.", "https://inventree.org/", [
+      "https://github.com/inventree/InvenTree", "https://docs.inventree.org/en/latest/start/", "https://docs.inventree.org/en/latest/stock/",
+      "https://docs.inventree.org/en/latest/stock/adjust/", "https://docs.inventree.org/en/latest/barcodes/", "https://docs.inventree.org/en/latest/app/",
+      "https://apps.apple.com/app/inventree/id1581731101" ]),
+    OpenSourceProject.new("Odoo Community", "A suite of business apps, CRM and accounting among them, with Inventory as one app.", "https://www.odoo.com/", [
+      "https://github.com/odoo/odoo", "https://www.odoo.com/page/editions", "https://www.odoo.com/app/inventory", "https://www.odoo.com/pricing",
+      "https://www.odoo.com/documentation/20.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html",
+      "https://www.odoo.com/documentation/20.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/warehouses.html",
+      "https://www.odoo.com/documentation/20.0/applications/general/offline_mode.html", "https://hub.docker.com/_/odoo" ]),
+    OpenSourceProject.new("ERPNext", "A whole ERP, with accounting and manufacturing beside stock.", "https://frappe.io/erpnext", [
+      "https://github.com/frappe/erpnext", "https://frappe.io/erpnext/pricing", "https://frappe.io/erpnext/mobile",
+      "https://frappe.io/blog/announcements/introducing-frappe-mobile", "https://docs.frappe.io/erpnext/user/manual/en/stock-reconciliation",
+      "https://docs.frappe.io/erpnext/user/manual/en/warehouse", "https://docs.frappe.io/erpnext/user/manual/en/stock/articles/track-items-using-barcode",
+      "https://github.com/frappe/frappe_docker" ]),
+    OpenSourceProject.new("Snipe-IT", "IT asset management: equipment and software licences, assigned to people and audited.", "https://snipeitapp.com/", [
+      "https://github.com/grokability/snipe-it", "https://snipeitapp.com/features", "https://snipeitapp.com/pricing",
+      "https://snipe-it.readme.io/docs/snipe-it-mobile", "https://snipe-it.readme.io/docs/docker" ]),
+    OpenSourceProject.new("HomeBox", "Inventory and organization for the things in a home.", "https://homebox.software/", [
+      "https://github.com/sysadminsmedia/homebox", "https://homebox.software/en/", "https://homebox.software/en/quick-start/install/",
+      "https://homebox.software/en/user-guide/locations/", "https://homebox.software/en/user-guide/tips-tricks/" ]),
+    OpenSourceProject.new("OpenBoxes", "Warehouse and inventory management, first built for medical supplies and used in healthcare facilities.", "https://openboxes.com/", [
+      "https://github.com/openboxes/openboxes", "https://openboxes.com/features/", "https://openboxes.com/pricing/",
+      "https://help.openboxes.com/article/485-perform-cycle-count", "https://docs.openboxes.com/en/latest/admin-guide/installation/" ])
+  ].freeze
+  # Magpie first, then OPEN_SOURCE_PROJECTS in order.
+  OPEN_SOURCE_COMPARISON = [
+    [ "Running it", [
+      [ "Licence", [ :yes, "AGPL-3.0" ], [ :yes, "MIT" ], [ :yes, "LGPL-3.0" ], [ :yes, "GPL-3.0" ], [ :yes, "AGPL-3.0" ], [ :yes, "AGPL-3.0" ], [ :yes, "EPL-1.0" ] ],
+      [ "Hosted by the people who make it", [ :yes ], [ :no ], [ :partial, "Odoo Online runs the Enterprise edition" ], [ :yes, "Frappe Cloud" ], [ :yes ], [ :no ], [ :yes, "OpenBoxes Lift" ] ],
+      [ "Installs with Docker", [ :yes, "One install script" ], [ :yes ], [ :yes, "An official image" ], [ :yes, "frappe_docker" ], [ :yes ], [ :yes ],
+        [ :partial, "A separate repository, last changed May 2024" ] ]
+    ] ],
+    [ "Phones and counting", [
+      [ "Apps in the App Store and Google Play", [ :yes, "They sign in to the hosted service only" ], [ :yes ], [ :no, "The mobile apps need Enterprise" ],
+        [ :no, "Frappe withdrew its app in 2022" ], [ :partial, "In beta: Google Play, and TestFlight on iPhone" ], [ :unknown ], [ :unknown, "App code to build yourself" ] ],
+      [ "Stock counts", [ :yes, "Several people at once" ], [ :yes, "A Count Stock action" ], [ :yes, "Physical inventory and cycle counts" ],
+        [ :yes, "Stock reconciliation" ], [ :partial, "Audits of assets" ], [ :unknown ], [ :yes, "Cycle counts" ] ],
+      [ "Counting with no connection", [ :yes, "In the browser and the apps" ], [ :unknown ], [ :unknown, "Offline barcode scanning is in Enterprise" ],
+        [ :unknown ], [ :unknown ], [ :unknown ], [ :unknown ] ],
+      [ "Barcodes with a phone's camera", [ :yes ], [ :yes, "In the app, or a webcam on the web" ], [ :no, "The Barcode app is in Enterprise" ],
+        [ :unknown, "Hand scanners are documented" ], [ :yes, "In the beta app" ], [ :unknown, "A built-in QR code reader" ], [ :yes ] ],
+      [ "Stock in several places", [ :yes, "Sites, with moves between them" ], [ :yes, "Nested locations" ], [ :yes, "Warehouses, with moves between them" ],
+        [ :yes, "A tree of warehouses" ], [ :yes, "Locations for assets" ], [ :yes, "Nested locations" ], [ :yes, "Many facilities" ] ]
     ] ]
   ].freeze
 
@@ -940,6 +993,24 @@ module Marketing
   )
 
   def self.count_app_faq = [ *COUNT_APP.faq, *faq.select { |question, _| question.in?([ "How much does it cost?", "Is there an app to download?" ]) } ]
+
+  # The open source page's questions: what the licence allows, running your own copy, and what it's for. Every answer
+  # is from the page, the licence or the help (Help › Devices for the store apps).
+  def self.open_source_faq
+    [
+      [ "Is #{Brand.name} really open source?",
+        "Yes. All of its code is on GitHub under the GNU Affero General Public License, version 3: the same code this site runs, with every feature." ],
+      [ "Can we use it in our business?",
+        "Yes, for anything, and you can change it however you like. If you share a changed version, or let other people use one over the internet, offer them its complete source code under the same licence." ],
+      [ "How do we install it on our own server?",
+        "Run the install script from the repository on any computer or server with Docker and 2 GB of memory. It sets up the app, its database and nightly backups, with HTTPS on your own domain. You look after the server, its backups and updates." ],
+      [ "Does our own copy have every feature?",
+        "Yes, it's the same code. The iPhone and Android apps from the stores sign in to the hosted service only, so on your own server people use #{Brand.name} in a browser, where they can add it to their home screen." ],
+      [ "What kind of inventory is it for?",
+        "Stock a business keeps, uses or sells, in one place or many: stores, stockrooms, vans, kitchens and job sites. Teams count together on phones, even with no signal, move stock between sites, order and receive, and check tools out. It isn't an accounting system." ],
+      *faq.select { |question, _| question == "How much does it cost?" }
+    ]
+  end
 
   # Canada's page (ADR-092): made here, data kept here, and the city pages, for "Canadian inventory software".
   def self.canada_faq

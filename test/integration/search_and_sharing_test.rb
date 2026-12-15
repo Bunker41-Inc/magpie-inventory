@@ -133,7 +133,8 @@ class SearchAndSharingTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "text/plain", response.media_type
     body = response.body
-    assert body.start_with?("# #{Brand.name}\n\n> #{Brand.name} is inventory software")
+    assert body.start_with?("# #{Brand.name}\n\n> #{Brand.name} is open source inventory management software")
+    assert_includes body, "as an app for iPhone, iPad and Android"
     [ root_url, features_url, compare_url, open_source_url, releases_url, llms_full_url, Marketing::APP_STORE_URL, Marketing::PLAY_STORE_URL ].each { |url| assert_includes body, "(#{url})" }
     Marketing::INDUSTRIES.each { |industry| assert_includes body, "[#{industry.search_title}](#{industry_page_url(industry.slug)}): #{industry.search_description}" }
     Marketing::COMPETITORS.each { |competitor| assert_includes body, "(#{alternative_url(competitor.slug)}): #{competitor.search_description}" }
@@ -236,7 +237,7 @@ class SearchAndSharingTest < ActionDispatch::IntegrationTest
   def public_pages
     guides = HelpArticle.by_chapter.map { |chapter, guides| [ help_article_path(guides.first.slug), "help-#{chapter.key}" ] }
     [
-      [ root_path, "home" ], [ features_path, "features" ], [ compare_path, "compare" ], [ open_source_path, "open-source" ],
+      [ root_path, "home" ], [ features_path, "features" ], [ compare_path, "compare" ], [ open_source_path, "open-source" ], [ open_source_compared_path, "open-source" ],
       *Marketing::INDUSTRIES.map { |industry| [ industry_page_path(industry.slug), "for-#{industry.slug}" ] },
       *Marketing::COMPETITORS.map { |competitor| [ alternative_path(competitor.slug), competitor.slug ] },
       *Marketing::CITIES.map { |city| [ city_page_path(city.slug), "in-#{city.slug}" ] },

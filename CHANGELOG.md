@@ -3,6 +3,21 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.15 (2026-12-14)
+
+* The public site has a page comparing open source inventory software, at `/open-source-inventory-software`. It sets
+  Magpie beside InvenTree, Odoo Community, ERPNext, Snipe-IT, HomeBox and OpenBoxes: what each one is for, then
+  licence, hosting, Docker, store apps, stock counts, counting with no connection, a phone's camera and stock in
+  several places. Each answer comes from that project's own pages, read on December 14, 2026, and every page read is
+  listed.
+* The home page is titled "Open source inventory management software", and the open source page "Self-hosted, open
+  source inventory system". The open source page also answers questions about what the licence allows, installing
+  Magpie, what a copy on your own server includes, what Magpie is for, and the price.
+* llms.txt, the summary AI assistants read, and the features list name the Android app. They used to say only
+  iPhone and iPad.
+* Every version since 1.0.0 has a release on GitHub, with its notes from this changelog.
+* Self-hosted copies don't have the public site, so nothing changes for them.
+
 ## 2.3.14 (2026-12-14)
 
 * The features page on the public site says count freshness is on Counts, where it is. It used to say Home.

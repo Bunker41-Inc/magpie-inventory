@@ -7,8 +7,8 @@ class SearchPagesTest < ActionDispatch::IntegrationTest
 
   test "the home page is titled with what people search for" do
     get root_path
-    assert_select "title", "Inventory management software and stock count app · #{Brand.name}"
-    assert_select "meta[name=description][content^=?]", "Inventory management software for teams"
+    assert_select "title", "Open source inventory management software · #{Brand.name}"
+    assert_select "meta[name=description][content^=?]", "Open source inventory management software for teams"
     assert_select "footer a[href=?]", count_app_path, text: "Inventory count app"
     assert_select "footer a[href=?]", canada_page_path, text: "Inventory software in Canada"
   end

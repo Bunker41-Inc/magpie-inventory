@@ -11,6 +11,7 @@
 - [<%= competitor.name %> alternative](<%= alternative_url(competitor.slug) %>): <%= competitor.search_description %>
 <% end -%>
 - [Open source](<%= open_source_url %>): AGPL. Use it as the hosted service, or install it on your own server with Docker.
+- [Open source inventory software compared](<%= open_source_compared_url %>): <%= Brand.name %>, <%= Marketing::OPEN_SOURCE_PROJECTS.map(&:name).to_sentence %> side by side: what each is for, licence, hosting, apps, stock counts and counting offline.
 <% if Beta.enabled? -%>
 - [The beta](<%= beta_url %>): Free during the beta, with every feature and no credit card.
 <% end -%>
