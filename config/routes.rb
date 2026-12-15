@@ -35,6 +35,10 @@ Rails.application.routes.draw do
     get "learn/:slug" => "learn#show", as: :learn_article
     get "open-source" => "home#open_source", as: :open_source
     get "open-source-inventory-software" => "home#open_source_compared", as: :open_source_compared
+    # The founding sponsorship program and its inquiry form (ADR-097).
+    get "sponsors" => "sponsors#show", as: :sponsors
+    post "sponsors" => "sponsors#create"
+    get "sponsors/thanks" => "sponsors#thanks", as: :sponsors_thanks
     get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
     # What the product is and where everything is, for AI assistants (llmstxt.org, ADR-084).
     get "llms.txt" => "home#llms", as: :llms, defaults: { format: :text }

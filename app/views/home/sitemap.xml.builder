@@ -8,6 +8,7 @@ xml.urlset xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" do
   Marketing::COMPETITORS.each { |competitor| xml.url { xml.loc alternative_url(competitor.slug) } }
   xml.url { xml.loc open_source_url }
   xml.url { xml.loc open_source_compared_url }
+  xml.url { xml.loc sponsors_url }
   xml.url { xml.loc beta_url } if Beta.enabled?
   Marketing::INDUSTRIES.each { |industry| xml.url { xml.loc industry_page_url(industry.slug) } }
   xml.url { xml.loc canada_page_url }

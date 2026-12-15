@@ -1,0 +1,35 @@
+<%# After an inquiry is sent (SponsorsController#create): what happens next. Not for search engines. %>
+<% content_for :title, "Sponsorship inquiry sent" %>
+<% content_for :description, "Thank you for your interest in sponsoring #{Brand.name}. We'll reply by email." %>
+<% content_for :share_card, "sponsors" %>
+<% content_for :noindex, true %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-8 text-center">
+    <span class="mx-auto size-14 rounded-2xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon("check", class: "size-7") %></span>
+    <h1 class="display-lg mt-6">Thank you. Your inquiry has been sent.</h1>
+    <p class="lede mt-5">It's on its way to the <%= Brand.name %> team. We'll reply to the email address you gave to arrange a conversation.</p>
+  </div>
+</section>
+
+<section aria-labelledby="next-heading" class="max-w-3xl mx-auto px-4 sm:px-6 mt-6">
+  <div class="card p-6 sm:p-8">
+    <h2 id="next-heading" class="font-semibold text-lg">What happens next</h2>
+    <ol class="mt-5 space-y-4">
+      <% [ [ "We reply by email", "To arrange a conversation about what your organization would like to support." ],
+           [ "We agree it in writing", "The level, recognition and any collaboration, before anything is paid." ],
+           [ "Recognition begins", "Once the agreement is in place, in the way you've agreed to be named." ] ].each_with_index do |(title, body), i| %>
+        <li class="grid grid-cols-[2.25rem_1fr] gap-3">
+          <span class="size-8 rounded-full bg-accent-soft text-accent-ink flex items-center justify-center text-[14px] font-semibold tabular-nums" aria-hidden="true"><%= i + 1 %></span>
+          <span><span class="block font-semibold"><%= title %></span><span class="block text-[15px] text-muted"><%= body %></span></span>
+        </li>
+      <% end %>
+    </ol>
+    <p class="mt-6 text-[15px] text-muted">Anything to add? Email <%= mail_to Brand.support_email, class: "link" %>.</p>
+  </div>
+  <div class="mt-8 flex flex-wrap justify-center gap-3">
+    <%= link_to "Back to sponsorship", sponsors_path, class: "btn-secondary" %>
+    <%= link_to Brand.source_url, class: "btn-secondary group" do %>Explore the open source project <%= icon("external", class: "size-4") %><% end %>
+  </div>
+</section>

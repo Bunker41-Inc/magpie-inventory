@@ -1050,6 +1050,8 @@ module Marketing
       ShareCard.new("open-source", "Open source", "Inventory software you can run yourself.",
                     "AGPL. Use it here, or install it on your own server with Docker.", dashboard, nil),
       ShareCard.new("beta", "The beta", "Free during the beta.", "Every feature, no credit card.", count, nil),
+      ShareCard.new("sponsors", "Founding sponsors", "Help make professional inventory technology accessible to everyone.",
+                    "Sponsor #{Brand.name}, open source inventory software.", nil, "handshake"),
       *INDUSTRIES.map { |i| ShareCard.new("for-#{i.slug}", "For #{i.name.downcase}", i.headline, nil, shots.fetch(i.sections.first.shot.name), nil) },
       *COMPETITORS.map { |c| ShareCard.new(c.slug, "Compared with #{c.name}", c.headline, nil, shots.fetch(c.name == "Sortly" ? "checkouts" : "purchase-orders"), nil) },
       *CITIES.map { |c| ShareCard.new("in-#{c.slug}", "#{c.name}, Ontario", c.headline, nil, c.phone, nil) },

@@ -44,6 +44,7 @@
   <li><strong>Organization:</strong> its name, logo, business type, currency and time zone, plus the names, email addresses and roles of the people invited to it.</li>
   <li><strong>What you add:</strong> items, photos, barcodes, places, counts, stock changes, notes, check-outs (which include the person they're for), job references such as work order numbers, suppliers, purchase orders, and the files you import, such as spreadsheets and sales reports.</li>
   <li><strong>Feedback and support:</strong> what you write in “Send feedback” or email to us. Feedback arrives with the page you were on, your browser or app and device, and your organization and role, so we can look into it.</li>
+  <% if PublicSite.enabled? %><li><strong>Sponsorship inquiries:</strong> what you send with the form on the sponsors page: your name, organization, work email, job title, website, the level and kind of support you're interested in, and your message. It's emailed to us; the Service doesn't keep a copy.</li><% end %>
   <li><strong>Billing, once paid plans exist:</strong> payment details go directly to our payment processor, Stripe. We keep a reference to your Stripe customer and subscription, your plan, its status and its renewal dates. We never receive your full card number.</li>
 </ul>
 <h3>Information collected automatically</h3>
@@ -64,6 +65,7 @@
   <li><strong>To email you:</strong> account emails (confirming your address, password resets, unlocking, invitations), security notices (such as support access or an organization being deleted), the alerts and digests you choose, and notices about the Service, such as changes to the beta or upcoming fees. We don't send marketing emails without your consent.</li>
   <li><strong>To keep it secure:</strong> detecting and preventing abuse, locking accounts after repeated failed sign-ins, limiting request rates, and investigating incidents.</li>
   <li><strong>To support and improve it:</strong> answering questions and feedback, fixing errors, and deciding what to build next.</li>
+  <% if PublicSite.enabled? %><li><strong>To answer sponsorship inquiries:</strong> replying to you about sponsoring <%= name %>, and keeping a record of what we agree.</li><% end %>
   <li><strong>For billing, legal obligations and enforcing our Terms.</strong></li>
 </ul>
 <p>We don't sell or rent personal information. We don't use it for advertising, build marketing profiles from it, or use your content to train machine-learning models.</p>
@@ -105,6 +107,7 @@
   <li><strong>Error reports:</strong> deleted once the problem is marked fixed and the report is more than 90 days old.</li>
   <li><strong>Server logs:</strong> kept for a limited time for security and troubleshooting, then deleted.</li>
   <li><strong>Feedback and support emails:</strong> for as long as we need them to deal with what you raised and to improve the Service.</li>
+  <% if PublicSite.enabled? %><li><strong>Sponsorship inquiries:</strong> for as long as we're discussing a sponsorship with you, then for as long as any sponsorship agreement and the law require.</li><% end %>
   <li><strong>Billing records:</strong> for as long as tax and accounting laws require.</li>
   <li><strong>Backups:</strong> copies of deleted information stay in backups until they age out, within <%= Legal.backup_retention_days %> days.</li>
 </ul>

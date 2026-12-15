@@ -253,6 +253,8 @@
         <%= link_to "Why it's open source", open_source_path, class: "btn-secondary" %>
         <%= link_to Brand.source_url, class: "btn-secondary group" do %>See the code <%= icon("external", class: "size-4") %><% end %>
       </div>
+      <%# The founding sponsorship program (ADR-097), for the companies that want open inventory software to grow. %>
+      <p class="mt-6 text-[15px] text-muted">Help keep professional inventory technology open. <%= link_to sponsors_path, class: "link font-medium whitespace-nowrap" do %>Become a founding sponsor<% end %></p>
     </div>
     <div class="grid sm:grid-cols-2 gap-3">
       <% [ [ "cloud-check", "Hosted by us", "We run it: updates, nightly backups, email and help. Sign up and count today.", (user_signed_in? ? "Open the app" : "Start free"), (user_signed_in? ? root_path : marketing_signup_path) ],

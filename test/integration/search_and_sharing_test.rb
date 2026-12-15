@@ -237,7 +237,7 @@ class SearchAndSharingTest < ActionDispatch::IntegrationTest
   def public_pages
     guides = HelpArticle.by_chapter.map { |chapter, guides| [ help_article_path(guides.first.slug), "help-#{chapter.key}" ] }
     [
-      [ root_path, "home" ], [ features_path, "features" ], [ compare_path, "compare" ], [ open_source_path, "open-source" ], [ open_source_compared_path, "open-source" ],
+      [ root_path, "home" ], [ features_path, "features" ], [ compare_path, "compare" ], [ open_source_path, "open-source" ], [ open_source_compared_path, "open-source" ], [ sponsors_path, "sponsors" ],
       *Marketing::INDUSTRIES.map { |industry| [ industry_page_path(industry.slug), "for-#{industry.slug}" ] },
       *Marketing::COMPETITORS.map { |competitor| [ alternative_path(competitor.slug), competitor.slug ] },
       *Marketing::CITIES.map { |city| [ city_page_path(city.slug), "in-#{city.slug}" ] },

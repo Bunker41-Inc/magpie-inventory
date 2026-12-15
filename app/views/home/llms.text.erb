@@ -12,6 +12,7 @@
 <% end -%>
 - [Open source](<%= open_source_url %>): AGPL. Use it as the hosted service, or install it on your own server with Docker.
 - [Open source inventory software compared](<%= open_source_compared_url %>): <%= Brand.name %>, <%= Marketing::OPEN_SOURCE_PROJECTS.map(&:name).to_sentence %> side by side: what each is for, licence, hosting, apps, stock counts and counting offline.
+- [Become a founding sponsor](<%= sponsors_url %>): Sponsorship of <%= Brand.name %> for hardware, software and technology companies: <%= Sponsorship::TIERS.map { |tier| "#{tier.name} (#{number_with_delimiter(tier.amount)} #{Sponsorship::CURRENCY} a year)" }.to_sentence %>, what it supports, what's planned, and how to start.
 <% if Beta.enabled? -%>
 - [The beta](<%= beta_url %>): Free during the beta, with every feature and no credit card.
 <% end -%>
