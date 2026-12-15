@@ -3,6 +3,22 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.16 (2026-12-15)
+
+* The public site has a page for founding sponsors, at `/sponsors`, for hardware makers, platforms and technology
+  companies that want open inventory software to grow. It says what Magpie does today beside what's planned, why
+  sponsor, four yearly levels in Canadian dollars (Community Sponsor, Supporting Partner, Technology Partner and
+  Founding Patron) and custom partnerships, what sponsorship pays for, the next twelve months without dates, and who
+  administers the money (Bunker41 Inc.). Sponsorship gives no equity, ownership, exclusivity or control, and it isn't
+  a charitable donation.
+* Its inquiry form emails the Magpie team, and replying answers the person who sent it. Nothing is kept on the site,
+  and there's no payment there. Mistakes are listed above the form, and each one leads to its field.
+* "Sponsors" is in the public site's menu and footer, with a line on the home page, and the page is in the sitemap
+  and llms.txt. The repository's GitHub page has a Sponsor button.
+* The Privacy Policy on magpieinventory.com says what the sponsorship form collects and how long it's kept.
+* Updated Puma, pg, Bootsnap, image_processing and debug.
+* Self-hosted copies don't have the public site, so nothing changes for them beyond the updates.
+
 ## 2.3.15 (2026-12-14)
 
 * The public site has a page comparing open source inventory software, at `/open-source-inventory-software`. It sets
