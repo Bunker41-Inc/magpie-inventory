@@ -589,6 +589,59 @@ module Marketing
     ] ]
   ].freeze
 
+  # Open source inventory software side by side, for /open-source-inventory-software (ADR-096). From each project's
+  # own website, documentation, README and store listings, read on OPEN_SOURCE_COMPARED_ON; licences from each
+  # repository. The same answers as COMPARISON: :unknown is "not in their public documentation". Odoo is its open
+  # source edition, Community; where only Enterprise has something, the note says so.
+  OPEN_SOURCE_COMPARED_ON = "December 14, 2026"
+  OpenSourceProject = Data.define(:name, :fits, :site, :sources)
+  OPEN_SOURCE_PROJECTS = [
+    OpenSourceProject.new("InvenTree", "Parts management and stock control, with part tracking and plugins.", "https://inventree.org/", [
+      "https://github.com/inventree/InvenTree", "https://docs.inventree.org/en/latest/start/", "https://docs.inventree.org/en/latest/stock/",
+      "https://docs.inventree.org/en/latest/stock/adjust/", "https://docs.inventree.org/en/latest/barcodes/", "https://docs.inventree.org/en/latest/app/",
+      "https://apps.apple.com/app/inventree/id1581731101" ]),
+    OpenSourceProject.new("Odoo Community", "A suite of business apps, CRM and accounting among them, with Inventory as one app.", "https://www.odoo.com/", [
+      "https://github.com/odoo/odoo", "https://www.odoo.com/page/editions", "https://www.odoo.com/app/inventory", "https://www.odoo.com/pricing",
+      "https://www.odoo.com/documentation/20.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html",
+      "https://www.odoo.com/documentation/20.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/warehouses.html",
+      "https://www.odoo.com/documentation/20.0/applications/general/offline_mode.html", "https://hub.docker.com/_/odoo" ]),
+    OpenSourceProject.new("ERPNext", "A whole ERP, with accounting and manufacturing beside stock.", "https://frappe.io/erpnext", [
+      "https://github.com/frappe/erpnext", "https://frappe.io/erpnext/pricing", "https://frappe.io/erpnext/mobile",
+      "https://frappe.io/blog/announcements/introducing-frappe-mobile", "https://docs.frappe.io/erpnext/user/manual/en/stock-reconciliation",
+      "https://docs.frappe.io/erpnext/user/manual/en/warehouse", "https://docs.frappe.io/erpnext/user/manual/en/stock/articles/track-items-using-barcode",
+      "https://github.com/frappe/frappe_docker" ]),
+    OpenSourceProject.new("Snipe-IT", "IT asset management: equipment and software licences, assigned to people and audited.", "https://snipeitapp.com/", [
+      "https://github.com/grokability/snipe-it", "https://snipeitapp.com/features", "https://snipeitapp.com/pricing",
+      "https://snipe-it.readme.io/docs/snipe-it-mobile", "https://snipe-it.readme.io/docs/docker" ]),
+    OpenSourceProject.new("HomeBox", "Inventory and organization for the things in a home.", "https://homebox.software/", [
+      "https://github.com/sysadminsmedia/homebox", "https://homebox.software/en/", "https://homebox.software/en/quick-start/install/",
+      "https://homebox.software/en/user-guide/locations/", "https://homebox.software/en/user-guide/tips-tricks/" ]),
+    OpenSourceProject.new("OpenBoxes", "Warehouse and inventory management, first built for medical supplies and used in healthcare facilities.", "https://openboxes.com/", [
+      "https://github.com/openboxes/openboxes", "https://openboxes.com/features/", "https://openboxes.com/pricing/",
+      "https://help.openboxes.com/article/485-perform-cycle-count", "https://docs.openboxes.com/en/latest/admin-guide/installation/" ])
+  ].freeze
+  # Magpie first, then OPEN_SOURCE_PROJECTS in order.
+  OPEN_SOURCE_COMPARISON = [
+    [ "Running it", [
+      [ "Licence", [ :yes, "AGPL-3.0" ], [ :yes, "MIT" ], [ :yes, "LGPL-3.0" ], [ :yes, "GPL-3.0" ], [ :yes, "AGPL-3.0" ], [ :yes, "AGPL-3.0" ], [ :yes, "EPL-1.0" ] ],
+      [ "Hosted by the people who make it", [ :yes ], [ :no ], [ :partial, "Odoo Online runs the Enterprise edition" ], [ :yes, "Frappe Cloud" ], [ :yes ], [ :no ], [ :yes, "OpenBoxes Lift" ] ],
+      [ "Installs with Docker", [ :yes, "One install script" ], [ :yes ], [ :yes, "An official image" ], [ :yes, "frappe_docker" ], [ :yes ], [ :yes ],
+        [ :partial, "A separate repository, last changed May 2024" ] ]
+    ] ],
+    [ "Phones and counting", [
+      [ "Apps in the App Store and Google Play", [ :yes, "They sign in to the hosted service only" ], [ :yes ], [ :no, "The mobile apps need Enterprise" ],
+        [ :no, "Frappe withdrew its app in 2022" ], [ :partial, "In beta: Google Play, and TestFlight on iPhone" ], [ :unknown ], [ :unknown, "App code to build yourself" ] ],
+      [ "Stock counts", [ :yes, "Several people at once" ], [ :yes, "A Count Stock action" ], [ :yes, "Physical inventory and cycle counts" ],
+        [ :yes, "Stock reconciliation" ], [ :partial, "Audits of assets" ], [ :unknown ], [ :yes, "Cycle counts" ] ],
+      [ "Counting with no connection", [ :yes, "In the browser and the apps" ], [ :unknown ], [ :unknown, "Offline barcode scanning is in Enterprise" ],
+        [ :unknown ], [ :unknown ], [ :unknown ], [ :unknown ] ],
+      [ "Barcodes with a phone's camera", [ :yes ], [ :yes, "In the app, or a webcam on the web" ], [ :no, "The Barcode app is in Enterprise" ],
+        [ :unknown, "Hand scanners are documented" ], [ :yes, "In the beta app" ], [ :unknown, "A built-in QR code reader" ], [ :yes ] ],
+      [ "Stock in several places", [ :yes, "Sites, with moves between them" ], [ :yes, "Nested locations" ], [ :yes, "Warehouses, with moves between them" ],
+        [ :yes, "A tree of warehouses" ], [ :yes, "Locations for assets" ], [ :yes, "Nested locations" ], [ :yes, "Many facilities" ] ]
+    ] ]
+  ].freeze
+
   # Each of them on a page of its own, for people already looking for something else (ADR-085): /sortly-alternative and
   # /trakr-alternative. Every claim comes from COMPARISON (column is theirs in its rows) and the moving guides (help).
   Competitor = Data.define(:name, :slug, :site, :column, :adds, :ahead, :headline, :lede, :search_description, :help, :steps, :faq)

@@ -113,6 +113,7 @@
           <h2 class="font-semibold mb-3">Compare and switch</h2>
           <ul class="space-y-2">
             <li><%= link_to "Compared with Sortly and Trakr", compare_path, class: "text-muted hover:text-ink" %></li>
+            <li><%= link_to "Open source inventory compared", open_source_compared_path, class: "text-muted hover:text-ink" %></li>
             <% Marketing::COMPETITORS.each do |competitor| %><li><%= link_to "#{competitor.name} alternative", alternative_path(competitor.slug), class: "text-muted hover:text-ink" %></li><% end %>
             <li><%= link_to "Moving from Sortly", help_article_path("moving-from-sortly"), class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Moving from Trakr", help_article_path("moving-from-trakr"), class: "text-muted hover:text-ink" %></li>

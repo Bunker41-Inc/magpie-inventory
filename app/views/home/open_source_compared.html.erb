@@ -1,0 +1,93 @@
+<%# Open source inventory software side by side (Marketing::OPEN_SOURCE_COMPARISON, ADR-096): what each is for, then the
+    table, then every page it came from. %>
+<% content_for :title, "Open source inventory software compared" %>
+<% content_for :description, "#{Brand.name}, InvenTree, Odoo, ERPNext, Snipe-IT, HomeBox and OpenBoxes side by side: what each is for, hosting, apps, stock counts and counting offline." %>
+<% content_for :share_card, "open-source" %>
+<% marketing_breadcrumbs([ "Open source", open_source_url ], [ "Compared", open_source_compared_url ]) %>
+<% projects = Marketing::OPEN_SOURCE_PROJECTS %>
+<% names = [ Brand.name, *projects.map(&:name) ] %>
+
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-4">
+    <p class="eyebrow">Compared</p>
+    <h1 class="display-xl mt-3 max-w-4xl">Open source inventory software, side by side</h1>
+    <p class="lede mt-5 max-w-3xl">These seven open source projects all keep track of stock, but they're built for different jobs: parts, a whole business, IT equipment, a home, medical supplies, or stock at several sites. Here's what each one is for, and how they compare on hosting, apps and counting. Where a project's own documentation doesn't say, the table says so.</p>
+  </div>
+</section>
+
+<section aria-labelledby="fits-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-10">
+  <h2 id="fits-heading" class="display-lg">What each one is for</h2>
+  <ul class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <li class="card p-6 ring-2 ring-accent/40">
+      <h3 class="font-semibold"><%= Brand.name %></h3>
+      <p class="mt-1 text-[15px] text-muted">Stock a business keeps at several sites, counted together on phones, even with no signal, and moved between sites before buying more.</p>
+    </li>
+    <% projects.each do |project| %>
+      <li class="card p-6">
+        <h3 class="font-semibold"><%= project.name %></h3>
+        <p class="mt-1 text-[15px] text-muted"><%= project.fits %></p>
+      </li>
+    <% end %>
+  </ul>
+</section>
+
+<section aria-labelledby="table-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20">
+  <h2 id="table-heading" class="display-lg">Side by side</h2>
+  <p class="mt-3 text-[14px] text-muted">
+    <span class="inline-flex items-center gap-1"><span class="text-success" aria-hidden="true"><%= icon("check", class: "size-4") %></span> Yes</span> ·
+    <span class="inline-flex items-center gap-1"><span class="text-warning" aria-hidden="true"><%= icon("minus", class: "size-4") %></span> Partly</span> ·
+    <span class="inline-flex items-center gap-1"><span class="text-danger" aria-hidden="true"><%= icon("x", class: "size-4") %></span> No</span> ·
+    <span>— Not in their public documentation</span>
+  </p>
+  <% Marketing::OPEN_SOURCE_COMPARISON.each do |group, rows| %>
+    <%= scroll_table(label: "#{group}: #{names.join(', ')}", wrapper_class: "mt-5") do %>
+      <table class="table">
+        <caption class="sr-only"><%= group %></caption>
+        <thead>
+          <tr>
+            <th scope="col" class="pinned min-w-40"><%= group %></th>
+            <% names.each do |name| %><th scope="col" class="min-w-32"><%= name %></th><% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.each do |feature, *cells| %>
+            <tr>
+              <th scope="row" class="pinned font-medium text-left align-top"><%= feature %></th>
+              <% cells.each do |cell| %><td class="align-top"><%= render "home/compare_cell", cell: %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+  <p class="mt-6 text-[15px] max-w-3xl">
+    <%= link_to "How #{Brand.name} is open source, and running it yourself", open_source_path, class: "link" %> ·
+    <%= link_to "#{Brand.name} compared with Sortly and Trakr", compare_path, class: "link" %>
+  </p>
+</section>
+
+<section aria-labelledby="sources-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-16">
+  <h2 id="sources-heading" class="text-[15px] font-semibold">How this was put together</h2>
+  <p class="mt-2 text-[14px] text-muted max-w-3xl">
+    From each project's own website, documentation, README and app store listings, read on <%= Marketing::OPEN_SOURCE_COMPARED_ON %>, and the licence in each repository.
+    Odoo is compared as Odoo Community, its open source edition; where only Odoo Enterprise has something, the table says so. Snipe-IT's features page lists apps for iOS and Android, and its README says the official app is in beta, so the table goes by the README.
+    Projects change: if anything here is wrong or out of date, email <%= mail_to Brand.support_email, nil, class: "link" %> and we'll correct it.
+    The names are trademarks of their owners; <%= Brand.name %> isn't affiliated with any of them.
+  </p>
+  <details class="group mt-3 max-w-3xl">
+    <summary class="list-none cursor-pointer min-h-11 inline-flex items-center gap-1 text-[14px] font-medium">Every page we read<%= icon("chevron-down", class: "size-4 text-faint transition-transform group-open:rotate-180") %></summary>
+    <div class="mt-2 grid sm:grid-cols-2 gap-x-8 gap-y-4 text-[13px] text-muted">
+      <% projects.each do |project| %>
+        <div>
+          <h3 class="font-semibold text-ink"><%= project.name %></h3>
+          <ul class="mt-1 space-y-1 break-all">
+            <% [ project.site, *project.sources ].each do |url| %><li><%= link_to url.delete_prefix("https://"), url, class: "link", rel: "noopener nofollow", target: "_blank" %></li><% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+  </details>
+</section>
+
+<%= render "home/closing", use_case: nil, demo_key: nil %>

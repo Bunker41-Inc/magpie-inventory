@@ -34,6 +34,7 @@ Rails.application.routes.draw do
     get "learn" => "learn#index", as: :learn
     get "learn/:slug" => "learn#show", as: :learn_article
     get "open-source" => "home#open_source", as: :open_source
+    get "open-source-inventory-software" => "home#open_source_compared", as: :open_source_compared
     get "sitemap.xml" => "home#sitemap", as: :sitemap, defaults: { format: :xml }
     # What the product is and where everything is, for AI assistants (llmstxt.org, ADR-084).
     get "llms.txt" => "home#llms", as: :llms, defaults: { format: :text }

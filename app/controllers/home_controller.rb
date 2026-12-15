@@ -2,7 +2,7 @@ class HomeController < ApplicationController
   skip_before_action :authenticate_user!
   # The native apps show /beta in their plainer layout: the public site's header is for browsers. Without the public
   # site (PublicSite) there's no header to link to, so /beta keeps the plain layout too.
-  layout -> { action_name.in?(%w[show industry features compare alternative city canada count_app open_source]) || action_name == "beta" && !native_app? && PublicSite.enabled? ? "marketing" : "auth" }
+  layout -> { action_name.in?(%w[show industry features compare alternative city canada count_app open_source open_source_compared]) || action_name == "beta" && !native_app? && PublicSite.enabled? ? "marketing" : "auth" }
 
   def show
     return redirect_to(home_path_for(current_user)) if user_signed_in?
@@ -36,6 +36,7 @@ class HomeController < ApplicationController
 
   # Open source (ADR-043): what it means, here or on your own server, and the licence in plain words.
   def open_source; end
+  def open_source_compared; end
 
   # What the free beta means (ADR-037); routed only with BETA=1.
   def beta; end
