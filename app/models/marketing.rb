@@ -523,7 +523,7 @@ module Marketing
       [ "Open source", "AGPL-3.0: read the code, or run your own copy on your own server." ]
     ] ],
     [ "Any device", "layout-grid", [
-      [ "Phones, tablets and computers", "The iPhone and iPad app, or the browser on anything else, installed to the home screen like an app." ],
+      [ "Phones, tablets and computers", "The iPhone, iPad and Android apps, or the browser on anything else, installed to the home screen like an app." ],
       [ "Light and dark", "Follows the device, or choose." ],
       [ "Accessible", "Every screen checked automatically against WCAG 2.2 AA, in light and dark." ]
     ] ]
