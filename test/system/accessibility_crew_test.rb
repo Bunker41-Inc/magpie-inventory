@@ -13,8 +13,8 @@ class AccessibilityCrewTest < AccessibilityTestCase
     viewport(320, 800)
     overflowing = []
     findings, visited = crawl(in_org(@org, "/"), extra: [ in_org(@org, "/waste?item_id=#{plain.id}"), in_org(@org, "/deliveries") ]) do |key|
-      overflow = page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-      overflowing << "#{key} (#{overflow}px)" if overflow.positive?
+      overflow = sideways_overflow
+      overflowing << "#{key} (#{overflow})" if overflow
     end
     report("crew", findings, visited)
     assert_includes visited.keys, "/o/:org/waste"

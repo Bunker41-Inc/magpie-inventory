@@ -81,4 +81,28 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   def reset_viewport
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
+
+  # Whether the page scrolls sideways once it has settled (WCAG 1.4.10 reflow): nil, or how far and the innermost
+  # element past the edge. A page measured as it loads can be wider for a moment (an item's page by 18px at 320px,
+  # once on CI, and never again in a page of its own), so a page that's too wide is measured again for up to two
+  # seconds before it counts.
+  def sideways_overflow
+    overflow = nil
+    page.document.synchronize(2) do
+      overflow = page.evaluate_script(<<~JS)
+        (() => {
+          const edge = document.documentElement.clientWidth, by = document.documentElement.scrollWidth - edge
+          if (by <= 0) return null
+          const past = Array.from(document.body.querySelectorAll("*")).filter(e => e.getBoundingClientRect().right > edge + 0.5)
+          const inner = past.find(e => !past.some(other => other !== e && e.contains(other)))
+          const name = inner ? inner.tagName.toLowerCase() + (inner.id ? `#${inner.id}` : "") + (typeof inner.className === "string" && inner.className.trim() ? "." + inner.className.trim().split(/\s+/).slice(0, 3).join(".") : "") : "?"
+          return `${by}px, ${name}`
+        })()
+      JS
+      raise Capybara::ExpectationNotMet, overflow if overflow
+    end
+    nil
+  rescue Capybara::ExpectationNotMet
+    overflow
+  end
 end
