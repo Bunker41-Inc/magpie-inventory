@@ -1,19 +1,24 @@
-<% content_for :title, "Free, open source inventory software you can self-host" %>
-<% content_for :description, "#{Brand.name} is open source under the AGPL: inventory counting for teams with stock in more than one place. Use it here and we run it for you, or install it on your own server with Docker, free." %>
+<%# Titled for "self-hosted" and "open source inventory system" searches; the home page has "open source inventory
+    management software" (ADR-095). The questions are for search engines and AI assistants too. %>
+<% content_for :title, "Self-hosted, open source inventory system" %>
+<% content_for :description, "#{Brand.name} is an open source inventory system under the AGPL, for teams with stock in more than one place. Let us run it, or install it on your own server with Docker." %>
 <% content_for :share_card, "open-source" %>
 <% marketing_breadcrumbs([ "Open source", open_source_url ]) %>
 <% repo = Brand.source_url %>
-<% marketing_structured_data(
-      "@type": "SoftwareSourceCode", name: Brand.name, codeRepository: repo, license: "https://www.gnu.org/licenses/agpl-3.0.html",
-      programmingLanguage: "Ruby", runtimePlatform: "Ruby on Rails", description: content_for(:description), url: open_source_url,
-      targetProduct: { "@type": "SoftwareApplication", "@id": marketing_id("app"), name: Brand.name }) %>
+<% faq = Marketing.open_source_faq %>
+<% marketing_structured_data("@graph": [
+     { "@type": "SoftwareSourceCode", name: Brand.name, codeRepository: repo, license: "https://www.gnu.org/licenses/agpl-3.0.html",
+       programmingLanguage: "Ruby", runtimePlatform: "Ruby on Rails", description: content_for(:description), url: open_source_url,
+       targetProduct: { "@type": "SoftwareApplication", "@id": marketing_id("app"), name: Brand.name } },
+     { "@type": "FAQPage", mainEntity: faq.map { |question, answer| { "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } } } }
+   ]) %>
 
 <section class="relative isolate overflow-hidden">
   <div class="hero-backdrop" aria-hidden="true"></div>
   <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16">
-    <p class="eyebrow">Open source</p>
-    <h1 class="display-xl mt-3 max-w-4xl">Inventory software you can read, run and keep</h1>
-    <p class="lede mt-5 max-w-2xl"><%= Brand.name %> is open source under the AGPL. Use it here and we'll run it for you, or install it on your own server for free. It's the same code either way, and none of it is hidden.</p>
+    <p class="eyebrow">Hosted or on your own server</p>
+    <h1 class="display-xl mt-3 max-w-4xl">Open source inventory software you can read, run and keep</h1>
+    <p class="lede mt-5 max-w-2xl"><%= Brand.name %> is an open source inventory management system, licensed under the AGPL. Use it here and we'll run it for you, or install it on your own server for free. It's the same code either way, and none of it is hidden.</p>
     <div class="mt-8 flex flex-wrap gap-3">
       <%= marketing_start_link(class: "btn-primary btn-lg") %>
       <%= link_to repo, class: "btn-outline btn-lg group" do %>See the code <%= icon("external", class: "size-4") %><% end %>
@@ -85,6 +90,18 @@ bash install.sh</code></pre>
         <%= link_to repo, class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>See the code <%= icon("chevron-right", class: "size-4") %><% end %>
       </div>
     </div>
+  </div>
+</section>
+
+<section aria-labelledby="faq-heading" class="max-w-3xl mx-auto px-4 sm:px-6 mt-20">
+  <h2 id="faq-heading" class="display-lg">Questions about open source</h2>
+  <div class="mt-6 divide-y divide-line border-y border-line">
+    <% faq.each do |question, answer| %>
+      <details class="group py-1">
+        <summary class="list-none cursor-pointer flex items-center justify-between gap-4 min-h-14 font-medium"><%= question %><%= icon("chevron-down", class: "size-5 text-faint shrink-0 transition-transform group-open:rotate-180") %></summary>
+        <p class="pb-5 text-[15px] text-muted"><%= answer %></p>
+      </details>
+    <% end %>
   </div>
 </section>
 

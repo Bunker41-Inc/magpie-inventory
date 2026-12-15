@@ -523,7 +523,7 @@ module Marketing
       [ "Open source", "AGPL-3.0: read the code, or run your own copy on your own server." ]
     ] ],
     [ "Any device", "layout-grid", [
-      [ "Phones, tablets and computers", "The iPhone and iPad app, or the browser on anything else, installed to the home screen like an app." ],
+      [ "Phones, tablets and computers", "The iPhone, iPad and Android apps, or the browser on anything else, installed to the home screen like an app." ],
       [ "Light and dark", "Follows the device, or choose." ],
       [ "Accessible", "Every screen checked automatically against WCAG 2.2 AA, in light and dark." ]
     ] ]
@@ -940,6 +940,24 @@ module Marketing
   )
 
   def self.count_app_faq = [ *COUNT_APP.faq, *faq.select { |question, _| question.in?([ "How much does it cost?", "Is there an app to download?" ]) } ]
+
+  # The open source page's questions: what the licence allows, running your own copy, and what it's for. Every answer
+  # is from the page, the licence or the help (Help › Devices for the store apps).
+  def self.open_source_faq
+    [
+      [ "Is #{Brand.name} really open source?",
+        "Yes. All of its code is on GitHub under the GNU Affero General Public License, version 3: the same code this site runs, with every feature." ],
+      [ "Can we use it in our business?",
+        "Yes, for anything, and you can change it however you like. If you share a changed version, or let other people use one over the internet, offer them its complete source code under the same licence." ],
+      [ "How do we install it on our own server?",
+        "Run the install script from the repository on any computer or server with Docker and 2 GB of memory. It sets up the app, its database and nightly backups, with HTTPS on your own domain. You look after the server, its backups and updates." ],
+      [ "Does our own copy have every feature?",
+        "Yes, it's the same code. The iPhone and Android apps from the stores sign in to the hosted service only, so on your own server people use #{Brand.name} in a browser, where they can add it to their home screen." ],
+      [ "What kind of inventory is it for?",
+        "Stock a business keeps, uses or sells, in one place or many: stores, stockrooms, vans, kitchens and job sites. Teams count together on phones, even with no signal, move stock between sites, order and receive, and check tools out. It isn't an accounting system." ],
+      *faq.select { |question, _| question == "How much does it cost?" }
+    ]
+  end
 
   # Canada's page (ADR-092): made here, data kept here, and the city pages, for "Canadian inventory software".
   def self.canada_faq

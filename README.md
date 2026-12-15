@@ -1,9 +1,20 @@
 # Magpie Inventory
 
-Inventory counting for small and mid-sized teams. Several people scan at once (also offline), a first count can
-start before any items exist, stock changes only after review, and each count records how accurate the records
-were. Around that: items, locations, stock movements, labels, approvals, check-outs, purchase orders, alerts,
-reports, imports and an API. Web, installable PWA, and Hotwire Native shells for iOS and Android.
+Magpie is an open source inventory management system for small and mid-sized teams with stock in more than one
+place. Use it at [magpieinventory.com](https://magpieinventory.com), where we run it for you (the sign-in page has a
+demo account to try with one tap), or run your own copy with Docker (below). It's licensed under the AGPL-3.0.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="app/assets/images/marketing/dashboard-dark.webp">
+  <img src="app/assets/images/marketing/dashboard.webp" width="800" alt="Magpie's Home screen: buttons to continue counting, move, receive and use stock; what needs attention, such as approvals and late deliveries; and a stock health ring showing how many items are healthy, low or out of stock.">
+</picture>
+
+Counting comes first. Several people scan at once (also offline), a first count can start before any items exist,
+stock changes only after review, and each count records how accurate the records were. Around that: items,
+locations, stock movements, labels, approvals, check-outs, purchase orders, alerts, reports, imports and an API. It
+runs in the browser, installs as a web app, and comes as an app for iPhone and iPad
+([App Store](https://apps.apple.com/app/id6742420624)) and Android
+([Google Play](https://play.google.com/store/apps/details?id=ca.bunker41.magpie)), built with Hotwire Native.
 Why counting first: docs/DECISIONS.md ADR-023.
 
 Brand: logo, colours and icons are in `app/assets/images/brand` (design/brand/README.md); names and addresses in
