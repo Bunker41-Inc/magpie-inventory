@@ -1905,6 +1905,26 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   thumbwheel fights it); turning it off on count pages by address (the counter is on other screens too, and the page
   knows when it has one); turning off zoom in browsers too (axe's `meta-viewport` rule, and WCAG 1.4.4).
 
+## ADR-095 Open source in the words search engines and AI assistants read
+* **Context.** Searches for open source inventory software lead to lists (SourceForge's directory, review sites'
+  "best open source inventory" articles, awesome-selfhosted) naming InvenTree, Odoo, ERPNext, Snipe-IT and others.
+  Magpie's pages said "open source" in their text, but not in the words those searches use: the home page was titled
+  for "inventory management software" and "stock count app" (ADR-092), and the open source page for "free" and
+  "self-host". llms.txt still said the app was for iPhone and iPad only. The repository had no topics, and none of
+  its tags had a GitHub Release, which directories of self-hosted software look for.
+* **Decision.** The home page is titled "Open source inventory management software" (the count app page has kept
+  "inventory count app" since ADR-092), and the open source page "Self-hosted, open source inventory system", so
+  the two don't compete for one search. The open source page's heading and first sentence say what Magpie is in
+  those words, and it has questions with answers (FAQPage structured data): what the licence allows, installing
+  it, what a copy of your own includes (the store apps sign in to the hosted service only), what it's for, and the
+  price. llms.txt opens the same way and names Android. The README opens with the same sentence, a screenshot and
+  the store links. The repository has topics, and every version has a GitHub Release made from its CHANGELOG.md
+  entry (`script/release_notes.rb`, docs/RELEASING.md).
+* **Not done here.** A fair comparison with other open source inventory software needs its own research. Search
+  Console, Bing Webmaster Tools and the directories (SourceForge, AlternativeTo, OpenAlternative, Product Hunt) are
+  the owner's (ADR-092); awesome-selfhosted takes a project once its first release is four months old (v1.0.0 was
+  tagged 2026-11-30).
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

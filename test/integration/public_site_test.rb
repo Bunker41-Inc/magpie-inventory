@@ -116,7 +116,12 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
   test "the open source page says what it means, both ways to use it and the licence, linked from everywhere" do
     get open_source_path
     assert_response :success
-    assert_select "h1", "Inventory software you can read, run and keep"
+    assert_select "title", "Self-hosted, open source inventory system · #{Brand.name}"
+    assert_select "h1", "Open source inventory software you can read, run and keep"
+    assert_select "main p.lede", text: /is an open source inventory management system/
+    Marketing.open_source_faq.each { |question, _| assert_select "summary", question }
+    faq_page = css_select("script[type='application/ld+json']").flat_map { |script| JSON.parse(script.text).then { |data| data["@graph"] || [ data ] } }.find { |node| node["@type"] == "FAQPage" }
+    assert_equal Marketing.open_source_faq.map(&:first), faq_page["mainEntity"].map { |q| q["name"] }
     assert_select "a[href=?]", Brand.source_url, minimum: 1
     assert_select "#your-own pre", text: /self-hosting\/install\.sh/
     assert_select "a[href=?]", "#{Brand.source_url}/blob/main/docs/SELF_HOSTING.md"

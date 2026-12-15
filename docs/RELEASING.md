@@ -54,6 +54,7 @@ gh pr merge --auto --merge             # keep the branch: it goes into develop n
 # Once it's merged:
 git switch main && git pull
 git tag -a v1.1.0 -m "Magpie 1.1.0" && git push origin v1.1.0
+gh release create v1.1.0 --verify-tag --title "Magpie 1.1.0" --notes "$(ruby script/release_notes.rb 1.1.0)"
 gh pr create --base develop --head release/1.1.0 --title "Merge release/1.1.0 into develop" --fill
 gh pr merge release/1.1.0 --auto --merge --delete-branch
 ```
@@ -61,6 +62,9 @@ gh pr merge release/1.1.0 --auto --merge --delete-branch
 `VERSION` is the version the app shows (at the foot of Help, and on What's new at `/releases`, which lists
 CHANGELOG.md's releases). A test fails if it isn't CHANGELOG.md's newest release, and the release workflow refuses a
 tag that isn't `v` and `VERSION`.
+
+The GitHub Release puts the changelog entry on the repository's Releases page, where people and directories of open
+source software look for one; publishing it builds nothing. Every version since 1.0.0 has one.
 
 Pushing the tag runs `.github/workflows/release.yml`, which publishes `ghcr.io/bunker41-inc/magpie-inventory` tagged
 `1.1.0`, `1.1`, `1` and `latest` (about half an hour: the ARM image is built under emulation). Self-hosted copies get
@@ -78,5 +82,6 @@ git switch -c hotfix/1.1.1
 git push -u origin hotfix/1.1.1
 gh pr create --base main --title "Release 1.1.1" --fill
 gh pr merge --auto --merge
-# once merged: tag v1.1.1 on main and push it, then the pull request from hotfix/1.1.1 into develop, as above
+# once merged: tag v1.1.1 on main and push it, create its GitHub Release, then the pull request from hotfix/1.1.1
+# into develop, as above
 ```
