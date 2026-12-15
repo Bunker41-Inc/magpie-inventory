@@ -1925,6 +1925,21 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
   the owner's (ADR-092); awesome-selfhosted takes a project once its first release is four months old (v1.0.0 was
   tagged 2026-11-30).
 
+## ADR-096 Open source inventory software compared
+* **Context.** People choosing open source inventory software search for lists, and those lists name InvenTree,
+  Odoo, ERPNext, Snipe-IT, HomeBox and OpenBoxes (ADR-095). Each is built for something else: parts, a whole
+  business, IT equipment, a home, medical supplies. Nothing on the site set Magpie beside them.
+* **Decision.** `/open-source-inventory-software` (Marketing::OPEN_SOURCE_COMPARISON) says what each one is for, then
+  compares them on running it (licence, hosting by its makers, Docker) and on phones and counting (store apps, stock
+  counts, counting with no connection, a phone's camera, several places). The answers are the same four as /compare
+  (ADR-036): yes, partly and no only where the project's own site, documentation, README or store listing says so;
+  otherwise "not in their public documentation". Odoo is Odoo Community, its open source edition; where only
+  Enterprise has something, the note says so. Where a project's pages disagree, its README and documentation win.
+  Every page read is listed on the page with the date (2026-12-14), and the page asks for corrections by email. No
+  prices: theirs change by region and offer, and each links to its own.
+* Linked from the open source page, the footer, the sitemap and llms.txt; it shares the open source page's link
+  preview. Rechecking means reading the listed pages again and changing `OPEN_SOURCE_COMPARED_ON`.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

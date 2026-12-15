@@ -113,6 +113,33 @@ class PublicSiteTest < ActionDispatch::IntegrationTest
     assert_no_match(/reverse engineer|build a competing product/, response.body)
   end
 
+  test "open source inventory software compared: what each is for, four kinds of answer, and every page it came from" do
+    get open_source_compared_path
+    assert_response :success
+    assert_select "title", "Open source inventory software compared · #{Brand.name}"
+    names = [ Brand.name, *Marketing::OPEN_SOURCE_PROJECTS.map(&:name) ]
+    names.each { |name| assert_select "#fits-heading ~ ul h3", name }
+    Marketing::OPEN_SOURCE_COMPARISON.each do |group, rows|
+      assert_select "table caption", group
+      rows.each do |feature, *cells|
+        assert_equal names.size, cells.size, feature
+        cells.each { |state, _| assert_includes %i[yes partial no unknown], state, feature }
+        assert_select "tbody th", feature
+      end
+    end
+    names.each { |name| assert_select "thead th", name }
+    assert_select "section[aria-labelledby=sources-heading]", text: /read on #{Marketing::OPEN_SOURCE_COMPARED_ON}/
+    Marketing::OPEN_SOURCE_PROJECTS.flat_map { |project| [ project.site, *project.sources ] }.each { |url| assert_select "a[href=?][rel~=nofollow]", url }
+    get open_source_path
+    assert_select "main a[href=?]", open_source_compared_path
+    get root_path
+    assert_select "footer a[href=?]", open_source_compared_path
+    get sitemap_path
+    assert_includes response.body, "<loc>#{open_source_compared_url}</loc>"
+    get llms_path
+    assert_includes response.body, "(#{open_source_compared_url})"
+  end
+
   test "the open source page says what it means, both ways to use it and the licence, linked from everywhere" do
     get open_source_path
     assert_response :success
