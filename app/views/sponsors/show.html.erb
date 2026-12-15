@@ -1,0 +1,291 @@
+<%# The founding sponsorship program (ADR-097). Written for the people who decide on sponsorships at hardware and
+    software companies: what Magpie is, why it matters, why it needs sponsors, what they get, and how to start.
+    What's there today and what's planned are kept apart (Sponsorship::CAPABILITIES, ROADMAP); no sponsor is shown until
+    one has signed (config/sponsors.yml). %>
+<% content_for :title, "Sponsor open source inventory software" %>
+<% content_for :description, "Become a founding sponsor of #{Brand.name}, open source inventory software made in Canada. Four yearly levels for hardware, software and technology companies." %>
+<% content_for :share_card, "sponsors" %>
+<% marketing_breadcrumbs([ "Sponsors", sponsors_url ]) %>
+<% faq = Sponsorship.faq %>
+<% marketing_structured_data("@type": "FAQPage", mainEntity: faq.map { |question, answer| { "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } } }) %>
+<% repo = Brand.source_url %>
+<% sponsors = Sponsorship.sponsors %>
+
+<%# 1. Hero %>
+<section class="relative isolate overflow-hidden">
+  <div class="hero-backdrop" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-20">
+    <p class="eyebrow">Founding sponsors</p>
+    <h1 class="display-xl mt-3 max-w-5xl">Help us make professional inventory technology accessible to everyone</h1>
+    <div class="mt-8 sm:mt-10 grid lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-16 items-start">
+    <div>
+      <p class="lede max-w-2xl"><%= Brand.name %> is building a free, open source inventory ecosystem where businesses own their data, choose their hardware and have the freedom to build on the technology they use.</p>
+      <p class="lede mt-4 max-w-2xl text-ink">Become a founding sponsor and help shape the future of open inventory technology.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <%= link_to "Become a founding sponsor", "#inquiry", class: "btn-primary btn-lg" %>
+        <%= link_to repo, class: "btn-outline btn-lg group" do %>Explore the open source project <%= icon("external", class: "size-4") %><% end %>
+      </div>
+    </div>
+    <aside aria-labelledby="glance-heading" class="rounded-2xl border border-line bg-surface/80 backdrop-blur p-6 sm:p-7">
+      <h2 id="glance-heading" class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted"><%= Brand.name %> at a glance</h2>
+      <dl class="mt-4 divide-y divide-line text-[15px]">
+        <% [ [ "What it is", "Inventory software for teams with stock in more than one place: counting, moves, ordering and check-outs" ],
+             [ "Licence", "GNU AGPL, version 3. Every line is public." ],
+             [ "Runs on", "Any browser, and apps for iPhone, iPad and Android" ],
+             [ "Hosting", "Run by us, or on your own server with Docker" ],
+             [ "Made by", "#{Brand.maker || Brand.legal_entity}, in Sault Ste. Marie, Ontario" ] ].each do |term, detail| %>
+          <div class="py-3 first:pt-0 last:pb-0 grid grid-cols-[6.5rem_1fr] gap-3">
+            <dt class="text-muted"><%= term %></dt>
+            <dd class="font-medium"><%= detail %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </aside>
+    </div>
+  </div>
+</section>
+
+<%# 2. Why Magpie exists %>
+<section id="why" aria-labelledby="why-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-16 sm:mt-24 scroll-mt-20">
+  <div class="grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-20">
+    <div>
+      <p class="eyebrow">Why <%= Brand.name %> exists</p>
+      <h2 id="why-heading" class="display-lg mt-3">Professional tools shouldn't be a privilege reserved for businesses with large budgets.</h2>
+      <p class="lede mt-6"><%= Brand.name %> is the open alternative. Its code is public, so any business can run it, see how it works, and leave with everything.</p>
+      <p class="mt-4 text-[16px] text-muted leading-relaxed">Open source makes room for more than one company. Developers can build on it, hardware makers can make their devices work with it, and technology partners can connect their products to it: one shared ecosystem, instead of a closed one.</p>
+    </div>
+    <ol class="divide-y divide-line border-y border-line" aria-label="What businesses face today">
+      <% [ [ "Subscriptions that never stop", "Per-user and per-location fees, every month, for as long as the business uses the software." ],
+           [ "Hardware tied to one vendor", "Scanners, printers and handhelds sold as part of one system, and hard to use with anything else." ],
+           [ "Data that's hard to leave with", "Records kept where a business can't take them elsewhere without starting over." ],
+           [ "Systems that don't work together", "Closed software with few ways to connect the tools a business already relies on." ],
+           [ "Professional tools out of reach", "What larger companies take for granted, priced beyond what smaller businesses can pay." ] ].each_with_index do |(title, body), i| %>
+        <li class="py-5 grid grid-cols-[2.5rem_1fr] gap-3">
+          <span class="font-display text-[15px] font-semibold text-accent-ink tabular-nums" aria-hidden="true"><%= format("%02d", i + 1) %></span>
+          <span><span class="block font-semibold"><%= title %></span><span class="mt-1 block text-[15px] text-muted leading-relaxed"><%= body %></span></span>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+</section>
+
+<%# 3. More than an inventory application: today and planned, never mixed %>
+<section id="ecosystem" aria-labelledby="ecosystem-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <%= marketing_heading(id: "ecosystem-heading", eyebrow: "The vision", title: "More than an inventory application",
+                        lede: "The aim is a trusted, open inventory ecosystem, not one more app. Here's what's there today, and what's planned.") %>
+  <div class="mt-10 rounded-3xl border border-line bg-surface overflow-hidden">
+    <div class="hidden md:grid grid-cols-[14rem_1fr_1fr] gap-8 px-8 py-4 border-b border-line bg-fill/60 text-[13px] font-semibold uppercase tracking-[0.08em]" aria-hidden="true">
+      <span class="text-muted">Part</span>
+      <span class="inline-flex items-center gap-2 text-success"><%= icon("check-circle", class: "size-4") %>Available today</span>
+      <span class="inline-flex items-center gap-2 text-muted"><%= icon("clock", class: "size-4") %>Planned</span>
+    </div>
+    <ul class="divide-y divide-line">
+      <% Sponsorship::CAPABILITIES.each do |capability| %>
+        <li class="px-5 sm:px-8 py-6 grid md:grid-cols-[14rem_1fr_1fr] gap-3 md:gap-8">
+          <h3 class="font-semibold"><%= capability.name %></h3>
+          <div>
+            <p class="md:sr-only text-[12px] font-semibold uppercase tracking-[0.08em] text-success mb-1">Available today</p>
+            <p class="text-[15px] leading-relaxed"><%= capability.today %></p>
+          </div>
+          <div>
+            <p class="md:sr-only text-[12px] font-semibold uppercase tracking-[0.08em] text-muted mb-1">Planned</p>
+            <p class="text-[15px] text-muted leading-relaxed"><%= capability.planned %></p>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+  <p class="mt-4 text-[14px] text-muted">Scanners and printers are only described as working once they've been tried on a real device. So far that's one generic Bluetooth scanner.</p>
+</section>
+
+<%# 4. Why become a sponsor %>
+<section id="benefits" aria-labelledby="benefits-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <%= marketing_heading(id: "benefits-heading", eyebrow: "For partners", title: "Why become a sponsor?",
+                        lede: "For hardware makers, platforms and technology companies that want inventory software to be open, and to work with what businesses already own.") %>
+  <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8">
+    <% [ [ "Software that works with your hardware", "Help widen the open software your scanners, printers and handhelds work with, tested on real devices." ],
+         [ "Open standards and interoperability", "Support software built on a public API and common formats, so devices and systems work together." ],
+         [ "New businesses meet your products", "Introduce your products and services to the businesses and developers around #{Brand.name}." ],
+         [ "Integrations built together", "Work with the #{Brand.name} team on integrations, with what's built agreed in writing." ],
+         [ "Support for open source, in public", "Show that your organization backs open source software, with recognition that says so." ],
+         [ "An independent ecosystem", "Take part in the growth of an inventory ecosystem that no single vendor owns." ] ].each do |title, body| %>
+      <div class="border-t-2 border-accent/70 pt-5">
+        <h3 class="font-semibold"><%= title %></h3>
+        <p class="mt-2 text-[15px] text-muted leading-relaxed"><%= body %></p>
+      </div>
+    <% end %>
+  </div>
+  <div class="mt-12 rounded-2xl bg-fill/70 p-6 sm:p-8 grid lg:grid-cols-[14rem_1fr] gap-4 lg:gap-8">
+    <h3 class="font-semibold">Who it's for</h3>
+    <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2 text-[15px]">
+      <% [ "Barcode scanner manufacturers", "Label printer manufacturers", "Mobile computing hardware manufacturers", "Cloud infrastructure providers",
+           "E-commerce platforms", "Retail and logistics technology companies", "Open source advocates and technology philanthropists" ].each do |audience| %>
+        <li class="flex items-start gap-2"><%= icon("check", class: "size-4 mt-1 text-accent-ink shrink-0") %><%= audience %></li>
+      <% end %>
+    </ul>
+  </div>
+  <p class="mt-4 text-[14px] text-muted">Sponsorship doesn't guarantee customers, sales or any commercial return, and it gives no preferential control over the project.</p>
+</section>
+
+<%# 5. The levels %>
+<section id="tiers" aria-labelledby="tiers-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <%= marketing_heading(id: "tiers-heading", eyebrow: "Founding sponsorship", title: "Four ways to sponsor",
+                        lede: "Every level is yearly, in Canadian dollars, and each includes everything in the one before it.") %>
+  <ol class="mt-10 rounded-3xl border border-line bg-line grid md:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden">
+    <% Sponsorship::TIERS.each do |tier| %>
+      <li class="p-6 sm:p-7 flex flex-col <%= tier.key == 'patron' ? 'bg-[color-mix(in_oklab,var(--accent-soft)_45%,var(--surface))]' : 'bg-surface' %>">
+        <h3 id="tier-<%= tier.key %>" class="font-semibold text-[17px]"><%= tier.name %></h3>
+        <p class="mt-4">
+          <span class="block font-display text-[2.5rem] leading-none font-bold tracking-tight"><%= sponsorship_amount(tier) %></span>
+          <span class="mt-2 block text-[14px] text-muted"><%= Sponsorship::CURRENCY %> a year</span>
+        </p>
+        <p class="mt-4 text-[14px] text-muted leading-relaxed"><%= tier.summary %></p>
+        <ul class="mt-5 pt-5 border-t border-line space-y-2.5 text-[14px]">
+          <% if (included = tier.included) %>
+            <li class="flex items-start gap-2 font-medium"><%= icon("check", class: "size-4 mt-0.5 text-accent-ink shrink-0") %>Everything in <%= included.name %></li>
+          <% end %>
+          <% tier.benefits.each do |benefit| %>
+            <li class="flex items-start gap-2"><%= icon("check", class: "size-4 mt-0.5 text-accent-ink shrink-0") %><%= benefit %></li>
+          <% end %>
+        </ul>
+        <div class="mt-auto pt-7">
+          <%= link_to sponsors_path(level: tier.key, anchor: "inquiry"), class: "group inline-flex items-center gap-1 link font-medium text-[15px]" do %>Ask about this level<span class="sr-only">: <%= tier.name %></span> <%= icon("chevron-right", class: "size-4") %><% end %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+  <div class="mt-4 rounded-3xl border border-line p-6 sm:p-8 grid lg:grid-cols-[1fr_auto] gap-5 lg:gap-10 items-center">
+    <div>
+      <h3 class="font-semibold text-[17px]">Custom partnerships</h3>
+      <p class="mt-2 text-[15px] text-muted leading-relaxed max-w-3xl">For larger commitments, equipment contributions, infrastructure credits or multi-year sponsorships, we'll shape a partnership around what your organization wants to support.</p>
+    </div>
+    <%= link_to "Talk about a custom partnership", sponsors_path(level: "custom", anchor: "inquiry"), class: "btn-outline justify-self-start" %>
+  </div>
+  <ul class="mt-6 space-y-1.5 text-[14px] text-muted">
+    <% Sponsorship::TERMS.each do |term| %><li class="flex items-start gap-2"><%= icon("info", class: "size-4 mt-0.5 shrink-0") %><%= term %></li><% end %>
+  </ul>
+</section>
+
+<%# 6. What sponsorship supports %>
+<section id="supports" aria-labelledby="supports-heading" class="band mt-20 sm:mt-28 scroll-mt-20">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+    <div class="grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16">
+      <div>
+        <p class="eyebrow mb-3">Where it goes</p>
+        <h2 id="supports-heading" class="display-lg">What your sponsorship supports</h2>
+        <p class="mt-5 lede">Most of it pays the people who build and maintain <%= Brand.name %>. Open source software lasts as long as someone looks after it, and that takes people's time.</p>
+      </div>
+      <ul class="grid sm:grid-cols-2 gap-x-8 gap-y-7">
+        <% Sponsorship::SUPPORTS.each do |ico, title, body| %>
+          <li class="flex items-start gap-4">
+            <span class="size-10 shrink-0 rounded-xl bg-accent-soft text-accent-ink flex items-center justify-center" aria-hidden="true"><%= icon(ico, class: "size-5") %></span>
+            <span><span class="block font-semibold"><%= title %></span><span class="mt-1 block text-[15px] text-muted leading-relaxed"><%= body %></span></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<%# 7. The next twelve months, without dates %>
+<section id="roadmap" aria-labelledby="roadmap-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <%= marketing_heading(id: "roadmap-heading", eyebrow: "The next twelve months", title: "Our development vision",
+                        lede: "What we plan to work on next. There are no dates: the order follows what the teams using #{Brand.name} need, and what sponsorship makes possible.") %>
+  <ol class="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+    <% Sponsorship::ROADMAP.each_with_index do |theme, i| %>
+      <li class="relative pt-8 border-t-2 border-line">
+        <span class="absolute -top-[9px] left-0 size-4 rounded-full bg-accent ring-4 ring-canvas" aria-hidden="true"></span>
+        <p class="font-display text-[13px] font-semibold text-accent-ink tabular-nums" aria-hidden="true"><%= format("%02d", i + 1) %></p>
+        <h3 id="roadmap-<%= i %>" class="mt-1 text-xl font-semibold"><%= theme.name %></h3>
+        <ul class="mt-5 space-y-5">
+          <% theme.items.each do |item| %>
+            <li>
+              <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="font-semibold"><%= item.title %></span>
+                <span class="<%= item.groundwork ? 'badge-accent' : 'badge-neutral' %>"><%= item.groundwork ? "Groundwork in place" : "Planned" %></span>
+              </p>
+              <p class="mt-1.5 text-[14px] text-muted leading-relaxed"><%= item.body %></p>
+            </li>
+          <% end %>
+        </ul>
+      </li>
+    <% end %>
+  </ol>
+  <p class="mt-10 text-[14px] text-muted">Already done, and in <%= link_to "What's new", releases_path, class: "link" %>: counting together with no signal, stock at every site, moving stock before buying it, ordering and receiving, the iPhone, iPad and Android apps, and the API and webhooks.</p>
+</section>
+
+<%# 8. Open source commitment and transparency %>
+<section id="commitment" aria-labelledby="commitment-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <div class="rounded-3xl bg-surface shadow-card p-6 sm:p-10 lg:p-12 grid lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-14">
+    <div>
+      <%= marketing_heading(id: "commitment-heading", eyebrow: "Open source commitment", title: "Open, and accountable for it") %>
+      <div class="mt-6 rounded-2xl bg-fill/70 p-5 text-[15px] leading-relaxed">
+        <h3 class="font-semibold">Who's behind it</h3>
+        <p class="mt-2 text-muted"><%= Brand.name %> is developed and maintained by Bunker41 Inc., a Canadian software company in Sault Ste. Marie, Ontario. Sponsorship funds are administered by Bunker41 Inc.</p>
+        <p class="mt-2 text-muted">There's no <%= Brand.name %> foundation, registered charity or non-profit, so sponsorship isn't a charitable donation. The program is set up so that it could move to an independent foundation if one is formed later.</p>
+      </div>
+    </div>
+    <ul class="space-y-5 text-[15px]">
+      <% [ [ "Open source, for good", "#{Brand.name} stays an open source project under the AGPL, the same code we run ourselves." ],
+           [ "Public source code", "Every line, for anyone to read, run and check." ],
+           [ "Priorities in the open", "Every version is listed in the public changelog, and anyone can raise bugs and ideas as GitHub issues." ],
+           [ "Independent decisions", "Technical decisions are made by the #{Brand.name} team. Sponsors are heard; they don't decide." ],
+           [ "Careful with the money", "Sponsorship is spent on #{Brand.name}, and sponsors hear how it's going in the development reports their level includes." ],
+           [ "No exclusive vendors", "No sponsor gets exclusivity. Integrations become part of #{Brand.name}, open to everyone." ] ].each do |title, body| %>
+        <li class="flex items-start gap-3">
+          <%= icon("check-circle", class: "size-5 mt-0.5 text-success shrink-0") %>
+          <span><span class="block font-semibold"><%= title %></span><span class="mt-0.5 block text-muted leading-relaxed"><%= body %></span></span>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</section>
+
+<% if sponsors.any? %><%= render "sponsors/wall", sponsors: %><% end %>
+
+<%# 9. The inquiry form %>
+<section id="inquiry" aria-labelledby="inquiry-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <div class="grid lg:grid-cols-[1fr_1.35fr] gap-10 lg:gap-14">
+    <div>
+      <%= marketing_heading(id: "inquiry-heading", eyebrow: "Become a founding sponsor", title: "Start the conversation",
+                            lede: "Tell us about your organization and what you'd like to support. There's nothing to pay here: we agree the details together first.") %>
+      <ol class="mt-8 space-y-5">
+        <% [ [ "Send the form", "It goes to the #{Brand.name} team, by email." ],
+             [ "We reply by email", "To arrange a conversation about what fits." ],
+             [ "Agree it in writing", "The level, recognition and any collaboration, before anything is paid." ] ].each_with_index do |(title, body), i| %>
+          <li class="grid grid-cols-[2.25rem_1fr] gap-3">
+            <span class="size-8 rounded-full bg-accent-soft text-accent-ink flex items-center justify-center text-[14px] font-semibold tabular-nums" aria-hidden="true"><%= i + 1 %></span>
+            <span><span class="block font-semibold"><%= title %></span><span class="block text-[15px] text-muted"><%= body %></span></span>
+          </li>
+        <% end %>
+      </ol>
+      <p class="mt-8 text-[15px] text-muted">Rather write? Email <%= mail_to Brand.support_email, class: "link" %>.</p>
+    </div>
+    <%= render "sponsors/form", inquiry: @inquiry, form_token: @form_token %>
+  </div>
+</section>
+
+<%# 10. Questions %>
+<section id="questions" aria-labelledby="faq-heading" class="max-w-3xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <h2 id="faq-heading" class="display-lg">Questions about sponsorship</h2>
+  <div class="mt-6 divide-y divide-line border-y border-line">
+    <% faq.each do |question, answer| %>
+      <details class="group py-1">
+        <summary class="list-none cursor-pointer flex items-center justify-between gap-4 min-h-14 font-medium"><%= question %><%= icon("chevron-down", class: "size-5 text-faint shrink-0 transition-transform group-open:rotate-180") %></summary>
+        <p class="pb-5 text-[15px] text-muted"><%= answer %></p>
+      </details>
+    <% end %>
+  </div>
+</section>
+
+<%# 11. Closing %>
+<section aria-labelledby="closing-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-24 sm:mt-32">
+  <div class="band relative isolate overflow-hidden rounded-3xl px-6 py-14 sm:px-12 sm:py-20 text-center">
+    <%= image_tag "/icon.svg", alt: "", width: 56, height: 56, class: "mx-auto size-14 rounded-2xl ring-1 ring-line" %>
+    <h2 id="closing-heading" class="display-lg mt-6 max-w-3xl mx-auto">Help build the future of open inventory technology</h2>
+    <p class="mt-4 lede max-w-2xl mx-auto">We're looking for organizations that believe professional technology should be accessible, interoperable and sustainable. Join us as a founding sponsor and help make that future possible.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <%= link_to "Let's talk about sponsorship", "#inquiry", class: "btn-primary btn-lg" %>
+    </div>
+  </div>
+</section>

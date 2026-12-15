@@ -1,0 +1,84 @@
+<%# The sponsorship inquiry (SponsorshipInquiry), emailed to the support address. Errors are listed at the top, each
+    linking to its field, and said again under the field itself. Locals: inquiry, form_token %>
+<%= form_with model: inquiry, scope: :sponsorship_inquiry, url: sponsors_path(anchor: "inquiry"), id: "inquiry-form",
+              class: "relative card p-5 sm:p-8 space-y-5", aria: { labelledby: "inquiry-heading" } do |f| %>
+  <% if inquiry.errors.any? %>
+    <div id="inquiry-errors" class="rounded-xl bg-danger-soft text-danger px-4 py-3.5 text-[14px] focus:outline-none" role="alert" tabindex="-1" autofocus data-controller="error-summary">
+      <p class="font-semibold">Check <%= inquiry.errors.count == 1 ? "this" : "these" %> before sending:</p>
+      <ul class="mt-1.5 list-disc pl-5 space-y-0.5">
+        <% inquiry.errors.each do |error| %>
+          <li><% if error.attribute == :base %><%= error.message %><% else %><a href="#sponsorship_inquiry_<%= error.attribute %>" class="underline underline-offset-2" data-action="error-summary#focus"><%= error.full_message %></a><% end %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid sm:grid-cols-2 gap-5">
+    <div class="field">
+      <%= f.label :name, "Your name", class: "label" %>
+      <%= f.text_field :name, required: true, maxlength: 100, autocomplete: "name", class: input_class(inquiry, :name), aria: inquiry_aria(inquiry, :name) %>
+      <%= field_error(inquiry, :name) %>
+    </div>
+    <div class="field">
+      <%= f.label :job_title, class: "label" do %>Job title <span class="font-normal text-muted">(optional)</span><% end %>
+      <%= f.text_field :job_title, maxlength: 100, autocomplete: "organization-title", class: input_class(inquiry, :job_title), aria: inquiry_aria(inquiry, :job_title) %>
+      <%= field_error(inquiry, :job_title) %>
+    </div>
+    <div class="field">
+      <%= f.label :organization, "Company or organization", class: "label" %>
+      <%= f.text_field :organization, required: true, maxlength: 150, autocomplete: "organization", class: input_class(inquiry, :organization), aria: inquiry_aria(inquiry, :organization) %>
+      <%= field_error(inquiry, :organization) %>
+    </div>
+    <div class="field">
+      <%= f.label :website, class: "label" do %>Company website <span class="font-normal text-muted">(optional)</span><% end %>
+      <%= f.text_field :website, maxlength: 200, autocomplete: "url", inputmode: "url", spellcheck: false, autocapitalize: "none", placeholder: "example.com",
+                       class: input_class(inquiry, :website), aria: inquiry_aria(inquiry, :website) %>
+      <%= field_error(inquiry, :website) %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :email, "Work email", class: "label" %>
+    <%= f.email_field :email, required: true, maxlength: 254, autocomplete: "email", spellcheck: false, autocapitalize: "none",
+                      class: input_class(inquiry, :email), aria: inquiry_aria(inquiry, :email, hint: "inquiry-email-hint") %>
+    <%= field_error(inquiry, :email) %>
+    <p class="hint" id="inquiry-email-hint">We'll reply here, and only about sponsorship.</p>
+  </div>
+
+  <div class="field">
+    <%= f.label :level, "Sponsorship level of interest", class: "label" %>
+    <%= f.select :level, sponsorship_level_options, { include_blank: "Choose one" }, required: true, class: input_class(inquiry, :level), aria: inquiry_aria(inquiry, :level) %>
+    <%= field_error(inquiry, :level) %>
+  </div>
+
+  <fieldset>
+    <legend class="label mb-2">Partnership or integration interests <span class="font-normal text-muted">(optional, choose any)</span></legend>
+    <div class="grid sm:grid-cols-2 gap-2">
+      <% Sponsorship::INTERESTS.each do |key, label| %>
+        <label class="flex items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 min-h-12 cursor-pointer hover:bg-fill has-[:checked]:border-accent has-[:checked]:bg-accent-soft/60">
+          <%= check_box_tag "sponsorship_inquiry[interests][]", key, inquiry.interests.include?(key), id: "sponsorship_inquiry_interests_#{key}", class: "checkbox" %>
+          <span class="text-[14px] leading-snug"><%= label %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <%= f.label :message, class: "label" do %>Anything else we should know <span class="font-normal text-muted">(optional)</span><% end %>
+    <%= f.text_area :message, rows: 5, maxlength: SponsorshipInquiry::MESSAGE_LENGTH, class: input_class(inquiry, :message), aria: inquiry_aria(inquiry, :message, hint: "inquiry-message-hint") %>
+    <%= field_error(inquiry, :message) %>
+    <p class="hint" id="inquiry-message-hint">For example, the hardware or integration you have in mind, or the timing you're working to.</p>
+  </div>
+
+  <%# Spam: bots fill in a field people never see; the time the form was shown, signed, catches the ones that are too quick. %>
+  <div class="absolute -left-[10000px] top-0 size-px overflow-hidden" aria-hidden="true">
+    <label for="sponsorship_inquiry_<%= SponsorsController::TRAP %>">Leave this empty</label>
+    <input type="text" name="sponsorship_inquiry[<%= SponsorsController::TRAP %>]" id="sponsorship_inquiry_<%= SponsorsController::TRAP %>" value="" tabindex="-1" autocomplete="off">
+  </div>
+  <%= hidden_field_tag :form_token, form_token, id: nil %>
+
+  <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-4">
+    <%= f.submit "Send inquiry", class: "btn-primary btn-lg", data: { disable_with: "Sending…" } %>
+    <p class="text-[13px] text-muted">It's emailed to the <%= Brand.name %> team. <%= link_to "Privacy Policy", legal_path("privacy"), class: "link" %></p>
+  </div>
+<% end %>

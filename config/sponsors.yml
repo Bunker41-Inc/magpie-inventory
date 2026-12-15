@@ -1,0 +1,9 @@
+# Sponsors shown on /sponsors (ADR-097). Add one only after its agreement is signed and it has agreed to how it's
+# named and shown. Never a placeholder, an example or a company that's only interested.
+#
+#   - name: Example Co.               # as the sponsor wants to be named
+#     tier: technology                # community, supporting, technology or patron (Sponsorship::TIERS)
+#     url: https://example.com        # optional; linked with rel="sponsored"
+#     logo: sponsors/example-co.svg   # optional; in app/assets/images, used with the sponsor's permission
+#     since: 2027-01-15               # when the agreement started
+sponsors: []

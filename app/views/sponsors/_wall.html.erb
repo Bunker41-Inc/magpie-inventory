@@ -1,0 +1,33 @@
+<%# The sponsors who have signed (Sponsorship.sponsors, config/sponsors.yml), by level, highest first, with their logo
+    when they've given permission for it. Render it only when there are some: there are no placeholders.
+    Links are rel="sponsored", as search engines ask for paid relationships. Locals: sponsors %>
+<section id="sponsors" aria-labelledby="sponsors-heading" class="max-w-6xl mx-auto px-4 sm:px-6 mt-20 sm:mt-28 scroll-mt-20">
+  <%= marketing_heading(id: "sponsors-heading", eyebrow: "Thank you", title: "Our founding sponsors") %>
+  <div class="mt-10 space-y-10">
+    <% sponsors.group_by(&:tier).each do |key, group| %>
+      <% tier = Sponsorship.tier(key) %>
+      <div>
+        <h3 class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted"><%= tier.name.pluralize %></h3>
+        <ul class="mt-4 grid gap-3 <%= key == 'patron' ? 'sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' %>">
+          <% group.each do |sponsor| %>
+            <li data-sponsor="<%= sponsor.name %>">
+              <% content = capture do %>
+                <% if sponsor.logo %>
+                  <%= image_tag sponsor.logo, alt: sponsor.name, class: "max-h-12 w-auto max-w-full object-contain", loading: "lazy" %>
+                <% else %>
+                  <span class="font-semibold <%= key == 'patron' ? 'text-xl' : 'text-[15px]' %>"><%= sponsor.name %></span>
+                <% end %>
+              <% end %>
+              <% classes = "flex items-center justify-center text-center rounded-2xl border border-line bg-surface px-5 #{key == 'patron' ? 'min-h-32' : 'min-h-24'}" %>
+              <% if sponsor.url %>
+                <%= link_to content, sponsor.url, rel: "sponsored noopener", class: "#{classes} hover:border-line-strong" %>
+              <% else %>
+                <div class="<%= classes %>"><%= content %></div>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</section>

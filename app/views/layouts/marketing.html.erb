@@ -9,7 +9,7 @@
     <%= render "layouts/share_meta", title: document_title, description: %>
     <% if content_for?(:alternate_markdown) %><link rel="alternate" type="text/markdown" href="<%= content_for(:alternate_markdown) %>"><% end %>
     <%= yield :structured_data %>
-    <% if Demo.enabled? %><meta name="robots" content="noindex"><% end %>
+    <% if Demo.enabled? || content_for?(:noindex) %><meta name="robots" content="noindex"><% end %>
     <meta name="application-name" content="<%= Brand.name %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -41,7 +41,7 @@
               <% end %>
             </div>
           </details>
-          <% [ [ "Features", features_path ], [ "Compare", compare_path ], [ "Learn", learn_path ], [ "Help", help_path ] ].each do |name, path| %>
+          <% [ [ "Features", features_path ], [ "Compare", compare_path ], [ "Learn", learn_path ], [ "Help", help_path ], [ "Sponsors", sponsors_path ] ].each do |name, path| %>
             <%= link_to name, path, class: "btn-ghost btn-sm aria-[current=page]:bg-fill", aria: { current: ("page" if current_page?(path) || (path == help_path && controller_name == "help") || (path == learn_path && controller_name == "learn")) } %>
           <% end %>
           <% if user_signed_in? %>
@@ -64,6 +64,7 @@
               <%= link_to "Compare", compare_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
               <%= link_to "Learn", learn_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
               <%= link_to "Help", help_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
+              <%= link_to "Sponsors", sponsors_path, class: "flex items-center rounded-lg px-2 min-h-11 hover:bg-fill" %>
               <% if user_signed_in? %>
                 <%= link_to "Open the app", root_path, class: "btn-primary w-full mt-2" %>
               <% else %>
@@ -98,6 +99,7 @@
             <li><%= link_to "Every feature", features_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Inventory count app", count_app_path, class: "text-muted hover:text-ink" %></li>
             <li><%= link_to "Open source", open_source_path, class: "text-muted hover:text-ink" %></li>
+            <li><%= link_to "Become a sponsor", sponsors_path, class: "text-muted hover:text-ink" %></li>
             <% if Beta.enabled? %><li><%= link_to "The beta", beta_path, class: "text-muted hover:text-ink" %></li><% end %>
             <% if (demo = marketing_demo_url) %><li><%= link_to marketing_demo_label, demo, class: "text-muted hover:text-ink" %></li><% end %>
             <li><%= link_to "Help", help_path, class: "text-muted hover:text-ink" %></li>
