@@ -12,6 +12,7 @@ class NotificationSettingsController < ApplicationController
     end
     prefs["email_frequency"] = params[:email_frequency].presence_in(%w[immediate daily weekly monthly]) || "immediate"
     current_membership.update!(notification_preferences: prefs)
+    CheckIns.choose!(current_user, params[:check_ins] == "1") if CheckIns.enabled? && params[:check_ins_shown]
     redirect_to notification_settings_path, notice: "Notification settings saved."
   end
 end

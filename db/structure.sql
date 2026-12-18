@@ -413,6 +413,38 @@ ALTER SEQUENCE public.categories_id_seq OWNED BY public.categories.id;
 
 
 --
+-- Name: check_in_emails; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.check_in_emails (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    kind character varying NOT NULL,
+    sent_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: check_in_emails_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.check_in_emails_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: check_in_emails_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.check_in_emails_id_seq OWNED BY public.check_in_emails.id;
+
+
+--
 -- Name: checkout_returns; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -771,7 +803,10 @@ CREATE TABLE public.invitations (
     accepted_by_id bigint,
     revoked_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    reminder_token_digest character varying,
+    reminded_at timestamp(6) without time zone,
+    expiry_noticed_at timestamp(6) without time zone
 );
 
 
@@ -2831,6 +2866,13 @@ ALTER TABLE ONLY public.categories ALTER COLUMN id SET DEFAULT nextval('public.c
 
 
 --
+-- Name: check_in_emails id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.check_in_emails ALTER COLUMN id SET DEFAULT nextval('public.check_in_emails_id_seq'::regclass);
+
+
+--
 -- Name: checkout_returns id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3313,6 +3355,14 @@ ALTER TABLE ONLY public.audit_events
 
 ALTER TABLE ONLY public.categories
     ADD CONSTRAINT categories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: check_in_emails check_in_emails_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.check_in_emails
+    ADD CONSTRAINT check_in_emails_pkey PRIMARY KEY (id);
 
 
 --
@@ -4013,6 +4063,27 @@ CREATE UNIQUE INDEX index_categories_on_organization_id_and_id ON public.categor
 
 
 --
+-- Name: index_check_in_emails_on_organization_id_and_user_id_and_kind; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_check_in_emails_on_organization_id_and_user_id_and_kind ON public.check_in_emails USING btree (organization_id, user_id, kind);
+
+
+--
+-- Name: index_check_in_emails_on_sent_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_check_in_emails_on_sent_at ON public.check_in_emails USING btree (sent_at);
+
+
+--
+-- Name: index_check_in_emails_on_user_id_and_sent_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_check_in_emails_on_user_id_and_sent_at ON public.check_in_emails USING btree (user_id, sent_at);
+
+
+--
 -- Name: index_checkout_returns_on_organization_id_and_checkout_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -4143,6 +4214,13 @@ CREATE INDEX index_invitations_on_invited_by_id ON public.invitations USING btre
 --
 
 CREATE INDEX index_invitations_on_organization_id_and_email ON public.invitations USING btree (organization_id, email);
+
+
+--
+-- Name: index_invitations_on_reminder_token_digest; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_invitations_on_reminder_token_digest ON public.invitations USING btree (reminder_token_digest) WHERE (reminder_token_digest IS NOT NULL);
 
 
 --
@@ -5719,6 +5797,14 @@ ALTER TABLE ONLY public.offline_mutations
 
 
 --
+-- Name: check_in_emails fk_rails_6f6b283d56; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.check_in_emails
+    ADD CONSTRAINT fk_rails_6f6b283d56 FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
 -- Name: api_tokens fk_rails_701d89e8df; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5932,6 +6018,14 @@ ALTER TABLE ONLY public.kit_lines
 
 ALTER TABLE ONLY public.support_sessions
     ADD CONSTRAINT fk_rails_91be47edc6 FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: check_in_emails fk_rails_93c41ece44; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.check_in_emails
+    ADD CONSTRAINT fk_rails_93c41ece44 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -6605,6 +6699,7 @@ ALTER TABLE ONLY public.stock_counts
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261218100000'),
 ('20261209160000'),
 ('20261209150000'),
 ('20261209140000'),

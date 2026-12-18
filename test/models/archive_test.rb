@@ -54,6 +54,7 @@ class ArchiveTest < ActiveSupport::TestCase
     assert_not entries.key?("data/api_tokens.csv")
     assert_not_includes CSV.parse_line(entries["data/webhook_endpoints.csv"]), "secret"
     assert_not_includes CSV.parse_line(entries["data/invitations.csv"]), "token_digest"
+    assert_not_includes CSV.parse_line(entries["data/invitations.csv"]), "reminder_token_digest"
     assert_not_includes CSV.parse_line(entries["data/organization.csv"]), "stripe_customer_id"
     assert_equal "'=HYPERLINK(\"http://x\") check the shelf", CSV.parse(entries["data/items.csv"], headers: true).first["notes"]
   end

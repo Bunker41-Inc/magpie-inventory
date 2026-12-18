@@ -80,6 +80,9 @@ Rails.application.routes.draw do
   # Joining with an invite link someone shared (ADR-077).
   get "join/:token" => "invite_link_joins#show", as: :join
   post "join/:token" => "invite_link_joins#create"
+  # Turning getting-started emails off from the link in one (ADR-098).
+  get "emails/getting-started/:token" => "check_in_emails#show", as: :check_in_emails
+  post "emails/getting-started/:token" => "check_in_emails#update"
 
   # Short scan URLs printed in QR labels: /s/<code>. Resolved only within orgs
   # the signed-in user belongs to.

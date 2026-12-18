@@ -1969,6 +1969,40 @@ The notification model, preferences and a `PushDeliveryJob` exist, but no APNs/F
 * Linked from the menu, the footer, a line on the home page's open source section, the sitemap, llms.txt, the README
   and GitHub's Sponsor button (`.github/FUNDING.yml`). Its own link preview (the `sponsors` share card).
 
+## ADR-098 Getting-started emails
+* **Context.** People sign up, set up an organization, and some stop before anything is in it: no items, an import
+  that didn't finish, items but never a count. Magpie only emailed about accounts, security, invitations, purchase
+  orders and the alerts people chose, so nobody heard that they were stuck, and they heard nothing either.
+* **Decision.** A few check-ins in an organization's first month (CheckIns::Plan), the most useful first: an items
+  import that stopped or was left before the last step a day ago (to whoever started it); nothing in it after 2 days;
+  items but no count started after 7 days; and nothing set up, nobody else asked to help and nobody back for 7 days,
+  which is the last ("did it fit?"). The others go to its owners. Each goes once to each person, no more than one a
+  week (CheckInEmail keeps what went), at 10 in the morning in their time zone (the hourly CheckInsJob), and is
+  checked again just before it goes, so nothing is sent once the thing is done. Never to the demo or sample
+  workspaces, unconfirmed addresses, the team's own accounts, or an organization being deleted.
+* **Invitations**, at any age: one reminder to the person invited, 3 days in, while a day is left. It carries a
+  second link (`reminder_token_digest`), so the first email's link still works. When invitations run out unanswered,
+  whoever sent them hears once, in one email, unless the person has joined or been invited again since.
+* **Written like a person.** Plain and short, signed by `CHECK_IN_SIGNATURE` (a person's name, or "The Magpie team"),
+  with Reply-To the support address, where someone reads and answers. They say what's useful (the import sources, a
+  count's review before stock changes, counting without a signal) and never the technical reason an import failed.
+* **Turning them off.** Each says why it came and links to turning them off, without signing in (a signed link,
+  `/emails/getting-started/:token`); mail apps get the same link as a one-click unsubscribe (`List-Unsubscribe`,
+  RFC 8058). The switch is for the account (`preferences.check_ins`), also on Notification settings. Account and
+  security emails, alerts and digests are separate. The foot of each names the company and, with
+  `BRAND_MAILING_ADDRESS`, its mailing address, which Canada's anti-spam law expects. The Privacy Policy says they're
+  sent and how to stop them.
+* **The team's summary.** Each morning (8am Toronto) the support address gets the organizations in their first month,
+  newest first, with their owners, business type and how far each has got (items, imports, counts, people, when
+  last opened), and the check-ins that went out: so someone can write personally to whoever is stuck. None is sent
+  on a day with nothing to say.
+* What went out (`check_in_emails`) is a delivery log, like notifications, so it isn't in an organization's export;
+  the reminder link's digest isn't either.
+* **Only on the hosted service** (`CHECK_IN_EMAILS=1`). A copy on your own server never sends them: the emails are
+  about Magpie's own service and its support address.
+* **Not yet.** Asking people who've used it for a month what they'd change, a note when an active organization goes
+  quiet, and a monthly summary for owners: once there are people a month in.
+
 ## Reversible product assumptions
 | Assumption | Default | Where to change |
 |---|---|---|

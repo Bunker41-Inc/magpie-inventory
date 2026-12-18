@@ -20,14 +20,24 @@ class Invitation < ApplicationRecord
 
   scope :pending, -> { where(accepted_at: nil, revoked_at: nil).where("expires_at > ?", Time.current) }
 
+  # The link from the invitation, or from its reminder (ADR-098).
   def self.find_pending_by_token(token)
-    pending.find_by(token_digest: SecureToken.digest(token)) if token.present?
+    return if token.blank?
+    digest = SecureToken.digest(token)
+    pending.where(token_digest: digest).or(pending.where(reminder_token_digest: digest)).first
   end
 
   def pending? = accepted_at.nil? && revoked_at.nil? && expires_at.future?
   def expired? = expires_at.past?
 
   def revoke! = update!(revoked_at: Time.current)
+
+  # A second link, for the reminder, so the one in the first email still works. Nil if it was reminded already.
+  def remind!(now = Time.current)
+    token = SecureToken.generate
+    reminded = self.class.where(id:, reminded_at: nil).update_all(reminded_at: now, reminder_token_digest: SecureToken.digest(token), updated_at: now)
+    token unless reminded.zero?
+  end
 
   # Accepting creates (or reactivates) the membership with the invited role.
   def accept!(user)
