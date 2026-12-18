@@ -1,0 +1,6 @@
+<% content_for :title, "Link not valid" %>
+<div class="w-full max-w-sm text-center">
+  <h1 class="text-[28px] font-bold tracking-tight">This link isn't valid</h1>
+  <p class="mt-2 text-muted">It may have been copied only in part. You can also turn these emails off in notification settings once you've signed in.</p>
+  <%= link_to "Go to sign in", new_user_session_path, class: "btn-primary mt-6" %>
+</div>

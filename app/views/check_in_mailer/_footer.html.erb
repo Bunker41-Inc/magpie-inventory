@@ -1,0 +1,1 @@
+<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e3e7ed;font-size:13px;line-height:1.5;color:#4a5361"><% if local_assigns[:reason] %>You're getting this because <%= reason %> <a href="<%= @off_url %>" style="color:#4a5361">Turn off these emails</a>.<br><% end %><%= Brand.legal_entity %><% if CheckIns.mailing_address %>, <%= CheckIns.mailing_address %><% end %></p>

@@ -1,0 +1,14 @@
+Hi <%= @user.first_name %>,
+
+<%= @organization.name %> is set up on <%= Brand.name %>, but there's nothing in it yet. The quickest ways to get your items in:
+
+- Import a file: a spreadsheet, or an export from Sortly, Trakr or Shopify, as it is.
+  <%= tenant_link("/imports/new") %>
+- Scan as you count: codes you scan while counting are added too, once you name them.
+- Add them one at a time: <%= tenant_link("/items/new") %>
+
+Not sure which fits? Reply with what you use now, and we'll tell you the quickest way in.
+
+<%= @signature %>
+
+<%= render "footer", reason: "#{@organization.name} is new on #{Brand.name} and you're one of its owners. We send a few emails like this in an organization's first month, no more than one a week." %>

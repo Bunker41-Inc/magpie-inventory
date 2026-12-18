@@ -1,0 +1,14 @@
+Hi <%= @user.first_name %>,
+
+<% if @import.status == "failed" %>Your import of <%= @import.filename %> into <%= @organization.name %> stopped before it finished. Rows it had already brought in are kept, and you can safely run the file again.
+
+Open the import: <%= tenant_link("/imports/#{@import.id}") %>
+<% else %>Your import of <%= @import.filename %> into <%= @organization.name %> is waiting for you: nothing has been brought in yet. Open it to match the columns, check the rows and import them.
+
+Finish the import: <%= tenant_link("/imports/#{@import.id}") %>
+<% end %>
+If the file keeps giving you trouble, reply and tell us where it came from (a spreadsheet, Sortly, Trakr, Shopify or something else), and we'll help you get it in.
+
+<%= @signature %>
+
+<%= render "footer", reason: "you started this import." %>

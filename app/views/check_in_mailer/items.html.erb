@@ -1,0 +1,11 @@
+<p>Hi <%= @user.first_name %>,</p>
+<p><%= @organization.name %> is set up on <%= Brand.name %>, but there's nothing in it yet. The quickest ways to get your items in:</p>
+<ul style="padding-left:20px;margin:0 0 4px">
+  <li style="margin-bottom:6px"><strong>Import a file:</strong> a spreadsheet, or an export from Sortly, Trakr or Shopify, as it is.</li>
+  <li style="margin-bottom:6px"><strong>Scan as you count:</strong> codes you scan while counting are added too, once you name them.</li>
+  <li><strong>Add them one at a time:</strong> <a href="<%= tenant_link("/items/new") %>" style="color:<%= Brand.theme_color %>">add an item</a>.</li>
+</ul>
+<%= render "button", url: tenant_link("/imports/new"), label: "Import a file" %>
+<p>Not sure which fits? Reply with what you use now, and we'll tell you the quickest way in.</p>
+<%= render "sign_off" %>
+<%= render "footer", reason: "#{@organization.name} is new on #{Brand.name} and you're one of its owners. We send a few emails like this in an organization's first month, no more than one a week." %>

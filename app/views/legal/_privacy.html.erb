@@ -62,7 +62,7 @@
 <h2 id="use" class="scroll-mt-20">3. How we use it</h2>
 <ul>
   <li><strong>To provide the Service:</strong> signing you in, showing your organization's information to the right people, syncing your devices, and sending the notifications you've set up.</li>
-  <li><strong>To email you:</strong> account emails (confirming your address, password resets, unlocking, invitations), security notices (such as support access or an organization being deleted), the alerts and digests you choose, and notices about the Service, such as changes to the beta or upcoming fees. We don't send marketing emails without your consent.</li>
+  <li><strong>To email you:</strong> account emails (confirming your address, password resets, unlocking, invitations), security notices (such as support access or an organization being deleted), the alerts and digests you choose,<% if CheckIns.enabled? %> a few emails while an organization you own is new, to help it get going, and a note when an invitation you sent runs out,<% end %> and notices about the Service, such as changes to the beta or upcoming fees. We don't send marketing emails without your consent.</li>
   <li><strong>To keep it secure:</strong> detecting and preventing abuse, locking accounts after repeated failed sign-ins, limiting request rates, and investigating incidents.</li>
   <li><strong>To support and improve it:</strong> answering questions and feedback, fixing errors, and deciding what to build next.</li>
   <% if PublicSite.enabled? %><li><strong>To answer sponsorship inquiries:</strong> replying to you about sponsoring <%= name %>, and keeping a record of what we agree.</li><% end %>
@@ -117,7 +117,7 @@
   <li><strong>See and correct:</strong> view and edit your profile in Your account, or ask us for a copy of the personal information we hold about you.</li>
   <li><strong>Export:</strong> people with permission can export their organization's data at any time.</li>
   <li><strong>Delete:</strong> delete your account in Your account. Owners can delete their organization.</li>
-  <li><strong>Notifications:</strong> choose which alerts and digests you get in notification settings. Account and security emails can't be turned off while you have an account.</li>
+  <li><strong>Notifications:</strong> choose which alerts and digests you get in notification settings. <% if CheckIns.enabled? %>Getting-started emails can be turned off there too, or from the link in each one. <% end %>Account and security emails can't be turned off while you have an account.</li>
   <li><strong>Withdraw consent:</strong> you can withdraw consent at any time, subject to legal or contractual limits. Some withdrawals mean we can no longer provide the Service.</li>
 </ul>
 <p>Email requests to <%= email_link %>. We'll respond within 30 days, and may need to confirm your identity first. If you're unhappy with our answer, you can complain to the <a href="https://www.priv.gc.ca/" rel="nofollow">Office of the Privacy Commissioner of Canada</a> or the privacy commissioner in your province.</p>

@@ -1,0 +1,4 @@
+<p><%= @invitation.invited_by.name %> invited you to join <strong><%= @organization.name %></strong> on <%= Brand.name %> as <%= @invitation.role.name %>, <%= time_ago_in_words(@invitation.created_at) %> ago. The invitation runs out on <%= @invitation.expires_at.in_time_zone.to_date.to_fs(:long) %>.</p>
+<%= render "button", url: @url, label: "Accept the invitation" %>
+<p>If you weren't expecting this, you can ignore it. We won't remind you again.</p>
+<%= render "footer" %>

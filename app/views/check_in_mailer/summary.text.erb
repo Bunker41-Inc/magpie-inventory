@@ -1,0 +1,13 @@
+Signups and check-ins
+The 24 hours to <%= @summary.now.strftime("%b %-d, %H:%M") %> UTC. New: <%= @new_rows.size %>. In their first month: <%= @rows.size %>.
+<% [ [ "New since yesterday", @new_rows ], [ "Earlier in their first month", @rows - @new_rows ] ].each do |heading, rows| %><% next if rows.empty? %>
+<%= heading.upcase %>
+<% rows.each do |row| %>
+<%= row.organization.name %> · <%= check_in_business(row.organization) %> · set up <%= row.organization.created_at.strftime("%b %-d") %><% if row.organization.deletion_scheduled_at %> · being deleted<% end %>
+<% row.owners.each do |owner| %><%= owner.name %> <<%= owner.email %>>
+<% end %><%= check_in_progress(row) %>
+<% end %><% end %>
+<% if @summary.sent.any? %>
+CHECK-INS SENT
+<% @summary.sent.each do |sent| %>- <%= sent.what %>: <%= sent.email %> (<%= sent.organization.name %>), <%= sent.at.to_fs(:time) %> UTC
+<% end %><% end %>

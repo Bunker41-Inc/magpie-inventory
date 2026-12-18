@@ -33,6 +33,16 @@
       </fieldset>
       <p class="hint mt-2"><%= Alerts::Push.configured? ? "Push notifications go to the Magpie iPhone and Android apps." : "Push notifications aren't set up yet, so the Push column is off." %></p>
     </section>
+    <% if CheckIns.enabled? %>
+      <%# For the account, not this organization: the link in each email turns the same thing off (ADR-098). %>
+      <section class="card card-pad">
+        <%= hidden_field_tag :check_ins_shown, "1", id: nil %>
+        <label class="flex items-start gap-3 text-[14px] min-h-11 cursor-pointer">
+          <%= check_box_tag :check_ins, "1", CheckIns.wanted_by?(current_user), class: "checkbox mt-0.5 shrink-0" %>
+          <span><span class="block font-medium">Getting-started emails</span><span class="block text-[13px] text-muted">A few emails while an organization of yours is new, no more than one a week, and a note when an invitation you sent runs out. For your account, in every organization.</span></span>
+        </label>
+      </section>
+    <% end %>
     <div class="flex justify-end"><%= submit_tag "Save", class: "btn-primary" %></div>
   <% end %>
 </div>

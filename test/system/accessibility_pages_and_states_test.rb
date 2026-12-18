@@ -70,6 +70,7 @@ class AccessibilityPagesAndStatesTest < AccessibilityTestCase
   # "Send feedback" with an error, at desktop and at 320px in dark mode.
   test "the beta pages, legal pages and feedback pass axe and reflow at 320px in dark mode" do
     ENV["BETA"] = "1"
+    ENV["CHECK_IN_EMAILS"] = "1"
     findings = {}
     check = ->(name) { (v = axe_violations).any? && findings[name] = v }
     visit in_org(@org, "/")
@@ -80,11 +81,14 @@ class AccessibilityPagesAndStatesTest < AccessibilityTestCase
     within("main") { click_on "Send feedback" }
     assert_selector "[role=alert]", text: "is empty"
     check.("feedback with an error")
+    visit in_org(@org, "/notification_settings")
+    assert_selector "label", text: "Getting-started emails"
+    check.("notification settings with getting-started emails")
 
     logout(:user)
     viewport(320, 800)
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
-    [ "/", "/beta", "/legal/terms", "/legal/privacy", "/users/sign_up" ].each do |path|
+    [ "/", "/beta", "/legal/terms", "/legal/privacy", "/users/sign_up", "/emails/getting-started/#{CheckIns.off_token(@user)}" ].each do |path|
       visit path
       check.(path)
       assert_equal 0, page.evaluate_script("document.documentElement.scrollWidth - document.documentElement.clientWidth"), "sideways scrolling on #{path}"
@@ -92,6 +96,7 @@ class AccessibilityPagesAndStatesTest < AccessibilityTestCase
     assert findings.empty?, format_violations(findings)
   ensure
     ENV.delete("BETA")
+    ENV.delete("CHECK_IN_EMAILS")
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
     reset_viewport
   end
@@ -109,10 +114,16 @@ class AccessibilityPagesAndStatesTest < AccessibilityTestCase
       "/users/sign_in", "/users/sign_up", "/users/password/new", "/users/confirmation/new", "/users/unlock/new",
       "/users/password/edit?reset_password_token=#{reset_token}", "/legal/terms", "/legal/privacy", "/help", "/help?q=count", *HelpArticle.all.map { |g| "/help/#{g.slug}" },
       "/invitations/#{@invitation_token}", "/invitations/not-a-token", "/join/#{@invite_link.token}", "/join/not-a-token",
+      "/emails/getting-started/#{CheckIns.off_token(@user)}", "/emails/getting-started/not-a-token",
       "/o/#{@org.slug}/items/999999", "/no-such-page" ].each do |path|
       visit path
       check.(path)
     end
+
+    visit "/emails/getting-started/#{CheckIns.off_token(@user)}"
+    click_on "Turn these emails off"
+    assert_text "you won't get these emails any more"
+    check.("getting-started emails turned off")
 
     visit "/users/sign_in"
     fill_in "Email", with: @user.email
