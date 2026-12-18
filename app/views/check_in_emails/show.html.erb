@@ -1,0 +1,15 @@
+<% content_for :title, "Getting-started emails" %>
+<div class="w-full max-w-sm">
+  <h1 class="text-[28px] font-bold tracking-tight text-center">Getting-started emails</h1>
+  <p class="mt-2 text-center text-muted">For <%= @user.email %></p>
+  <div class="card card-pad mt-6 space-y-4 text-[15px]">
+    <% if CheckIns.wanted_by?(@user) %>
+      <p>While an organization of yours is new, <%= Brand.name %> sends a few emails to help it get going, no more than one a week. It also tells you when an invitation you sent runs out.</p>
+      <%= button_to "Turn these emails off", check_in_emails_path(params[:token]), class: "btn-primary w-full h-11" %>
+    <% else %>
+      <p>They're off: no emails about getting started, or about invitations you sent running out.</p>
+      <%= button_to "Turn them back on", check_in_emails_path(params[:token]), params: { on: "1" }, class: "btn-secondary w-full h-11" %>
+    <% end %>
+    <p class="text-[13px] text-muted">Account and security emails, and the alerts you chose in notification settings, carry on as before.</p>
+  </div>
+</div>

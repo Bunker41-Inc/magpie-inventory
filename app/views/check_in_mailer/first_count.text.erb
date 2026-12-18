@@ -1,0 +1,11 @@
+Hi <%= @user.first_name %>,
+
+You have <%= pluralize(@item_count, "item") %> in <%= @organization.name %>. A count is how <%= Brand.name %> learns what's really on your shelves: go round with a phone, scan or tap each item, and enter how many are there. It keeps working without a signal, and when it's finished you review what's different before any stock changes.
+
+Start a count: <%= tenant_link("/counts/new") %>
+
+Questions about setting one up? Just reply.
+
+<%= @signature %>
+
+<%= render "footer", reason: "#{@organization.name} is new on #{Brand.name} and you're one of its owners. We send a few emails like this in an organization's first month, no more than one a week." %>

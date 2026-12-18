@@ -1,0 +1,4 @@
+--
+<% if local_assigns[:reason] %>You're getting this because <%= reason %>
+Turn off these emails: <%= @off_url %>
+<% end %><%= Brand.legal_entity %><% if CheckIns.mailing_address %>, <%= CheckIns.mailing_address %><% end %>

@@ -1,0 +1,11 @@
+<p>Hi <%= @user.first_name %>,</p>
+<% if @invitations.one? %>
+  <p>The invitation you sent to <strong><%= @invitations.first.email %></strong> ran out before they joined <%= @organization.name %>.</p>
+<% else %>
+  <p>These invitations ran out before anyone joined <%= @organization.name %>:</p>
+  <ul style="padding-left:20px;margin:0 0 16px"><% @invitations.each do |invitation| %><li><%= invitation.email %></li><% end %></ul>
+<% end %>
+<p>Invitations last <%= pluralize((Invitation::EXPIRES_IN / 1.day).to_i, "day") %>. If <%= @invitations.one? ? "they" : "anyone" %> still needs to join, send a new one.</p>
+<%= render "button", url: tenant_link("/settings/invitations/new"), label: "Invite again" %>
+<%= render "sign_off" %>
+<%= render "footer", reason: "you sent #{@invitations.one? ? 'this invitation' : 'these invitations'}." %>

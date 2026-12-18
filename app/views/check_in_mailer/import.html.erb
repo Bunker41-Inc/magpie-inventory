@@ -1,0 +1,11 @@
+<p>Hi <%= @user.first_name %>,</p>
+<% if @import.status == "failed" %>
+  <p>Your import of <strong><%= @import.filename %></strong> into <%= @organization.name %> stopped before it finished. Rows it had already brought in are kept, and you can safely run the file again.</p>
+  <%= render "button", url: tenant_link("/imports/#{@import.id}"), label: "Open the import" %>
+<% else %>
+  <p>Your import of <strong><%= @import.filename %></strong> into <%= @organization.name %> is waiting for you: nothing has been brought in yet. Open it to match the columns, check the rows and import them.</p>
+  <%= render "button", url: tenant_link("/imports/#{@import.id}"), label: "Finish the import" %>
+<% end %>
+<p>If the file keeps giving you trouble, reply and tell us where it came from (a spreadsheet, Sortly, Trakr, Shopify or something else), and we'll help you get it in.</p>
+<%= render "sign_off" %>
+<%= render "footer", reason: "you started this import." %>

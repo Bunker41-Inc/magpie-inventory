@@ -1,0 +1,6 @@
+<p>Hi <%= @user.first_name %>,</p>
+<p>You have <%= pluralize(@item_count, "item") %> in <%= @organization.name %>. A count is how <%= Brand.name %> learns what's really on your shelves: go round with a phone, scan or tap each item, and enter how many are there. It keeps working without a signal, and when it's finished you review what's different before any stock changes.</p>
+<%= render "button", url: tenant_link("/counts/new"), label: "Start a count" %>
+<p>Questions about setting one up? Just reply.</p>
+<%= render "sign_off" %>
+<%= render "footer", reason: "#{@organization.name} is new on #{Brand.name} and you're one of its owners. We send a few emails like this in an organization's first month, no more than one a week." %>

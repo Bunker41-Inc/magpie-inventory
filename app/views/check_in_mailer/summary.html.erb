@@ -1,0 +1,15 @@
+<h1 style="font-size:20px;margin:0 0 8px">Signups and check-ins</h1>
+<p style="margin:0 0 16px">The 24 hours to <%= @summary.now.strftime("%b %-d, %H:%M") %> UTC. New: <%= @new_rows.size %>. In their first month: <%= @rows.size %>.</p>
+<% [ [ "New since yesterday", @new_rows ], [ "Earlier in their first month", @rows - @new_rows ] ].each do |heading, rows| %>
+  <% next if rows.empty? %>
+  <h2 style="font-size:16px;margin:20px 0 8px"><%= heading %></h2>
+  <% rows.each do |row| %>
+    <p style="margin:0 0 12px"><strong><%= row.organization.name %></strong> · <%= check_in_business(row.organization) %> · set up <%= row.organization.created_at.strftime("%b %-d") %><% if row.organization.deletion_scheduled_at %> · <strong>being deleted</strong><% end %><br>
+      <% row.owners.each do |owner| %><%= owner.name %> &lt;<%= mail_to owner.email, owner.email, style: "color:#{Brand.theme_color}" %>&gt;<br><% end %>
+      <span style="color:#4a5361"><%= check_in_progress(row) %></span></p>
+  <% end %>
+<% end %>
+<% if @summary.sent.any? %>
+  <h2 style="font-size:16px;margin:20px 0 8px">Check-ins sent</h2>
+  <ul style="padding-left:20px;margin:0"><% @summary.sent.each do |sent| %><li><%= sent.what %>: <%= sent.email %> (<%= sent.organization.name %>), <%= sent.at.to_fs(:time) %> UTC</li><% end %></ul>
+<% end %>

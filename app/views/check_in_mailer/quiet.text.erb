@@ -1,0 +1,11 @@
+Hi <%= @user.first_name %>,
+
+You set up <%= @organization.name %> on <%= Brand.name %> <%= time_ago_in_words(@organization.created_at) %> ago, and it's been quiet since. Did it fit what you were looking for?
+
+A one-line reply helps, even if it's "not for us". If something got in the way, tell us what, and we'll help.
+
+We won't send another email like this one.
+
+<%= @signature %>
+
+<%= render "footer", reason: "#{@organization.name} is new on #{Brand.name} and you're one of its owners. We send a few emails like this in an organization's first month, no more than one a week." %>
