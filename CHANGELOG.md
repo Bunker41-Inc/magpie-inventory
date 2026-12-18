@@ -3,6 +3,21 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
+## 2.3.17 (2026-12-18)
+
+* Someone who sets up an organization gets a few emails in its first month to help it get going, the most useful
+  first: an import that stopped or was left part way, to whoever started it; nothing added after two days, with the
+  quickest ways in; items but no count after a week; and, the last, "did it fit?" when nothing has been set up and
+  nobody has been back for a week. Each goes once, no more than one a week, at 10 in the morning where the person
+  is, and not once they've done the thing. Replies come to the Magpie team.
+* Someone invited gets one reminder three days in, while the invitation still has a day left; the link in the first
+  email still works. Whoever sent invitations hears when they run out unanswered.
+* Each of these emails says why it came, with a link to turn them off without signing in, and mail apps offer the
+  same as an unsubscribe button. The switch is also in Notification settings. Account and security emails, alerts
+  and digests are separate. The Privacy Policy on magpieinventory.com says these are sent and how to stop them.
+* Self-hosted copies don't send any of them: they're for magpieinventory.com (`CHECK_IN_EMAILS`).
+* Updated crass, which the HTML sanitizer uses to read CSS, for two security advisories.
+
 ## 2.3.16 (2026-12-15)
 
 * The public site has a page for founding sponsors, at `/sponsors`, for hardware makers, platforms and technology
