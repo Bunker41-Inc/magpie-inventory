@@ -8,6 +8,9 @@ What changed in each release of Magpie (docs/RELEASING.md). Updating a self-host
 * Opening a photo, a file or an export while signed out leads to the sign-in page. It showed an error page instead:
   after a session had run out with a page still open, for example. Signing in then opens Home, or the Exports page
   for a download.
+* Updated nokogiri, rubyzip, Trix, Bootsnap, rdoc and Kamal for security advisories. rubyzip opens the Excel files
+  people import. If you deploy with Kamal, run `bin/kamal proxy reboot` before your next deploy: Kamal 2.13 needs the
+  newer kamal-proxy and stops until it's running (docs/DEPLOYMENT.md). The Docker Compose install doesn't use it.
 
 ## 2.3.17 (2026-12-18)
 
