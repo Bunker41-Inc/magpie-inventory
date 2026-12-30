@@ -3,7 +3,7 @@
 What changed in each release of Magpie (docs/RELEASING.md). Updating a self-hosted copy:
 `docker compose pull && docker compose up -d`.
 
-## Unreleased
+## 2.3.18 (2026-12-30)
 
 * Opening a photo, a file or an export while signed out leads to the sign-in page. It showed an error page instead:
   after a session had run out with a page still open, for example. Signing in then opens Home, or the Exports page
