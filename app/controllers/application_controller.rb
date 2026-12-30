@@ -48,8 +48,12 @@ class ApplicationController < ActionController::Base
     fallback || (current_organization ? dashboard_path : root_path)
   end
 
+  # Back to the page that asked for a sign-in. Never to a file: Turbo ignores an answer that isn't a page, so the
+  # sign-in form would seem to do nothing. A download goes to the list it's on, a photo or other file to Home.
   def after_sign_in_path_for(user)
-    stored_location_for(user) || home_path_for(user)
+    page = stored_location_for(user)&.sub(%r{/exports/[^/]+\z}, "/exports")
+    page = nil if page&.match?(%r{\A(/o/[^/]+)?/files/})
+    page || home_path_for(user)
   end
 
   def home_path_for(user)

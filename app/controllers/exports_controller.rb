@@ -1,5 +1,5 @@
 class ExportsController < ApplicationController
-  include ActiveStorage::Streaming
+  include StreamsFiles
   before_action -> { authorize!("data.export") }
 
   def index
