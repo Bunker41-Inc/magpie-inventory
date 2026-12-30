@@ -4,7 +4,7 @@
 # of one of its members. Otherwise 404 (no existence leak). Outside an
 # organization's path only your own photo is served.
 class AttachmentsController < ApplicationController
-  include ActiveStorage::Streaming
+  include StreamsFiles
 
   VARIANTS = %w[thumb medium icon].freeze
   INLINE_TYPES = %w[image/png image/jpeg image/webp image/gif application/pdf].freeze

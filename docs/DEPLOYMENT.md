@@ -175,6 +175,11 @@ bin/kamal rollback <version> -d production      # a previous image, still on the
 new container boots, while the old one is still serving, so a migration must work with the code before it: add
 columns and tables first, and remove them in a later release.
 
+**When an update brings a newer Kamal,** it may need a newer kamal-proxy than the server runs, and `bin/kamal deploy`
+stops with "kamal-proxy version … is too old". `bin/kamal proxy details -d production` shows the one running;
+`bin/kamal proxy reboot -d production` replaces it. That interrupts every app behind the proxy for a moment, so pick a
+quiet time. Kamal 2.13 needs kamal-proxy 0.10.5, which fixes two security advisories.
+
 `bin/kamal verify-ledger -d production` runs `bin/rails inventory:verify`, which exits non-zero on any mismatch.
 
 ### Memory
